@@ -1,0 +1,271 @@
+name: Publish container
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_run:
+    workflows: [Checks]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ghcr-container
+  queue: max
+
+jobs:
+  verify:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) ||
+      (github.event_name != 'workflow_run' &&
+       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      image: ${{ steps.target.outputs.image }}
+      revision: ${{ steps.target.outputs.revision }}
+      channel: ${{ steps.target.outputs.channel }}
+      version: ${{ steps.target.outputs.version }}
+      tags: ${{ steps.metadata.outputs.tags }}
+      labels: ${{ steps.metadata.outputs.labels }}
+      annotations: ${{ steps.metadata.outputs.annotations }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.ref_type == 'tag'
+        with:
+          persist-credentials: false
+      - name: Select release channel
+        id: target
+        env:
+          REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          version=""
+          number='(0|[1-9][0-9]*)'
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            channel=nightly
+          elif [[ "$GITHUB_REF_NAME" =~ ^v$number\.$number\.$number$ ]]; then
+            channel=stable
+            version="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_REF_NAME" =~ ^v$number\.$number\.$number-beta(\.$number)?$ ]]; then
+            channel=beta
+            version="$GITHUB_REF_NAME"
+          else
+            echo "Skipping unsupported version tag: $GITHUB_REF_NAME"
+            exit 0
+          fi
+          if [[ -n "$version" ]]; then
+            REVISION=$(git rev-parse HEAD)
+          fi
+          {
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "revision=$REVISION"
+            echo "channel=$channel"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+      - name: Require successful Checks and CodeQL for this commit
+        if: steps.target.outputs.channel != ''
+        timeout-minutes: 90
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.target.outputs.revision }}
+        run: |
+          runs_url="repos/$GITHUB_REPOSITORY/actions/runs?branch=main&head_sha=$REVISION&per_page=100"
+          while true; do
+            runs=$(gh api "$runs_url")
+            ready=true
+            for path in .github/workflows/ci.yml dynamic/github-code-scanning/codeql; do
+              run=$(jq -c --arg path "$path" '
+                [.workflow_runs[] | select(.path == $path)
+                  | select(.event == "push" or .event == "workflow_dispatch" or .event == "dynamic")]
+                | max_by(.id) // empty
+              ' <<< "$runs")
+              if [[ -z "$run" || "$(jq -r '.status' <<< "$run")" != completed ]]; then
+                echo "Waiting for $path on $REVISION"
+                ready=false
+              elif [[ "$(jq -r '.conclusion' <<< "$run")" != success ]]; then
+                echo "::error::$REVISION failed the publishing requirement for $path. See $(jq -r '.html_url' <<< "$run")."
+                exit 1
+              fi
+            done
+            if [[ "$ready" == true ]]; then
+              break
+            fi
+            sleep 60
+          done
+      - uses: actions/checkout@v7
+        if: steps.target.outputs.channel != ''
+        with:
+          ref: ${{ steps.target.outputs.revision }}
+          persist-credentials: false
+      - name: Give image metadata a local Git ref
+        if: steps.target.outputs.channel != ''
+        run: git switch --create container-build
+      - name: Extract image metadata
+        if: steps.target.outputs.channel != ''
+        id: metadata
+        uses: docker/metadata-action@v6
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
+        with:
+          context: git
+          images: ${{ steps.target.outputs.image }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ steps.target.outputs.version }},enable=${{ steps.target.outputs.version != '' }}
+            type=sha,format=short
+
+  build:
+    needs: verify
+    if: needs.verify.outputs.channel != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-26.04
+            cache: buildkit
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+            cache: container-arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify.outputs.revision }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and upload the architecture image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=registry,oci-mediatypes=true
+          provenance: mode=min
+          tags: ${{ needs.verify.outputs.image }}:build-${{ github.run_id }}-${{ matrix.arch }}
+          labels: ${{ needs.verify.outputs.labels }}
+          annotations: ${{ needs.verify.outputs.annotations }}
+          cache-from: type=gha,scope=${{ matrix.cache }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.cache }}
+
+  index:
+    needs: [verify, build]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.manifest.outputs.digest }}
+    steps:
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish the multi-architecture image index
+        id: manifest
+        env:
+          IMAGE: ${{ needs.verify.outputs.image }}
+          REVISION: ${{ needs.verify.outputs.revision }}
+          TAGS: ${{ needs.verify.outputs.tags }}
+          ANNOTATIONS: ${{ needs.verify.outputs.annotations }}
+        run: |
+          args=()
+          while IFS= read -r tag; do
+            if [[ -n "$tag" ]]; then args+=(--tag "$tag"); fi
+          done <<< "$TAGS"
+          while IFS= read -r annotation; do
+            if [[ -n "$annotation" ]]; then args+=(--annotation "$annotation"); fi
+          done <<< "$ANNOTATIONS"
+
+          sources=("$IMAGE:build-$GITHUB_RUN_ID-amd64" "$IMAGE:build-$GITHUB_RUN_ID-arm64")
+          manifest=$(docker buildx imagetools create --dry-run "${args[@]}" "${sources[@]}")
+          if ! jq -e --arg revision "$REVISION" '
+            .mediaType == "application/vnd.oci.image.index.v1+json" and
+            .annotations["org.opencontainers.image.revision"] == $revision and
+            ([.manifests[] | select(.platform.os == "linux") | .platform.architecture] | sort) == ["amd64", "arm64"]
+          ' <<< "$manifest" >/dev/null; then
+            echo "::error::Expected an AMD64 and ARM64 image index for $REVISION."
+            exit 1
+          fi
+
+          metadata="$RUNNER_TEMP/container-index.json"
+          docker buildx imagetools create --metadata-file "$metadata" "${args[@]}" "${sources[@]}"
+          digest=$(jq -er '."containerimage.descriptor".digest' "$metadata")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  promote:
+    needs: [verify, index]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        if: needs.verify.outputs.channel == 'nightly'
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Advance the channel to the uploaded digest
+        env:
+          CHANNEL: ${{ needs.verify.outputs.channel }}
+          IMAGE: ${{ needs.verify.outputs.image }}
+          REVISION: ${{ needs.verify.outputs.revision }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          DIGEST: ${{ needs.index.outputs.digest }}
+        run: |
+          if [[ "$CHANNEL" == nightly ]] && ! git merge-base --is-ancestor "$REVISION" HEAD; then
+            echo "Commit $REVISION is no longer on main."
+            exit 0
+          fi
+
+          if manifest=$(docker buildx imagetools inspect --raw "$IMAGE:$CHANNEL" 2>&1); then
+            if [[ "$CHANNEL" == nightly ]]; then
+              current=$(jq -er '.annotations["org.opencontainers.image.revision"]' <<< "$manifest")
+              if git merge-base --is-ancestor "$REVISION" "$current" && [[ "$REVISION" != "$current" ]]; then
+                echo "Nightly already points to a newer commit ($current)."
+                exit 0
+              fi
+              git merge-base --is-ancestor "$current" "$REVISION"
+            else
+              current=$(jq -er '.annotations["org.opencontainers.image.version"]' <<< "$manifest")
+              newest=$(printf '%s\n' "$VERSION" "$current" | LC_ALL=C sort -V | tail -n 1)
+              if [[ "$newest" != "$VERSION" ]]; then
+                echo "$CHANNEL already points to a newer version ($current)."
+                exit 0
+              fi
+            fi
+          elif [[ "$manifest" != *": not found"* ]]; then
+            echo "$manifest" >&2
+            exit 1
+          fi
+
+          tags=(--tag "$IMAGE:$CHANNEL")
+          if [[ "$CHANNEL" == stable ]]; then
+            tags+=(--tag "$IMAGE:latest")
+          fi
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"

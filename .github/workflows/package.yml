@@ -1,0 +1,276 @@
+name: Publish release packages
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: package-${{ github.event.release.tag_name }}
+
+jobs:
+  desktop:
+    name: ${{ matrix.edition }} (${{ matrix.target }})
+    permissions:
+      contents: write
+    env:
+      CARGO_BUILD_JOBS: "2"
+      RUST_TARGET: ${{ matrix.target }}
+      EDITION: ${{ matrix.edition }}
+      PACKAGE_DIR: target/${{ matrix.target }}/release
+      MOVIEPILOT_PACKAGED_STARTUP_FIXTURE: target/${{ matrix.target }}/debug/examples/native_fixture
+      LINUX_PACKAGES: >-
+        build-essential
+        libarchive-tools
+        pkg-config
+        libgtk-4-dev
+        libssl-dev
+        libayatana-appindicator3-dev
+        librsvg2-dev
+        libdbus-1-dev
+        libnss3
+        libnspr4
+        libatk1.0-0t64
+        libatk-bridge2.0-0t64
+        libatspi2.0-0t64
+        libcups2t64
+        libdrm2
+        libgbm1
+        libasound2t64
+        libxkbcommon0
+        libxcomposite1
+        libxdamage1
+        libxfixes3
+        libxrandr2
+        libxss1
+        libxtst6
+        libx11-xcb1
+        libxext6
+        libxi6
+        libxrender1
+        libxcb1
+        libxcb-dri3-0
+        libxcb-glx0
+        libxcb-present0
+        libxcb-randr0
+        libxcb-render0
+        libxcb-shm0
+        libxcb-sync1
+        libxcb-xfixes0
+        libxshmfence1
+        libpango-1.0-0
+        libcairo2
+        libexpat1
+        libuuid1
+        fonts-liberation
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [client, full]
+        target:
+          - x86_64-pc-windows-msvc
+          - aarch64-pc-windows-msvc
+          - aarch64-apple-darwin
+          - x86_64-unknown-linux-gnu
+          - aarch64-unknown-linux-gnu
+        include:
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+          - runner: macos-26
+            target: aarch64-apple-darwin
+          - runner: ubuntu-26.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-26.04-arm
+            target: aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - name: Linux CEF and desktop dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: pnpm install --frozen-lockfile
+      - name: Build desktop installers
+        shell: bash
+        run: pnpm "package:$EDITION" --target "$RUST_TARGET"
+      - name: Build the packaged startup fixture
+        if: matrix.edition == 'full'
+        shell: bash
+        run: cargo build --locked --target "$RUST_TARGET" -p moviepilot-core --example native_fixture
+      - name: CEF smoke test of the Windows installer payload
+        if: matrix.edition == 'full' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = @(Get-ChildItem "$env:PACKAGE_DIR/bundle/nsis" -Filter '*-setup.exe' -File)
+          if ($installer.Count -ne 1) { throw 'Expected one NSIS installer.' }
+          $payload = Join-Path $env:RUNNER_TEMP 'moviepilot-nsis'
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $installer[0].FullName "-o$payload" -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node apps/desktop/tests/native/startup.ts --packaged $env:PACKAGE_DIR $payload
+      - name: CEF smoke test of the macOS application bundle
+        if: matrix.edition == 'full' && runner.os == 'macOS'
+        run: |
+          app="$PACKAGE_DIR/bundle/macos/MoviePilot.app"
+          node apps/desktop/tests/native/startup.ts --packaged "$app/Contents/MacOS" "$app/Contents/MacOS"
+      - name: CEF smoke test of the Linux Debian package payload
+        if: matrix.edition == 'full' && runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb xauth dbus-x11
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          shopt -s nullglob
+          packages=("$PACKAGE_DIR"/bundle/deb/*.deb)
+          test "${#packages[@]}" -eq 1
+          payload="$RUNNER_TEMP/moviepilot-deb"
+          dpkg-deb -x "${packages[0]}" "$payload"
+          dbus-run-session -- xvfb-run -a node apps/desktop/tests/native/startup.ts --packaged "$PACKAGE_DIR" "$payload/usr/bin"
+      - name: Upload installers to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          bundle="$PACKAGE_DIR/bundle"
+          archives=("$bundle"/moviepilot-*-"$EDITION"-*.zip)
+          installers=(
+            "$bundle"/moviepilot-*-"$EDITION"-*.pkg
+            "$bundle"/nsis/moviepilot-*-"$EDITION"-*-setup.exe
+            "$bundle"/deb/moviepilot-*-"$EDITION"-*.deb
+            "$bundle"/rpm/moviepilot-*-"$EDITION"-*.rpm
+          )
+          if (( ${#archives[@]} != 1 )); then
+            echo "::error::Expected one $EDITION ZIP for $RUST_TARGET."
+            exit 1
+          fi
+          expected=1
+          case "$RUNNER_OS/$EDITION" in
+            Linux/client) expected=0 ;;
+            Linux/full) expected=2 ;;
+          esac
+          if (( ${#installers[@]} != expected )); then
+            echo "::error::Expected $expected $EDITION installers for $RUST_TARGET."
+            exit 1
+          fi
+          gh release upload --repo "$GITHUB_REPOSITORY" --clobber -- "$RELEASE_TAG" "${archives[0]}" "${installers[@]}"
+
+  cli:
+    name: Headless (${{ matrix.target }})
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+          - runner: macos-26
+            target: aarch64-apple-darwin
+          - runner: ubuntu-26.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-26.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: ubuntu-26.04
+            target: x86_64-unknown-linux-musl
+          - runner: ubuntu-26.04-arm
+            target: aarch64-unknown-linux-musl
+    runs-on: ${{ matrix.runner }}
+    env:
+      CARGO_BUILD_JOBS: "2"
+      RUST_TARGET: ${{ matrix.target }}
+      PACKAGE_DIR: target/${{ matrix.target }}/release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+      - name: Install Linux build and packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libarchive-tools
+      - name: Install the musl compiler
+        if: endsWith(matrix.target, '-musl')
+        run: sudo apt-get install -y musl-tools
+      - uses: actions/setup-go@v7
+        if: runner.os == 'Linux'
+        with:
+          go-version: stable
+          cache: false
+      - name: Install nFPM
+        if: runner.os == 'Linux'
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe'
+          if (!(Test-Path $nsis)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          "MAKENSIS=$nsis" >> $env:GITHUB_ENV
+      - name: Build the headless installer and ZIP
+        shell: bash
+        run: |
+          if [[ "$RUST_TARGET" == *-musl ]]; then
+            export TARGET_CC=musl-gcc
+            export RUSTFLAGS="-C linker=musl-gcc"
+          fi
+          node tools/package/build.mjs headless --target "$RUST_TARGET"
+      - name: Upload the headless packages to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          bundle="$PACKAGE_DIR/bundle"
+          archive=("$bundle"/moviepilot-*-headless-*.zip)
+          installers=(
+            "$bundle"/moviepilot-*-headless-*-setup.exe
+            "$bundle"/moviepilot-*-headless-*.pkg
+            "$bundle"/moviepilot-*-headless-*.deb
+            "$bundle"/moviepilot-*-headless-*.rpm
+            "$bundle"/moviepilot-*-headless-*.apk
+            "$bundle"/moviepilot-*-headless-*.ipk
+          )
+          expected=1
+          if [[ "$RUNNER_OS" == Linux ]]; then expected=2; fi
+          if (( ${#archive[@]} != 1 || ${#installers[@]} != expected )); then
+            echo "::error::Expected one headless ZIP and $expected installers for $RUST_TARGET."
+            exit 1
+          fi
+          gh release upload --repo "$GITHUB_REPOSITORY" --clobber -- "$RELEASE_TAG" "${archive[0]}" "${installers[@]}"

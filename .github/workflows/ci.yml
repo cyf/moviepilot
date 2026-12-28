@@ -1,0 +1,267 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README*.md", "DEPLOYMENT*.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  CARGO_BUILD_JOBS: "2"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          components: rustfmt
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: cargo fmt --all -- --check
+      - run: pnpm build
+      - run: node tools/bindings/operations.ts --check
+
+  # Generated bindings are platform independent; verify them once.
+  bindings:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ github.job }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+          check-latest: true
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm bindings
+      - name: Verify generated bindings
+        run: git diff --exit-code -- apps/desktop/src/shared/api/generated.ts packages/core/src/operations/catalog.json tools/bindings/serde-metadata.json
+      - run: pnpm plugins:build
+
+  # The desktop host is excluded here so CEF and tauri are only built in the
+  # native job. Its smoke tests exercise the binary this would otherwise build.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        suite: [unit, "1/3", "2/3", "3/3"]
+        include:
+          - { os: ubuntu-26.04, suite: unit }
+          - { os: ubuntu-26.04, suite: "1/2" }
+          - { os: ubuntu-26.04, suite: "2/2" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          components: clippy
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ github.job }}
+          save-if: ${{ matrix.suite == 'unit' }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+          check-latest: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+      - name: Lint all Rust targets
+        if: matrix.suite == 'unit'
+        run: cargo clippy --locked --workspace --exclude moviepilot-desktop --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: node tools/tests/workspace.ts ${{ matrix.suite }}
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      LINUX_PACKAGES: >-
+        build-essential
+        pkg-config
+        libgtk-4-dev
+        libssl-dev
+        libayatana-appindicator3-dev
+        librsvg2-dev
+        libdbus-1-dev
+        libnss3
+        libnspr4
+        libatk1.0-0t64
+        libatk-bridge2.0-0t64
+        libatspi2.0-0t64
+        libcups2t64
+        libdrm2
+        libgbm1
+        libasound2t64
+        libxkbcommon0
+        libxcomposite1
+        libxdamage1
+        libxfixes3
+        libxrandr2
+        libxss1
+        libxtst6
+        libx11-xcb1
+        libxext6
+        libxi6
+        libxrender1
+        libxcb1
+        libxcb-dri3-0
+        libxcb-glx0
+        libxcb-present0
+        libxcb-randr0
+        libxcb-render0
+        libxcb-shm0
+        libxcb-sync1
+        libxcb-xfixes0
+        libxshmfence1
+        libpango-1.0-0
+        libcairo2
+        libexpat1
+        libuuid1
+        fonts-liberation
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ github.job }}
+      # No version pin: the action reads packageManager from package.yaml so CI
+      # and local installs resolve the same pnpm.
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+          check-latest: true
+      - name: Linux CEF and desktop dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: pnpm install --frozen-lockfile
+      # On Windows test:desktop builds the frontend, host and native fixture together.
+      - name: Build native Tauri host without bundling
+        if: runner.os == 'Linux'
+        run: pnpm tauri build --debug --no-bundle
+      # macOS CEF needs the .app bundle's Frameworks and helper apps.
+      - name: Build native Tauri host bundle
+        if: runner.os == 'macOS'
+        run: pnpm tauri build --debug --bundles app
+      - name: CEF macOS startup smoke test
+        if: runner.os == 'macOS'
+        run: node apps/desktop/tests/native/startup.ts target/debug/bundle/macos/MoviePilot.app/Contents/MacOS target/debug/bundle/macos/MoviePilot.app/Contents/MacOS
+      - name: CEF Linux startup smoke test
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb xauth dbus-x11
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          dbus-run-session -- xvfb-run -a node apps/desktop/tests/native/startup.ts
+      - name: Build plugin packages for the desktop smoke test
+        if: runner.os == 'Windows'
+        run: pnpm plugins:build
+      - name: CEF Windows desktop smoke test
+        if: runner.os == 'Windows'
+        run: pnpm test:desktop
+      - name: CEF Windows memory cache smoke test
+        if: runner.os == 'Windows'
+        run: pnpm --filter @moviepilot/desktop exec node tests/native/memory-cache.mjs
+  ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @moviepilot/desktop exec playwright install --with-deps chromium
+      - run: pnpm --filter @moviepilot/desktop exec playwright test --shard=${{ matrix.shard }} --grep-invert "Fluent preview|cached appearance applies|window listeners unregister"
+  # These tests inspect dev-server module URLs, so they use the Vite dev server.
+  ui-dev:
+    runs-on: ubuntu-26.04
+    env:
+      MOVIEPILOT_UI_DEV: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @moviepilot/desktop exec playwright install --with-deps chromium
+      - run: pnpm --filter @moviepilot/desktop exec playwright test tests/ui/appearance.spec.ts tests/ui/fluent-preview.spec.ts tests/ui/window-chrome.spec.ts --grep "Fluent preview|cached appearance applies|window listeners unregister"

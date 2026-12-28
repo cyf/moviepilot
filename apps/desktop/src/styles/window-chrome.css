@@ -1,0 +1,64 @@
+:root:has(.app-shell.native-window) {
+  --titlebar-height: 64px;
+}
+.app-shell.native-window {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+:root:has(.native-window) :is(.review-download-backdrop, .organize-download-backdrop, .subscription-editor-backdrop, .media-detail-backdrop) {
+  inset-block-start: var(--titlebar-height);
+}
+:root:has(.native-window) .modal.library-dialog {
+  inset-block-start: var(--titlebar-height);
+  max-height: calc(100dvh - var(--titlebar-height) - 40px);
+}
+.native-window > .app-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.native-window .main-shell {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.topbar.native-titlebar {
+  flex-shrink: 0;
+  padding-inline-end: 0;
+  gap: 16px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (min-width: 801px) {
+  .native-window .sidebar { position: relative; top: 0; height: auto; }
+}
+@media (max-width: 1150px) {
+  .native-titlebar .local-badge { display: none; }
+}
+@media (max-width: 800px) {
+  :root:has(.app-shell.native-window) { --titlebar-height: 58px; }
+  .topbar.native-titlebar { gap: 8px; }
+}
+@media (max-width: 720px) {
+  :root:has(.app-shell.native-window) { --titlebar-height: 104px; }
+  .native-window .topbar.native-titlebar {
+    height: var(--titlebar-height);
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+    padding: 0;
+  }
+  .native-window .mobile-menu-button { margin-inline-start: 8px; }
+  .native-window .section-nav { order: 1; flex: 1 0 100%; padding-inline: 8px; }
+  .native-window .window-chrome { height: 44px; }
+  .native-window :is(.sidebar, .sidebar-scrim) { top: var(--titlebar-height); }
+  .native-window .topbar.native-titlebar :is(.palette-panel, .app-center-panel) {
+    inset-inline-end: 12px;
+    max-height: calc(100dvh - var(--titlebar-height) - 16px);
+  }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  .native-window .fluent-topbar .brand > span:not(.fui-Button__icon) { display: none; }
+  .native-window .fluent-topbar .section-tab.fui-Button { padding-inline: 9px; }
+}
+
