@@ -870,11 +870,10 @@ impl Engine {
                 tokio::select! {
                     biased;
                     _ = crate::subscriptions::progress::cancellation(flag) => return Err(AppError::new("cancelled", "Subscription stopped before download submission.")),
-                    result = self.ordered_season(media, season, &settings.language) => result?,
+                    result = self.ordered_season(media, season, "en") => result?,
                 }
             } else {
-                self.ordered_season(media, season, &settings.language)
-                    .await?
+                self.ordered_season(media, season, "en").await?
             };
             if ordered.episodes.is_empty()
                 || recognized.episodes.iter().any(|number| {

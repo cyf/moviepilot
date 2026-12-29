@@ -178,8 +178,7 @@ async fn episode_catalog_persists_across_restart_and_uses_saved_language() {
     let server = MockServer::start().await;
     let vault = Arc::new(MemoryVault::default());
     let engine = setup(dir.path(), &server, vault.clone()).await;
-    let mut settings = engine.settings().unwrap();
-    settings.language = "zh-Hans".into();
+    let settings = engine.settings().unwrap();
     engine.save_settings(settings).unwrap();
     Mock::given(path("/tv/42/season/1"))
         .and(query_param("language", "zh-CN"))

@@ -80,7 +80,7 @@ pub(super) async fn browse(
         let variables = json!({"page": page, "count": count, "search": query.search, "genre": query.genre,
             "format": upper(query.format), "season": upper(query.season), "seasonYear": query.season_year,
             "status": upper(query.status), "country": upper(query.country), "sort": [sort]});
-        Ok(media_items(engine.anilist()?.browse_anime(variables, &engine.settings()?.language).await?))
+        Ok(media_items(engine.anilist()?.browse_anime(variables, "en").await?))
     }.await;
     respond(result)
 }
@@ -115,7 +115,7 @@ pub(super) async fn item(
             ));
         }
         let provider = engine.anilist()?;
-        let language = engine.settings()?.language;
+        let language = "en".to_owned();
         let path = uri.path().trim_start_matches("/api/v1/anilist/");
         if path.starts_with("person/credits/") || path.starts_with("recommend/") {
             let person = path.starts_with("person/");

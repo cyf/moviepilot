@@ -75,7 +75,7 @@ impl Engine {
             plan: LibraryMatchPlan {
                 id: id(),
                 root: root.to_string_lossy().into_owned(),
-                language: settings.language.clone(),
+                language: "en".into(),
                 created_at: now(),
                 entries: vec![],
             },
@@ -263,17 +263,15 @@ impl Engine {
                                 tvdb,
                                 hint.tmdb,
                                 hint.imdb.as_deref(),
-                                &settings.language,
+                                "en",
                             ),
                         )
                         .await?;
                     } else {
                         if let Some(imdb) = &hint.imdb {
-                            results.items = cancellable(
-                                flag,
-                                provider.find_by_imdb(imdb, &entry.kind, &settings.language),
-                            )
-                            .await?;
+                            results.items =
+                                cancellable(flag, provider.find_by_imdb(imdb, &entry.kind, "en"))
+                                    .await?;
                         }
                         if let Some(media_id) = hint.tmdb {
                             let cache_key = (entry.kind.clone(), media_id);
@@ -282,7 +280,7 @@ impl Engine {
                             } else {
                                 let media = cancellable(
                                     flag,
-                                    provider.details(media_id, &entry.kind, &settings.language),
+                                    provider.details(media_id, &entry.kind, "en"),
                                 )
                                 .await?;
                                 details.insert(cache_key, media.clone());
@@ -318,7 +316,7 @@ impl Engine {
                                                 page,
                                                 ..Default::default()
                                             },
-                                            &settings.language,
+                                            "en",
                                         ),
                                     )
                                     .await?;

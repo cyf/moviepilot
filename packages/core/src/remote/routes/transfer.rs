@@ -828,7 +828,7 @@ pub(super) async fn name(
                 .then(|| hints.recognition.season.unwrap_or(1));
             Some(
                 engine
-                    .naming_catalog(&media, season.as_slice(), &settings.language)
+                    .naming_catalog(&media, season.as_slice(), "en")
                     .await?,
             )
         } else {

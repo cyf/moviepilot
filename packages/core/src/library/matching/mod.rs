@@ -138,7 +138,6 @@ fn normalize_selections(selections: &mut [LibraryMatchSelection]) -> Result<()> 
 }
 fn settings_match(settings: &Settings, saved: &SavedPlan) -> Result<()> {
     if library_root(&settings.library_path)? != Path::new(&saved.plan.root)
-        || settings.language != saved.plan.language
         || settings.tmdb_url != saved.metadata_url
     {
         return Err(failure("library_match_changed"));

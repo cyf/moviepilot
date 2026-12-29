@@ -418,7 +418,7 @@ impl Engine {
                 attempted_at: now(),
                 error_code: None,
             });
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let result = async {
             let season = tokio::select! {
                 biased;

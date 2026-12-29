@@ -130,7 +130,7 @@ impl Engine {
             };
             let mut cache = FactsCache {
                 metadata: HashMap::new(),
-                language: settings.language.clone(),
+                language: "en".into(),
             };
             let mut groups: BTreeMap<String, ClassificationImpactGroup> = BTreeMap::new();
             let total = samples.len();
@@ -225,7 +225,7 @@ impl Engine {
             cancel(&flag)?;
             self.check_classification_revision(&active.revision)?;
             let current = self.settings()?;
-            if current.language != settings.language || current.tmdb_url != settings.tmdb_url {
+            if current.tmdb_url != settings.tmdb_url {
                 return Err(failure("classification_changed"));
             }
             result.groups = groups.into_values().collect();

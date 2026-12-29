@@ -80,7 +80,6 @@ fn setup(root: &Path, server: &MockServer, tv: bool) -> (Arc<Engine>, LibraryIte
     let mut settings = engine.settings().unwrap();
     settings.library_path = library.to_string_lossy().into_owned();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     let item = LibraryItem {
         location: None,

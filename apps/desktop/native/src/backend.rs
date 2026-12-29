@@ -12,8 +12,28 @@ use std::path::{Path, PathBuf};
 use tokio::sync::{watch, Mutex, Semaphore};
 
 const REMOTE_FILE: &str = "remote-client.json";
+const APPEARANCE_FILE: &str = "client-appearance.json";
 const REMOTE_TOKEN: &str = "remote_client_token";
 const KEYRING_SERVICE: &str = "rs.moviepilot";
+pub const DEFAULT_HUE: u16 = 250;
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(default, deny_unknown_fields)]
+pub struct ClientAppearance {
+    pub theme: String,
+    pub language: String,
+    pub hue: u16,
+}
+
+impl Default for ClientAppearance {
+    fn default() -> Self {
+        Self {
+            theme: "system".into(),
+            language: "en".into(),
+            hue: DEFAULT_HUE,
+        }
+    }
+}
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -182,6 +202,29 @@ impl Backend {
 
     pub fn connected(&self) -> bool {
         self.active.borrow().is_some()
+    }
+
+    pub fn is_remote(&self) -> bool {
+        self.active
+            .borrow()
+            .as_ref()
+            .is_some_and(|active| active.session.target == Target::Remote)
+    }
+
+    pub fn appearance(&self) -> ClientAppearance {
+        match load_appearance(&self.root) {
+            Ok(saved) => saved,
+            Err(error) => {
+                tracing::warn!(code = %error.code, "Could not read the saved client appearance");
+                ClientAppearance::default()
+            }
+        }
+    }
+
+    pub fn set_appearance(&self, appearance: ClientAppearance) -> Result<ClientAppearance> {
+        let normalized = normalize_appearance(appearance, true)?;
+        save_appearance(&self.root, &normalized)?;
+        Ok(normalized)
     }
 
     pub fn subscribe(&self) -> watch::Receiver<Option<Active>> {
@@ -387,6 +430,59 @@ fn load_preference(root: &Path) -> Result<Preference> {
 
 fn save_preference(root: &Path, saved: &Preference) -> Result<()> {
     let path = root.join(REMOTE_FILE);
+    let temporary = path.with_extension("json.tmp");
+    std::fs::write(&temporary, serde_json::to_vec(saved)?)?;
+    std::fs::rename(temporary, path)?;
+    Ok(())
+}
+
+fn normalize_appearance(mut value: ClientAppearance, strict: bool) -> Result<ClientAppearance> {
+    if value.language == "zh" {
+        value.language = "zh-Hans".into();
+    }
+    if value.hue > 360 {
+        value.hue = DEFAULT_HUE;
+    }
+    if !["en", "zh-Hans"].contains(&value.language.as_str()) {
+        if strict {
+            return Err(AppError::new("validation", "Unsupported language."));
+        }
+        value.language = "en".into();
+    }
+    if !["system", "light", "dark"].contains(&value.theme.as_str()) {
+        if strict {
+            return Err(AppError::new("validation", "Unsupported theme."));
+        }
+        value.theme = "system".into();
+    }
+    Ok(value)
+}
+
+fn load_appearance(root: &Path) -> Result<ClientAppearance> {
+    let bytes = match std::fs::read(root.join(APPEARANCE_FILE)) {
+        Ok(bytes) if bytes.len() <= 4096 => bytes,
+        Ok(_) => {
+            return Err(AppError::new(
+                "client_appearance",
+                "The saved client appearance configuration is too large.",
+            ))
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(ClientAppearance::default())
+        }
+        Err(error) => return Err(error.into()),
+    };
+    let saved: ClientAppearance = serde_json::from_slice(&bytes).map_err(|_| {
+        AppError::new(
+            "client_appearance",
+            "The saved client appearance configuration is invalid.",
+        )
+    })?;
+    normalize_appearance(saved, false)
+}
+
+fn save_appearance(root: &Path, saved: &ClientAppearance) -> Result<()> {
+    let path = root.join(APPEARANCE_FILE);
     let temporary = path.with_extension("json.tmp");
     std::fs::write(&temporary, serde_json::to_vec(saved)?)?;
     std::fs::rename(temporary, path)?;

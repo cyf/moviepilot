@@ -268,7 +268,7 @@ impl Engine {
                         .await?;
                     return Ok(session);
                 }
-                let language = self.settings()?.language;
+                let language = "en".to_owned();
                 let (command, tail) = text.split_once(' ').unwrap_or((&text, ""));
                 let view = match command.to_ascii_lowercase().as_str() {
                     "/help" | "/start" | "帮助" => {

@@ -269,14 +269,11 @@ fn identity_matches(a: &LibraryItem, b: &LibraryItem) -> bool {
 fn metadata_key(settings: &Settings, media: &Media) -> Result<String> {
     // Keep previously reviewed aired previews valid through the model migration.
     if media.episode_group.is_none() && media.episode_order_revision.is_none() {
-        return Ok(hash(&serde_json::to_vec(&(
-            &settings.tmdb_url,
-            &settings.language,
-        ))?));
+        return Ok(hash(&serde_json::to_vec(&(&settings.tmdb_url, "en"))?));
     }
     Ok(hash(&serde_json::to_vec(&(
         &settings.tmdb_url,
-        &settings.language,
+        "en",
         &media.provider,
         &media.id,
         &media.kind,
@@ -618,9 +615,7 @@ impl Engine {
                 return Err(AppError::new("metadata_identity", "Check the IMDb ID."));
             }
             let provider = self.metadata_provider_for(MetadataProviderKind::Tmdb)?;
-            let matches = provider
-                .find_by_imdb(imdb, &item.media.kind, &settings.language)
-                .await?;
+            let matches = provider.find_by_imdb(imdb, &item.media.kind, "en").await?;
             let [media] = matches.as_slice() else {
                 return Err(AppError::new(
                     "metadata_identity",
@@ -629,10 +624,7 @@ impl Engine {
             };
             media.clone()
         } else if let Some(tvdb) = tvdb {
-            let matches = self
-                .tmdb()?
-                .find_show_by_tvdb(tvdb, &settings.language)
-                .await?;
+            let matches = self.tmdb()?.find_show_by_tvdb(tvdb, "en").await?;
             let [media] = matches.as_slice() else {
                 return Err(AppError::new(
                     "metadata_identity",
@@ -644,9 +636,7 @@ impl Engine {
             self.pin_episode_order(&item.media).await?
         };
         let metadata_settings = metadata_key(&settings, &selected_media)?;
-        let mut metadata = self
-            .ordered_rich_details(&selected_media, &settings.language)
-            .await?;
+        let mut metadata = self.ordered_rich_details(&selected_media, "en").await?;
         if metadata.media.id != selected_media.id
             || metadata.media.kind != selected_media.kind
             || metadata.media.provider != selected_media.provider
@@ -684,7 +674,7 @@ impl Engine {
                 None => parent.join(format!("{stem}-{name}")),
             };
             let fanart = if options.artwork {
-                self.enrich_scrape_artwork(&mut metadata, None, &settings.language)
+                self.enrich_scrape_artwork(&mut metadata, None, "en")
                     .await?
             } else {
                 crate::providers::FanartExtras::default()
@@ -731,9 +721,7 @@ impl Engine {
                     "Confirm the episodes in this file before scraping.",
                 ));
             }
-            let mut season_metadata = self
-                .ordered_season(&selected_media, season, &settings.language)
-                .await?;
+            let mut season_metadata = self.ordered_season(&selected_media, season, "en").await?;
             if season_metadata.season != season {
                 return Err(AppError::new(
                     "scrape_episode_missing",
@@ -741,7 +729,7 @@ impl Engine {
                 ));
             }
             let fanart = if options.artwork {
-                self.enrich_scrape_artwork(&mut metadata, Some(season), &settings.language)
+                self.enrich_scrape_artwork(&mut metadata, Some(season), "en")
                     .await?
             } else {
                 crate::providers::FanartExtras::default()
@@ -949,7 +937,7 @@ impl Engine {
             item_id: item.id.clone(),
             media: metadata.media.clone(),
             source: source.to_string_lossy().into_owned(),
-            language: settings.language,
+            language: "en".into(),
             entries,
             created_at: now(),
         };

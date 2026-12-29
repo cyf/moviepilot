@@ -214,10 +214,7 @@ impl Engine {
                 "Select up to 1,000 distinct movies from the collection.",
             ));
         }
-        let collection = self
-            .tmdb()?
-            .collection(id, &self.settings()?.language)
-            .await?;
+        let collection = self.tmdb()?.collection(id, "en").await?;
         let movies: Vec<_> = collection
             .movies
             .into_iter()
@@ -350,7 +347,7 @@ impl Engine {
                     continue;
                 }
                 if let Some(number) = recognition.season {
-                    let language = self.settings()?.language;
+                    let language = "en".to_owned();
                     tokio::select! {
                         result = self.ordered_season(matched, number, &language) => { result?; }
                         _ = cancellation(cancelled) => return Err(AppError::new("cancelled", "Media matching cancelled.")),

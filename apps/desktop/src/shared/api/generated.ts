@@ -843,11 +843,7 @@ music_catalog_sources: Array<MusicCatalogSource>, prowlarr_url: string, qbittorr
 /**
  * Reconcile the local library automatically when files change on disk.
  */
-library_watch_enabled: boolean, library_auto_import_nfo: boolean, library_auto_match_movies: boolean, library_auto_match_tv: boolean, path_mappings: Array<PathMapping>, language: string, theme: string, 
-/**
- * Fuwari-style theme color. Every brand token derives from this hue.
- */
-hue: number, subscription_search_interval_hours: number, media_server_url: string, media_server_kind: string, media_server_scan_paths?: Array<PathMapping>, media_server_sync_enabled: boolean, naming: NamingRules, postprocessing: PostprocessPolicy, 
+library_watch_enabled: boolean, library_auto_import_nfo: boolean, library_auto_match_movies: boolean, library_auto_match_tv: boolean, path_mappings: Array<PathMapping>, subscription_search_interval_hours: number, media_server_url: string, media_server_kind: string, media_server_scan_paths?: Array<PathMapping>, media_server_sync_enabled: boolean, naming: NamingRules, postprocessing: PostprocessPolicy, 
 /**
  * Absolute path of the interpreter used for protocol-v2 Python plugins.
  * Empty means the Python bridge is unavailable.

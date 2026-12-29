@@ -5,8 +5,12 @@ edition.workspace = true
 license.workspace = true
 description = "Persistent MoviePilot daemon hosting and local client startup"
 
+[features]
+default = ["memory-cache"]
+memory-cache = ["moviepilot-core/memory-cache"]
+
 [dependencies]
-moviepilot-core = { path = "../core" }
+moviepilot-core = { path = "../core", default-features = false }
 tokio.workspace = true
 tracing.workspace = true
 serde.workspace = true

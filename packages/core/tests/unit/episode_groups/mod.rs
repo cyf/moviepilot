@@ -17,7 +17,6 @@ fn engine(root: &Path, server: &MockServer) -> Arc<Engine> {
     let engine = Engine::with_vault(root, Arc::new(TestVault)).unwrap();
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "en".into();
     engine.save_settings(settings).unwrap();
     engine
 }

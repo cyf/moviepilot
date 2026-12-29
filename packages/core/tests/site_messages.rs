@@ -260,8 +260,7 @@ async fn notices_deduplicate_across_refresh_restart_and_channel_delivery_uses_th
     let root = tempdir().unwrap();
     let vault = Arc::new(MemoryVault::default());
     let engine = Engine::with_vault(root.path(), vault.clone()).unwrap();
-    let mut settings = engine.settings().unwrap();
-    settings.language = "zh-Hans".into();
+    let settings = engine.settings().unwrap();
     engine.save_settings(settings).unwrap();
     let sink = MockServer::start().await;
     Mock::given(path("/notify"))

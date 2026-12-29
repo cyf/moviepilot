@@ -15165,15 +15165,6 @@
                 "$ref": "#/$defs/PathMapping"
               }
             },
-            "language": {
-              "type": "string"
-            },
-            "theme": {
-              "type": "string"
-            },
-            "hue": {
-              "type": "number"
-            },
             "subscription_search_interval_hours": {
               "type": "number"
             },
@@ -15221,8 +15212,6 @@
             "qbittorrent_username",
             "library_path",
             "path_mappings",
-            "language",
-            "theme",
             "media_server_url",
             "media_server_kind"
           ],

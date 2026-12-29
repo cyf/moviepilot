@@ -33,7 +33,6 @@ fn setup(root: &Path, server: &MockServer) -> Arc<Engine> {
     let mut settings = engine.settings().unwrap();
     settings.library_path = library.to_string_lossy().into_owned();
     settings.tmdb_url = server.uri();
-    settings.language = "en".into();
     engine.save_settings(settings).unwrap();
     engine
 }

@@ -256,7 +256,6 @@ async fn real_commands_follow_saved_settings_through_people_details_and_filmogra
     let engine = Engine::with_vault(root.path(), Arc::new(TestVault)).unwrap();
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings.clone()).unwrap();
     let mut details = person(7);
     details["biography"] = json!("A person who makes films.");

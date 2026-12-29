@@ -334,7 +334,7 @@ impl Engine {
     ) -> Result<Job> {
         connection.guard(self, || Ok(()))?;
         let media = self.pin_episode_order(&media).await?;
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let recognition_rules = self.recognition_words(&[])?.snapshot();
         let fresh = self
             .telegram_resources(&media, season, true, &language)

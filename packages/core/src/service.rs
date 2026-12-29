@@ -450,13 +450,6 @@ impl Engine {
                 "The system subscription search interval must be between 1 and 8760 hours.",
             ));
         }
-        if value.language == "zh" {
-            value.language = "zh-Hans".into();
-        }
-        // Documents written before the theme color existed clamp to the default.
-        if value.hue > 360 {
-            value.hue = crate::models::DEFAULT_HUE;
-        }
         for base in [
             &value.tmdb_url,
             &value.bangumi_url,
@@ -482,26 +475,21 @@ impl Engine {
         if !value.rtorrent_url.is_empty() {
             crate::providers::rtorrent::rpc_endpoint(&value.rtorrent_url)?;
         }
-        if !["en", "zh-Hans"].contains(&value.language.as_str())
-            || !["system", "light", "dark"].contains(&value.theme.as_str())
-            || ![
-                "jellyfin",
-                "emby",
-                "plex",
-                "kodi",
-                "navidrome",
-                "vyo",
-                "trimemedia",
-                "zspace",
-                "ugreen",
-                "ugreen_internal",
-            ]
-            .contains(&value.media_server_kind.as_str())
+        if ![
+            "jellyfin",
+            "emby",
+            "plex",
+            "kodi",
+            "navidrome",
+            "vyo",
+            "trimemedia",
+            "zspace",
+            "ugreen",
+            "ugreen_internal",
+        ]
+        .contains(&value.media_server_kind.as_str())
         {
-            return Err(AppError::new(
-                "validation",
-                "Unsupported language, theme or media server.",
-            ));
+            return Err(AppError::new("validation", "Unsupported media server."));
         }
         value.subtitle_default_language = value.subtitle_default_language.trim().to_owned();
         if value.subtitle_default_language.len() > 16
@@ -667,7 +655,7 @@ impl Engine {
         if !matches!(media.kind.as_str(), "movie" | "tv") {
             return Err(AppError::new("validation", "Select a movie or TV title."));
         }
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let tvdb = media.provider == MetadataProviderKind::Tvdb && media.id != 0;
         let by_title = media.id != 0
             && matches!(
@@ -1067,7 +1055,7 @@ impl Engine {
                 self.cache_policy.generation(),
                 self.metadata_cache.clone(),
             )),
-            settings.language,
+            "en".into(),
         ))
     }
     pub(crate) fn indexer(&self) -> Result<Prowlarr> {
@@ -1435,35 +1423,22 @@ impl Engine {
     pub async fn test_connection(&self, provider: &str) -> Result<String> {
         match provider {
             "tmdb" => {
-                let settings = self.settings()?;
-                self.tmdb()?
-                    .discover("", "movie", &settings.language)
-                    .await?;
+                self.tmdb()?.discover("", "movie", "en").await?;
             }
             "bangumi" => {
-                self.bangumi()?
-                    .discover("test", "tv", &self.settings()?.language)
-                    .await?;
+                self.bangumi()?.discover("test", "tv", "en").await?;
             }
             "anilist" => {
-                self.anilist()?
-                    .discover("test", "tv", &self.settings()?.language)
-                    .await?;
+                self.anilist()?.discover("test", "tv", "en").await?;
             }
             "douban" => {
-                self.douban()?
-                    .discover("test", "movie", &self.settings()?.language)
-                    .await?;
+                self.douban()?.discover("test", "movie", "en").await?;
             }
             "tvdb" => {
-                self.tvdb()?
-                    .discover("test", "tv", &self.settings()?.language)
-                    .await?;
+                self.tvdb()?.discover("test", "tv", "en").await?;
             }
             "imdb" => {
-                self.imdb()?
-                    .discover("test", "movie", &self.settings()?.language)
-                    .await?;
+                self.imdb()?.discover("test", "movie", "en").await?;
             }
             "prowlarr" => {
                 let p = self.indexer()?;
@@ -1752,7 +1727,7 @@ impl Engine {
         let library = PathBuf::from(&settings.library_path);
         let media_copy = media.clone();
         let rules = settings.naming.clone();
-        let language = settings.language.clone();
+        let language = "en".to_owned();
         let subtitle_language = settings.subtitle_default_language.clone();
         let minimum_video_bytes = u64::from(minimum_size_mib) * 1024 * 1024;
         let sidecars = if let Some(sidecars) = unassigned_tv_sidecar {
@@ -1940,9 +1915,7 @@ impl Engine {
             }
         }
         if let Some((season, _)) = identified_tv {
-            let ordered = self
-                .ordered_season(&media, season, &settings.language)
-                .await?;
+            let ordered = self.ordered_season(&media, season, "en").await?;
             if plan
                 .entries
                 .iter()
@@ -1982,10 +1955,7 @@ impl Engine {
                     )
                 })?;
                 if let std::collections::hash_map::Entry::Vacant(entry) = seasons.entry(season) {
-                    entry.insert(
-                        self.ordered_season(&media, season, &settings.language)
-                            .await?,
-                    );
+                    entry.insert(self.ordered_season(&media, season, "en").await?);
                 }
                 if recognized.episodes.is_empty()
                     || recognized.episodes.iter().any(|number| {

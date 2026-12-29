@@ -141,7 +141,6 @@ impl Fixture {
         let vault = Arc::new(MemoryVault::default());
         let engine = Engine::with_vault(root.path(), vault.clone()).unwrap();
         let mut settings = engine.settings().unwrap();
-        settings.language = "en".into();
         settings.tmdb_url = server.uri();
         settings.prowlarr_url = server.uri();
         settings.qbittorrent_url = server.uri();

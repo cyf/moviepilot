@@ -332,7 +332,7 @@ pub(super) async fn recommendations(
         let watch_region = match text(query.watch_region) {
             Some(region) => Some(region),
             None if !providers.is_empty() => {
-                let language = engine.settings()?.language;
+                let language = "en";
                 let region = language
                     .split('-')
                     .skip(1)
@@ -370,12 +370,7 @@ pub(super) async fn recommendations(
     let result = match provider_kind {
         Douban => engine.douban()?.browse_chart_page(&request, count).await?,
         Bangumi => engine.bangumi()?.browse_calendar_page(page, count).await?,
-        Tmdb => {
-            engine
-                .tmdb()?
-                .browse(&request, &engine.settings()?.language)
-                .await?
-        }
+        Tmdb => engine.tmdb()?.browse(&request, "en").await?,
         _ => return Err(invalid()),
     };
     Ok(result

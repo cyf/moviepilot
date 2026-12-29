@@ -27,7 +27,6 @@ fn setup(root: &Path, server: &MockServer) -> Arc<Engine> {
     settings.memory_cache = false;
     settings.library_path = root.join("Media").to_string_lossy().into_owned();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     engine
 }
@@ -612,7 +611,7 @@ async fn source_record_policy_or_settings_changes_prevent_atomic_updates() {
         .await
         .unwrap();
     let mut settings = engine.settings().unwrap();
-    settings.language = "en".into();
+    settings.tmdb_url = "https://example.invalid/3".into();
     engine.save_settings(settings).unwrap();
     assert_eq!(
         engine
@@ -771,7 +770,7 @@ async fn selections_review_quotas_and_bounded_history_are_enforced() {
                     "plan": {
                         "id": format!("quota-{n}"),
                         "root": settings.library_path,
-                        "language": settings.language,
+                        "language": "en",
                         "policy_revision": "",
                         "created_at": "2026-01-01T00:00:00Z",
                         "entries": []

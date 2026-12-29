@@ -221,7 +221,7 @@ impl Engine {
         let mut batch = ScrapeBatch {
             id: id(),
             root: root.to_string_lossy().into_owned(),
-            language: settings.language.clone(),
+            language: "en".into(),
             created_at: now(),
             entries: vec![],
             selected_item_ids: None,

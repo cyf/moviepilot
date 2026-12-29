@@ -109,11 +109,6 @@ pub struct Settings {
     #[serde(default)]
     pub library_auto_match_tv: bool,
     pub path_mappings: Vec<PathMapping>,
-    pub language: String,
-    pub theme: String,
-    /// Fuwari-style theme color. Every brand token derives from this hue.
-    #[serde(default = "default_hue")]
-    pub hue: u16,
     #[serde(default = "default_subscription_search_interval_hours")]
     pub subscription_search_interval_hours: u32,
     pub media_server_url: String,
@@ -200,9 +195,6 @@ impl Default for Settings {
             library_auto_match_movies: false,
             library_auto_match_tv: false,
             path_mappings: Default::default(),
-            language: Default::default(),
-            theme: Default::default(),
-            hue: Default::default(),
             subscription_search_interval_hours: Default::default(),
             media_server_url: Default::default(),
             media_server_kind: Default::default(),
@@ -600,9 +592,6 @@ impl Settings {
             lrclib_url: default_lrclib_url(),
             amll_url: default_amll_url(),
             theaudiodb_url: default_theaudiodb_url(),
-            language: "en".into(),
-            theme: "system".into(),
-            hue: DEFAULT_HUE,
             subscription_search_interval_hours: default_subscription_search_interval_hours(),
             media_server_kind: "jellyfin".into(),
             ..Default::default()
@@ -675,11 +664,6 @@ fn default_imdb_graphql_url() -> String {
 }
 fn default_subscription_search_interval_hours() -> u32 {
     24
-}
-/// Kept in step with `defaultHue` in the frontend appearance module.
-pub const DEFAULT_HUE: u16 = 250;
-fn default_hue() -> u16 {
-    DEFAULT_HUE
 }
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq, Eq)]
 pub struct PathMapping {

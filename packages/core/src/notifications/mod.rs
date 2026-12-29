@@ -339,15 +339,7 @@ fn enqueue_notification_for(
     notification: &Notification,
     matches: impl Fn(&NotificationChannel) -> bool,
 ) -> Result<usize> {
-    let language = tx
-        .get::<Settings>("settings", "main")?
-        .map(|settings| settings.language)
-        .unwrap_or_else(|| "en".into());
-    let language = if matches!(language.as_str(), "zh" | "zh-Hans") {
-        "zh-Hans"
-    } else {
-        "en"
-    };
+    let language = "en";
     let channels = tx.list::<NotificationChannel>("notification_channels")?;
     write_document(tx, "notifications", &notification.id, notification)?;
     let mut queued = 0;
@@ -672,7 +664,7 @@ impl Engine {
                 "Enable the saved channel before sending a test.",
             ));
         }
-        let chinese = self.settings()?.language == "zh-Hans";
+        let chinese = false;
         let notification = Notification {
             artwork: None,
             id: id(),

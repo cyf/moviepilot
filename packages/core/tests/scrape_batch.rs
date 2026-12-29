@@ -34,7 +34,6 @@ fn setup(root: &Path, server: &MockServer) -> Arc<Engine> {
     let mut settings = engine.settings().unwrap();
     settings.library_path = root.join("Media").to_string_lossy().into_owned();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     engine
 }
@@ -984,7 +983,7 @@ async fn retained_history_is_bounded_before_loading_and_pending_reviews_stay_sep
             &ScrapeBatch {
                 id: "older-unreadable-history".into(),
                 root: settings.library_path.clone(),
-                language: settings.language.clone(),
+                language: "en".into(),
                 created_at: "2000-01-01T00:00:00Z".into(),
                 entries: vec![],
                 selected_item_ids: None,

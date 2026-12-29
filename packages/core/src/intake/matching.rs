@@ -140,39 +140,25 @@ impl Engine {
             let mut candidates = if let Some(tvdb) = tvdb {
                 cancellable(
                     &flag,
-                    provider.match_show_by_tvdb(
-                        tvdb,
-                        hints.tmdb,
-                        hints.imdb.as_deref(),
-                        &settings.language,
-                    ),
+                    provider.match_show_by_tvdb(tvdb, hints.tmdb, hints.imdb.as_deref(), "en"),
                 )
                 .await?
             } else if request.query.is_none() && (hints.tmdb.is_some() || hints.imdb.is_some()) {
                 if let Some(tmdb) = hints.tmdb {
-                    let media =
-                        cancellable(&flag, provider.details(tmdb, &kind, &settings.language))
-                            .await?;
+                    let media = cancellable(&flag, provider.details(tmdb, &kind, "en")).await?;
                     if media.id != tmdb || media.kind != kind {
                         return Err(failure("intake_identity"));
                     }
                     if let Some(imdb) = hints.imdb.as_ref() {
-                        let found = cancellable(
-                            &flag,
-                            provider.find_by_imdb(imdb, &kind, &settings.language),
-                        )
-                        .await?;
+                        let found =
+                            cancellable(&flag, provider.find_by_imdb(imdb, &kind, "en")).await?;
                         if !found.iter().any(|v| v.id == tmdb && v.kind == kind) {
                             return Err(failure("intake_identity"));
                         }
                     }
                     vec![media]
                 } else if let Some(imdb) = hints.imdb.as_ref() {
-                    cancellable(
-                        &flag,
-                        provider.find_by_imdb(imdb, &kind, &settings.language),
-                    )
-                    .await?
+                    cancellable(&flag, provider.find_by_imdb(imdb, &kind, "en")).await?
                 } else {
                     vec![]
                 }
@@ -190,7 +176,7 @@ impl Engine {
                                 page,
                                 ..Default::default()
                             },
-                            &settings.language,
+                            "en",
                         ),
                     )
                     .await?;
@@ -352,7 +338,7 @@ impl Engine {
             let provider = self.metadata_provider_for(MetadataProviderKind::Tmdb)?;
             let mut media = cancellable(
                 &flag,
-                provider.details(request.media_id, &review.kind, &settings.language),
+                provider.details(request.media_id, &review.kind, "en"),
             )
             .await?;
             if media.id != request.media_id || media.kind != review.kind {
@@ -370,11 +356,7 @@ impl Engine {
                 let number = recognition
                     .season
                     .ok_or_else(|| failure("intake_identity"))?;
-                let season = cancellable(
-                    &flag,
-                    self.ordered_season(&media, number, &settings.language),
-                )
-                .await?;
+                let season = cancellable(&flag, self.ordered_season(&media, number, "en")).await?;
                 if season.season != number
                     || recognition.episodes.iter().any(|ep| {
                         !season
@@ -415,11 +397,8 @@ impl Engine {
                     })
                     .flatten();
                 Some(
-                    cancellable(
-                        &flag,
-                        self.naming_catalog(&media, season.as_slice(), &settings.language),
-                    )
-                    .await?,
+                    cancellable(&flag, self.naming_catalog(&media, season.as_slice(), "en"))
+                        .await?,
                 )
             } else {
                 None

@@ -51,7 +51,7 @@ impl Engine {
                     }
                 }
             }
-            let chinese = tx.get::<Settings>("settings", "main")?.is_some_and(|settings| matches!(settings.language.as_str(), "zh" | "zh-Hans"));
+            let chinese = false;
             let mut succeeded = 0;
             let mut failed = 0;
             let mut skipped = 0;

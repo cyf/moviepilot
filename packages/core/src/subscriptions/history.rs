@@ -81,15 +81,7 @@ fn ready(
 }
 
 fn enqueue_completion_notification(tx: &mut WriteTxn, notification: &Notification) -> Result<()> {
-    let language = tx
-        .get::<Settings>("settings", "main")?
-        .map(|settings| settings.language)
-        .unwrap_or_else(|| "en".into());
-    let language = if matches!(language.as_str(), "zh" | "zh-Hans") {
-        "zh-Hans"
-    } else {
-        "en"
-    };
+    let language = "en";
     write_document(tx, "notifications", &notification.id, notification)?;
     for channel in tx.list::<NotificationChannel>("notification_channels")? {
         if channel.config.enabled && channel.config.levels.contains(&notification.level) {

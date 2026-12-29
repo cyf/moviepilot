@@ -87,7 +87,7 @@ impl Engine {
                 },
             );
         } else if let Some(season) = sub.season {
-            let language = self.settings()?.language;
+            let language = "en".to_owned();
             if let Ok(Ok(catalog)) = tokio::time::timeout(
                 Duration::from_secs(10),
                 self.ordered_season(&sub.media, season, &language),

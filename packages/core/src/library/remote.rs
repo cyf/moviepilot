@@ -935,7 +935,7 @@ impl Engine {
                 offline,
             } => {
                 let remote: Result<Option<Media>> = async {
-                    let language = self.settings()?.language;
+                    let language = "en".to_owned();
                     let matches = self.tmdb()?.find_show_by_tvdb(id, &language).await?;
                     let mut matches = matches.into_iter();
                     Ok(matches.next().filter(|media| {

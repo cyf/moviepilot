@@ -363,12 +363,12 @@ fn help_version_catalog_and_schema_do_not_start_or_open_a_profile() {
 fn cli_connects_to_one_headless_engine_reads_writes_and_preserves_void_success() {
     let host = Host::start();
     let mut settings = host.call("get_settings", json!({}))["data"].clone();
-    settings["language"] = json!("zh-Hans");
+    settings["memory_cache"] = json!(false);
     let saved = host.call("save-settings", json!({"settings":settings}));
     assert_eq!(saved, json!({"ok":true,"data":null}));
     assert_eq!(
-        host.call("get_settings", json!({}))["data"]["language"],
-        "zh-Hans"
+        host.call("get_settings", json!({}))["data"]["memory_cache"],
+        false
     );
     let second = envelope(
         daemon()
@@ -378,8 +378,8 @@ fn cli_connects_to_one_headless_engine_reads_writes_and_preserves_void_success()
     );
     assert_eq!(second["error"]["code"], "engine_running");
     assert_eq!(
-        host.call("get_settings", json!({}))["data"]["language"],
-        "zh-Hans"
+        host.call("get_settings", json!({}))["data"]["memory_cache"],
+        false
     );
     let request_file = host.root.path().join("request.json");
     std::fs::write(&request_file, r#"{"type":"get_settings"}"#).unwrap();
@@ -391,7 +391,7 @@ fn cli_connects_to_one_headless_engine_reads_writes_and_preserves_void_success()
             .arg(request_file)
             .captured_output(),
     );
-    assert_eq!(request["data"]["language"], "zh-Hans");
+    assert_eq!(request["data"]["memory_cache"], false);
     assert_eq!(
         host.call("music_recording_subscriptions", json!({}))["data"],
         json!([])
@@ -694,7 +694,7 @@ fn on_demand_daemon_survives_cli_and_mcp_exit_and_only_explicit_stop_ends_it() {
         first["instance"]
     );
     let mut settings = fixture.command(&["call", "get_settings"])["data"].clone();
-    settings["language"] = json!("zh-Hans");
+    settings["memory_cache"] = json!(false);
     let request = fixture.root.path().join("save.json");
     std::fs::write(
         &request,
@@ -723,8 +723,8 @@ fn on_demand_daemon_survives_cli_and_mcp_exit_and_only_explicit_stop_ends_it() {
     );
     // A new client launches a fresh daemon and reads the same durable profile.
     assert_eq!(
-        fixture.command(&["call", "get_settings"])["data"]["language"],
-        "zh-Hans"
+        fixture.command(&["call", "get_settings"])["data"]["memory_cache"],
+        false
     );
     let second = fixture.command(&["daemon", "status"])["data"].clone();
     assert_ne!(second["instance"], first["instance"]);

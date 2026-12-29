@@ -301,7 +301,7 @@ impl Engine {
                     let unaddressed = matches!(&action.event,Some(TelegramEvent::Text {chat,..}) if chat.kind != TelegramChatKind::Private)
                         && rejected;
                     if !unaddressed {
-                        let language = self.settings()?.language;
+                        let language = "en".to_owned();
                         let text = if action.history.state == TelegramActionState::Review {
                             phrase(&language,"This operation may have completed. Review its download, subscription and Telegram command history in the app before trying again.","此次操作可能已完成。重试前，请在应用中检查下载、订阅和 Telegram 命令历史。").into()
                         } else {

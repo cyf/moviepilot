@@ -308,9 +308,7 @@ impl Engine {
         if media.episode_group.is_none() {
             return Ok(None);
         }
-        let group = self
-            .selected_episode_group(media, &self.settings()?.language)
-            .await?;
+        let group = self.selected_episode_group(media, "en").await?;
         Ok(Some(
             group
                 .seasons

@@ -3362,7 +3362,7 @@ async fn handle_api_tmdb_related(
     };
     let result = async {
         let provider = engine.tmdb()?;
-        let language = engine.settings()?.language;
+        let language = "en".to_owned();
         provider
             .browse(
                 &BrowseRequest {
@@ -3397,13 +3397,7 @@ async fn handle_api_tmdb_collection(
     let Ok(_permit) = state.api_requests.try_acquire() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
-    let result = async {
-        engine
-            .tmdb()?
-            .collection(id, &engine.settings()?.language)
-            .await
-    }
-    .await;
+    let result = async { engine.tmdb()?.collection(id, "en").await }.await;
     match result {
         Ok(collection) => tmdb_media_list(collection.movies, page),
         Err(error) => api_error(StatusCode::BAD_GATEWAY, &error.code, &error.message),
@@ -3423,13 +3417,7 @@ async fn handle_api_tmdb_person(
     let Ok(_permit) = state.api_requests.try_acquire() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
-    let result = async {
-        engine
-            .tmdb()?
-            .person(id, &engine.settings()?.language)
-            .await
-    }
-    .await;
+    let result = async { engine.tmdb()?.person(id, "en").await }.await;
     match result {
         Ok(person) => Json(json!({
             "source": "themoviedb", "id": person.id, "name": person.name,
@@ -3458,11 +3446,7 @@ async fn handle_api_tmdb_person_credits(
     let result = async {
         let provider = engine.tmdb()?;
         let credits = provider
-            .json_query(
-                &format!("person/{id}/combined_credits"),
-                &engine.settings()?.language,
-                &[],
-            )
+            .json_query(&format!("person/{id}/combined_credits"), "en", &[])
             .await?;
         let rows = credits["cast"]
             .as_array()

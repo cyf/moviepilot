@@ -396,7 +396,6 @@ async fn advanced_discovery_filters_drive_paged_workflow_subscriptions_and_survi
     let engine = Engine::with_vault(root.path(), Arc::new(TestVault)).unwrap();
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     for page in 1..=2 {
         Mock::given(path("/discover/movie"))
@@ -628,7 +627,6 @@ fn output(run: &WorkflowRun, index: usize) -> &Value {
 async fn catalog(engine: &Engine, server: &MockServer) {
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
 }
 fn row(id: u32, rating: f64, year: &str) -> Value {

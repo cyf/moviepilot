@@ -676,7 +676,6 @@
       "fanart_url",
       "http_proxy_url",
       "http_proxy_username",
-      "hue",
       "imdb_graphql_url",
       "imdb_suggestion_url",
       "library_auto_import_nfo",

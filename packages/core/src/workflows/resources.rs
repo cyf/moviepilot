@@ -307,7 +307,7 @@ impl Engine {
         if let Some(year) = years.get(&key) {
             return Ok(*year);
         }
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let season = tokio::select! {
             result = self.ordered_season(media, season, &language) => result?,
             _ = cancellation(flag) => return Err(AppError::new("cancelled", "Media matching cancelled.")),

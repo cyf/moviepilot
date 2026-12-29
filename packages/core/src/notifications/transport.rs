@@ -25,7 +25,24 @@ pub(super) struct CachedToken {
     pub expires: Instant,
 }
 type TokenKey = (u64, u64, String);
+#[cfg(feature = "memory-cache")]
 type Tokens = moka::sync::Cache<TokenKey, CachedToken>;
+#[cfg(not(feature = "memory-cache"))]
+#[derive(Clone)]
+struct Tokens;
+
+#[cfg(not(feature = "memory-cache"))]
+impl Tokens {
+    fn get(&self, _key: &TokenKey) -> Option<CachedToken> {
+        None
+    }
+    fn insert(&self, _key: TokenKey, _value: CachedToken) {}
+    fn invalidate(&self, _key: &TokenKey) {}
+    fn invalidate_all(&self) {}
+    fn iter(&self) -> std::iter::Empty<(Arc<TokenKey>, CachedToken)> {
+        std::iter::empty()
+    }
+}
 
 #[derive(Default)]
 struct TokenCoordination {
@@ -133,10 +150,13 @@ pub(crate) struct TokenCache {
 impl TokenCache {
     pub(crate) fn new(policy: Arc<CachePolicy>) -> Self {
         Self {
+            #[cfg(feature = "memory-cache")]
             values: moka::sync::Cache::builder()
                 .max_capacity(32)
                 .time_to_live(Duration::from_secs(604800))
                 .build(),
+            #[cfg(not(feature = "memory-cache"))]
+            values: Tokens,
             policy,
             epoch: Arc::new(AtomicU64::new(0)),
             coordination: Mutex::new(HashMap::new()),

@@ -4,6 +4,7 @@ mod metadata;
 pub(crate) use metadata::{CachedMetadata, MetadataCache};
 
 use crate::Result;
+#[cfg(feature = "memory-cache")]
 use moka::future::Cache;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -77,11 +78,13 @@ impl CachePolicy {
     }
 }
 
+#[cfg(feature = "memory-cache")]
 pub(crate) struct MemoryCache<K, V> {
     policy: Arc<CachePolicy>,
     values: Cache<(u64, K), V>,
 }
 
+#[cfg(feature = "memory-cache")]
 impl<K, V> MemoryCache<K, V>
 where
     K: Hash + Eq + Clone + Send + Sync + 'static,
@@ -146,6 +149,49 @@ where
             self.values.invalidate(&key).await;
         }
         result.map_err(|error| (*error).clone())
+    }
+}
+
+#[cfg(not(feature = "memory-cache"))]
+pub(crate) struct MemoryCache<K, V> {
+    _marker: std::marker::PhantomData<fn(K) -> V>,
+}
+
+#[cfg(not(feature = "memory-cache"))]
+impl<K, V> MemoryCache<K, V>
+where
+    K: Hash + Eq + Clone + Send + Sync + 'static,
+    V: Clone + Send + Sync + 'static,
+{
+    pub(crate) fn new(_policy: Arc<CachePolicy>, _capacity: u64, _ttl: Duration) -> Self {
+        Self {
+            _marker: std::marker::PhantomData,
+        }
+    }
+
+    pub(crate) fn clear(&self) {}
+
+    pub(crate) async fn entries(&self) -> Vec<(K, V)> {
+        Vec::new()
+    }
+
+    pub(crate) async fn remove(&self, _key: K) -> Option<V> {
+        None
+    }
+
+    pub(crate) async fn get(&self, _key: K) -> Option<V> {
+        None
+    }
+
+    pub(crate) async fn insert(&self, _generation: u64, _key: K, _value: V) {}
+
+    pub(crate) async fn get_or_fetch(
+        &self,
+        _generation: Option<u64>,
+        _key: K,
+        fetch: impl Future<Output = Result<V>>,
+    ) -> Result<V> {
+        fetch.await
     }
 }
 

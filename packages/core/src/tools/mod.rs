@@ -296,7 +296,7 @@ impl Engine {
                     page: request.page,
                     ..Default::default()
                 };
-                value(self.tmdb()?.browse(&request, &self.settings()?.language).await?)
+                value(self.tmdb()?.browse(&request, "en").await?)
             }
             "moviepilot_media_details" => {
                 let request: MediaIdentity = arguments(args)?;

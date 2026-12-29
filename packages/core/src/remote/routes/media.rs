@@ -347,10 +347,7 @@ async fn search_media(engine: &Engine, query: Search, raw_query: &str) -> Result
                 }
             }
             "collection" if source == MetadataProviderKind::Tmdb => {
-                let found = engine
-                    .tmdb()?
-                    .search_collections(title, 1, &settings.language)
-                    .await?;
+                let found = engine.tmdb()?.search_collections(title, 1, "en").await?;
                 items.extend(found.items.into_iter().map(|collection| json!({
                     "id": collection.id, "media_source": provider, "media_id": collection.id.to_string(),
                     "name": collection.name, "title": collection.name, "overview": collection.overview,
@@ -361,24 +358,9 @@ async fn search_media(engine: &Engine, query: Search, raw_query: &str) -> Result
             _ => {
                 use MetadataProviderKind::{Bangumi, Douban, Tmdb};
                 let found = match source {
-                    Tmdb => {
-                        engine
-                            .tmdb()?
-                            .search_people(title, 1, &settings.language)
-                            .await?
-                    }
-                    Douban => {
-                        engine
-                            .douban()?
-                            .search_people(title, 1, &settings.language)
-                            .await?
-                    }
-                    Bangumi => {
-                        engine
-                            .bangumi()?
-                            .search_people(title, 1, &settings.language)
-                            .await?
-                    }
+                    Tmdb => engine.tmdb()?.search_people(title, 1, "en").await?,
+                    Douban => engine.douban()?.search_people(title, 1, "en").await?,
+                    Bangumi => engine.bangumi()?.search_people(title, 1, "en").await?,
                     _ => continue,
                 };
                 items.extend(found.items.into_iter().map(|person| json!({
@@ -497,7 +479,7 @@ pub(super) async fn provider_item(
                 let id = id(item)?;
                 match *action {
                     "credits" => {
-                        let detail = provider.rich_details(id, kind, &engine.settings()?.language).await?;
+                        let detail = provider.rich_details(id, kind, "en").await?;
                         Ok(json!(detail.cast.into_iter().skip(offset).take(count).map(|actor| json!({
                             "id": actor.id, "name": actor.name, "character": actor.role, "profile_path": actor.thumbnail,
                             "source": "douban", "media_source": "douban",
@@ -598,7 +580,7 @@ pub(super) async fn group_seasons(
     };
     reply(
         async {
-            let language = engine.settings()?.language;
+            let language = "en".to_owned();
             let seasons = engine.tmdb()?.episode_group_seasons(&id, &language).await?;
             Ok(json!(seasons
                 .into_iter()

@@ -1762,7 +1762,7 @@ impl Engine {
                         unrecognized.push(file);
                         continue;
                     };
-                    let language = self.settings()?.language;
+                    let language = "en".to_owned();
                     let key = (
                         media.id,
                         media.episode_group.clone(),
@@ -2092,7 +2092,7 @@ impl Engine {
                 Some(
                     crate::postprocess::preview_cancellable(
                         cancelled,
-                        self.naming_catalog(media, season.as_slice(), &settings.language),
+                        self.naming_catalog(media, season.as_slice(), "en"),
                     )
                     .await?,
                 )
@@ -3254,7 +3254,7 @@ impl Engine {
         saved: Option<&mut Vec<(Media, Vec<String>)>>,
         cancelled: &Arc<AtomicBool>,
     ) -> Result<Value> {
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let mut sidecars = Vec::new();
         let mut targets = HashSet::new();
         let mut shared_directories = HashMap::new();

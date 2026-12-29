@@ -52,7 +52,6 @@ impl Fixture {
         settings.qbittorrent_url.clear();
         settings.prowlarr_url.clear();
         settings.media_server_url.clear();
-        settings.language = "en".into();
         engine.save_settings(settings).unwrap();
         Self {
             root,
@@ -1142,7 +1141,7 @@ async fn source_or_configuration_changes_during_metadata_reads_cannot_publish_a_
             fixture.engine.save_intake_source(source).unwrap();
         } else {
             let mut settings = fixture.engine.settings().unwrap();
-            settings.language = "zh-Hans".into();
+            settings.tmdb_url = "https://example.invalid/3".into();
             fixture.engine.save_settings(settings).unwrap();
         }
         assert_eq!(task.await.unwrap().unwrap_err().code, "intake_changed");

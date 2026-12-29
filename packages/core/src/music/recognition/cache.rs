@@ -8,18 +8,20 @@ use super::super::{
 };
 use super::types::MusicRecognitionCandidate;
 use crate::{cache::CachePolicy, db::write_document, AppError, Engine, Result};
+#[cfg(feature = "memory-cache")]
 use moka::sync::Cache;
 use serde::{Deserialize, Serialize};
-use std::{
-    sync::Arc,
-    time::{Duration, SystemTime, UNIX_EPOCH},
-};
+use std::sync::Arc;
+#[cfg(feature = "memory-cache")]
+use std::time::Duration;
+use std::time::{SystemTime, UNIX_EPOCH};
 use ts_rs::TS;
 
 const VERSION: u32 = 1;
 const COLLECTION: &str = "music_recognition_cache";
 const POSITIVE_TTL_SECS: u64 = 24 * 3600;
 const NEGATIVE_TTL_SECS: u64 = 300;
+#[cfg(feature = "memory-cache")]
 const CAPACITY: u64 = 512;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -48,6 +50,26 @@ struct StoredEntry {
     expires_at: i64,
 }
 
+#[cfg(not(feature = "memory-cache"))]
+#[derive(Clone)]
+struct Cache<K, V>(std::marker::PhantomData<fn(K) -> V>);
+
+#[cfg(not(feature = "memory-cache"))]
+impl<K, V> Cache<K, V> {
+    fn get(&self, _key: &K) -> Option<V> {
+        None
+    }
+    fn insert(&self, _key: K, _value: V) {}
+    fn contains_key(&self, _key: &K) -> bool {
+        false
+    }
+    fn invalidate(&self, _key: &K) {}
+    fn invalidate_all(&self) {}
+    fn iter(&self) -> std::iter::Empty<(Arc<K>, V)> {
+        std::iter::empty()
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct MusicRecognitionCache {
     policy: Arc<CachePolicy>,
@@ -58,10 +80,13 @@ impl MusicRecognitionCache {
     pub(crate) fn new(policy: Arc<CachePolicy>) -> Self {
         Self {
             policy,
+            #[cfg(feature = "memory-cache")]
             memory: Cache::builder()
                 .max_capacity(CAPACITY)
                 .time_to_live(Duration::from_secs(POSITIVE_TTL_SECS))
                 .build(),
+            #[cfg(not(feature = "memory-cache"))]
+            memory: Cache(std::marker::PhantomData),
         }
     }
 

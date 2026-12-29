@@ -341,12 +341,12 @@ async fn control_calls_the_same_engine_and_preserves_validation_errors() {
         serde_json::to_value(fixture.engine.settings().unwrap()).unwrap()
     );
     let mut settings = fixture.engine.settings().unwrap();
-    settings.language = "zh-Hans".into();
+    settings.memory_cache = false;
     client
         .execute(&json!({"type":"save_settings","args":{"settings":settings}}))
         .await
         .unwrap();
-    assert_eq!(fixture.engine.settings().unwrap().language, "zh-Hans");
+    assert!(!fixture.engine.settings().unwrap().memory_cache);
     assert_eq!(
         client
             .execute(&json!({"type":"music_recording_subscriptions"}))

@@ -187,30 +187,17 @@ fn newer_database_versions_are_rejected_without_writes() {
 }
 
 #[test]
-fn legacy_chinese_locale_is_migrated_and_preferences_roundtrip() {
+fn legacy_settings_with_ui_preferences_deserialize_cleanly() {
     let dir = tempdir().unwrap();
     let engine = Engine::with_vault(dir.path(), Arc::new(MemoryVault::default())).unwrap();
-    let mut settings = Settings::initial();
-    settings.language = "zh".into();
-    settings.theme = "dark".into();
-    engine.save_settings(settings.clone()).unwrap();
-    assert_eq!(engine.settings().unwrap().language, "zh-Hans");
-    assert_eq!(engine.settings().unwrap().theme, "dark");
-    for language in ["en", "zh-Hans"] {
-        for theme in ["light", "dark", "system"] {
-            let mut value = engine.settings().unwrap();
-            value.language = language.into();
-            value.theme = theme.into();
-            engine.save_settings(value).unwrap();
-            assert_eq!(engine.settings().unwrap().language, language);
-            assert_eq!(engine.settings().unwrap().theme, theme);
-        }
-    }
-    settings.language = "invalid-locale".into();
-    assert_eq!(
-        engine.save_settings(settings).unwrap_err().code,
-        "validation"
-    );
+    let mut legacy = serde_json::to_value(Settings::initial()).unwrap();
+    let obj = legacy.as_object_mut().unwrap();
+    obj.insert("language".into(), serde_json::json!("zh-Hans"));
+    obj.insert("theme".into(), serde_json::json!("dark"));
+    obj.insert("hue".into(), serde_json::json!(180));
+    engine.db.put("settings", "main", &legacy).unwrap();
+    let loaded = engine.settings().unwrap();
+    assert_eq!(loaded.tmdb_url, Settings::initial().tmdb_url);
 }
 
 fn event_payload(engine: &Engine, event_id: &str) -> Option<serde_json::Value> {

@@ -36,7 +36,6 @@ async fn setup(root: &Path, server: &MockServer, vault: Arc<MemoryVault>) -> Arc
     let engine = Engine::with_vault(root, vault).unwrap();
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     engine.set_secret("tmdb_token", "fixture").unwrap();
     engine

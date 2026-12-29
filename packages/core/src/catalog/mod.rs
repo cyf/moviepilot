@@ -276,7 +276,7 @@ fn related_page(items: Vec<Media>, page: u32) -> MediaPage {
 impl Engine {
     pub(crate) async fn browse_catalog(&self, request: &BrowseRequest) -> Result<MediaPage> {
         validate(request)?;
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         match (request.provider.unwrap_or_default(), request.source) {
             (MetadataProviderKind::Tmdb, _) => self.tmdb()?.browse(request, &language).await,
             (MetadataProviderKind::Douban, BrowseSource::Search) => {

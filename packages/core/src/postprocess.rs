@@ -116,11 +116,7 @@ fn key(settings: &Settings, phase: PostprocessPhase) -> Result<String> {
             &settings.postprocessing,
         ))?
     } else {
-        serde_json::to_value((
-            &settings.library_path,
-            &settings.language,
-            &settings.postprocessing,
-        ))?
+        serde_json::to_value((&settings.library_path, &settings.postprocessing))?
     };
     Ok(hex::encode(Sha256::digest(serde_json::to_vec(&config)?)))
 }
@@ -427,7 +423,7 @@ impl Engine {
         if files.len() < 2 {
             return Ok(movies);
         }
-        let settings = self.settings()?;
+        let _settings = self.settings()?;
         let mut nfo_bytes = 0;
         for file in files {
             stopped(flag)?;
@@ -456,10 +452,7 @@ impl Engine {
                 self.check_classification_revision(&policy.revision)?;
             }
             let catalog = if crate::naming::needs_catalog(rules, &media) {
-                Some(
-                    preview_cancellable(flag, self.naming_catalog(&media, &[], &settings.language))
-                        .await?,
-                )
+                Some(preview_cancellable(flag, self.naming_catalog(&media, &[], "en")).await?)
             } else {
                 None
             };
@@ -906,7 +899,7 @@ impl Engine {
             }
         }
         if let Some(tvdb) = tvdb_id {
-            let language = self.settings()?.language;
+            let language = "en".to_owned();
             let provider = self.tmdb()?;
             let mut matches = preview_cancellable(
                 flag,

@@ -3338,33 +3338,25 @@ impl Engine {
             Browse { request } => json(self.browse_catalog(&request).await?),
             Genres { kind } => {
                 use crate::providers::CatalogProvider;
-                json(
-                    self.tmdb()?
-                        .genres(&kind, &self.settings()?.language)
-                        .await?,
-                )
+                json(self.tmdb()?.genres(&kind, "en").await?)
             }
             CatalogOptions { kind, region } => {
                 use crate::providers::CatalogProvider;
                 crate::catalog::options::validate_options(&kind, region.as_deref())?;
                 json(
                     self.tmdb()?
-                        .catalog_options(&kind, region.as_deref(), &self.settings()?.language)
+                        .catalog_options(&kind, region.as_deref(), "en")
                         .await?,
                 )
             }
             CatalogKeywords { query, page } => {
                 use crate::providers::CatalogProvider;
                 crate::catalog::options::validate_keywords(&query, page)?;
-                json(
-                    self.tmdb()?
-                        .catalog_keywords(&query, page, &self.settings()?.language)
-                        .await?,
-                )
+                json(self.tmdb()?.catalog_keywords(&query, page, "en").await?)
             }
             PersonDetails { id, provider } => {
                 crate::catalog::people::validate_id(id)?;
-                let language = self.settings()?.language;
+                let language = "en".to_owned();
                 json(match provider.unwrap_or_default() {
                     MetadataProviderKind::Tmdb => {
                         use crate::providers::CatalogProvider;
@@ -3385,7 +3377,7 @@ impl Engine {
                 use crate::providers::CatalogProvider;
                 crate::catalog::people::validate_search(&query, page)?;
                 let settings = self.settings()?;
-                let language = settings.language.clone();
+                let language = "en".to_owned();
                 json(match settings.metadata_provider {
                     crate::models::MetadataProviderKind::Tmdb => {
                         self.tmdb()?.search_people(&query, page, &language).await?
@@ -3414,20 +3406,12 @@ impl Engine {
             SearchCollections { query, page } => {
                 use crate::providers::CatalogProvider;
                 crate::catalog::collections::validate_search(&query, page)?;
-                json(
-                    self.tmdb()?
-                        .search_collections(&query, page, &self.settings()?.language)
-                        .await?,
-                )
+                json(self.tmdb()?.search_collections(&query, page, "en").await?)
             }
             CollectionDetails { id } => {
                 use crate::providers::CatalogProvider;
                 crate::catalog::collections::validate_id(id)?;
-                json(
-                    self.tmdb()?
-                        .collection(id, &self.settings()?.language)
-                        .await?,
-                )
+                json(self.tmdb()?.collection(id, "en").await?)
             }
             SubscribeCollection { id, movie_ids } => {
                 json(self.subscribe_collection(id, movie_ids).await?)

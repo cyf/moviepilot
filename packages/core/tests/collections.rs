@@ -272,7 +272,6 @@ async fn command_boundary_uses_saved_connection_and_language_without_mutating_us
     let engine = Engine::with_vault(root.path(), Arc::new(TestVault)).unwrap();
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
-    settings.language = "zh-Hans".into();
     engine.save_settings(settings).unwrap();
     Mock::given(path("/search/collection"))
         .and(query_param("language", "zh-CN"))

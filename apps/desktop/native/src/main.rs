@@ -10,11 +10,11 @@ fn main() {
 mod backend;
 mod desktop_notification;
 mod site_login;
-use backend::{Backend, Selection, Session, Target};
+use backend::{Backend, ClientAppearance, Selection, Session, Target};
 use moviepilot_core::{
     accounts::{Account, AccountRequest},
     commands::CommandRequest,
-    models::{EngineEvent, Settings},
+    models::EngineEvent,
     AppError,
 };
 #[cfg(debug_assertions)]
@@ -103,6 +103,37 @@ async fn initialize_local(
     backend.initialize_local(username, password).await
 }
 
+struct TrayItems(std::sync::Mutex<[MenuItem<tauri::DynRuntime>; 4]>);
+
+#[tauri::command]
+async fn get_client_appearance(
+    window: WebviewWindow,
+    backend: tauri::State<'_, Arc<Backend>>,
+) -> Result<ClientAppearance, AppError> {
+    main_window(&window)?;
+    Ok(backend.appearance())
+}
+
+#[tauri::command]
+async fn set_client_appearance(
+    window: WebviewWindow,
+    app: AppHandle,
+    backend: tauri::State<'_, Arc<Backend>>,
+    appearance: ClientAppearance,
+) -> Result<ClientAppearance, AppError> {
+    main_window(&window)?;
+    let saved = backend.set_appearance(appearance)?;
+    if let Err(error) = window.set_theme(window_theme(&saved.theme)) {
+        tracing::debug!(%error, "Could not update window theme");
+    }
+    if let Some(tray) = app.try_state::<TrayItems>() {
+        if let Ok(items) = tray.0.lock() {
+            update_tray(&app, &items, &saved, backend.is_remote());
+        }
+    }
+    Ok(saved)
+}
+
 #[tauri::command]
 async fn select_server(
     window: WebviewWindow,
@@ -180,6 +211,8 @@ fn run() -> tauri::Result<()> {
             active_account,
             manage_accounts,
             select_server,
+            get_client_appearance,
+            set_client_appearance,
             site_login::open_site_login,
             site_login::save_site_login
         ])
@@ -204,6 +237,12 @@ fn run() -> tauri::Result<()> {
                 )
                 .init();
             let backend = Arc::new(Backend::new(root));
+            if let Some(window) = app.get_webview_window("main") {
+                let appearance = backend.appearance();
+                if let Err(error) = window.set_theme(window_theme(&appearance.theme)) {
+                    tracing::debug!(%error, "Could not initialize window theme");
+                }
+            }
             setup_tray(app.handle(), backend.clone())?;
             app.manage(backend);
             Ok(())
@@ -225,15 +264,15 @@ fn run() -> tauri::Result<()> {
 fn update_tray(
     app: &AppHandle,
     items: &[MenuItem<tauri::DynRuntime>; 4],
-    settings: &Settings,
+    appearance: &ClientAppearance,
     remote: bool,
 ) {
     if let Some(window) = app.get_webview_window("main") {
-        if let Err(error) = window.set_theme(window_theme(&settings.theme)) {
+        if let Err(error) = window.set_theme(window_theme(&appearance.theme)) {
             tracing::debug!(%error, "Could not update window theme");
         }
     }
-    let chinese = settings.language == "zh-Hans";
+    let chinese = appearance.language == "zh-Hans";
     let show = if chinese {
         "打开 MoviePilot"
     } else {
@@ -280,6 +319,8 @@ fn setup_tray(app: &AppHandle, backend: Arc<Backend>) -> tauri::Result<()> {
     )?;
     let menu = Menu::with_items(app, &[&show, &start, &quit, &stop])?;
     let items = [show, start, quit, stop];
+    update_tray(app, &items, &backend.appearance(), backend.is_remote());
+    app.manage(TrayItems(std::sync::Mutex::new(items.clone())));
     let mut pixels = vec![0u8; 32 * 32 * 4];
     for y in 0..32 {
         for x in 0..32 {
@@ -358,7 +399,7 @@ fn setup_tray(app: &AppHandle, backend: Arc<Backend>) -> tauri::Result<()> {
                 cursor = None;
                 backoff = 250;
                 recovering = false;
-                update_tray(&handle, &items, &session.settings, remote);
+                update_tray(&handle, &items, &backend.appearance(), remote);
             }
             let page = tokio::select! {
                 biased;
@@ -379,18 +420,6 @@ fn setup_tray(app: &AppHandle, backend: Arc<Backend>) -> tauri::Result<()> {
                     }
                     recovering = false;
                     for event in events {
-                        if event.topic == "settings" {
-                            let settings = tokio::select! {
-                                biased;
-                                _ = sessions.changed() => break,
-                                settings = active.connection.settings() => settings,
-                            };
-                            if let Ok(settings) = settings {
-                                if backend.current(generation).is_ok() {
-                                    update_tray(&handle, &items, &settings, remote);
-                                }
-                            }
-                        }
                         if backend.current(generation).is_ok() {
                             emit_event(&handle, generation, event);
                         }

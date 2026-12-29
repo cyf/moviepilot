@@ -142,7 +142,7 @@ impl Engine {
                 settings.metadata_provider
             }
         });
-        let language = settings.language;
+        let language = "en".to_owned();
         if recognized.tmdb_ids.is_some() || recognized.imdb_id.is_some() {
             let provider = self.metadata_provider_for(source)?;
             let media = if let Some(imdb) = &recognized.imdb_id {

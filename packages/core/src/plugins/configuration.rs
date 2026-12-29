@@ -430,6 +430,6 @@ impl Engine {
                 }
             }
         }
-        Ok(json!({"configuration":configuration,"language":self.settings()?.language}))
+        Ok(json!({"configuration":configuration,"language":"en"}))
     }
 }

@@ -218,15 +218,11 @@ async fn cache_is_isolated_per_engine_profile_and_not_persisted() {
 #[tokio::test]
 async fn providers_endpoints_languages_and_media_kinds_have_separate_entries() {
     let server = MockServer::start().await;
-    for (route, language) in [
-        ("/search/movie", "en-US"),
-        ("/search/tv", "en-US"),
-        ("/search/movie", "zh-CN"),
-    ] {
+    for (route, language, count) in [("/search/movie", "en-US", 2), ("/search/tv", "en-US", 1)] {
         Mock::given(path(route))
             .and(query_param("language", language))
             .respond_with(ResponseTemplate::new(200).set_body_json(search_page(language)))
-            .expect(1)
+            .expect(count)
             .mount(&server)
             .await;
     }
@@ -242,7 +238,6 @@ async fn providers_endpoints_languages_and_media_kinds_have_separate_entries() {
         engine.discover("film", "tv").await.unwrap();
     }
     let mut settings = engine.settings().unwrap();
-    settings.language = "zh-Hans".into();
     settings.bangumi_url = server.uri();
     engine.save_settings(settings.clone()).unwrap();
     for _ in 0..2 {

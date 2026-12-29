@@ -6,12 +6,37 @@ use axum::{
     routing::{any, get, post},
     Router,
 };
+#[cfg(feature = "memory-cache")]
+use std::time::Duration;
 use std::{
     net::SocketAddr,
     sync::{Arc, Weak},
-    time::Duration,
 };
 use tokio::sync::Semaphore;
+
+#[cfg(not(feature = "memory-cache"))]
+#[derive(Clone)]
+pub(crate) struct NoopCache<K, V>(std::marker::PhantomData<fn(K) -> V>);
+
+#[cfg(not(feature = "memory-cache"))]
+impl<K, V> NoopCache<K, V> {
+    pub(crate) fn get<Q>(&self, _key: &Q) -> Option<V>
+    where
+        K: std::borrow::Borrow<Q>,
+        Q: ?Sized,
+    {
+        None
+    }
+    pub(crate) fn insert(&self, _key: K, _value: V) {}
+    pub(crate) fn get_with(&self, _key: K, init: impl FnOnce() -> V) -> V {
+        init()
+    }
+}
+
+#[cfg(feature = "memory-cache")]
+type SyncCache<K, V> = moka::sync::Cache<K, V>;
+#[cfg(not(feature = "memory-cache"))]
+type SyncCache<K, V> = NoopCache<K, V>;
 
 #[derive(Clone)]
 pub(crate) struct Transport {
@@ -23,8 +48,8 @@ pub(crate) struct Transport {
     pub(crate) notification_requests: Arc<Semaphore>,
     callback_requests: Arc<Semaphore>,
     pub(crate) login_requests: Arc<Semaphore>,
-    pub(crate) login_names: moka::sync::Cache<String, Arc<Semaphore>>,
-    pub(crate) web_attachments: moka::sync::Cache<String, routes::web_agent::Attachment>,
+    pub(crate) login_names: SyncCache<String, Arc<Semaphore>>,
+    pub(crate) web_attachments: SyncCache<String, routes::web_agent::Attachment>,
     pub(crate) search_recommendation:
         Arc<tokio::sync::Mutex<Option<routes::search_recommendation::Recommendation>>>,
 }
@@ -84,10 +109,14 @@ pub(crate) fn router(engine: Weak<Engine>, address: SocketAddr, events: Arc<Even
             notification_requests: Arc::new(Semaphore::new(8)),
             callback_requests: Arc::new(Semaphore::new(16)),
             login_requests: Arc::new(Semaphore::new(4)),
+            #[cfg(feature = "memory-cache")]
             login_names: moka::sync::Cache::builder()
                 .max_capacity(1024)
                 .time_to_idle(Duration::from_secs(120))
                 .build(),
+            #[cfg(not(feature = "memory-cache"))]
+            login_names: NoopCache(std::marker::PhantomData),
+            #[cfg(feature = "memory-cache")]
             web_attachments: moka::sync::Cache::builder()
                 .max_capacity(64 * 1024 * 1024)
                 .time_to_live(Duration::from_secs(3600))
@@ -95,6 +124,8 @@ pub(crate) fn router(engine: Weak<Engine>, address: SocketAddr, events: Arc<Even
                     attachment.bytes.len() as u32
                 })
                 .build(),
+            #[cfg(not(feature = "memory-cache"))]
+            web_attachments: NoopCache(std::marker::PhantomData),
             search_recommendation: Arc::new(tokio::sync::Mutex::new(None)),
         })
 }

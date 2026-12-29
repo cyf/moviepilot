@@ -13,7 +13,6 @@ struct SavedPlan {
 }
 fn settings_match(settings: &Settings, saved: &SavedPlan) -> Result<()> {
     if library_root(&settings.library_path)? != Path::new(&saved.plan.root)
-        || settings.language != saved.plan.language
         || settings.tmdb_url != saved.metadata_url
     {
         return Err(failure("library_classification_changed"));
@@ -78,7 +77,7 @@ impl Engine {
                 plan: LibraryClassificationPlan {
                     id: id(),
                     root: root.to_string_lossy().into_owned(),
-                    language: settings.language.clone(),
+                    language: "en".into(),
                     policy_revision: policy.revision.clone(),
                     created_at: now(),
                     entries: vec![],
@@ -88,7 +87,7 @@ impl Engine {
             };
             let mut cache = FactsCache {
                 metadata: HashMap::new(),
-                language: settings.language,
+                language: "en".into(),
             };
             let total = requests.len();
             for (index, request) in requests.into_iter().enumerate() {

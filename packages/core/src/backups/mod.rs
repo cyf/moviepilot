@@ -131,12 +131,6 @@ fn normalized_settings(mut value: crate::models::Settings) -> Result<crate::mode
     if !(1..=8760).contains(&value.subscription_search_interval_hours) {
         return Err(profile_invalid());
     }
-    if value.language == "zh" {
-        value.language = "zh-Hans".into();
-    }
-    if value.hue > 360 {
-        value.hue = crate::models::DEFAULT_HUE;
-    }
     for base in [
         &value.tmdb_url,
         &value.bangumi_url,
@@ -161,21 +155,19 @@ fn normalized_settings(mut value: crate::models::Settings) -> Result<crate::mode
     if !value.rtorrent_url.is_empty() {
         crate::providers::rtorrent::rpc_endpoint(&value.rtorrent_url)?;
     }
-    if !["en", "zh-Hans"].contains(&value.language.as_str())
-        || !["system", "light", "dark"].contains(&value.theme.as_str())
-        || ![
-            "jellyfin",
-            "emby",
-            "plex",
-            "kodi",
-            "navidrome",
-            "vyo",
-            "trimemedia",
-            "zspace",
-            "ugreen",
-            "ugreen_internal",
-        ]
-        .contains(&value.media_server_kind.as_str())
+    if ![
+        "jellyfin",
+        "emby",
+        "plex",
+        "kodi",
+        "navidrome",
+        "vyo",
+        "trimemedia",
+        "zspace",
+        "ugreen",
+        "ugreen_internal",
+    ]
+    .contains(&value.media_server_kind.as_str())
     {
         return Err(profile_invalid());
     }

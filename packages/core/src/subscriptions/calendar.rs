@@ -195,7 +195,7 @@ impl Engine {
         if sub.episode_policy == EpisodePolicy::Metadata {
             return self.refresh_episode_catalog(sub, flag).await.map(|_| ());
         }
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let mut saved = self
             .calendar_snapshot(sub, &language)?
             .unwrap_or_else(|| CalendarSnapshot::empty(sub, &language));
@@ -320,7 +320,7 @@ impl Engine {
                 "Select a valid date range, media filter and page.",
             ));
         }
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let mut items = Vec::new();
         let mut issues = Vec::new();
         let mut undated = 0;

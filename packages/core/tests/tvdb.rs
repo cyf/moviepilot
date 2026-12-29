@@ -461,7 +461,6 @@ async fn tvdb_titles_without_a_cross_link_match_by_canonical_title_and_year() {
     let root = tempfile::tempdir().unwrap();
     let engine = Engine::with_vault(root.path(), Arc::new(TestVault)).unwrap();
     let mut settings = engine.settings().unwrap();
-    settings.language = "en".into();
     settings.tvdb_url = server.uri();
     settings.tmdb_url = server.uri();
     engine.save_settings(settings).unwrap();

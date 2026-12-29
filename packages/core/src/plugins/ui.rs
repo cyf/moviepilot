@@ -1842,7 +1842,7 @@ impl Engine {
         for (key, value) in read_secrets(self, &saved)? {
             values.insert(key, json!(value));
         }
-        Ok(json!({"configuration":values,"language":self.settings()?.language}))
+        Ok(json!({"configuration":values,"language":"en"}))
     }
 
     /// Invoke a `get_api()` route advertised by the live plugin session.

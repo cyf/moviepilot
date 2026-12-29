@@ -85,7 +85,6 @@ pub(crate) struct SourceContext {
     pub identity_key: String,
     pub connection_key: String,
     pub metadata_url: String,
-    pub language: String,
     pub recognition: Option<RecognitionSnapshot>,
 }
 pub(crate) fn failure(code: &str) -> AppError {
@@ -456,8 +455,7 @@ impl Engine {
         }) || self.source_identity_key(&context.connection_key, &current.download)?
             != context.identity_key
             || context.classification_revision.is_some()
-                && (self.settings()?.tmdb_url != context.metadata_url
-                    || self.settings()?.language != context.language)
+                && self.settings()?.tmdb_url != context.metadata_url
         {
             return Err(failure("source_policy_changed"));
         }
@@ -705,7 +703,6 @@ impl Engine {
             identity_key,
             connection_key: key,
             metadata_url: settings.tmdb_url,
-            language: settings.language,
             recognition,
         };
         self.check_source_context(selected, &current, &context)?;

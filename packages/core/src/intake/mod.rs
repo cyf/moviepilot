@@ -124,7 +124,6 @@ fn config_key(settings: &Settings, source: &IntakeSource) -> Result<String> {
     let config = (
         source,
         &settings.tmdb_url,
-        &settings.language,
         &settings.naming,
         &settings.recognition_words,
     );

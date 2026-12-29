@@ -54,9 +54,7 @@ impl Engine {
         source: Option<MetadataProviderKind>,
     ) -> Result<Vec<EpisodeGroupSummary>> {
         provider(source)?;
-        self.tmdb()?
-            .episode_groups(id, &self.settings()?.language)
-            .await
+        self.tmdb()?.episode_groups(id, "en").await
     }
 
     pub async fn media_episode_group(
@@ -66,9 +64,7 @@ impl Engine {
         source: Option<MetadataProviderKind>,
     ) -> Result<EpisodeGroupDetails> {
         provider(source)?;
-        self.tmdb()?
-            .episode_group(id, group, &self.settings()?.language)
-            .await
+        self.tmdb()?.episode_group(id, group, "en").await
     }
 
     pub(crate) async fn selected_episode_group(
@@ -117,7 +113,7 @@ impl Engine {
         if media.episode_group.is_none() {
             return Ok(selected);
         }
-        let language = self.settings()?.language;
+        let language = "en".to_owned();
         let details = self.selected_episode_group(media, &language).await?;
         if media.episode_order_revision.is_none() {
             let snapshot = Snapshot {
