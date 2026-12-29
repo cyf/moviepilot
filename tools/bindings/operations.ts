@@ -321,6 +321,10 @@ const readOnly = new Set([
   'plugin_catalog',
   'plugin_event_history',
   'plugin_configuration',
+  'plugin_folders',
+  'plugin_log_level',
+  'plugin_instances',
+  'account_mfa_status',
 ])
 
 // Never expose access escalation or raw credential writes through an agent's
@@ -369,6 +373,11 @@ const localOnly = new Set([
   'transcribe_agent_audio',
   'speak_agent_message',
   'review_agent_tool',
+  'account_mfa_status',
+  'begin_account_mfa_setup',
+  'enable_account_mfa',
+  'regenerate_account_mfa_recovery_codes',
+  'disable_account_mfa',
 ])
 
 const request = declarations.get('CommandRequest')

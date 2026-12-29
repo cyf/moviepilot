@@ -1,0 +1,68 @@
+.account-security-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  border-top: 1px solid var(--colorNeutralStroke2);
+  padding-block-start: 16px;
+  max-width: 760px;
+}
+
+.account-security-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.account-security-heading h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.account-security-secondary {
+  font-size: 13px;
+  color: var(--colorNeutralForeground2);
+  margin: 0;
+}
+
+.account-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.account-security-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.account-security-copy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.account-security-recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground2);
+}
+
+.account-security-recovery-code {
+  font-family: var(--fontFamilyMonospace);
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: var(--borderRadiusSmall);
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--colorNeutralStroke2);
+  text-align: center;
+}

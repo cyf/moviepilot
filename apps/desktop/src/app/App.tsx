@@ -56,6 +56,7 @@ import PluginsPanel from '@/features/plugins/PluginsPanel'
 import RecognitionWords from '@/features/recognition/RecognitionWords'
 import type { QueryMode, SearchQueryView } from '@/features/search/ResourceQuery'
 import { ResourceWorkspace } from '@/features/search/ResourceWorkspace'
+import { AccountSecurityPanel } from '@/features/settings/AccountSecurityPanel'
 import { AppearanceFields } from '@/features/settings/AppearanceFields'
 import { AutomationFields } from '@/features/settings/AutomationFields'
 import { ConnectionMenu } from '@/features/settings/ConnectionMenu'
@@ -3429,7 +3430,14 @@ const App = component<{
                     ) : null}
                     {renderedPage === 'settingsOrganization' ? <ClassificationPanel /> : null}
                     {renderedPage === 'settingsAutomation' ? <ReleaseRulesPanel /> : null}
-                    {renderedPage === 'settingsSystem' ? <DatabaseBackupPanel onImported={profileImported} /> : null}
+                    {renderedPage === 'settingsSystem' ? (
+                      <>
+                        <div className="shell-component">
+                          <AccountSecurityPanel />
+                        </div>
+                        <DatabaseBackupPanel onImported={profileImported} />
+                      </>
+                    ) : null}
                   </div>
                 ) : null}
                 <div style={{ display: renderedPage === 'discover' ? undefined : 'none' }} data-screen-app={''}>

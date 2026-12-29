@@ -17,6 +17,30 @@
     "has_args": true
   },
   {
+    "name": "account_mfa_status",
+    "description": "Account mfa status.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": false,
+    "has_args": true
+  },
+  {
     "name": "acquisitions",
     "description": "Acquisitions.",
     "input_schema": {
@@ -666,6 +690,33 @@
     "has_args": true
   },
   {
+    "name": "assign_plugin_folder",
+    "description": "Assign plugin folder.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "plugin_id": {
+          "type": "string"
+        },
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["plugin_id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "batch_control_downloads",
     "description": "Batch control downloads.",
     "input_schema": {
@@ -709,6 +760,40 @@
     },
     "read_only": false,
     "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "begin_account_mfa_setup",
+    "description": "Begin account mfa setup.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issuer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": false,
     "has_args": true
   },
   {
@@ -1308,6 +1393,63 @@
     "has_args": false
   },
   {
+    "name": "clone_plugin",
+    "description": "Clone plugin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "source_plugin_id": {
+          "type": "string"
+        },
+        "suffix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "copy_config": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["source_plugin_id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "collection_details",
     "description": "Collection details.",
     "input_schema": {
@@ -1817,6 +1959,23 @@
     "has_args": true
   },
   {
+    "name": "create_plugin_folder",
+    "description": "Create plugin folder.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "create_storage_directory",
     "description": "Create storage directory.",
     "input_schema": {
@@ -2220,6 +2379,40 @@
     "has_args": true
   },
   {
+    "name": "delete_plugin_folder",
+    "description": "Delete plugin folder.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "delete_plugin_instance",
+    "description": "Delete plugin instance.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "instance_id": {
+          "type": "string"
+        }
+      },
+      "required": ["instance_id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "delete_rss_feed",
     "description": "Delete rss feed.",
     "input_schema": {
@@ -2430,6 +2623,33 @@
     "read_only": true,
     "mcp_exposed": true,
     "has_args": false
+  },
+  {
+    "name": "disable_account_mfa",
+    "description": "Disable account mfa.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": false,
+    "has_args": true
   },
   {
     "name": "discard_cookiecloud_preview",
@@ -3051,6 +3271,33 @@
     },
     "read_only": false,
     "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "enable_account_mfa",
+    "description": "Enable account mfa.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": false,
     "has_args": true
   },
   {
@@ -6145,6 +6392,60 @@
         }
       },
       "required": ["page"],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "plugin_folders",
+    "description": "Plugin folders.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": false
+  },
+  {
+    "name": "plugin_instances",
+    "description": "Plugin instances.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "source_plugin_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "plugin_log_level",
+    "description": "Plugin log level.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "plugin_id": {
+          "type": "string"
+        }
+      },
+      "required": ["plugin_id"],
       "additionalProperties": false
     },
     "read_only": true,
@@ -9982,6 +10283,33 @@
     "has_args": true
   },
   {
+    "name": "regenerate_account_mfa_recovery_codes",
+    "description": "Regenerate account mfa recovery codes.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": false,
+    "has_args": true
+  },
+  {
     "name": "release_rule_library",
     "description": "Release rule library.",
     "input_schema": {
@@ -10105,6 +10433,26 @@
         }
       },
       "required": ["id", "revision", "title"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "rename_plugin_folder",
+    "description": "Rename plugin folder.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "new_name": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "new_name"],
       "additionalProperties": false
     },
     "read_only": false,
@@ -20388,6 +20736,48 @@
       },
       "required": ["id", "revision", "enabled"],
       "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "set_plugin_log_level",
+    "description": "Set plugin log level.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "plugin_id": {
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/PluginLogLevelChoice"
+        }
+      },
+      "required": ["plugin_id", "level"],
+      "additionalProperties": false,
+      "$defs": {
+        "PluginLogLevelChoice": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "debug"
+            },
+            {
+              "type": "string",
+              "const": "info"
+            },
+            {
+              "type": "string",
+              "const": "warning"
+            },
+            {
+              "type": "string",
+              "const": "error"
+            }
+          ]
+        }
+      }
     },
     "read_only": false,
     "mcp_exposed": true,

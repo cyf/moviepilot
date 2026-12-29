@@ -79,6 +79,37 @@
   overflow-wrap: anywhere;
 }
 
+.plugin-folder-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--colorNeutralStroke2);
+}
+
+.plugin-folder-tabs,
+.plugin-folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.plugin-ecosystem-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+  gap: 8px 12px;
+  align-items: end;
+}
+
+.plugin-dialog-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
 .fluent-plugin-dialog {
   width: min(640px, calc(100% - 32px));
   max-height: calc(100% - 32px);

@@ -1,3 +1,4 @@
+use crate::accounts::{Accounts, MfaRecoveryCodes, MfaSetup, MfaStatus};
 use crate::callbacks::{CallbackConfig, CallbackReceiptPage, CallbackStatus, CallbackToken};
 use crate::diagnostics::{
     DiagnosticModuleInfo, DiagnosticModuleResult, DiagnosticsServiceStatus, NetworkTargetInfo,
@@ -60,7 +61,8 @@ use crate::music::{
     MusicRecordingPage, MusicRecordingReleasePage, MusicReleasePage, MusicSearchPage,
 };
 use crate::plugins::{
-    PluginApiInvoke, PluginDashboardMeta, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate,
+    PluginApiInvoke, PluginCloneOptions, PluginDashboardMeta, PluginInstanceInfo,
+    PluginLogLevel as CorePluginLogLevel, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate,
     PluginUiView,
 };
 use crate::subscriptions::share::{SubscriptionImportPreview, SubscriptionImportResult};
@@ -106,8 +108,126 @@ use crate::{
 };
 use crate::{models::*, AppError, Engine, Result};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 use ts_rs::TS;
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
+pub struct PluginFolderInfo {
+    pub name: String,
+    pub plugins: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct StoredPluginFolderEntry {
+    #[serde(default)]
+    plugins: Vec<String>,
+    #[serde(flatten)]
+    extra: BTreeMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum PluginLogLevelChoice {
+    Debug,
+    Info,
+    Warning,
+    Error,
+}
+
+impl From<CorePluginLogLevel> for PluginLogLevelChoice {
+    fn from(level: CorePluginLogLevel) -> Self {
+        match level {
+            CorePluginLogLevel::Debug => Self::Debug,
+            CorePluginLogLevel::Info => Self::Info,
+            CorePluginLogLevel::Warning => Self::Warning,
+            CorePluginLogLevel::Error => Self::Error,
+        }
+    }
+}
+
+impl From<PluginLogLevelChoice> for CorePluginLogLevel {
+    fn from(level: PluginLogLevelChoice) -> Self {
+        match level {
+            PluginLogLevelChoice::Debug => Self::Debug,
+            PluginLogLevelChoice::Info => Self::Info,
+            PluginLogLevelChoice::Warning => Self::Warning,
+            PluginLogLevelChoice::Error => Self::Error,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+pub struct PluginInstanceSummary {
+    pub instance_id: String,
+    pub source_plugin_id: String,
+    pub suffix: String,
+    pub name: String,
+    pub enabled: bool,
+    pub revision: String,
+    pub created_at: String,
+}
+
+impl From<PluginInstanceInfo> for PluginInstanceSummary {
+    fn from(info: PluginInstanceInfo) -> Self {
+        Self {
+            instance_id: info.instance_id,
+            source_plugin_id: info.source_plugin_id,
+            suffix: info.suffix,
+            name: info.name,
+            enabled: info.enabled,
+            revision: info.revision,
+            created_at: info.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+pub struct AccountMfaStatus {
+    pub enabled: bool,
+    pub pending: bool,
+    pub recovery_codes_remaining: usize,
+}
+
+impl From<MfaStatus> for AccountMfaStatus {
+    fn from(status: MfaStatus) -> Self {
+        Self {
+            enabled: status.enabled,
+            pending: status.pending,
+            recovery_codes_remaining: status.recovery_codes_remaining,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+pub struct AccountMfaSetup {
+    pub secret: String,
+    pub otpauth_uri: String,
+}
+
+impl From<MfaSetup> for AccountMfaSetup {
+    fn from(setup: MfaSetup) -> Self {
+        Self {
+            secret: setup.secret.clone(),
+            otpauth_uri: setup.otpauth_uri.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+pub struct AccountMfaRecoveryCodes {
+    pub recovery_codes: Vec<String>,
+}
+
+impl From<MfaRecoveryCodes> for AccountMfaRecoveryCodes {
+    fn from(codes: MfaRecoveryCodes) -> Self {
+        Self {
+            recovery_codes: codes.recovery_codes.clone(),
+        }
+    }
+}
 
 /// Typed desktop command boundary. TypeScript is generated from these Rust types.
 #[derive(Debug, Serialize, Deserialize, TS)]
@@ -1574,6 +1694,60 @@ pub enum CommandRequest {
         #[ts(type = "unknown")]
         params: serde_json::Value,
     },
+    PluginFolders,
+    CreatePluginFolder {
+        name: String,
+    },
+    RenamePluginFolder {
+        name: String,
+        new_name: String,
+    },
+    DeletePluginFolder {
+        name: String,
+    },
+    AssignPluginFolder {
+        plugin_id: String,
+        folder: Option<String>,
+    },
+    PluginLogLevel {
+        plugin_id: String,
+    },
+    SetPluginLogLevel {
+        plugin_id: String,
+        level: PluginLogLevelChoice,
+    },
+    PluginInstances {
+        source_plugin_id: Option<String>,
+    },
+    ClonePlugin {
+        source_plugin_id: String,
+        suffix: Option<String>,
+        name: Option<String>,
+        copy_config: Option<bool>,
+        enabled: Option<bool>,
+    },
+    DeletePluginInstance {
+        instance_id: String,
+    },
+    AccountMfaStatus {
+        account_id: Option<String>,
+    },
+    BeginAccountMfaSetup {
+        account_id: Option<String>,
+        issuer: Option<String>,
+    },
+    EnableAccountMfa {
+        account_id: Option<String>,
+        code: String,
+    },
+    RegenerateAccountMfaRecoveryCodes {
+        account_id: Option<String>,
+        code: String,
+    },
+    DisableAccountMfa {
+        account_id: Option<String>,
+        code: String,
+    },
     SystemLogs {
         file: Option<String>,
         level: Option<String>,
@@ -2051,6 +2225,21 @@ pub struct CommandResults {
     pub uninstall_plugin: (),
     #[ts(type = "unknown")]
     pub invoke_plugin: serde_json::Value,
+    pub plugin_folders: Vec<PluginFolderInfo>,
+    pub create_plugin_folder: PluginFolderInfo,
+    pub rename_plugin_folder: PluginFolderInfo,
+    pub delete_plugin_folder: (),
+    pub assign_plugin_folder: Vec<PluginFolderInfo>,
+    pub plugin_log_level: PluginLogLevelChoice,
+    pub set_plugin_log_level: PluginLogLevelChoice,
+    pub plugin_instances: Vec<PluginInstanceSummary>,
+    pub clone_plugin: PluginInstanceSummary,
+    pub delete_plugin_instance: (),
+    pub account_mfa_status: AccountMfaStatus,
+    pub begin_account_mfa_setup: AccountMfaSetup,
+    pub enable_account_mfa: AccountMfaRecoveryCodes,
+    pub regenerate_account_mfa_recovery_codes: AccountMfaRecoveryCodes,
+    pub disable_account_mfa: (),
     pub system_logs: SystemLogsPage,
     pub export_system_logs: SystemLogExport,
     pub network_targets: Vec<NetworkTargetInfo>,
@@ -3793,6 +3982,133 @@ impl Engine {
             InvokePlugin { id, method, params } => {
                 json(self.invoke_plugin(&id, &method, params).await?)
             }
+            PluginFolders => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || list_plugin_folders(&engine)
+                })
+                .await?,
+            ),
+            CreatePluginFolder { name } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || create_plugin_folder(&engine, &name)
+                })
+                .await?,
+            ),
+            RenamePluginFolder { name, new_name } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || rename_plugin_folder(&engine, &name, &new_name)
+                })
+                .await?,
+            ),
+            DeletePluginFolder { name } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || delete_plugin_folder(&engine, &name)
+                })
+                .await?,
+            ),
+            AssignPluginFolder { plugin_id, folder } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || assign_plugin_folder(&engine, &plugin_id, folder.as_deref())
+                })
+                .await?,
+            ),
+            PluginLogLevel { plugin_id } => json(PluginLogLevelChoice::from(
+                self.plugin_log_level(&plugin_id)?,
+            )),
+            SetPluginLogLevel { plugin_id, level } => json(PluginLogLevelChoice::from(
+                self.set_plugin_log_level(&plugin_id, level.into())?,
+            )),
+            PluginInstances { source_plugin_id } => json(
+                self.plugin_instances(source_plugin_id.as_deref())?
+                    .into_iter()
+                    .map(PluginInstanceSummary::from)
+                    .collect::<Vec<_>>(),
+            ),
+            ClonePlugin {
+                source_plugin_id,
+                suffix,
+                name,
+                copy_config,
+                enabled,
+            } => json(PluginInstanceSummary::from(
+                self.clone_plugin(
+                    &source_plugin_id,
+                    PluginCloneOptions {
+                        suffix,
+                        instance_id: None,
+                        name,
+                        copy_config,
+                        enabled,
+                    },
+                )
+                .await?,
+            )),
+            DeletePluginInstance { instance_id } => {
+                json(self.delete_plugin_instance(&instance_id).await?)
+            }
+            AccountMfaStatus { account_id } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        let id = resolve_account_id(&engine, account_id)?;
+                        Accounts::new(&engine.db)
+                            .mfa_status(id)
+                            .map(crate::commands::AccountMfaStatus::from)
+                    }
+                })
+                .await?,
+            ),
+            BeginAccountMfaSetup { account_id, issuer } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        let id = resolve_account_id(&engine, account_id)?;
+                        Accounts::new(&engine.db)
+                            .mfa_setup(id, issuer.as_deref())
+                            .map(crate::commands::AccountMfaSetup::from)
+                    }
+                })
+                .await?,
+            ),
+            EnableAccountMfa { account_id, code } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        let id = resolve_account_id(&engine, account_id)?;
+                        Accounts::new(&engine.db)
+                            .mfa_enable(id, &code)
+                            .map(crate::commands::AccountMfaRecoveryCodes::from)
+                    }
+                })
+                .await?,
+            ),
+            RegenerateAccountMfaRecoveryCodes { account_id, code } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        let id = resolve_account_id(&engine, account_id)?;
+                        Accounts::new(&engine.db)
+                            .mfa_regenerate_recovery_codes(id, &code)
+                            .map(crate::commands::AccountMfaRecoveryCodes::from)
+                    }
+                })
+                .await?,
+            ),
+            DisableAccountMfa { account_id, code } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        let id = resolve_account_id(&engine, account_id)?;
+                        Accounts::new(&engine.db).mfa_disable(id, &code)
+                    }
+                })
+                .await?,
+            ),
             SystemLogs {
                 file,
                 level,
@@ -3839,4 +4155,164 @@ impl Engine {
             RunScheduledJob { id } => json(self.run_scheduled_job(&id).await?),
         }
     }
+}
+
+const PLUGIN_FOLDERS_COLLECTION: &str = "plugin_folders";
+const PLUGIN_FOLDERS_DOC_ID: &str = "folders";
+
+fn validate_folder_name(name: &str) -> Result<&str> {
+    let trimmed = name.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 128
+        || trimmed.chars().any(char::is_control)
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+    {
+        return Err(AppError::new(
+            "validation",
+            "Folder name must be 1-128 characters without slashes or control characters.",
+        ));
+    }
+    Ok(trimmed)
+}
+
+fn validate_plugin_id(plugin_id: &str) -> Result<&str> {
+    let trimmed = plugin_id.trim();
+    if trimmed.is_empty() || trimmed.len() > 128 || trimmed.chars().any(char::is_control) {
+        return Err(AppError::new("validation", "Invalid plugin identifier."));
+    }
+    Ok(trimmed)
+}
+
+fn load_plugin_folders_tx(
+    tx: &mut crate::db::WriteTxn,
+) -> Result<BTreeMap<String, StoredPluginFolderEntry>> {
+    Ok(tx
+        .get::<BTreeMap<String, StoredPluginFolderEntry>>(
+            PLUGIN_FOLDERS_COLLECTION,
+            PLUGIN_FOLDERS_DOC_ID,
+        )?
+        .unwrap_or_default())
+}
+
+fn folder_list(map: BTreeMap<String, StoredPluginFolderEntry>) -> Vec<PluginFolderInfo> {
+    map.into_iter()
+        .map(|(name, entry)| PluginFolderInfo {
+            name,
+            plugins: entry.plugins,
+        })
+        .collect()
+}
+
+fn list_plugin_folders(engine: &Engine) -> Result<Vec<PluginFolderInfo>> {
+    let map = engine
+        .db
+        .get::<BTreeMap<String, StoredPluginFolderEntry>>(
+            PLUGIN_FOLDERS_COLLECTION,
+            PLUGIN_FOLDERS_DOC_ID,
+        )?
+        .unwrap_or_default();
+    Ok(folder_list(map))
+}
+
+fn create_plugin_folder(engine: &Engine, name: &str) -> Result<PluginFolderInfo> {
+    let name = validate_folder_name(name)?.to_owned();
+    engine.db.write_once(|tx| {
+        let mut folders = load_plugin_folders_tx(tx)?;
+        if folders.contains_key(&name) {
+            return Err(AppError::new("plugin_changed", "Folder already exists."));
+        }
+        folders.insert(name.clone(), StoredPluginFolderEntry::default());
+        tx.put(PLUGIN_FOLDERS_COLLECTION, PLUGIN_FOLDERS_DOC_ID, &folders)?;
+        Ok(PluginFolderInfo {
+            name,
+            plugins: Vec::new(),
+        })
+    })
+}
+
+fn rename_plugin_folder(engine: &Engine, name: &str, new_name: &str) -> Result<PluginFolderInfo> {
+    let current = validate_folder_name(name)?.to_owned();
+    let target = validate_folder_name(new_name)?.to_owned();
+    engine.db.write_once(|tx| {
+        let mut folders = load_plugin_folders_tx(tx)?;
+        let entry = folders
+            .remove(&current)
+            .ok_or_else(|| AppError::new("not_found", "Folder was not found."))?;
+        if target != current && folders.contains_key(&target) {
+            return Err(AppError::new(
+                "plugin_changed",
+                "Target folder name already exists.",
+            ));
+        }
+        let plugins = entry.plugins.clone();
+        folders.insert(target.clone(), entry);
+        tx.put(PLUGIN_FOLDERS_COLLECTION, PLUGIN_FOLDERS_DOC_ID, &folders)?;
+        Ok(PluginFolderInfo {
+            name: target,
+            plugins,
+        })
+    })
+}
+
+fn delete_plugin_folder(engine: &Engine, name: &str) -> Result<()> {
+    let name = validate_folder_name(name)?.to_owned();
+    engine.db.write_once(|tx| {
+        let mut folders = load_plugin_folders_tx(tx)?;
+        if folders.remove(&name).is_none() {
+            return Err(AppError::new("not_found", "Folder was not found."));
+        }
+        tx.put(PLUGIN_FOLDERS_COLLECTION, PLUGIN_FOLDERS_DOC_ID, &folders)
+    })
+}
+
+fn assign_plugin_folder(
+    engine: &Engine,
+    plugin_id: &str,
+    folder: Option<&str>,
+) -> Result<Vec<PluginFolderInfo>> {
+    let plugin_id = validate_plugin_id(plugin_id)?.to_owned();
+    let target_name = folder
+        .map(validate_folder_name)
+        .transpose()?
+        .map(str::to_owned);
+    engine.db.write_once(|tx| {
+        let mut folders = load_plugin_folders_tx(tx)?;
+        if let Some(ref name) = target_name {
+            if !folders.contains_key(name) {
+                return Err(AppError::new("not_found", "Folder was not found."));
+            }
+        }
+        for (current, entry) in &mut folders {
+            if target_name.as_deref() != Some(current.as_str()) {
+                entry.plugins.retain(|id| id != &plugin_id);
+            }
+        }
+        if let Some(name) = target_name {
+            let entry = folders
+                .get_mut(&name)
+                .ok_or_else(|| AppError::new("not_found", "Folder was not found."))?;
+            if !entry.plugins.contains(&plugin_id) {
+                entry.plugins.push(plugin_id);
+            }
+        }
+        tx.put(PLUGIN_FOLDERS_COLLECTION, PLUGIN_FOLDERS_DOC_ID, &folders)?;
+        Ok(folder_list(folders))
+    })
+}
+
+fn resolve_account_id(engine: &Engine, account_id: Option<String>) -> Result<uuid::Uuid> {
+    if let Some(raw) = account_id
+        .map(|value| value.trim().to_owned())
+        .filter(|v| !v.is_empty())
+    {
+        return uuid::Uuid::parse_str(&raw)
+            .map_err(|_| AppError::new("validation", "Use a UUID for the account ID."));
+    }
+    Accounts::new(&engine.db)
+        .list()?
+        .into_iter()
+        .next()
+        .map(|account| account.id)
+        .ok_or_else(|| AppError::new("account_unknown", "Account was not found."))
 }

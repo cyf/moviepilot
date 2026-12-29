@@ -3,7 +3,14 @@ import PluginContributionDialog from '@/features/plugins/PluginContributionDialo
 import PluginEventHistory from '@/features/plugins/PluginEventHistory'
 import PluginSettingsDialog from '@/features/plugins/PluginSettingsDialog'
 import { api, desktop, errorMessage } from '@/shared/api/client'
-import type { PluginInfo, PluginInstallPreview, PluginUiView } from '@/shared/api/generated'
+import type {
+  PluginFolderInfo,
+  PluginInfo,
+  PluginInstallPreview,
+  PluginInstanceSummary,
+  PluginLogLevelChoice,
+  PluginUiView,
+} from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { localizedError } from '@/shared/i18n'
 import { PluginCatalog } from './PluginCatalog'
@@ -11,6 +18,9 @@ import { PluginCatalog } from './PluginCatalog'
 const PluginsPanel = component<{ revision: number }>((scope, props) => {
   const { t, locale } = desktopStrings()
   const plugins = observableState<PluginInfo[]>([]),
+    folders = observableState<PluginFolderInfo[]>([]),
+    instances = observableState<PluginInstanceSummary[]>([]),
+    logLevels = observableState<Record<string, PluginLogLevelChoice>>({}),
     source = observableState(''),
     preview = observableState<PluginInstallPreview | null>(null),
     busy = observableState(''),
@@ -68,9 +78,26 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
     const current = ++generation
     const previousFailure = failure.value
     try {
-      const values = await api({ type: 'plugin_catalog' })
+      const [values, folderList, instanceList] = await Promise.all([
+        api({ type: 'plugin_catalog' }),
+        api({ type: 'plugin_folders' }).catch(() => [] as PluginFolderInfo[]),
+        api({ type: 'plugin_instances', args: { source_plugin_id: null } }).catch(() => [] as PluginInstanceSummary[]),
+      ])
+      const levelEntries = await Promise.allSettled(
+        values.map(async (plugin) => {
+          const level = await api({ type: 'plugin_log_level', args: { plugin_id: plugin.id } })
+          return [plugin.id, level] as const
+        }),
+      )
+      const levelMap: Record<string, PluginLogLevelChoice> = {}
+      for (const entry of levelEntries) {
+        if (entry.status === 'fulfilled') levelMap[entry.value[0]] = entry.value[1]
+      }
       if (current === generation && !disposed) {
         plugins.value = values
+        folders.value = folderList
+        instances.value = instanceList
+        logLevels.value = levelMap
         if (failure.value === previousFailure) failure.value = null
       }
     } catch (error) {
@@ -122,6 +149,53 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
       await load()
     })
   }
+  async function createFolder(name: string) {
+    await task('folder', async () => {
+      await api({ type: 'create_plugin_folder', args: { name } })
+      await load()
+    })
+  }
+  async function renameFolder(name: string, newName: string) {
+    await task('folder', async () => {
+      await api({ type: 'rename_plugin_folder', args: { name, new_name: newName } })
+      await load()
+    })
+  }
+  async function deleteFolder(name: string) {
+    await task('folder', async () => {
+      await api({ type: 'delete_plugin_folder', args: { name } })
+      await load()
+    })
+  }
+  async function assignFolder(pluginId: string, folder: string | null) {
+    await task(pluginId, async () => {
+      folders.value = await api({ type: 'assign_plugin_folder', args: { plugin_id: pluginId, folder } })
+    })
+  }
+  async function changeLogLevel(pluginId: string, level: PluginLogLevelChoice) {
+    await task(pluginId, async () => {
+      const saved = await api({ type: 'set_plugin_log_level', args: { plugin_id: pluginId, level } })
+      logLevels.value = { ...logLevels.value, [pluginId]: saved }
+    })
+  }
+  async function clonePlugin(options: {
+    source_plugin_id: string
+    suffix: string | null
+    name: string | null
+    copy_config: boolean
+    enabled: boolean
+  }) {
+    await task(options.source_plugin_id, async () => {
+      await api({ type: 'clone_plugin', args: options })
+      await load()
+    })
+  }
+  async function deleteInstance(instanceId: string) {
+    await task(instanceId, async () => {
+      await api({ type: 'delete_plugin_instance', args: { instance_id: instanceId } })
+      await load()
+    })
+  }
   function openRunner(plugin: PluginInfo) {
     chosen.value = plugin
     method.value =
@@ -165,6 +239,9 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
   const renderContent = () =>
     createElement(PluginCatalog, {
       plugins: plugins.value,
+      folders: folders.value,
+      instances: instances.value,
+      logLevels: logLevels.value,
       source: source.value,
       busy: busy.value,
       desktop,
@@ -200,6 +277,13 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
       invoke,
       toggle,
       remove,
+      createFolder,
+      renameFolder,
+      deleteFolder,
+      assignFolder,
+      changeLogLevel,
+      clonePlugin,
+      deleteInstance,
       t,
     })
   return () => {
