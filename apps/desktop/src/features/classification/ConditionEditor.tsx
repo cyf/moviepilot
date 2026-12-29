@@ -3,10 +3,10 @@ import type {
   ClassificationFieldDefinition,
   ClassificationOperator,
 } from '@/shared/api/generated'
-import { optionValue } from '@/shared/form-controls'
+import { component, controlled, derived, desktopStrings } from '@/shared/controller'
+import { MdButton, MdCheckbox, MdSelect, MdTextarea, MdTextField } from '@/shared/material'
 import { fieldKey } from './facts'
 import './ConditionEditor.css'
-import { component, controlled, derived, desktopStrings } from '@/shared/controller'
 
 const ConditionEditor = component<
   { modelValue: ClassificationCondition; onModelValueChange?: (value: ClassificationCondition) => void } & {
@@ -91,107 +91,69 @@ const ConditionEditor = component<
     const renderedText = text.value
     const renderedDepth = props.depth
     return (
-      <fieldset className={'classification-condition'} data-screen-condition-editor={''}>
-        <legend data-screen-condition-editor={''}>{t('classificationCondition')}</legend>
-        <label data-screen-condition-editor={''}>
-          {t('classificationCondition')}
-          <select
-            value={renderedModel.kind}
-            onChange={($event) => {
-              changeKind(($event.target as HTMLSelectElement).value)
-            }}
-            data-screen-condition-editor={''}
-          >
-            <option value={'compare'} data-screen-condition-editor={''}>
-              {t('classificationCompare')}
-            </option>
-            <option value={'all'} data-screen-condition-editor={''}>
-              {t('classificationAll')}
-            </option>
-            <option value={'any'} data-screen-condition-editor={''}>
-              {t('classificationAny')}
-            </option>
-            <option value={'not'} data-screen-condition-editor={''}>
-              {t('classificationNot')}
-            </option>
-          </select>
-        </label>
+      <fieldset className="classification-condition" data-screen-condition-editor="">
+        <legend data-screen-condition-editor="">{t('classificationCondition')}</legend>
+        <MdSelect label={t('classificationCondition')} value={renderedModel.kind} onValueChange={changeKind}>
+          <option value="compare">{t('classificationCompare')}</option>
+          <option value="all">{t('classificationAll')}</option>
+          <option value="any">{t('classificationAny')}</option>
+          <option value="not">{t('classificationNot')}</option>
+        </MdSelect>
         {renderedModel.kind === 'compare' ? (
           <>
-            <div className={'form-grid'} data-screen-condition-editor={''}>
-              <label data-screen-condition-editor={''}>
-                {t('classificationField')}
-                <select
-                  value={renderedModel.field}
-                  onChange={($event) => {
-                    changeField(($event.target as HTMLSelectElement).value)
-                  }}
-                  data-screen-condition-editor={''}
-                >
-                  {renderedFields.map((field) => (
-                    <option key={field.id} data-screen-condition-editor={''} {...optionValue(field.id)}>
-                      {t(fieldKey(field.id))}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label data-screen-condition-editor={''}>
-                {t('classificationOperator')}
-                <select
-                  value={renderedModel.operator}
-                  onChange={($event) => {
-                    changeOperator(($event.target as HTMLSelectElement).value)
-                  }}
-                  data-screen-condition-editor={''}
-                >
-                  {(renderedDefinition?.operators ?? []).map((operator) => (
-                    <option key={operator} data-screen-condition-editor={''} {...optionValue(operator)}>
-                      {t(`classificationOp_${operator}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="form-grid" data-screen-condition-editor="">
+              <MdSelect label={t('classificationField')} value={renderedModel.field} onValueChange={changeField}>
+                {renderedFields.map((field) => (
+                  <option key={field.id} value={field.id}>
+                    {t(fieldKey(field.id))}
+                  </option>
+                ))}
+              </MdSelect>
+              <MdSelect
+                label={t('classificationOperator')}
+                value={renderedModel.operator}
+                onValueChange={changeOperator}
+              >
+                {(renderedDefinition?.operators ?? []).map((operator) => (
+                  <option key={operator} value={operator}>
+                    {t(`classificationOp_${operator}`)}
+                  </option>
+                ))}
+              </MdSelect>
             </div>
             {!renderedNoValue && renderedDefinition?.value_type === 'boolean' ? (
-              <label className={'checkbox-label'} data-screen-condition-editor={''}>
-                <input
-                  type={'checkbox'}
-                  data-screen-condition-editor={''}
-                  checked={!!renderedModel.value}
-                  onChange={($event) => {
-                    renderedModel.value = $event.currentTarget.checked
+              <MdCheckbox
+                label={t('classificationValue')}
+                checked={!!renderedModel.value}
+                onChange={(checked) => {
+                  renderedModel.value = checked
+                }}
+              />
+            ) : !renderedNoValue ? (
+              renderedMultiple ? (
+                <MdTextarea
+                  id={scope.id}
+                  label={t('classificationListValue')}
+                  rows={3}
+                  maxLength={16000}
+                  value={renderedText ?? ''}
+                  onValueChange={(value) => {
+                    text.value = value
                   }}
                 />
-                {t('classificationValue')}
-              </label>
-            ) : !renderedNoValue ? (
-              <label htmlFor={scope.id} data-screen-condition-editor={''}>
-                {t(renderedMultiple ? 'classificationListValue' : 'classificationValue')}
-                {renderedMultiple ? (
-                  <textarea
-                    id={scope.id}
-                    rows={3}
-                    maxLength={16000}
-                    data-screen-condition-editor={''}
-                    value={renderedText ?? ''}
-                    onChange={($event) => {
-                      text.value = $event.currentTarget.value
-                    }}
-                  />
-                ) : (
-                  <input
-                    id={scope.id}
-                    type={renderedDefinition?.value_type === 'number' ? 'number' : 'text'}
-                    step={renderedDefinition?.value_type === 'number' ? 'any' : undefined}
-                    maxLength={200}
-                    data-screen-condition-editor={''}
-                    value={renderedText ?? ''}
-                    onChange={($event) => {
-                      text.value = $event.currentTarget.value
-                    }}
-                  />
-                )}
-              </label>
+              ) : (
+                <MdTextField
+                  id={scope.id}
+                  label={t('classificationValue')}
+                  type={renderedDefinition?.value_type === 'number' ? 'number' : 'text'}
+                  step={renderedDefinition?.value_type === 'number' ? 'any' : undefined}
+                  maxLength={200}
+                  value={renderedText ?? ''}
+                  onValueChange={(value) => {
+                    text.value = value
+                  }}
+                />
+              )
             ) : null}
           </>
         ) : renderedModel.kind === 'not' && (renderedDepth ?? 0) < 12 ? (
@@ -207,7 +169,7 @@ const ConditionEditor = component<
           (renderedDepth ?? 0) < 12 ? (
             <>
               {renderedModel.conditions.map((_, index) => (
-                <div key={index} className={'classification-child'} data-screen-condition-editor={''}>
+                <div key={index} className="classification-child" data-screen-condition-editor="">
                   <ConditionEditor
                     fields={renderedFields}
                     depth={(renderedDepth ?? 0) + 1}
@@ -216,29 +178,31 @@ const ConditionEditor = component<
                       renderedModel.conditions[index] = value
                     }}
                   />
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      renderedModel.conditions.splice(index, 1)
-                    }}
-                    className={'text-button danger'}
-                    data-screen-condition-editor={''}
-                  >
-                    {t('remove')}
-                  </button>
+                  <div>
+                    <MdButton
+                      type="button"
+                      variant="text"
+                      onClick={() => {
+                        renderedModel.conditions.splice(index, 1)
+                      }}
+                    >
+                      {t('remove')}
+                    </MdButton>
+                  </div>
                 </div>
               ))}
-              <button
-                type={'button'}
-                disabled={renderedModel.conditions.length >= 64}
-                onClick={() => {
-                  renderedModel.conditions.push(leaf())
-                }}
-                className={'button secondary'}
-                data-screen-condition-editor={''}
-              >
-                {t('classificationAddCondition')}
-              </button>
+              <div>
+                <MdButton
+                  type="button"
+                  variant="tonal"
+                  disabled={renderedModel.conditions.length >= 64}
+                  onClick={() => {
+                    renderedModel.conditions.push(leaf())
+                  }}
+                >
+                  {t('classificationAddCondition')}
+                </MdButton>
+              </div>
             </>
           ) : null
         ) : null}

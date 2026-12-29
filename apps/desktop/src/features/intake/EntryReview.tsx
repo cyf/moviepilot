@@ -1,19 +1,13 @@
-import { LoaderCircle, RefreshCw, X } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import OrganizationPreview from '@/features/organization/OrganizationPreview'
 import { api } from '@/shared/api/client'
 import type { IntakeEntry, IntakeMatchReview, IntakeSource, Media } from '@/shared/api/generated'
-import { fieldValue, forwardEvent, joinClasses } from '@/shared/form-controls'
+import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
+import { joinClasses } from '@/shared/form-controls'
+import { MdBadge, MdBanner, MdButton, MdCheckbox, MdDialog, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { intakeError } from './errors'
 import './EntryReview.css'
-import {
-  afterRender,
-  component,
-  derived,
-  desktopStrings,
-  elementRef,
-  state as observableState,
-} from '@/shared/controller'
 
 const EntryReview = component<
   { id: string; sources: IntakeSource[]; sourcesReliable: boolean; revision: number } & {
@@ -21,7 +15,6 @@ const EntryReview = component<
   } & { onChanged?: (...args: []) => unknown } & { onBusy?: (...args: [value: boolean]) => unknown }
 >((scope, props) => {
   const { t, locale } = desktopStrings()
-  const dialog = elementRef<HTMLDialogElement | null>(null)
   const entry = observableState<IntakeEntry | null>(null)
   const match = observableState<IntakeMatchReview | null>(null)
   const selected = observableState<Media | null>(null)
@@ -362,25 +355,19 @@ const EntryReview = component<
   }
   function close() {
     if (pending.value) return
-    dialog.value?.close()
     props.onClose?.()
   }
   scope.watch(
     () => props.revision,
     () => void load(),
   )
-  scope.mount(async () => {
-    await afterRender()
-    if (!disposed) {
-      dialog.value?.showModal()
-      void load()
-    }
+  scope.mount(() => {
+    void load()
   })
   scope.dispose(() => {
     disposed = true
     readVersion++
     actionVersion++
-    dialog.value?.close()
   })
   return () => {
     const renderedPending = pending.value
@@ -414,309 +401,256 @@ const EntryReview = component<
     const renderedSkipApproved = skipApproved.value
     const renderedCanSkip = canSkip.value
     return (
-      <dialog
-        ref={dialog.attach}
-        aria-labelledby={'intake-review-title'}
-        aria-busy={renderedPending || renderedLoading}
-        onCancel={($event) => {
-          $event.preventDefault()
-          forwardEvent(close, $event)
-        }}
-        className={'modal intake-review'}
-        data-screen-entry-review={''}
+      <MdDialog
+        open
+        onClose={close}
+        title={t('intakeDetail')}
+        size="lg"
+        closeLabel={t('intakeClose')}
+        actions={
+          <MdButton variant="text" disabled={renderedPending} onClick={close}>
+            {t('intakeClose')}
+          </MdButton>
+        }
       >
-        <div className={'section-heading intake-review-heading'} data-screen-entry-review={''}>
-          <h2 id={'intake-review-title'} data-screen-entry-review={''}>
-            {t('intakeDetail')}
-          </h2>
-          <button
-            type={'button'}
-            aria-label={t('intakeClose')}
-            disabled={renderedPending}
-            onClick={($event) => {
-              forwardEvent(close, $event)
-            }}
-            className={'icon-button'}
-            data-screen-entry-review={''}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        {renderedLoading ? (
-          <p role={'status'} className={'loading-line'} data-screen-entry-review={''}>
-            <LoaderCircle size={15} className={'spin'} />
-            {t('loading')}
-          </p>
-        ) : null}
-        {renderedReadFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-entry-review={''}>
-            {intakeError(renderedReadFailure, t)}
-          </p>
-        ) : null}
-        {renderedActionFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-entry-review={''}>
-            {intakeError(renderedActionFailure, t)}
-          </p>
-        ) : null}
-        {renderedNotice ? (
-          <p role={'status'} className={'info-note'} data-screen-entry-review={''}>
-            {t(renderedNotice)}
-          </p>
-        ) : null}
-        <button
-          type={'button'}
-          disabled={renderedPending || renderedLoading}
-          onClick={($event) => {
-            forwardEvent(load, $event)
-          }}
-          className={'button secondary small-button'}
-          data-screen-entry-review={''}
-        >
-          <RefreshCw size={14} />
-          {t('intakeReload')}
-        </button>
-        {renderedEntry ? (
-          <>
-            <dl className={'intake-facts'} data-screen-entry-review={''}>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeSource')}</dt>
-                <dd data-screen-entry-review={''}>{displayPath(renderedEntry.path)}</dd>
-              </div>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeSourceFolder')}</dt>
-                <dd data-screen-entry-review={''}>{renderedCurrentSource?.name || renderedEntry.source_id}</dd>
-              </div>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeDestination')}</dt>
-                <dd data-screen-entry-review={''}>{renderedCurrentSource?.destination_path || '—'}</dd>
-              </div>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeStatus')}</dt>
-                <dd data-screen-entry-review={''}>
-                  <span
-                    className={joinClasses('badge', renderedEntry.error ? 'failed' : renderedEntry.state)}
-                    data-screen-entry-review={''}
-                  >
-                    {t(`intakeState_${renderedEntry.state}`)}
-                  </span>
-                </dd>
-              </div>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeObservedAt')}</dt>
-                <dd data-screen-entry-review={''}>{date(renderedEntry.first_seen)}</dd>
-              </div>
-              <div data-screen-entry-review={''}>
-                <dt data-screen-entry-review={''}>{t('intakeUpdatedAt')}</dt>
-                <dd data-screen-entry-review={''}>{date(renderedEntry.updated_at)}</dd>
-              </div>
-            </dl>
-            {renderedEntry.error ? (
-              <p role={'alert'} className={'error-banner'} data-screen-entry-review={''}>
-                {intakeError(renderedEntry.error, t)}
-              </p>
-            ) : null}
-            {renderedInvalidated || !renderedSameSource ? (
-              <p className={'info-note'} data-screen-entry-review={''}>
-                {t('intakePreviewChanged')}
-              </p>
-            ) : null}
-            {renderedEntry.state === 'baseline' ? (
-              <p className={'info-note'} data-screen-entry-review={''}>
-                {t('intakeBaselineHint')}
-              </p>
-            ) : null}
-            {renderedEntry.state === 'settling' ? (
-              <p className={'info-note'} data-screen-entry-review={''}>
-                {t('intakeStableWaiting')}
-              </p>
-            ) : null}
-            {renderedEntry.state === 'baseline' || renderedEntry.state === 'settling' ? (
-              <p className={'helper'} data-screen-entry-review={''}>
-                {t('intakeStabilityHint')}
-              </p>
-            ) : null}
-            {renderedEntry.state === 'review' || renderedEntry.state === 'ready' ? (
-              <section aria-label={t('intakeCandidates')} className={'intake-matching'} data-screen-entry-review={''}>
-                <p className={'helper'} data-screen-entry-review={''}>
-                  {t('intakeRecognitionHint')}
+        <div aria-busy={renderedPending || renderedLoading} className="intake-review" data-screen-entry-review="">
+          {renderedLoading ? (
+            <p
+              role="status"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}
+              data-screen-entry-review=""
+            >
+              <MdSpinner aria-label={t('loading')} />
+              {t('loading')}
+            </p>
+          ) : null}
+          {renderedReadFailure ? <MdBanner tone="error">{intakeError(renderedReadFailure, t)}</MdBanner> : null}
+          {renderedActionFailure ? <MdBanner tone="error">{intakeError(renderedActionFailure, t)}</MdBanner> : null}
+          {renderedNotice ? <MdBanner tone="info">{t(renderedNotice)}</MdBanner> : null}
+          <div>
+            <MdButton
+              type="button"
+              variant="tonal"
+              disabled={renderedPending || renderedLoading}
+              icon={<RefreshCw size={15} />}
+              onClick={() => void load()}
+            >
+              {t('intakeReload')}
+            </MdButton>
+          </div>
+          {renderedEntry ? (
+            <>
+              <dl className="intake-facts" data-screen-entry-review="">
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeSource')}</dt>
+                  <dd data-screen-entry-review="">{displayPath(renderedEntry.path)}</dd>
+                </div>
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeSourceFolder')}</dt>
+                  <dd data-screen-entry-review="">{renderedCurrentSource?.name || renderedEntry.source_id}</dd>
+                </div>
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeDestination')}</dt>
+                  <dd data-screen-entry-review="">{renderedCurrentSource?.destination_path || '—'}</dd>
+                </div>
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeStatus')}</dt>
+                  <dd data-screen-entry-review="">
+                    <MdBadge
+                      tone={
+                        renderedEntry.error
+                          ? 'error'
+                          : renderedEntry.state === 'completed'
+                            ? 'success'
+                            : renderedEntry.state === 'ready'
+                              ? 'primary'
+                              : 'neutral'
+                      }
+                      variant="tonal"
+                    >
+                      {t(`intakeState_${renderedEntry.state}`)}
+                    </MdBadge>
+                  </dd>
+                </div>
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeObservedAt')}</dt>
+                  <dd data-screen-entry-review="">{date(renderedEntry.first_seen)}</dd>
+                </div>
+                <div data-screen-entry-review="">
+                  <dt data-screen-entry-review="">{t('intakeUpdatedAt')}</dt>
+                  <dd data-screen-entry-review="">{date(renderedEntry.updated_at)}</dd>
+                </div>
+              </dl>
+              {renderedEntry.error ? <MdBanner tone="error">{intakeError(renderedEntry.error, t)}</MdBanner> : null}
+              {renderedInvalidated || !renderedSameSource ? (
+                <MdBanner tone="warning">{t('intakePreviewChanged')}</MdBanner>
+              ) : null}
+              {renderedEntry.state === 'baseline' ? <MdBanner tone="info">{t('intakeBaselineHint')}</MdBanner> : null}
+              {renderedEntry.state === 'settling' ? <MdBanner tone="info">{t('intakeStableWaiting')}</MdBanner> : null}
+              {renderedEntry.state === 'baseline' || renderedEntry.state === 'settling' ? (
+                <p className="helper" data-screen-entry-review="">
+                  {t('intakeStabilityHint')}
                 </p>
-                <form
-                  onSubmit={($event) => {
-                    $event.preventDefault()
-                    forwardEvent(findCandidates, $event)
-                  }}
-                  data-screen-entry-review={''}
-                >
-                  <div className={'intake-match-fields'} data-screen-entry-review={''}>
-                    <label data-screen-entry-review={''}>
-                      {t('intakeQuery')}
-                      <input
+              ) : null}
+              {renderedEntry.state === 'review' || renderedEntry.state === 'ready' ? (
+                <section aria-label={t('intakeCandidates')} className="intake-matching" data-screen-entry-review="">
+                  <p className="helper" data-screen-entry-review="">
+                    {t('intakeRecognitionHint')}
+                  </p>
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void findCandidates()
+                    }}
+                    data-screen-entry-review=""
+                  >
+                    <div className="intake-match-fields" data-screen-entry-review="">
+                      <MdTextField
+                        label={t('intakeQuery')}
                         maxLength={200}
                         disabled={!renderedEditable || renderedLoading}
-                        data-screen-entry-review={''}
                         value={renderedQuery ?? ''}
-                        onChange={($event) => {
-                          query.value = $event.currentTarget.value
+                        onValueChange={(value) => {
+                          query.value = value
                         }}
                       />
-                    </label>
-                    <label data-screen-entry-review={''}>
-                      {t('intakeMediaKind')}
-                      <select
+                      <MdSelect
+                        label={t('intakeMediaKind')}
                         disabled={!renderedEditable || renderedLoading}
-                        data-screen-entry-review={''}
                         value={renderedKind ?? ''}
-                        onChange={($event) => {
-                          kind.value = fieldValue($event.currentTarget, 'text')
+                        onValueChange={(value) => {
+                          kind.value = value
                         }}
                       >
                         <option
-                          value={'movie'}
+                          value="movie"
                           disabled={!!renderedCurrentSource?.kind && renderedCurrentSource.kind !== 'movie'}
-                          data-screen-entry-review={''}
                         >
                           {t('intakeMovie')}
                         </option>
                         <option
-                          value={'tv'}
+                          value="tv"
                           disabled={!!renderedCurrentSource?.kind && renderedCurrentSource.kind !== 'tv'}
-                          data-screen-entry-review={''}
                         >
                           {t('intakeTv')}
                         </option>
-                      </select>
-                    </label>
-                  </div>
-                  <button
-                    type={'submit'}
-                    disabled={!renderedCanMatch}
-                    className={'button secondary'}
-                    data-screen-entry-review={''}
-                  >
-                    {t('intakeRecognize')}
-                  </button>
-                </form>
-                {renderedActiveMatch && !renderedActiveMatch.candidates.length ? (
-                  <p className={'info-note'} data-screen-entry-review={''}>
-                    {t('intakeNoCandidates')}
-                  </p>
-                ) : null}
-                {renderedActiveMatch?.truncated ? (
-                  <p className={'helper'} data-screen-entry-review={''}>
-                    {t('intakeCandidatesTruncated')}
-                  </p>
-                ) : null}
-                {renderedActiveMatch?.candidates.length ? (
-                  <div className={'intake-candidates'} data-screen-entry-review={''}>
-                    {renderedActiveMatch.candidates.map((candidate) => (
-                      <button
-                        key={`${candidate.kind}:${candidate.id}`}
-                        aria-pressed={renderedSelected?.id === candidate.id && renderedSelected.kind === candidate.kind}
-                        type={'button'}
-                        disabled={!renderedCanMatch || candidate.kind !== renderedKind}
-                        onClick={() => {
-                          selected.value = candidate
-                        }}
-                        className={joinClasses('intake-candidate', {
-                          selected: renderedSelected?.id === candidate.id && renderedSelected.kind === candidate.kind,
-                        })}
-                        data-screen-entry-review={''}
-                      >
-                        <strong data-screen-entry-review={''}>{candidate.title}</strong>
-                        <span data-screen-entry-review={''}>
-                          {candidate.year}
-                          {' · '}
-                          {t(candidate.kind === 'tv' ? 'intakeTv' : 'intakeMovie')}
-                          {' · TMDB '}
-                          {candidate.id}
-                        </span>
-                        <small data-screen-entry-review={''}>{t('intakeSelectCandidate')}</small>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                {renderedSelected ? (
-                  <p className={'info-note'} data-screen-entry-review={''}>
-                    {t('intakeSelectedMedia')}
-                    {': '}
-                    {renderedSelected.title}
-                    {' · '}
-                    {renderedSelected.year}
-                    {' · TMDB '}
-                    {renderedSelected.id}
-                  </p>
-                ) : null}
-                {renderedKind === 'tv' ? (
-                  <>
-                    <div className={'intake-match-fields'} data-screen-entry-review={''}>
-                      <label data-screen-entry-review={''}>
-                        {t('intakeSeason')}
-                        <input
-                          type={'number'}
-                          min={'0'}
-                          max={'99'}
-                          step={'1'}
+                      </MdSelect>
+                    </div>
+                    <MdButton type="submit" variant="tonal" disabled={!renderedCanMatch}>
+                      {t('intakeRecognize')}
+                    </MdButton>
+                  </form>
+                  {renderedActiveMatch && !renderedActiveMatch.candidates.length ? (
+                    <MdBanner tone="info">{t('intakeNoCandidates')}</MdBanner>
+                  ) : null}
+                  {renderedActiveMatch?.truncated ? (
+                    <p className="helper" data-screen-entry-review="">
+                      {t('intakeCandidatesTruncated')}
+                    </p>
+                  ) : null}
+                  {renderedActiveMatch?.candidates.length ? (
+                    <div className="intake-candidates" data-screen-entry-review="">
+                      {renderedActiveMatch.candidates.map((candidate) => (
+                        <button
+                          key={`${candidate.kind}:${candidate.id}`}
+                          aria-pressed={
+                            renderedSelected?.id === candidate.id && renderedSelected.kind === candidate.kind
+                          }
+                          type="button"
+                          disabled={!renderedCanMatch || candidate.kind !== renderedKind}
+                          onClick={() => {
+                            selected.value = candidate
+                          }}
+                          className={joinClasses('intake-candidate', {
+                            selected: renderedSelected?.id === candidate.id && renderedSelected.kind === candidate.kind,
+                          })}
+                          data-screen-entry-review=""
+                        >
+                          <strong data-screen-entry-review="">{candidate.title}</strong>
+                          <span data-screen-entry-review="">
+                            {candidate.year}
+                            {' · '}
+                            {t(candidate.kind === 'tv' ? 'intakeTv' : 'intakeMovie')}
+                            {' · TMDB '}
+                            {candidate.id}
+                          </span>
+                          <small data-screen-entry-review="">{t('intakeSelectCandidate')}</small>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  {renderedSelected ? (
+                    <MdBanner tone="info">
+                      {t('intakeSelectedMedia')}
+                      {': '}
+                      {renderedSelected.title}
+                      {' · '}
+                      {renderedSelected.year}
+                      {' · TMDB '}
+                      {renderedSelected.id}
+                    </MdBanner>
+                  ) : null}
+                  {renderedKind === 'tv' ? (
+                    <>
+                      <div className="intake-match-fields" data-screen-entry-review="">
+                        <MdTextField
+                          label={t('intakeSeason')}
+                          type="number"
+                          min={0}
+                          max={99}
+                          step={1}
                           disabled={!renderedEditable || renderedLoading}
-                          data-screen-entry-review={''}
                           value={renderedSeason ?? ''}
-                          onChange={($event) => {
-                            season.value = fieldValue($event.currentTarget, 'number')
+                          onValueChange={(value) => {
+                            season.value = Number(value)
                           }}
                         />
-                      </label>
-                      <label data-screen-entry-review={''}>
-                        {t('intakeEpisodes')}
-                        <input
+                        <MdTextField
+                          label={t('intakeEpisodes')}
                           maxLength={2000}
                           disabled={!renderedEditable || renderedLoading}
-                          data-screen-entry-review={''}
                           value={renderedEpisodesText ?? ''}
-                          onChange={($event) => {
-                            episodesText.value = $event.currentTarget.value
+                          onValueChange={(value) => {
+                            episodesText.value = value
                           }}
                         />
-                      </label>
-                    </div>
-                    <p className={'helper'} data-screen-entry-review={''}>
-                      {t('intakeEpisodeHint')}
-                    </p>
-                    {!renderedValidEpisodes && renderedEpisodesText ? (
-                      <p role={'alert'} className={'intake-validation'} data-screen-entry-review={''}>
-                        {t('intakeInvalidEpisodes')}
+                      </div>
+                      <p className="helper" data-screen-entry-review="">
+                        {t('intakeEpisodeHint')}
                       </p>
-                    ) : null}
-                  </>
-                ) : null}
-                <button
-                  type={'button'}
-                  disabled={!renderedCanPreview}
-                  onClick={($event) => {
-                    forwardEvent(preview, $event)
-                  }}
-                  className={'button primary'}
-                  data-screen-entry-review={''}
-                >
-                  {t('intakePreview')}
-                </button>
-              </section>
-            ) : null}
-            {renderedEntry.organization ? (
-              <section aria-label={t('intakePreviewTitle')} className={'intake-preview'} data-screen-entry-review={''}>
-                <h3 data-screen-entry-review={''}>{t('intakePreviewTitle')}</h3>
-                <p className={'helper'} data-screen-entry-review={''}>
-                  {t('intakePreviewHint')}
-                </p>
-                <OrganizationPreview plan={renderedEntry.organization} />
-                {renderedPreviewStale || renderedPreviewFence !== decisionKey() ? (
-                  <p className={'info-note'} data-screen-entry-review={''}>
-                    {t('intakePreviewStale')}
+                      {!renderedValidEpisodes && renderedEpisodesText ? (
+                        <p role="alert" className="intake-validation" data-screen-entry-review="">
+                          {t('intakeInvalidEpisodes')}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
+                  <div>
+                    <MdButton
+                      type="button"
+                      variant="filled"
+                      disabled={!renderedCanPreview}
+                      onClick={() => void preview()}
+                    >
+                      {t('intakePreview')}
+                    </MdButton>
+                  </div>
+                </section>
+              ) : null}
+              {renderedEntry.organization ? (
+                <section aria-label={t('intakePreviewTitle')} className="intake-preview" data-screen-entry-review="">
+                  <h3 data-screen-entry-review="">{t('intakePreviewTitle')}</h3>
+                  <p className="helper" data-screen-entry-review="">
+                    {t('intakePreviewHint')}
                   </p>
-                ) : null}
-                {renderedEntry.state === 'ready' ? (
-                  <>
-                    <label className={'checkbox-label intake-consent'} data-screen-entry-review={''}>
-                      <input
-                        type={'checkbox'}
+                  <OrganizationPreview plan={renderedEntry.organization} />
+                  {renderedPreviewStale || renderedPreviewFence !== decisionKey() ? (
+                    <MdBanner tone="warning">{t('intakePreviewStale')}</MdBanner>
+                  ) : null}
+                  {renderedEntry.state === 'ready' ? (
+                    <>
+                      <MdCheckbox
+                        label={t('intakeApproveExecution')}
                         disabled={
                           !renderedActionable ||
                           !renderedSameSource ||
@@ -724,134 +658,120 @@ const EntryReview = component<
                           renderedPreviewFence !== decisionKey() ||
                           renderedEntry.organization.entries.some((file) => file.collision)
                         }
-                        data-screen-entry-review={''}
                         checked={!!renderedApproved}
-                        onChange={($event) => {
-                          approved.value = $event.currentTarget.checked
+                        onChange={(checked) => {
+                          approved.value = checked
                         }}
                       />
-                      {t('intakeApproveExecution')}
-                    </label>
-                    <button
-                      type={'button'}
-                      disabled={!renderedCanExecute}
-                      onClick={($event) => {
-                        forwardEvent(execute, $event)
-                      }}
-                      className={'button primary'}
-                      data-screen-entry-review={''}
-                    >
-                      {t('intakeExecute')}
-                    </button>
-                  </>
-                ) : null}
-              </section>
-            ) : null}
-            {renderedEntry.state === 'completed' || renderedEntry.library_item_ids.length ? (
-              <section aria-label={t('intakeOutcome')} className={'intake-outcome'} data-screen-entry-review={''}>
-                <h3 data-screen-entry-review={''}>{t('intakeOutcome')}</h3>
-                <p className={'helper'} data-screen-entry-review={''}>
-                  {t('intakeResultHint')}
-                </p>
-                {renderedEntry.library_item_ids.length ? (
-                  <>
-                    <h4 data-screen-entry-review={''}>{t('intakeLibraryItems')}</h4>
-                    <ul data-screen-entry-review={''}>
-                      {renderedEntry.library_item_ids.map((id) => (
-                        <li key={id} data-screen-entry-review={''}>
-                          <code data-screen-entry-review={''}>{id}</code>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : (
-                  <p className={'helper'} data-screen-entry-review={''}>
-                    {t('intakeNoOutcome')}
+                      <div>
+                        <MdButton
+                          type="button"
+                          variant="filled"
+                          disabled={!renderedCanExecute}
+                          onClick={() => void execute()}
+                        >
+                          {t('intakeExecute')}
+                        </MdButton>
+                      </div>
+                    </>
+                  ) : null}
+                </section>
+              ) : null}
+              {renderedEntry.state === 'completed' || renderedEntry.library_item_ids.length ? (
+                <section aria-label={t('intakeOutcome')} className="intake-outcome" data-screen-entry-review="">
+                  <h3 data-screen-entry-review="">{t('intakeOutcome')}</h3>
+                  <p className="helper" data-screen-entry-review="">
+                    {t('intakeResultHint')}
                   </p>
-                )}
-              </section>
-            ) : null}
-            {renderedEntry.state === 'running' && renderedEntry.job_id ? (
-              <div className={'intake-decisions'} data-screen-entry-review={''}>
-                <p className={'helper'} data-screen-entry-review={''}>
-                  {t('intakeJob')}
-                  {': '}
-                  {renderedEntry.job_id}
-                </p>
-                <button
-                  type={'button'}
-                  disabled={!renderedActionable || renderedCancelRequested}
-                  onClick={($event) => {
-                    forwardEvent(cancel, $event)
-                  }}
-                  className={'button secondary'}
-                  data-screen-entry-review={''}
-                >
-                  {t(renderedCancelRequested ? 'intakeCancelling' : 'cancelJob')}
-                </button>
-              </div>
-            ) : null}
-            {!['running', 'completed'].includes(renderedEntry.state) ? (
-              <section className={'intake-decisions'} data-screen-entry-review={''}>
-                {['review', 'ready', 'skipped'].includes(renderedEntry.state) ? (
-                  <>
-                    <label className={'checkbox-label'} data-screen-entry-review={''}>
-                      <input
-                        type={'checkbox'}
+                  {renderedEntry.library_item_ids.length ? (
+                    <>
+                      <h4 data-screen-entry-review="">{t('intakeLibraryItems')}</h4>
+                      <ul data-screen-entry-review="">
+                        {renderedEntry.library_item_ids.map((id) => (
+                          <li key={id} data-screen-entry-review="">
+                            <code data-screen-entry-review="">{id}</code>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p className="helper" data-screen-entry-review="">
+                      {t('intakeNoOutcome')}
+                    </p>
+                  )}
+                </section>
+              ) : null}
+              {renderedEntry.state === 'running' && renderedEntry.job_id ? (
+                <div className="intake-decisions" data-screen-entry-review="">
+                  <p className="helper" data-screen-entry-review="">
+                    {t('intakeJob')}
+                    {': '}
+                    {renderedEntry.job_id}
+                  </p>
+                  <div>
+                    <MdButton
+                      type="button"
+                      variant="outlined"
+                      disabled={!renderedActionable || renderedCancelRequested}
+                      onClick={() => void cancel()}
+                    >
+                      {t(renderedCancelRequested ? 'intakeCancelling' : 'cancelJob')}
+                    </MdButton>
+                  </div>
+                </div>
+              ) : null}
+              {!['running', 'completed'].includes(renderedEntry.state) ? (
+                <section className="intake-decisions" data-screen-entry-review="">
+                  {['review', 'ready', 'skipped'].includes(renderedEntry.state) ? (
+                    <>
+                      <MdCheckbox
+                        label={t('intakeApproveRetry')}
                         disabled={!renderedActionable || !renderedSourcesReliable || !renderedCurrentSource}
-                        data-screen-entry-review={''}
                         checked={!!renderedRetryApproved}
-                        onChange={($event) => {
-                          retryApproved.value = $event.currentTarget.checked
+                        onChange={(checked) => {
+                          retryApproved.value = checked
                         }}
                       />
-                      {t('intakeApproveRetry')}
-                    </label>
-                    <button
-                      type={'button'}
-                      disabled={!renderedCanRetry}
-                      onClick={() => {
-                        decide('retry')
-                      }}
-                      className={'button secondary'}
-                      data-screen-entry-review={''}
-                    >
-                      {t('intakeRetry')}
-                    </button>
-                  </>
-                ) : null}
-                {renderedEntry.state !== 'skipped' ? (
-                  <>
-                    <label className={'checkbox-label'} data-screen-entry-review={''}>
-                      <input
-                        type={'checkbox'}
+                      <div>
+                        <MdButton
+                          type="button"
+                          variant="tonal"
+                          disabled={!renderedCanRetry}
+                          onClick={() => void decide('retry')}
+                        >
+                          {t('intakeRetry')}
+                        </MdButton>
+                      </div>
+                    </>
+                  ) : null}
+                  {renderedEntry.state !== 'skipped' ? (
+                    <>
+                      <MdCheckbox
+                        label={t('intakeApproveSkip')}
                         disabled={!renderedActionable}
-                        data-screen-entry-review={''}
                         checked={!!renderedSkipApproved}
-                        onChange={($event) => {
-                          skipApproved.value = $event.currentTarget.checked
+                        onChange={(checked) => {
+                          skipApproved.value = checked
                         }}
                       />
-                      {t('intakeApproveSkip')}
-                    </label>
-                    <button
-                      type={'button'}
-                      disabled={!renderedCanSkip}
-                      onClick={() => {
-                        decide('skip')
-                      }}
-                      className={'button secondary'}
-                      data-screen-entry-review={''}
-                    >
-                      {t('intakeSkip')}
-                    </button>
-                  </>
-                ) : null}
-              </section>
-            ) : null}
-          </>
-        ) : null}
-      </dialog>
+                      <div>
+                        <MdButton
+                          type="button"
+                          variant="outlined"
+                          disabled={!renderedCanSkip}
+                          onClick={() => void decide('skip')}
+                        >
+                          {t('intakeSkip')}
+                        </MdButton>
+                      </div>
+                    </>
+                  ) : null}
+                </section>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      </MdDialog>
     )
   }
 })

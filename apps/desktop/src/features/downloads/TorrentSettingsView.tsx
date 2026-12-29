@@ -1,23 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  type InputProps,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  Textarea,
-  useRestoreFocusSource,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DismissRegular } from '@fluentui/react-icons'
+import { RotateCw } from 'lucide-react'
 import { Fragment, useId } from 'react'
 import type {
   Download,
@@ -29,6 +10,16 @@ import type {
   TorrentSettingsReview,
 } from '@/shared/api/generated'
 import { localizedError, type TranslationKey } from '@/shared/i18n'
+import {
+  MdBanner,
+  MdButton,
+  MdCheckbox,
+  MdDialog,
+  MdSpinner,
+  MdTextarea,
+  MdTextField,
+  type MdTextFieldProps,
+} from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { SourceOrganization } from './SourceOrganization'
 import './torrent-settings.css'
@@ -77,11 +68,7 @@ type ViewProps = {
 }
 
 function Failure({ message }: { message: string }) {
-  return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{message}</MessageBarBody>
-    </MessageBar>
-  )
+  return <MdBanner tone="error">{message}</MdBanner>
 }
 
 function rebind(item: TorrentSettingsResult) {
@@ -161,10 +148,14 @@ function SettingsFields({
   current: TorrentSettings
 } & Pick<ViewProps, 'busy' | 'form' | 'updateField' | 'selectedTags' | 'removableTags' | 'updateTags' | 't'>) {
   const has = (operation: TorrentOperation) => current.capabilities.includes(operation)
-  const input = (key: keyof Fields, label: string, props: InputProps, hint?: string) => (
-    <Field label={label} hint={hint}>
-      <Input {...props} value={form[key]} onChange={(_, { value }) => updateField(key, value)} />
-    </Field>
+  const input = (key: keyof Fields, label: string, props: MdTextFieldProps, hint?: string) => (
+    <MdTextField
+      label={label}
+      hint={hint}
+      {...props}
+      value={form[key]}
+      onValueChange={(value) => updateField(key, value)}
+    />
   )
   const speed = (key: 'download' | 'upload', operation: 'download_limit' | 'upload_limit', label: TranslationKey) =>
     has(operation) &&
@@ -182,29 +173,29 @@ function SettingsFields({
         <fieldset className="torrent-tag-options">
           <legend>{t('torrentOperation_remove_tags')}</legend>
           {removableTags.map((tag) => (
-            <Checkbox
+            <MdCheckbox
               key={tag}
               label={tag}
               checked={selectedTags.includes(tag)}
               disabled={selectedTags.length >= 32 && !selectedTags.includes(tag)}
-              onChange={(_, { checked }) =>
-                updateTags(checked === true ? [...selectedTags, tag] : selectedTags.filter((value) => value !== tag))
+              onChange={(checked) =>
+                updateTags(checked ? [...selectedTags, tag] : selectedTags.filter((value) => value !== tag))
               }
             />
           ))}
         </fieldset>
       )}
       {has('trackers') && (
-        <Field label={t('torrentSettingsTrackers')} hint={t('torrentSettingsTrackersHint')}>
-          <Textarea
-            value={form.trackers}
-            rows={3}
-            maxLength={131072}
-            spellCheck={false}
-            autoComplete="off"
-            onChange={(_, { value }) => updateField('trackers', value)}
-          />
-        </Field>
+        <MdTextarea
+          label={t('torrentSettingsTrackers')}
+          hint={t('torrentSettingsTrackersHint')}
+          value={form.trackers}
+          rows={3}
+          maxLength={131072}
+          spellCheck={false}
+          autoComplete="off"
+          onValueChange={(value) => updateField('trackers', value)}
+        />
       )}
       {(has('download_limit') || has('upload_limit')) && (
         <div className="torrent-field-group">
@@ -258,8 +249,6 @@ export function TorrentSettingsView(props: ViewProps) {
     historyError,
   } = props
   const headingId = useId()
-  const restoreFocus = useRestoreFocusSource()
-  const restoreTarget = useRestoreFocusTarget()
   const hasMove = !!(review?.destination || review?.rename_root)
   const reviewingRebind = review?.operations.includes('rebind_directory')
   const showModes = current?.capabilities.some((operation) => operation === 'save_path' || operation === 'rename_root')
@@ -268,17 +257,12 @@ export function TorrentSettingsView(props: ViewProps) {
       <section className="torrent-settings-history" aria-labelledby={headingId}>
         <div className="torrent-history-heading">
           <h2 id={headingId}>{t('torrentSettingsHistory')}</h2>
-          <Button
-            appearance="subtle"
-            icon={<ArrowClockwiseRegular />}
-            disabled={loading}
-            onClick={() => props.loadHistory()}
-          >
+          <MdButton variant="text" icon={<RotateCw size={16} />} disabled={loading} onClick={() => props.loadHistory()}>
             {t('refresh')}
-          </Button>
+          </MdButton>
         </div>
         {historyError && <Failure message={historyError} />}
-        {loading && <Spinner size="tiny" label={t('loading')} />}
+        {loading && <MdSpinner aria-label={t('loading')} />}
         {!items.length && !loading && !historyError && <p className="torrent-secondary">{t('torrentSettingsEmpty')}</p>}
         {items.map((item) => (
           <article className="torrent-record" key={item.id}>
@@ -300,214 +284,201 @@ export function TorrentSettingsView(props: ViewProps) {
             )}
             <div className="torrent-action-group">
               {item.move_pending && (
-                <Button disabled={busy} onClick={() => props.check(item)}>
+                <MdButton variant="tonal" disabled={busy} onClick={() => props.check(item)}>
                   {t(rebind(item) ? 'torrentSettingsRebindCheck' : 'torrentSettingsCheck')}
-                </Button>
+                </MdButton>
               )}
-              <Button
-                {...restoreTarget}
-                appearance="subtle"
+              <MdButton
+                variant="text"
                 aria-haspopup="dialog"
                 disabled={busy}
                 onClick={() => props.open({ hash: item.hash, name: item.name }, item.downloader_id ?? 'legacy')}
               >
                 {t('torrentSettingsReopen')}
-              </Button>
+              </MdButton>
             </div>
           </article>
         ))}
         {props.pages > 1 && (
           <div className="torrent-action-group">
-            <Button disabled={loading || props.page <= 1} onClick={() => props.loadHistory(props.page - 1)}>
+            <MdButton
+              variant="outlined"
+              disabled={loading || props.page <= 1}
+              onClick={() => props.loadHistory(props.page - 1)}
+            >
               {t('previousPage')}
-            </Button>
+            </MdButton>
             <span>{t('browsePage', { page: props.page, pages: props.pages })}</span>
-            <Button disabled={loading || props.page >= props.pages} onClick={() => props.loadHistory(props.page + 1)}>
+            <MdButton
+              variant="outlined"
+              disabled={loading || props.page >= props.pages}
+              onClick={() => props.loadHistory(props.page + 1)}
+            >
               {t('nextPage')}
-            </Button>
+            </MdButton>
           </div>
         )}
       </section>
-      <Dialog
+      <MdDialog
         open={candidate !== null}
-        onOpenChange={(_, { open }) => {
-          if (!open && !busy) props.close()
+        onClose={() => {
+          if (!busy) props.close()
         }}
+        title={t('torrentSettingsTitle')}
+        closeLabel={t('close')}
+        className="torrent-settings-surface"
+        actions={
+          <>
+            <MdButton variant="text" disabled={busy} onClick={props.close}>
+              {t('close')}
+            </MdButton>
+            {(outcome || failure || !current) && (
+              <MdButton variant="outlined" disabled={busy} onClick={props.load}>
+                {t('torrentSettingsReload')}
+              </MdButton>
+            )}
+            {review && (
+              <MdButton variant="outlined" disabled={busy} onClick={props.discard}>
+                {t('torrentSettingsEdit')}
+              </MdButton>
+            )}
+            {current && !review && !outcome && !sourceMode && (
+              <MdButton variant="filled" disabled={busy} onClick={props.preview}>
+                {t('torrentSettingsPreview')}
+              </MdButton>
+            )}
+            {review && (
+              <MdButton variant="filled" disabled={busy || (hasMove && !moveConsent)} onClick={props.submit}>
+                {t('torrentSettingsApply')}
+              </MdButton>
+            )}
+          </>
+        }
       >
-        <DialogSurface
-          {...restoreFocus}
-          className="torrent-settings-surface"
-          backdrop={{ className: 'torrent-settings-backdrop' }}
-        >
-          <DialogBody>
-            <DialogTitle
-              action={
-                <Button
-                  appearance="subtle"
-                  icon={<DismissRegular />}
-                  aria-label={t('close')}
-                  disabledFocusable={busy}
-                  onClick={props.close}
-                />
-              }
-            >
-              {t('torrentSettingsTitle')}
-            </DialogTitle>
-            <DialogContent className="torrent-settings-content">
-              <p className="torrent-subject">{candidate?.name}</p>
-              {busy && <Spinner size="tiny" label={t('working')} />}
-              {failure && <Failure message={failure} />}
-              {current && !outcome && (
-                <>
-                  {showModes && !review && (
-                    <div className="torrent-action-group">
-                      <Button
-                        appearance={!sourceMode ? 'secondary' : 'subtle'}
-                        aria-pressed={!sourceMode}
-                        disabledFocusable={busy}
-                        onClick={() => props.setSourceMode(false)}
-                      >
-                        {t('torrentSettingsTitle')}
-                      </Button>
-                      <Button
-                        appearance={sourceMode ? 'secondary' : 'subtle'}
-                        aria-pressed={sourceMode}
-                        disabledFocusable={busy}
-                        onClick={() => props.setSourceMode(true)}
-                      >
-                        {t('sourceTitle')}
-                      </Button>
-                    </div>
-                  )}
-                  {!review && (
-                    <p className="torrent-secondary">{t(sourceMode ? 'sourceHint' : 'torrentSettingsHint')}</p>
-                  )}
-                  {!!current.warnings?.length && !review && (
-                    <MessageBar intent="warning">
-                      <MessageBarBody>
-                        <ul className="torrent-warnings">
-                          {current.warnings.map((warning) => (
-                            <li key={warning}>{t(`torrentWarning_${warning}`)}</li>
-                          ))}
-                        </ul>
-                      </MessageBarBody>
-                    </MessageBar>
-                  )}
-                  {current.directory_location && !review && !sourceMode && (
-                    <p className="torrent-secondary">
-                      {t('torrentSettingsCurrentRoot')} <code>{displayPath(current.directory_location.directory)}</code>
+        <div className="torrent-settings-content">
+          <p className="torrent-subject">{candidate?.name}</p>
+          {busy && <MdSpinner aria-label={t('working')} />}
+          {failure && <Failure message={failure} />}
+          {current && !outcome && (
+            <>
+              {showModes && !review && (
+                <div className="torrent-action-group">
+                  <MdButton
+                    variant={!sourceMode ? 'tonal' : 'text'}
+                    aria-pressed={!sourceMode}
+                    disabled={busy}
+                    onClick={() => props.setSourceMode(false)}
+                  >
+                    {t('torrentSettingsTitle')}
+                  </MdButton>
+                  <MdButton
+                    variant={sourceMode ? 'tonal' : 'text'}
+                    aria-pressed={sourceMode}
+                    disabled={busy}
+                    onClick={() => props.setSourceMode(true)}
+                  >
+                    {t('sourceTitle')}
+                  </MdButton>
+                </div>
+              )}
+              {!review && <p className="torrent-secondary">{t(sourceMode ? 'sourceHint' : 'torrentSettingsHint')}</p>}
+              {!!current.warnings?.length && !review && (
+                <MdBanner tone="warning">
+                  <ul className="torrent-warnings">
+                    {current.warnings.map((warning) => (
+                      <li key={warning}>{t(`torrentWarning_${warning}`)}</li>
+                    ))}
+                  </ul>
+                </MdBanner>
+              )}
+              {current.directory_location && !review && !sourceMode && (
+                <p className="torrent-secondary">
+                  {t('torrentSettingsCurrentRoot')} <code>{displayPath(current.directory_location.directory)}</code>
+                </p>
+              )}
+              {sourceMode && (
+                <div hidden={!!review}>
+                  <SourceOrganization
+                    current={current}
+                    downloaderId={props.target}
+                    disabled={busy}
+                    setBusy={props.setBusy}
+                    accept={props.acceptSource}
+                    changed={props.clearSourcePreview}
+                    t={t}
+                  />
+                </div>
+              )}
+              {sourcePreview && (
+                <div className="torrent-review">
+                  <SourceSummary
+                    summary={sourcePreview.summary}
+                    currentPath={sourcePreview.current_path}
+                    targetPath={sourcePreview.target_path}
+                    t={t}
+                  />
+                  {!sourcePreview.review && (
+                    <p role="status" className="torrent-secondary">
+                      {t('sourceNoChange')}
                     </p>
                   )}
-                  {sourceMode && (
-                    <div hidden={!!review}>
-                      <SourceOrganization
-                        current={current}
-                        downloaderId={props.target}
-                        disabled={busy}
-                        setBusy={props.setBusy}
-                        accept={props.acceptSource}
-                        changed={props.clearSourcePreview}
-                        t={t}
-                      />
-                    </div>
+                </div>
+              )}
+              {!review && !sourceMode && <SettingsFields {...props} current={current} />}
+              {review && (
+                <section className="torrent-review" aria-label={t('torrentSettingsPreview')}>
+                  <p className="torrent-secondary">{t('torrentSettingsReviewHint')}</p>
+                  {!review.source && (
+                    <dl className="torrent-review-values">
+                      {review.operations.map((operation) => (
+                        <Fragment key={operation}>
+                          <dt>{t(`torrentOperation_${operation}`)}</dt>
+                          <dd>{props.requested[operation]}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
                   )}
-                  {sourcePreview && (
-                    <div className="torrent-review">
-                      <SourceSummary
-                        summary={sourcePreview.summary}
-                        currentPath={sourcePreview.current_path}
-                        targetPath={sourcePreview.target_path}
-                        t={t}
-                      />
-                      {!sourcePreview.review && (
-                        <p role="status" className="torrent-secondary">
-                          {t('sourceNoChange')}
+                  {hasMove && (
+                    <>
+                      {review.destination && !review.source && (
+                        <p className="torrent-secondary">
+                          {t(reviewingRebind ? 'torrentSettingsRebindReview' : 'torrentSettingsMove', {
+                            source: review.current.save_path,
+                            destination: review.destination,
+                          })}
                         </p>
                       )}
-                    </div>
-                  )}
-                  {!review && !sourceMode && <SettingsFields {...props} current={current} />}
-                  {review && (
-                    <section className="torrent-review" aria-label={t('torrentSettingsPreview')}>
-                      <p className="torrent-secondary">{t('torrentSettingsReviewHint')}</p>
-                      {!review.source && (
-                        <dl className="torrent-review-values">
-                          {review.operations.map((operation) => (
-                            <Fragment key={operation}>
-                              <dt>{t(`torrentOperation_${operation}`)}</dt>
-                              <dd>{props.requested[operation]}</dd>
-                            </Fragment>
-                          ))}
-                        </dl>
-                      )}
-                      {hasMove && (
-                        <>
-                          {review.destination && !review.source && (
-                            <p className="torrent-secondary">
-                              {t(reviewingRebind ? 'torrentSettingsRebindReview' : 'torrentSettingsMove', {
-                                source: review.current.save_path,
-                                destination: review.destination,
-                              })}
-                            </p>
-                          )}
-                          <Checkbox
-                            disabled={busy}
-                            checked={moveConsent}
-                            onChange={(_, { checked }) => props.setMoveConsent(checked === true)}
-                            label={t(
-                              reviewingRebind
-                                ? 'torrentSettingsRebindConsent'
-                                : review.source
-                                  ? 'sourceConsent'
-                                  : 'torrentSettingsMoveConsent',
-                            )}
-                          />
-                        </>
-                      )}
-                    </section>
-                  )}
-                </>
-              )}
-              {outcome && (
-                <section className="torrent-review" aria-label={t('torrentSettingsAcceptedHint')}>
-                  <p className="torrent-secondary">{t('torrentSettingsAcceptedHint')}</p>
-                  <OperationResults item={outcome} t={t} />
-                  {outcome.move_pending && (
-                    <p className="torrent-secondary">
-                      {t(rebind(outcome) ? 'torrentSettingsRebindPending' : 'torrentSettingsMovePending')}
-                    </p>
+                      <MdCheckbox
+                        disabled={busy}
+                        checked={moveConsent}
+                        onChange={props.setMoveConsent}
+                        label={t(
+                          reviewingRebind
+                            ? 'torrentSettingsRebindConsent'
+                            : review.source
+                              ? 'sourceConsent'
+                              : 'torrentSettingsMoveConsent',
+                        )}
+                      />
+                    </>
                   )}
                 </section>
               )}
-            </DialogContent>
-            <DialogActions fluid className="torrent-settings-actions">
-              <Button disabledFocusable={busy} onClick={props.close}>
-                {t('close')}
-              </Button>
-              {(outcome || failure || !current) && (
-                <Button disabled={busy} onClick={props.load}>
-                  {t('torrentSettingsReload')}
-                </Button>
+            </>
+          )}
+          {outcome && (
+            <section className="torrent-review" aria-label={t('torrentSettingsAcceptedHint')}>
+              <p className="torrent-secondary">{t('torrentSettingsAcceptedHint')}</p>
+              <OperationResults item={outcome} t={t} />
+              {outcome.move_pending && (
+                <p className="torrent-secondary">
+                  {t(rebind(outcome) ? 'torrentSettingsRebindPending' : 'torrentSettingsMovePending')}
+                </p>
               )}
-              {review && (
-                <Button disabled={busy} onClick={props.discard}>
-                  {t('torrentSettingsEdit')}
-                </Button>
-              )}
-              {current && !review && !outcome && !sourceMode && (
-                <Button appearance="primary" disabled={busy} onClick={props.preview}>
-                  {t('torrentSettingsPreview')}
-                </Button>
-              )}
-              {review && (
-                <Button appearance="primary" disabled={busy || (hasMove && !moveConsent)} onClick={props.submit}>
-                  {t('torrentSettingsApply')}
-                </Button>
-              )}
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+            </section>
+          )}
+        </div>
+      </MdDialog>
     </>
   )
 }

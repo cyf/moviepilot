@@ -1,8 +1,19 @@
-import { Badge, Button, Input, MessageBar, MessageBarBody, Select, ToggleButton } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DocumentRegular, FolderOpenRegular, SearchRegular } from '@fluentui/react-icons'
+import { FolderOpen, RefreshCw, Search } from 'lucide-react'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import type { LibraryAvailability, LibraryFile, LibraryInventory, LibraryItem } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdChip,
+  MdChipSet,
+  MdSelect,
+  MdTextField,
+  PosterArtwork,
+} from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import type { Translate } from './LibraryBatch'
 import './library-review.css'
@@ -79,7 +90,7 @@ export function LibraryInventoryView({
   t: Translate
 }) {
   return (
-    <div className="library-inventory">
+    <MdCard variant="elevated" padding="lg" className="library-inventory">
       <div className="library-review-actions library-inventory-heading">
         {libraryPath && (
           <div className="library-location">
@@ -89,29 +100,34 @@ export function LibraryInventoryView({
         )}
         <div className="library-review-actions">
           {serverConfigured && (
-            <Button icon={<ArrowClockwiseRegular />} disabled={busy || !available} onClick={commands.refresh}>
+            <MdButton
+              variant="outlined"
+              icon={<RefreshCw size={15} />}
+              disabled={busy || !available}
+              onClick={commands.refresh}
+            >
               {t('refreshServer')}
-            </Button>
+            </MdButton>
           )}
-          <Button
-            appearance="primary"
-            icon={<FolderOpenRegular />}
+          <MdButton
+            variant="filled"
+            icon={<FolderOpen size={15} />}
             disabled={busy || !available || !libraryPath}
             onClick={commands.scan}
           >
             {busy ? t('working') : t('scanLibrary')}
-          </Button>
+          </MdButton>
         </div>
       </div>
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
       {notice && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{notice}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          <span role="status">{notice}</span>
+        </MdBanner>
       )}
       {scanReport && (
         <div className="library-inventory-report" role="status">
@@ -128,24 +144,30 @@ export function LibraryInventoryView({
         </div>
       )}
       <div className="library-review-actions library-inventory-controls">
-        <fieldset className="library-review-actions library-inventory-tabs" aria-label={t('library')}>
+        <MdChipSet className="library-inventory-tabs" aria-label={t('library')}>
           {(Object.keys(tabs) as InventoryTab[]).map((id) => (
-            <ToggleButton key={id} appearance="subtle" checked={id === tab} onClick={() => commands.selectTab(id)}>
-              {t(tabs[id])}
-            </ToggleButton>
+            <MdChip
+              key={id}
+              variant="filter"
+              label={t(tabs[id])}
+              selected={id === tab}
+              onClick={() => commands.selectTab(id)}
+            />
           ))}
-        </fieldset>
-        <Input
-          contentBefore={<SearchRegular />}
+        </MdChipSet>
+        <MdTextField
+          containerClassName="library-inventory-search"
+          leadingIcon={<Search size={16} />}
           aria-label={t('filterLibrary')}
           placeholder={t('filterLibrary')}
           value={query}
-          onChange={(_, data) => commands.filter(data.value)}
+          onValueChange={commands.filter}
         />
-        <Select
+        <MdSelect
+          containerClassName="library-inventory-select"
           aria-label={t('allAvailability')}
           value={availability}
-          onChange={(_, data) => commands.setAvailability(data.value)}
+          onValueChange={commands.setAvailability}
         >
           <option value="all">{t('allAvailability')}</option>
           {(Object.keys(fileStatuses) as LibraryAvailability[]).map((state) => (
@@ -153,7 +175,7 @@ export function LibraryInventoryView({
               {t(fileStatuses[state])}
             </option>
           ))}
-        </Select>
+        </MdSelect>
       </div>
       {rows.length ? (
         <div className="library-inventory-list">
@@ -161,13 +183,13 @@ export function LibraryInventoryView({
             const canManage = item && (availability === 'present' || availability === 'unchecked')
             return (
               <article key={id} className="library-inventory-row">
-                {item?.media.poster ? (
-                  <img src={item.media.poster} alt="" />
-                ) : (
-                  <span className="library-inventory-file-icon">
-                    <DocumentRegular />
-                  </span>
-                )}
+                <div className="library-inventory-poster">
+                  <PosterArtwork
+                    src={item?.media.poster}
+                    title={title || displayPath(path)}
+                    kind={item?.media.kind === 'tv' ? 'tv' : 'movie'}
+                  />
+                </div>
                 <div className="library-inventory-copy">
                   <h3>
                     {title || displayPath(path)}
@@ -183,37 +205,35 @@ export function LibraryInventoryView({
                   )}
                 </div>
                 <div className="library-review-actions library-inventory-file-actions">
-                  <Badge
-                    appearance="tint"
-                    color={availability === 'missing' || availability === 'unavailable' ? 'danger' : 'subtle'}
+                  <MdBadge
+                    variant="tonal"
+                    tone={availability === 'missing' || availability === 'unavailable' ? 'error' : 'neutral'}
                   >
                     {t(fileStatuses[availability])}
-                  </Badge>
+                  </MdBadge>
                   {canManage && (
-                    <Button
-                      appearance="subtle"
-                      size="small"
+                    <MdButton
+                      variant="text"
                       disabled={busy || !available}
                       aria-label={t('scrapeMetadataFor', { title })}
                       onClick={() => commands.scrape(item)}
                     >
                       {t('scrapeMetadata')}
-                    </Button>
+                    </MdButton>
                   )}
                   {canManage && subtitlesConfigured && (
-                    <Button
-                      appearance="subtle"
-                      size="small"
-                      disabled={busy || !available}
-                      onClick={() => commands.subtitles(item)}
-                    >
+                    <MdButton variant="text" disabled={busy || !available} onClick={() => commands.subtitles(item)}>
                       {t('subtitleSearchTitle')}
-                    </Button>
+                    </MdButton>
                   )}
                   {file && availability === 'present' && (
-                    <Button size="small" disabled={busy || !available} onClick={() => commands.identify(file, item)}>
+                    <MdButton
+                      variant="tonal"
+                      disabled={busy || !available}
+                      onClick={() => commands.identify(file, item)}
+                    >
                       {t(item ? 'correctIdentification' : 'identifyFile')}
-                    </Button>
+                    </MdButton>
                   )}
                 </div>
               </article>
@@ -221,30 +241,30 @@ export function LibraryInventoryView({
           })}
         </div>
       ) : (
-        <div className="library-inventory-empty">
-          <FolderOpenRegular aria-hidden="true" />
-          <div>
-            <h3>{t(scanReport || query || availability !== 'all' ? 'noLibraryMatches' : 'noLibrary')}</h3>
-            {!scanReport && libraryPath && <p className="library-review-muted">{t('scanFirst')}</p>}
-          </div>
-          {!libraryPath && (
-            <Button size="small" onClick={commands.settings}>
-              {t('openSettings')}
-            </Button>
-          )}
-        </div>
+        <EmptyIllustration
+          kind="library"
+          title={t(scanReport || query || availability !== 'all' ? 'noLibraryMatches' : 'noLibrary')}
+          description={!scanReport && libraryPath ? t('scanFirst') : undefined}
+          action={
+            !libraryPath ? (
+              <MdButton variant="tonal" onClick={commands.settings}>
+                {t('openSettings')}
+              </MdButton>
+            ) : undefined
+          }
+        />
       )}
       {pages > 1 && (
         <nav className="library-review-actions" aria-label={t('library')}>
-          <Button size="small" disabled={page === 1} onClick={() => commands.setPage(page - 1)}>
+          <MdButton variant="outlined" disabled={page === 1} onClick={() => commands.setPage(page - 1)}>
             {t('previousPage')}
-          </Button>
+          </MdButton>
           <span>{t('libraryPage', { page, pages })}</span>
-          <Button size="small" disabled={page === pages} onClick={() => commands.setPage(page + 1)}>
+          <MdButton variant="outlined" disabled={page === pages} onClick={() => commands.setPage(page + 1)}>
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </nav>
       )}
-    </div>
+    </MdCard>
   )
 }

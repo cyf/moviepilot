@@ -5,6 +5,7 @@
 }
 
 .organization-counts {
+  margin: 0;
   font-weight: 600;
 }
 
@@ -21,7 +22,7 @@
   display: grid;
   gap: 8px;
   padding-block: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .organization-file header {
@@ -29,6 +30,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.organization-file header h3 {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 .organization-file dl {
@@ -40,8 +46,8 @@
 }
 
 .organization-file dt {
-  color: var(--colorNeutralForeground2);
-  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
 }
 
 .organization-file dd {
@@ -49,7 +55,7 @@
   overflow-wrap: anywhere;
 }
 
-.organization-review .fui-MessageBar ul {
+.organization-warnings-list {
   margin: 0;
   padding-inline-start: 16px;
 }

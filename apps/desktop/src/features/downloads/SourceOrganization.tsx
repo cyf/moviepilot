@@ -1,17 +1,4 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Select,
-} from '@fluentui/react-components'
-import { AddRegular, DeleteRegular } from '@fluentui/react-icons'
+import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type {
@@ -23,6 +10,7 @@ import type {
   TorrentSettings,
 } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 
 type Translate = (key: TranslationKey) => string
 
@@ -40,16 +28,14 @@ function CategorySelect({
   select: (value: string) => void
 }) {
   return (
-    <Field label={label}>
-      <Select value={value ?? ''} onChange={(_, { value }) => select(value)}>
-        <option value="">{automatic}</option>
-        {categories.map(({ id, name }) => (
-          <option value={id} key={id}>
-            {name}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <MdSelect label={label} value={value ?? ''} onValueChange={select}>
+      <option value="">{automatic}</option>
+      {categories.map(({ id, name }) => (
+        <option value={id} key={id}>
+          {name}
+        </option>
+      ))}
+    </MdSelect>
   )
 }
 
@@ -70,53 +56,53 @@ function SourceDirectoryFields({
   return (
     <div className="source-directory torrent-field-group">
       <div className="torrent-columns">
-        <Field label={t('sourceDirectoryName')}>
-          <Input maxLength={100} value={entry.name} onChange={(_, { value }) => update({ name: value })} />
-        </Field>
-        <Field label={t('sourcePriority')}>
-          <Input
-            type="number"
-            min={-100000}
-            max={100000}
-            step={1}
-            value={priorityDraft ?? String(entry.priority)}
-            onBlur={() => setPriorityDraft(null)}
-            onChange={(_, { value }) => {
-              setPriorityDraft(value)
-              if (value !== '') update({ priority: Number(value) })
-            }}
-          />
-        </Field>
-      </div>
-      <Field label={t('sourceDirectoryPath')}>
-        <Input
-          maxLength={4096}
-          spellCheck={false}
-          value={entry.path}
-          onChange={(_, { value }) => update({ path: value })}
+        <MdTextField
+          label={t('sourceDirectoryName')}
+          maxLength={100}
+          value={entry.name}
+          onValueChange={(value) => update({ name: value })}
         />
-      </Field>
+        <MdTextField
+          label={t('sourcePriority')}
+          type="number"
+          min={-100000}
+          max={100000}
+          step={1}
+          value={priorityDraft ?? String(entry.priority)}
+          onBlur={() => setPriorityDraft(null)}
+          onValueChange={(value) => {
+            setPriorityDraft(value)
+            if (value !== '') update({ priority: Number(value) })
+          }}
+        />
+      </div>
+      <MdTextField
+        label={t('sourceDirectoryPath')}
+        maxLength={4096}
+        spellCheck={false}
+        value={entry.path}
+        onValueChange={(value) => update({ path: value })}
+      />
       <div className="torrent-columns">
-        <Field label={t('sourceKind')}>
-          <Select
-            value={entry.media_kind ?? ''}
-            onChange={(_, { value }) =>
-              update({
-                media_kind: value || null,
-                category_id: categories.some(
-                  ({ id, media_kind }) => id === entry.category_id && (!value || media_kind === value),
-                )
-                  ? entry.category_id
-                  : null,
-              })
-            }
-          >
-            <option value="">{t('sourceAnyType')}</option>
-            <option value="movie">{t('sourceMovie')}</option>
-            <option value="tv">{t('sourceTv')}</option>
-            <option value="music">{t('sourceMusic')}</option>
-          </Select>
-        </Field>
+        <MdSelect
+          label={t('sourceKind')}
+          value={entry.media_kind ?? ''}
+          onValueChange={(value) =>
+            update({
+              media_kind: value || null,
+              category_id: categories.some(
+                ({ id, media_kind }) => id === entry.category_id && (!value || media_kind === value),
+              )
+                ? entry.category_id
+                : null,
+            })
+          }
+        >
+          <option value="">{t('sourceAnyType')}</option>
+          <option value="movie">{t('sourceMovie')}</option>
+          <option value="tv">{t('sourceTv')}</option>
+          <option value="music">{t('sourceMusic')}</option>
+        </MdSelect>
         <CategorySelect
           label={t('sourceCategory')}
           automatic={t('sourceAnyCategory')}
@@ -126,25 +112,25 @@ function SourceDirectoryFields({
         />
       </div>
       <div className="torrent-action-group source-directory-options">
-        <Checkbox
+        <MdCheckbox
           label={t('sourceEnabled')}
           checked={entry.enabled}
-          onChange={(_, { checked }) => update({ enabled: checked === true })}
+          onChange={(checked) => update({ enabled: checked })}
         />
-        <Checkbox
+        <MdCheckbox
           label={t('sourceTypeFolder')}
           checked={entry.type_folder}
-          onChange={(_, { checked }) => update({ type_folder: checked === true })}
+          onChange={(checked) => update({ type_folder: checked })}
         />
-        <Checkbox
+        <MdCheckbox
           label={t('sourceCategoryFolder')}
           checked={entry.category_folder}
-          onChange={(_, { checked }) => update({ category_folder: checked === true })}
+          onChange={(checked) => update({ category_folder: checked })}
         />
       </div>
-      <Button appearance="subtle" icon={<DeleteRegular />} onClick={remove}>
+      <MdButton variant="text" icon={<Trash2 size={16} />} onClick={remove}>
         {t('sourceRemove')}
-      </Button>
+      </MdButton>
     </div>
   )
 }
@@ -289,55 +275,52 @@ export function SourceOrganization({
 
   return (
     <section aria-label={t('sourceTitle')} className="source-editor">
-      {failure != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-        </MessageBar>
+      {failure != null && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
+      {!policy && !disabled && (
+        <MdButton variant="outlined" onClick={() => void load()}>
+          {t('torrentSettingsReload')}
+        </MdButton>
       )}
-      {!policy && !disabled && <Button onClick={() => void load()}>{t('torrentSettingsReload')}</Button>}
       {policy && (
         <>
           <fieldset className="torrent-fields" disabled={disabled}>
-            <Field label={t('sourceMode')}>
-              <Select
-                value={mode}
-                onChange={(_, { value }) => {
-                  if (value !== 'recognize' && value !== 'music' && value !== 'manual') return
-                  changed()
-                  setMode(value)
-                  if (value === 'music') setRename(false)
-                }}
-              >
-                <option value="recognize">{t('sourceRecognize')}</option>
-                <option value="music">{t('sourceMusic')}</option>
-                <option value="manual" disabled={!current.capabilities.includes('save_path')}>
-                  {t('sourceManual')}
-                </option>
-              </Select>
-            </Field>
+            <MdSelect
+              label={t('sourceMode')}
+              value={mode}
+              onValueChange={(value) => {
+                if (value !== 'recognize' && value !== 'music' && value !== 'manual') return
+                changed()
+                setMode(value)
+                if (value === 'music') setRename(false)
+              }}
+            >
+              <option value="recognize">{t('sourceRecognize')}</option>
+              <option value="music">{t('sourceMusic')}</option>
+              <option value="manual" disabled={!current.capabilities.includes('save_path')}>
+                {t('sourceManual')}
+              </option>
+            </MdSelect>
             {mode === 'manual' && (
-              <Field label={t('sourcePath')}>
-                <Input
-                  maxLength={4096}
-                  spellCheck={false}
-                  value={path}
-                  onChange={(_, { value }) => {
-                    changed()
-                    setPath(value)
-                  }}
-                />
-              </Field>
+              <MdTextField
+                label={t('sourcePath')}
+                maxLength={4096}
+                spellCheck={false}
+                value={path}
+                onValueChange={(value) => {
+                  changed()
+                  setPath(value)
+                }}
+              />
             )}
             {mode === 'music' && <p className="torrent-secondary">{t('sourceMusicHint')}</p>}
             <div className="torrent-field-group">
-              <Checkbox
+              <MdCheckbox
                 label={t('sourceRename')}
                 checked={rename}
                 disabled={!current.capabilities.includes('rename_root') || mode === 'music'}
-                aria-describedby={renameHint}
-                onChange={(_, { checked }) => {
+                onChange={(checked) => {
                   changed()
-                  setRename(checked === true)
+                  setRename(checked)
                 }}
               />
               <p className="torrent-secondary" id={renameHint}>
@@ -347,32 +330,30 @@ export function SourceOrganization({
             {needsMedia && (
               <div className="torrent-field-group">
                 <div className="torrent-columns">
-                  <Field label={t('sourceKind')}>
-                    <Select
-                      value={kind}
-                      onChange={(_, { value }) => {
-                        changed()
-                        setKind(value)
-                      }}
-                    >
-                      <option value="">{t('sourceAuto')}</option>
-                      <option value="movie">{t('sourceMovie')}</option>
-                      <option value="tv">{t('sourceTv')}</option>
-                    </Select>
-                  </Field>
-                  <Field label={t('sourceMediaId')}>
-                    <Input
-                      type="number"
-                      min={1}
-                      max={4294967295}
-                      step={1}
-                      value={mediaId}
-                      onChange={(_, { value }) => {
-                        changed()
-                        setMediaId(value)
-                      }}
-                    />
-                  </Field>
+                  <MdSelect
+                    label={t('sourceKind')}
+                    value={kind}
+                    onValueChange={(value) => {
+                      changed()
+                      setKind(value)
+                    }}
+                  >
+                    <option value="">{t('sourceAuto')}</option>
+                    <option value="movie">{t('sourceMovie')}</option>
+                    <option value="tv">{t('sourceTv')}</option>
+                  </MdSelect>
+                  <MdTextField
+                    label={t('sourceMediaId')}
+                    type="number"
+                    min={1}
+                    max={4294967295}
+                    step={1}
+                    value={mediaId}
+                    onValueChange={(value) => {
+                      changed()
+                      setMediaId(value)
+                    }}
+                  />
                 </div>
                 <p className="torrent-secondary">{t('sourceMediaHint')}</p>
               </div>
@@ -389,17 +370,22 @@ export function SourceOrganization({
                 }}
               />
             )}
-            <Accordion
-              collapsible
-              className="source-directories"
-              openItems={directoriesOpen ? ['directories'] : []}
-              onToggle={(_, { openItems }) => setDirectoriesOpen(openItems.includes('directories'))}
-            >
-              <AccordionItem value="directories">
-                <AccordionHeader as="h3" size="small">
-                  {t('sourceDirectories')}
-                </AccordionHeader>
-                <AccordionPanel aria-hidden={!directoriesOpen} inert={!directoriesOpen}>
+            <div className="source-directories">
+              <button
+                type="button"
+                className="source-directories-toggle"
+                aria-expanded={directoriesOpen}
+                onClick={() => setDirectoriesOpen((current) => !current)}
+              >
+                <span>{t('sourceDirectories')}</span>
+                {directoriesOpen ? (
+                  <ChevronUp size={16} aria-hidden="true" />
+                ) : (
+                  <ChevronDown size={16} aria-hidden="true" />
+                )}
+              </button>
+              {directoriesOpen && (
+                <div className="source-directories-panel">
                   <p className="torrent-secondary">{t('sourceDirectoriesHint')}</p>
                   {policy.directories.map((entry, index) => (
                     <SourceDirectoryFields
@@ -416,26 +402,31 @@ export function SourceOrganization({
                     />
                   ))}
                   <div className="torrent-action-group">
-                    <Button icon={<AddRegular />} disabled={policy.directories.length >= 64} onClick={addDirectory}>
+                    <MdButton
+                      variant="outlined"
+                      icon={<Plus size={16} />}
+                      disabled={policy.directories.length >= 64}
+                      onClick={addDirectory}
+                    >
                       {t('sourceAdd')}
-                    </Button>
-                    <Button disabled={!dirty} onClick={save}>
+                    </MdButton>
+                    <MdButton variant="tonal" disabled={!dirty} onClick={save}>
                       {t('sourceSave')}
-                    </Button>
+                    </MdButton>
                   </div>
                   {saved && (
                     <p role="status" className="torrent-secondary">
                       {t('sourceSaved')}
                     </p>
                   )}
-                </AccordionPanel>
-              </AccordionItem>
-            </Accordion>
+                </div>
+              )}
+            </div>
           </fieldset>
           <div className="torrent-action-group">
-            <Button appearance="primary" disabled={disabled || (mode !== 'manual' && dirty)} onClick={preview}>
+            <MdButton variant="filled" disabled={disabled || (mode !== 'manual' && dirty)} onClick={preview}>
               {t('sourcePreview')}
-            </Button>
+            </MdButton>
           </div>
         </>
       )}

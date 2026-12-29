@@ -1,13 +1,5 @@
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
 import type { ReactNode } from 'react'
+import { MdDialog } from '@/shared/material'
 import './library-review.css'
 
 export function LibraryReview({
@@ -23,26 +15,18 @@ export function LibraryReview({
   actions: ReactNode
   children: ReactNode
 }) {
-  const restore = useRestoreFocusSource()
   return (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, data) => {
-        if (!data.open && !busy && data.type !== 'backdropClick') close()
+      onClose={() => {
+        if (!busy) close()
       }}
+      title={title}
+      size="lg"
+      className="library-review-dialog"
+      actions={actions}
     >
-      <DialogSurface
-        {...restore}
-        aria-label={title}
-        className="library-review-dialog"
-        backdrop={{ className: 'library-review-backdrop' }}
-      >
-        <DialogBody>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogContent className="library-review-content">{children}</DialogContent>
-          <DialogActions>{actions}</DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      <div className="library-review-content">{children}</div>
+    </MdDialog>
   )
 }

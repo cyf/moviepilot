@@ -27,7 +27,7 @@
   display: grid;
   gap: 8px;
   padding-block: 14px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
@@ -36,24 +36,14 @@
   font-size: 16px;
   font-weight: 600;
   overflow-wrap: anywhere;
+  margin: 0;
 }
 
-.torrent-settings-surface.fui-DialogSurface {
+.torrent-settings-surface {
   width: min(660px, calc(100% - 32px));
-  max-width: none;
-  z-index: 51;
 }
 
-.torrent-settings-backdrop {
-  z-index: 50;
-}
-
-.torrent-settings-actions.fui-DialogActions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.torrent-settings-content.fui-DialogContent {
+.torrent-settings-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -61,7 +51,7 @@
   min-inline-size: 0;
 }
 
-.torrent-settings-content .fui-MessageBarBody {
+.torrent-settings-content .mp-banner-body {
   min-inline-size: 0;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -69,7 +59,7 @@
 
 .torrent-secondary,
 .torrent-review-values dt {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -91,13 +81,17 @@
   border: 0;
 }
 
+.torrent-tag-options {
+  display: grid;
+  gap: 6px;
+}
+
 .torrent-tag-options legend {
   padding: 0;
   font-weight: 600;
 }
 
-.torrent-tag-options .fui-Checkbox__label {
-  display: block;
+.torrent-tag-options .mp-choice-row {
   overflow-wrap: anywhere;
 }
 
@@ -107,17 +101,9 @@
   gap: 12px;
 }
 
-.torrent-fields :is(.fui-Input, .fui-Textarea, .fui-Select) {
-  width: 100%;
-}
-
-.torrent-fields .fui-Textarea textarea {
-  resize: vertical;
-}
-
 .torrent-review,
 .source-directories {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .torrent-review {
@@ -160,24 +146,40 @@
 
 .torrent-operation-results p {
   grid-column: 1 / -1;
-  color: var(--colorPaletteRedForeground1);
+  color: var(--md-sys-color-error);
+  margin: 0;
 }
 
-.source-directories .fui-AccordionPanel {
-  margin: 0;
+.source-directories-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.source-directories-panel {
+  display: grid;
+  gap: 10px;
   padding-block-end: 8px;
 }
 
 .source-directory {
   padding-block: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .source-directory:first-of-type {
   margin-block-start: 8px;
 }
 
-.source-directory > .fui-Button {
+.source-directory > md-text-button {
   justify-self: start;
 }
 

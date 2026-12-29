@@ -1,7 +1,7 @@
-import { Button, Field, Input } from '@fluentui/react-components'
-import { AddRegular, DismissRegular } from '@fluentui/react-icons'
+import { Plus, X } from 'lucide-react'
 import type { PathMapping } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdButton, MdIconButton, MdTextField } from '@/shared/material'
 import './scan-paths.css'
 
 export function ScanPathFields({
@@ -20,35 +20,36 @@ export function ScanPathFields({
       <h3>{t('serverScanPaths')}</h3>
       {paths.map(({ local, remote }, index) => (
         <div className="scan-path-row" key={index}>
-          <Field label={t('serverScanLocalPath')}>
-            <Input required maxLength={4096} value={local} onChange={(_, { value }) => update(index, 'local', value)} />
-          </Field>
-          <Field label={t('serverScanPath')}>
-            <Input
-              required
-              maxLength={4096}
-              value={remote}
-              onChange={(_, { value }) => update(index, 'remote', value)}
-            />
-          </Field>
-          <Button
-            type="button"
-            appearance="subtle"
-            icon={<DismissRegular />}
+          <MdTextField
+            label={t('serverScanLocalPath')}
+            required
+            maxLength={4096}
+            value={local}
+            onValueChange={(value) => update(index, 'local', value)}
+          />
+          <MdTextField
+            label={t('serverScanPath')}
+            required
+            maxLength={4096}
+            value={remote}
+            onValueChange={(value) => update(index, 'remote', value)}
+          />
+          <MdIconButton
+            icon={<X size={16} />}
             aria-label={t('serverRemoveScanPath', { row: index + 1 })}
             onClick={() => change(paths.filter((_, row) => row !== index))}
           />
         </div>
       ))}
-      <Button
+      <MdButton
         type="button"
-        appearance="subtle"
-        icon={<AddRegular />}
+        variant="text"
+        icon={<Plus size={15} />}
         disabled={paths.length >= 32}
         onClick={() => change([...paths, { local: '', remote: '' }])}
       >
         {t('serverAddScanPath')}
-      </Button>
+      </MdButton>
     </section>
   )
 }

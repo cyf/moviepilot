@@ -1,8 +1,8 @@
-import { Button, Field, Input, MessageBar, MessageBarBody, Select, Textarea } from '@fluentui/react-components'
 import { useMemo, useRef, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { ReleaseFilterPreview, ReleaseFilterPreviewRequest, TextMatchMode } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSelect, MdTextarea, MdTextField } from '@/shared/material'
 import './release-filter.css'
 
 type Preview = {
@@ -68,61 +68,73 @@ export function ReleaseTextEditor({
   return (
     <fieldset className="release-text-filter release-filter">
       <legend>{t('releaseTextRules')}</legend>
-      <Field label={t('releaseTextMode')} hint={t(regex ? 'releaseTextRegexHint' : 'releaseTextTermsHint')}>
-        <Select value={mode} onChange={(_, { value }) => changeMode(value === 'regex' ? 'regex' : 'terms')}>
-          <option value="terms">{t('releaseTextTerms')}</option>
-          <option value="regex">{t('releaseTextRegex')}</option>
-        </Select>
-      </Field>
+      <MdSelect
+        label={t('releaseTextMode')}
+        hint={t(regex ? 'releaseTextRegexHint' : 'releaseTextTermsHint')}
+        value={mode}
+        onValueChange={(value) => changeMode(value === 'regex' ? 'regex' : 'terms')}
+      >
+        <option value="terms">{t('releaseTextTerms')}</option>
+        <option value="regex">{t('releaseTextRegex')}</option>
+      </MdSelect>
       <div className="form-grid">
-        <Field label={t('required')}>
-          <Input
-            value={required}
-            maxLength={4000}
-            spellCheck={false}
-            placeholder={regex ? '(?=.*1080p)(?=.*WEB[ .-]?DL)' : '1080p, WEB-DL'}
-            onChange={(_, { value }) => changeRequired(value)}
-          />
-        </Field>
-        <Field label={t('excluded')}>
-          <Input
-            value={excluded}
-            maxLength={4000}
-            spellCheck={false}
-            placeholder={regex ? '\\b(CAM|TS)\\b' : 'CAM, TS'}
-            onChange={(_, { value }) => changeExcluded(value)}
-          />
-        </Field>
+        <MdTextField
+          label={t('required')}
+          value={required}
+          maxLength={4000}
+          spellCheck={false}
+          placeholder={regex ? '(?=.*1080p)(?=.*WEB[ .-]?DL)' : '1080p, WEB-DL'}
+          onValueChange={changeRequired}
+        />
+        <MdTextField
+          label={t('excluded')}
+          value={excluded}
+          maxLength={4000}
+          spellCheck={false}
+          placeholder={regex ? '\\b(CAM|TS)\\b' : 'CAM, TS'}
+          onValueChange={changeExcluded}
+        />
       </div>
       <details>
         <summary>{t('releaseTextPreview')}</summary>
         <div className="release-text-preview">
-          <Field label={t('releaseTextSampleTitle')}>
-            <Input value={title} maxLength={8192} spellCheck={false} onChange={(_, { value }) => setTitle(value)} />
-          </Field>
+          <MdTextField
+            label={t('releaseTextSampleTitle')}
+            value={title}
+            maxLength={8192}
+            spellCheck={false}
+            onValueChange={setTitle}
+          />
           {regex && (
             <>
-              <Field label={t('releaseTextSampleDescription')}>
-                <Textarea
-                  value={description}
-                  rows={2}
-                  maxLength={16384}
-                  onChange={(_, { value }) => setDescription(value)}
-                />
-              </Field>
-              <Field label={t('releaseTextSampleLabels')} hint={t('releaseTextLabelsHint')}>
-                <Textarea value={labels} rows={2} maxLength={8192} onChange={(_, { value }) => setLabels(value)} />
-              </Field>
+              <MdTextarea
+                label={t('releaseTextSampleDescription')}
+                value={description}
+                rows={2}
+                maxLength={16384}
+                onValueChange={setDescription}
+              />
+              <MdTextarea
+                label={t('releaseTextSampleLabels')}
+                hint={t('releaseTextLabelsHint')}
+                value={labels}
+                rows={2}
+                maxLength={8192}
+                onValueChange={setLabels}
+              />
             </>
           )}
-          <Button disabled={current?.busy || !desktop} onClick={() => void runPreview()}>
-            {t(current?.busy ? 'working' : 'releaseTextTest')}
-          </Button>
-          {current?.error && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{current.error}</MessageBarBody>
-            </MessageBar>
-          )}
+          <div>
+            <MdButton
+              type="button"
+              variant="tonal"
+              disabled={current?.busy || !desktop}
+              onClick={() => void runPreview()}
+            >
+              {t(current?.busy ? 'working' : 'releaseTextTest')}
+            </MdButton>
+          </div>
+          {current?.error && <MdBanner tone="error">{current.error}</MdBanner>}
           {current?.result && (
             <output aria-live="polite">
               <strong>{t(current.result.matches ? 'releaseTextAccepted' : 'releaseTextRejected')}</strong>

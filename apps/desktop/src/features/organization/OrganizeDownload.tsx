@@ -1,25 +1,8 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Radio,
-  RadioGroup,
-  Select,
-  Spinner,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import { DismissRegular, SearchRegular } from '@fluentui/react-icons'
+import { Search } from 'lucide-react'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import type { Media, OrganizationPlan } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdDialog, MdRadio, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
 import { PlanReview } from './PlanReview'
 import './organize-download.css'
 
@@ -75,142 +58,124 @@ export function OrganizeDownload({
   close: () => void
   t: Translate
 }) {
-  const restore = useRestoreFocusSource()
   const hasCollision = !!plan?.entries.some(({ collision }) => collision)
   const size = Number(minimumSize)
   const validSize = Number.isInteger(size) && size >= 0 && size <= 4294967295
   return (
-    <Dialog
+    <MdDialog
       open={name !== null}
-      onOpenChange={(_, { open }) => {
-        if (!open && !executing) close()
+      onClose={() => {
+        if (!executing) close()
       }}
-    >
-      <DialogSurface
-        {...restore}
-        className="organize-download-dialog"
-        backdrop={{ className: 'organize-download-backdrop' }}
-      >
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                disabledFocusable={executing}
-                onClick={close}
-              />
-            }
+      title={t('organizeTitle')}
+      size="lg"
+      closeLabel={t('close')}
+      actions={
+        <>
+          <MdButton variant="text" disabled={executing} onClick={plan ? edit : close}>
+            {t('cancel')}
+          </MdButton>
+          <MdButton
+            variant="filled"
+            disabled={plan ? hasCollision || executing : !media || !validSize || searching || previewing}
+            onClick={plan ? execute : () => preview(size || null)}
           >
-            {t('organizeTitle')}
-          </DialogTitle>
-          <DialogContent className="organize-download-content">
-            <div className="organize-download-subject">
-              <strong>{name}</strong>
-              <p>
-                {t('downloader')} · {downloader}
+            {t(executing || previewing ? 'working' : plan ? 'confirmOrganization' : 'previewFiles')}
+          </MdButton>
+        </>
+      }
+    >
+      <div className="organize-download-content">
+        <div className="organize-download-subject">
+          <strong>{name}</strong>
+          <p>
+            {t('downloader')} · {downloader}
+          </p>
+        </div>
+        {failure && <MdBanner tone="error">{failure}</MdBanner>}
+        {plan ? (
+          <>
+            {media && (
+              <p className="organize-matched-title">
+                {media.title} {media.year}
               </p>
-            </div>
-            {failure && (
-              <MessageBar intent="error" role="alert">
-                <MessageBarBody>{failure}</MessageBarBody>
-              </MessageBar>
             )}
-            {plan ? (
-              <>
-                {media && (
-                  <p className="organize-matched-title">
-                    {media.title} {media.year}
-                  </p>
-                )}
-                <ClassificationDetails snapshot={plan.classification} t={t} />
-                <PlanReview plan={plan} t={t} />
-              </>
-            ) : (
-              <>
-                <form
-                  className="organize-media-search"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    if (query.trim() && !searching && !previewing) search()
-                  }}
-                >
-                  <Field label={t('searchMedia')}>
-                    <Input value={query} disabled={previewing} onChange={(_, { value }) => changeQuery(value)} />
-                  </Field>
-                  <Field label={t('sourceKind')}>
-                    <Select value={kind} disabled={previewing} onChange={(_, { value }) => changeKind(value)}>
-                      <option value="movie">{t('movies')}</option>
-                      <option value="tv">{t('tv')}</option>
-                    </Select>
-                  </Field>
-                  <Button type="submit" icon={<SearchRegular />} disabled={!query.trim() || searching || previewing}>
-                    {t('searchAction')}
-                  </Button>
-                </form>
-                {searching && <Spinner size="tiny" label={t('working')} />}
-                {!searching && searched && matches.length === 0 && <p role="status">{t('noResults')}</p>}
-                {media && !matches.some((item) => mediaKey(item) === mediaKey(media)) && (
-                  <p className="organize-matched-title">
-                    {media.title} {media.year}
-                  </p>
-                )}
-                {matches.length > 0 && (
-                  <RadioGroup
-                    aria-label={t('identifyMedia')}
-                    className="organize-media-matches"
-                    value={media ? mediaKey(media) : ''}
+            <ClassificationDetails snapshot={plan.classification} t={t} />
+            <PlanReview plan={plan} t={t} />
+          </>
+        ) : (
+          <>
+            <form
+              className="organize-media-search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (query.trim() && !searching && !previewing) search()
+              }}
+            >
+              <MdTextField label={t('searchMedia')} value={query} disabled={previewing} onValueChange={changeQuery} />
+              <MdSelect label={t('sourceKind')} value={kind} disabled={previewing} onValueChange={changeKind}>
+                <option value="movie">{t('movies')}</option>
+                <option value="tv">{t('tv')}</option>
+              </MdSelect>
+              <MdButton
+                type="submit"
+                variant="tonal"
+                icon={<Search size={16} />}
+                disabled={!query.trim() || searching || previewing}
+              >
+                {t('searchAction')}
+              </MdButton>
+            </form>
+            {searching && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <MdSpinner aria-label={t('working')} />
+                <span>{t('working')}</span>
+              </div>
+            )}
+            {!searching && searched && matches.length === 0 && <p role="status">{t('noResults')}</p>}
+            {media && !matches.some((item) => mediaKey(item) === mediaKey(media)) && (
+              <p className="organize-matched-title">
+                {media.title} {media.year}
+              </p>
+            )}
+            {matches.length > 0 && (
+              <div className="mp-radio-group organize-media-matches" role="radiogroup" aria-label={t('identifyMedia')}>
+                {matches.map((item) => (
+                  <MdRadio
+                    key={mediaKey(item)}
+                    name="organize-media-match"
+                    value={mediaKey(item)}
+                    checked={media ? mediaKey(media) === mediaKey(item) : false}
                     disabled={previewing}
-                    onChange={(_, { value }) => {
-                      const match = matches.find((item) => mediaKey(item) === value)
+                    onSelect={(value) => {
+                      const match = matches.find((entry) => mediaKey(entry) === value)
                       if (match) select(match)
                     }}
-                  >
-                    {matches.map((item) => (
-                      <Radio
-                        key={mediaKey(item)}
-                        value={mediaKey(item)}
-                        label={
-                          <span className="organize-media-match">
-                            {item.poster && <img src={item.poster} alt="" loading="lazy" />}
-                            <span>
-                              <strong>{item.title}</strong>
-                              {item.year && <span> {item.year}</span>}
-                            </span>
-                          </span>
-                        }
-                      />
-                    ))}
-                  </RadioGroup>
-                )}
-                <Field label={t('organizeMinimumSize')}>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={4294967295}
-                    value={minimumSize}
-                    disabled={previewing}
-                    onChange={(_, { value }) => changeMinimumSize(value)}
+                    label={
+                      <span className="organize-media-match">
+                        {item.poster && <img src={item.poster} alt="" loading="lazy" />}
+                        <span>
+                          <strong>{item.title}</strong>
+                          {item.year && <span> {item.year}</span>}
+                        </span>
+                      </span>
+                    }
                   />
-                </Field>
-              </>
+                ))}
+              </div>
             )}
-          </DialogContent>
-          <DialogActions fluid>
-            <Button disabledFocusable={executing} onClick={plan ? edit : close}>
-              {t('cancel')}
-            </Button>
-            <Button
-              appearance="primary"
-              disabled={plan ? hasCollision || executing : !media || !validSize || searching || previewing}
-              onClick={plan ? execute : () => preview(size || null)}
-            >
-              {t(executing || previewing ? 'working' : plan ? 'confirmOrganization' : 'previewFiles')}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+            <MdTextField
+              label={t('organizeMinimumSize')}
+              type="number"
+              min={0}
+              max={4294967295}
+              value={minimumSize}
+              disabled={previewing}
+              onValueChange={changeMinimumSize}
+            />
+          </>
+        )}
+      </div>
+    </MdDialog>
   )
 }

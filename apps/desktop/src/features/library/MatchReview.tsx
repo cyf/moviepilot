@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Input, Select } from '@fluentui/react-components'
 import { errorMessage } from '@/shared/api/client'
 import type { LibraryMatchPlan } from '@/shared/api/generated'
+import { MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { BatchFeedback, SelectionLabel, type Translate } from './LibraryBatch'
 import { LibraryReview } from './LibraryReview'
@@ -45,17 +45,17 @@ export function MatchReview({
       actions={
         <>
           {runningJobs.map((id) => (
-            <Button key={id} appearance="subtle" onClick={() => cancel(id)}>
+            <MdButton key={id} variant="text" onClick={() => cancel(id)}>
               {t('cancelJob')}
-            </Button>
+            </MdButton>
           ))}
-          <Button disabledFocusable={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t('close')}
-          </Button>
+          </MdButton>
           {!done && (
-            <Button appearance="primary" disabledFocusable={busy} disabled={!valid} onClick={execute}>
+            <MdButton variant="filled" disabled={busy || !valid} onClick={execute}>
               {busy ? t('working') : t('onlineMatchConfirm', { count: approvedCount })}
-            </Button>
+            </MdButton>
           )}
         </>
       }
@@ -75,12 +75,12 @@ export function MatchReview({
           const title = entry.query && (entry.year ? `${entry.query} (${entry.year})` : entry.query)
           return (
             <article className="library-review-entry library-batch-entry" key={id}>
-              <Checkbox
+              <MdCheckbox
                 aria-label={t('onlineMatchApprove', path)}
                 label={<SelectionLabel title={title} path={entry.path} />}
                 checked={draft.approved}
                 disabled={busy || done || !!entry.error || !draft.media}
-                onChange={(_, data) => change(id, { approved: data.checked === true })}
+                onChange={(checked) => change(id, { approved: checked })}
               />
               <div className="library-entry-fields">
                 {entry.replaces && (
@@ -99,11 +99,11 @@ export function MatchReview({
                       </p>
                     )}
                     {!!entry.candidates.length && (
-                      <Select
+                      <MdSelect
                         aria-label={t('onlineMatchCandidate', path)}
                         value={String(draft.media)}
                         disabled={busy || done}
-                        onChange={(_, data) => change(id, { media: Number(data.value), approved: data.value !== '0' })}
+                        onValueChange={(value) => change(id, { media: Number(value), approved: value !== '0' })}
                       >
                         <option value="0">{t('onlineMatchChoose')}</option>
                         {entry.candidates.map((media) => (
@@ -111,32 +111,29 @@ export function MatchReview({
                             {media.title} ({media.year}) · {media.original_title} · TMDB {media.id}
                           </option>
                         ))}
-                      </Select>
+                      </MdSelect>
                     )}
                     {entry.kind === 'tv' && !!entry.candidates.length && (
                       <div className="library-identify-episodes">
-                        <Field label={t('season')}>
-                          <Input
-                            type="number"
-                            min={0}
-                            max={99}
-                            aria-label={t('onlineMatchSeason', path)}
-                            value={draft.season === null ? '' : String(draft.season)}
-                            disabled={busy || done}
-                            onChange={(_, data) =>
-                              change(id, { season: data.value === '' ? null : Number(data.value) })
-                            }
-                          />
-                        </Field>
-                        <Field label={t('fileEpisodes')} hint={t('fileEpisodesHint')}>
-                          <Input
-                            aria-label={t('onlineMatchEpisodes', path)}
-                            value={draft.episodes}
-                            placeholder="1,2,3"
-                            disabled={busy || done}
-                            onChange={(_, data) => change(id, { episodes: data.value })}
-                          />
-                        </Field>
+                        <MdTextField
+                          label={t('season')}
+                          type="number"
+                          min={0}
+                          max={99}
+                          aria-label={t('onlineMatchSeason', path)}
+                          value={draft.season === null ? '' : String(draft.season)}
+                          disabled={busy || done}
+                          onValueChange={(value) => change(id, { season: value === '' ? null : Number(value) })}
+                        />
+                        <MdTextField
+                          label={t('fileEpisodes')}
+                          hint={t('fileEpisodesHint')}
+                          aria-label={t('onlineMatchEpisodes', path)}
+                          value={draft.episodes}
+                          placeholder="1,2,3"
+                          disabled={busy || done}
+                          onValueChange={(value) => change(id, { episodes: value })}
+                        />
                       </div>
                     )}
                   </>

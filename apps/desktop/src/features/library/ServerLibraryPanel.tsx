@@ -1,4 +1,4 @@
-import { ArrowLeft, Disc3, ExternalLink, Film, LoaderCircle, Monitor, Music2, RefreshCw, Search, X } from 'lucide-react'
+import { ArrowLeft, ExternalLink, LoaderCircle, RefreshCw, Search, X } from 'lucide-react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type {
   ServerAudioProperties,
@@ -10,6 +10,7 @@ import type {
 } from '@/shared/api/generated'
 import { fieldValue, forwardEvent, optionValue } from '@/shared/form-controls'
 import { localizedError } from '@/shared/i18n'
+import { EmptyIllustration, PosterArtwork } from '@/shared/material'
 import { mediaServers } from './server-connections'
 import './ServerLibraryPanel.css'
 import {
@@ -497,22 +498,21 @@ const ServerLibraryPanel = component<
             </p>
           ) : null}
           {renderedResult?.items.length ? (
-            <div className={'panel'} data-screen-server-library-panel={''}>
+            <div className={'panel server-library-grid'} data-screen-server-library-panel={''}>
               {renderedResult.items.map((item) => (
                 <article
                   key={`${item.library_id}:${item.id}`}
-                  className={'library-row server-item'}
+                  className={'library-row server-item server-poster-card'}
                   data-screen-server-library-panel={''}
                 >
-                  {item.kind === 'tv' ? (
-                    <Monitor size={25} />
-                  ) : item.kind === 'album' ? (
-                    <Disc3 size={25} />
-                  ) : item.kind === 'track' ? (
-                    <Music2 size={25} />
-                  ) : (
-                    <Film size={25} />
-                  )}
+                  <div className={'server-poster-wrap'} data-screen-server-library-panel={''}>
+                    <PosterArtwork
+                      title={item.title}
+                      subtitle={item.year || undefined}
+                      kind={item.kind === 'tv' || item.kind === 'episode' ? 'tv' : 'movie'}
+                      overlay
+                    />
+                  </div>
                   <div data-screen-server-library-panel={''}>
                     <h3 data-screen-server-library-panel={''}>
                       {item.title} <span data-screen-server-library-panel={''}>{item.year}</span>
@@ -572,56 +572,60 @@ const ServerLibraryPanel = component<
                       </p>
                     ) : null}
                   </div>
-                  {item.kind === 'tv' || item.kind === 'album' ? (
+                  <div className={'server-item-actions'} data-screen-server-library-panel={''}>
+                    {item.kind === 'tv' || item.kind === 'album' ? (
+                      <button
+                        type={'button'}
+                        onClick={() => {
+                          showChildren(item)
+                        }}
+                        className={'button secondary small-button'}
+                        data-screen-server-library-panel={''}
+                      >
+                        {t(item.kind === 'album' ? 'musicServerTracks' : 'serverEpisodes')}
+                      </button>
+                    ) : null}
                     <button
                       type={'button'}
                       onClick={() => {
-                        showChildren(item)
+                        details(item)
                       }}
                       className={'button secondary small-button'}
                       data-screen-server-library-panel={''}
                     >
-                      {t(item.kind === 'album' ? 'musicServerTracks' : 'serverEpisodes')}
+                      {t('serverItemDetails')}
                     </button>
-                  ) : null}
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      details(item)
-                    }}
-                    className={'button secondary small-button'}
-                    data-screen-server-library-panel={''}
-                  >
-                    {t('serverItemDetails')}
-                  </button>
+                  </div>
                 </article>
               ))}
             </div>
           ) : !renderedLoading ? (
             <div className={'panel empty-state'} data-screen-server-library-panel={''}>
-              <span className={'empty-icon'} data-screen-server-library-panel={''}>
-                <Monitor size={34} />
-              </span>
-              <h3 data-screen-server-library-panel={''}>
-                {renderedStatus?.synced_at
-                  ? renderedParent
-                    ? t(renderedParent.kind === 'album' ? 'musicServerNoTracks' : 'serverNoEpisodes')
-                    : t('serverNoResults')
-                  : t('serverLibrary')}
-              </h3>
-              <p data-screen-server-library-panel={''}>{t('serverNoSnapshot')}</p>
-              {!renderedAvailable ? (
-                <button
-                  type={'button'}
-                  onClick={() => {
-                    props.onSettings?.()
-                  }}
-                  className={'button secondary'}
-                  data-screen-server-library-panel={''}
-                >
-                  {t('openSettings')}
-                </button>
-              ) : null}
+              <EmptyIllustration
+                kind={'library'}
+                title={
+                  renderedStatus?.synced_at
+                    ? renderedParent
+                      ? t(renderedParent.kind === 'album' ? 'musicServerNoTracks' : 'serverNoEpisodes')
+                      : t('serverNoResults')
+                    : t('serverLibrary')
+                }
+                description={t('serverNoSnapshot')}
+                action={
+                  !renderedAvailable ? (
+                    <button
+                      type={'button'}
+                      onClick={() => {
+                        props.onSettings?.()
+                      }}
+                      className={'button secondary'}
+                      data-screen-server-library-panel={''}
+                    >
+                      {t('openSettings')}
+                    </button>
+                  ) : undefined
+                }
+              />
             </div>
           ) : null}
           {renderedResult && renderedResult.pages > 1 ? (
@@ -677,16 +681,14 @@ const ServerLibraryPanel = component<
                 <X size={19} />
               </button>
               <div className={'server-detail-heading'} data-screen-server-library-panel={''}>
-                {renderedArtworkSrc ? (
-                  <img
-                    src={renderedArtworkSrc}
-                    alt={''}
-                    onError={() => {
-                      artworkSrc.value = ''
-                    }}
-                    data-screen-server-library-panel={''}
+                <div className={'server-detail-poster'} data-screen-server-library-panel={''}>
+                  <PosterArtwork
+                    src={renderedArtworkSrc || undefined}
+                    title={renderedSelected.title}
+                    subtitle={renderedSelected.year || undefined}
+                    kind={renderedSelected.kind === 'tv' || renderedSelected.kind === 'episode' ? 'tv' : 'movie'}
                   />
-                ) : null}
+                </div>
                 <div data-screen-server-library-panel={''}>
                   <h2 data-screen-server-library-panel={''}>{renderedSelected.title}</h2>
                   <p data-screen-server-library-panel={''}>{renderedSelected.overview || t('noOverview')}</p>

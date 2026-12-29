@@ -1,4 +1,4 @@
-.fluent-recognition-words {
+.mp-recognition-words {
   display: grid;
   gap: 16px;
   min-inline-size: 0;
@@ -7,23 +7,25 @@
   padding: 12px 0 0;
 }
 
-.fluent-recognition-words legend {
+.mp-recognition-words legend {
   padding: 0;
   font-weight: 600;
+  color: var(--md-sys-color-on-surface);
 }
 
-.fluent-recognition-words textarea {
-  font-family: var(--font-mono);
+.mp-recognition-words textarea {
+  font-family: var(--font-mono, monospace);
 }
 
 .recognition-details {
   padding-block-start: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .recognition-details summary {
   cursor: pointer;
-  color: var(--colorBrandForegroundLink);
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
 }
 
 .recognition-preview-fields {
@@ -33,8 +35,10 @@
 }
 
 .recognition-hint {
-  color: var(--colorNeutralForeground2);
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
+  font-size: 0.8125rem;
 }
 
 .recognition-syntax,

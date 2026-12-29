@@ -1,47 +1,89 @@
 .watching {
   margin-block: 18px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .watching .section-heading {
-  margin-block-end: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 12px;
 }
 
 .watching-status {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.watching-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.watching-banner {
+  margin-block-end: 12px;
 }
 
 .watching-group > h3 {
   padding-block: 8px;
+  margin: 0;
 }
 
-.watching-item {
+.watching-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+}
+
+.watching-card {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.watching-poster-wrap {
+  width: 100%;
+}
+
+.watching-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.watching-card-link {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding-block: 8px;
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  gap: 6px;
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
 }
 
-.watching-item a,
+.watching-card-link strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watching-card-sub {
+  color: var(--md-sys-color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .watching-progress {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
+  margin-top: 2px;
 }
 
-.watching-item a {
-  color: var(--colorBrandForeground1);
-}
-
-.watching-progress meter {
-  width: clamp(60px, 16vw, 154px);
-  accent-color: var(--colorBrandBackground);
-}
-
-.watching-item small {
-  color: var(--colorNeutralForeground2);
+.watching-progress md-linear-progress {
+  flex: 1;
+  min-width: 0;
 }

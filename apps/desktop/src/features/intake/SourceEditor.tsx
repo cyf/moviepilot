@@ -1,9 +1,9 @@
 import { api, desktop } from '@/shared/api/client'
 import type { IntakeSource } from '@/shared/api/generated'
-import { fieldValue, forwardEvent, optionValue } from '@/shared/form-controls'
+import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
+import { MdBadge, MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdSwitch, MdTextField } from '@/shared/material'
 import { intakeError } from './errors'
 import './SourceEditor.css'
-import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 
 const SourceEditor = component<
   { source: IntakeSource | null; disabled: boolean } & { onSaved?: (...args: [source: IntakeSource]) => unknown } & {
@@ -155,272 +155,197 @@ const SourceEditor = component<
     const renderedBaseline = baseline.value
     const renderedDeleteApproved = deleteApproved.value
     return (
-      <section
-        aria-label={t(renderedSource ? 'intakeEditSource' : 'intakeAddSource')}
-        aria-busy={renderedPending}
-        className={'intake-source-editor panel'}
-        data-screen-source-editor={''}
-      >
-        <div className={'section-heading'} data-screen-source-editor={''}>
-          <h3 data-screen-source-editor={''}>{t(renderedSource ? 'intakeEditSource' : 'intakeAddSource')}</h3>
-          {renderedDirty ? (
-            <span className={'badge'} data-screen-source-editor={''}>
-              {t('intakeUnsaved')}
-            </span>
-          ) : null}
-        </div>
-        {renderedFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-source-editor={''}>
-            {intakeError(renderedFailure, t)}
-          </p>
-        ) : null}
-        {renderedConflict ? (
-          <p role={'alert'} className={'error-banner'} data-screen-source-editor={''}>
-            {t('intakeDraftChanged')}
-          </p>
-        ) : null}
-        <form
-          onSubmit={($event) => {
-            $event.preventDefault()
-            forwardEvent(save, $event)
-          }}
-          data-screen-source-editor={''}
+      <MdCard variant="outlined" padding="lg">
+        <section
+          aria-label={t(renderedSource ? 'intakeEditSource' : 'intakeAddSource')}
+          aria-busy={renderedPending}
+          className="intake-source-editor"
+          data-screen-source-editor=""
         >
-          <fieldset disabled={renderedDisabled} data-screen-source-editor={''}>
-            <label data-screen-source-editor={''}>
-              {t('intakeSourceName')}
-              <input
+          <div className="intake-source-editor-header" data-screen-source-editor="">
+            <h3 data-screen-source-editor="">{t(renderedSource ? 'intakeEditSource' : 'intakeAddSource')}</h3>
+            {renderedDirty ? (
+              <MdBadge tone="warning" variant="tonal">
+                {t('intakeUnsaved')}
+              </MdBadge>
+            ) : null}
+          </div>
+          {renderedFailure ? <MdBanner tone="error">{intakeError(renderedFailure, t)}</MdBanner> : null}
+          {renderedConflict ? <MdBanner tone="error">{t('intakeDraftChanged')}</MdBanner> : null}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void save()
+            }}
+            data-screen-source-editor=""
+          >
+            <fieldset disabled={renderedDisabled} data-screen-source-editor="">
+              <MdTextField
+                label={t('intakeSourceName')}
                 maxLength={100}
-                required={true}
-                data-screen-source-editor={''}
+                required
                 value={renderedDraft.name ?? ''}
-                onChange={($event) => {
-                  renderedDraft.name = $event.currentTarget.value
+                onValueChange={(value) => {
+                  renderedDraft.name = value
                 }}
               />
-            </label>
-            <div className={'intake-grid'} data-screen-source-editor={''}>
-              <label data-screen-source-editor={''}>
-                {t('intakeSourcePath')}
-                <input
+              <div className="intake-grid" data-screen-source-editor="">
+                <MdTextField
+                  label={t('intakeSourcePath')}
                   maxLength={4096}
-                  required={true}
-                  spellCheck={'false'}
-                  data-screen-source-editor={''}
+                  required
+                  spellCheck={false}
                   value={renderedDraft.source_path ?? ''}
-                  onChange={($event) => {
-                    renderedDraft.source_path = $event.currentTarget.value
+                  onValueChange={(value) => {
+                    renderedDraft.source_path = value
                   }}
                 />
-              </label>
-              <label data-screen-source-editor={''}>
-                {t('intakeDestination')}
-                <input
+                <MdTextField
+                  label={t('intakeDestination')}
                   maxLength={4096}
-                  required={true}
-                  spellCheck={'false'}
-                  data-screen-source-editor={''}
+                  required
+                  spellCheck={false}
                   value={renderedDraft.destination_path ?? ''}
-                  onChange={($event) => {
-                    renderedDraft.destination_path = $event.currentTarget.value
+                  onValueChange={(value) => {
+                    renderedDraft.destination_path = value
                   }}
                 />
-              </label>
-            </div>
-            <p className={'helper'} data-screen-source-editor={''}>
-              {t('intakeSourcesHint')}
-            </p>
-            <div className={'intake-grid'} data-screen-source-editor={''}>
-              <label data-screen-source-editor={''}>
-                {t('intakeSourceKind')}
-                <select
-                  data-screen-source-editor={''}
+              </div>
+              <p className="helper" data-screen-source-editor="">
+                {t('intakeSourcesHint')}
+              </p>
+              <div className="intake-grid" data-screen-source-editor="">
+                <MdSelect
+                  label={t('intakeSourceKind')}
                   value={renderedDraft.kind ?? ''}
-                  onChange={($event) => {
-                    renderedDraft.kind = fieldValue($event.currentTarget, 'text')
+                  onValueChange={(value) => {
+                    renderedDraft.kind = (value || null) as IntakeSource['kind']
                   }}
                 >
-                  <option data-screen-source-editor={''} {...optionValue(null)}>
-                    {t('intakeAnyKind')}
-                  </option>
-                  <option value={'movie'} data-screen-source-editor={''}>
-                    {t('intakeMovie')}
-                  </option>
-                  <option value={'tv'} data-screen-source-editor={''}>
-                    {t('intakeTv')}
-                  </option>
-                </select>
-              </label>
-              <label data-screen-source-editor={''}>
-                {t('intakeSettleSeconds')}
-                <input
-                  type={'number'}
-                  min={'0'}
-                  max={'3600'}
-                  step={'1'}
-                  required={true}
-                  data-screen-source-editor={''}
+                  <option value="">{t('intakeAnyKind')}</option>
+                  <option value="movie">{t('intakeMovie')}</option>
+                  <option value="tv">{t('intakeTv')}</option>
+                </MdSelect>
+                <MdTextField
+                  label={t('intakeSettleSeconds')}
+                  type="number"
+                  min={0}
+                  max={3600}
+                  step={1}
+                  required
                   value={renderedDraft.settle_seconds ?? ''}
-                  onChange={($event) => {
-                    renderedDraft.settle_seconds = fieldValue($event.currentTarget, 'number')
+                  onValueChange={(value) => {
+                    renderedDraft.settle_seconds = Number(value)
                   }}
                 />
-              </label>
-            </div>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
-                data-screen-source-editor={''}
+              </div>
+              <MdCheckbox
+                label={t('intakeIncludeExisting')}
                 checked={!!renderedDraft.import_existing}
-                onChange={($event) => {
-                  renderedDraft.import_existing = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.import_existing = checked
                 }}
               />
-              {t('intakeIncludeExisting')}
-            </label>
-            <p className={'helper'} data-screen-source-editor={''}>
-              {t('intakeExistingHint')}
-            </p>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
-                data-screen-source-editor={''}
+              <p className="helper" data-screen-source-editor="">
+                {t('intakeExistingHint')}
+              </p>
+              <MdSwitch
+                label={t('intakeSourceEnabled')}
                 checked={!!renderedDraft.monitoring_enabled}
-                onChange={($event) => {
-                  renderedDraft.monitoring_enabled = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.monitoring_enabled = checked
                 }}
               />
-              {t('intakeSourceEnabled')}
-            </label>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
-                data-screen-source-editor={''}
+              <MdSwitch
+                label={t('intakeAutomatic')}
                 checked={!!renderedDraft.auto_organize}
-                onChange={($event) => {
-                  renderedDraft.auto_organize = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.auto_organize = checked
                 }}
               />
-              {t('intakeAutomatic')}
-            </label>
-            <p className={'helper'} data-screen-source-editor={''}>
-              {t('intakeAutomaticHint')}
-            </p>
-            {renderedDraft.auto_organize ? (
-              <label className={'checkbox-label intake-consent'} data-screen-source-editor={''}>
-                <input
-                  type={'checkbox'}
-                  data-screen-source-editor={''}
-                  checked={!!renderedApproved}
-                  onChange={($event) => {
-                    approved.value = $event.currentTarget.checked
-                  }}
-                />
-                {t('intakeAuthorizeAutomatic')}
-              </label>
-            ) : null}
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
-                data-screen-source-editor={''}
+              <p className="helper" data-screen-source-editor="">
+                {t('intakeAutomaticHint')}
+              </p>
+              {renderedDraft.auto_organize ? (
+                <div className="intake-consent" data-screen-source-editor="">
+                  <MdCheckbox
+                    label={t('intakeAuthorizeAutomatic')}
+                    checked={!!renderedApproved}
+                    onChange={(checked) => {
+                      approved.value = checked
+                    }}
+                  />
+                </div>
+              ) : null}
+              <MdCheckbox
+                label={t('intakeScrape')}
                 checked={!!renderedDraft.scrape}
-                onChange={($event) => {
-                  renderedDraft.scrape = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.scrape = checked
                 }}
               />
-              {t('intakeScrape')}
-            </label>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
+              <MdCheckbox
+                label={t('intakeArtwork')}
                 disabled={!renderedDraft.scrape}
-                data-screen-source-editor={''}
                 checked={!!renderedDraft.artwork}
-                onChange={($event) => {
-                  renderedDraft.artwork = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.artwork = checked
                 }}
               />
-              {t('intakeArtwork')}
-            </label>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
-                data-screen-source-editor={''}
+              <MdCheckbox
+                label={t('intakeRefreshServers')}
                 checked={!!renderedDraft.refresh_media_servers}
-                onChange={($event) => {
-                  renderedDraft.refresh_media_servers = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.refresh_media_servers = checked
                 }}
               />
-              {t('intakeRefreshServers')}
-            </label>
-          </fieldset>
-          <div className={'intake-actions'} data-screen-source-editor={''}>
-            <button
-              type={'submit'}
-              disabled={!desktop || renderedBlocked || !renderedValid || !renderedDirty || renderedConflict}
-              className={'button primary'}
-              data-screen-source-editor={''}
-            >
-              {t('intakeSaveSource')}
-            </button>
-            <button
-              type={'button'}
-              disabled={renderedBlocked}
-              onClick={($event) => {
-                forwardEvent(reload, $event)
-              }}
-              className={'button secondary'}
-              data-screen-source-editor={''}
-            >
-              {t('intakeReloadSource')}
-            </button>
-            <button
-              type={'button'}
-              disabled={renderedBlocked}
-              onClick={() => {
-                props.onCancel?.()
-              }}
-              className={'text-button'}
-              data-screen-source-editor={''}
-            >
-              {t('intakeCancelEdit')}
-            </button>
-          </div>
-          {renderedNotice ? (
-            <p role={'status'} className={'info-note'} data-screen-source-editor={''}>
-              {t(renderedNotice)}
-            </p>
-          ) : null}
-        </form>
-        {renderedBaseline.id ? (
-          <details className={'intake-remove'} data-screen-source-editor={''}>
-            <summary data-screen-source-editor={''}>{t('intakeDeleteSource')}</summary>
-            <label className={'checkbox-label'} data-screen-source-editor={''}>
-              <input
-                type={'checkbox'}
+            </fieldset>
+            <div className="intake-actions" data-screen-source-editor="">
+              <MdButton
+                type="submit"
+                variant="filled"
+                disabled={!desktop || renderedBlocked || !renderedValid || !renderedDirty || renderedConflict}
+              >
+                {t('intakeSaveSource')}
+              </MdButton>
+              <MdButton type="button" variant="outlined" disabled={renderedBlocked} onClick={reload}>
+                {t('intakeReloadSource')}
+              </MdButton>
+              <MdButton type="button" variant="text" disabled={renderedBlocked} onClick={() => props.onCancel?.()}>
+                {t('intakeCancelEdit')}
+              </MdButton>
+            </div>
+            {renderedNotice ? (
+              <div style={{ marginTop: 12 }}>
+                <MdBanner tone="info">{t(renderedNotice)}</MdBanner>
+              </div>
+            ) : null}
+          </form>
+          {renderedBaseline.id ? (
+            <details className="intake-remove" data-screen-source-editor="">
+              <summary data-screen-source-editor="">{t('intakeDeleteSource')}</summary>
+              <MdCheckbox
+                label={t('intakeApproveDelete')}
                 disabled={renderedBlocked}
-                data-screen-source-editor={''}
                 checked={!!renderedDeleteApproved}
-                onChange={($event) => {
-                  deleteApproved.value = $event.currentTarget.checked
+                onChange={(checked) => {
+                  deleteApproved.value = checked
                 }}
               />
-              {t('intakeApproveDelete')}
-            </label>
-            <button
-              type={'button'}
-              disabled={renderedBlocked || !renderedDeleteApproved || renderedConflict}
-              onClick={($event) => {
-                forwardEvent(remove, $event)
-              }}
-              className={'button secondary small-button'}
-              data-screen-source-editor={''}
-            >
-              {t('intakeDeleteSource')}
-            </button>
-          </details>
-        ) : null}
-      </section>
+              <div>
+                <MdButton
+                  type="button"
+                  variant="outlined"
+                  disabled={renderedBlocked || !renderedDeleteApproved || renderedConflict}
+                  onClick={() => void remove()}
+                >
+                  {t('intakeDeleteSource')}
+                </MdButton>
+              </div>
+            </details>
+          ) : null}
+        </section>
+      </MdCard>
     )
   }
 })

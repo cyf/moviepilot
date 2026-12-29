@@ -1,9 +1,9 @@
-import { Button, Field, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { ArrowDownRegular, ArrowUpRegular, DeleteRegular } from '@fluentui/react-icons'
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { ReleaseRuleGroup } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdIconButton, MdSelect } from '@/shared/material'
 import './release-filter.css'
 
 const maxSelected = 16
@@ -93,27 +93,24 @@ export function RuleGroupPicker({
                     {groups && !group && <small> · {t('ruleUnavailable')}</small>}
                   </span>
                   <div className="rule-selection-actions">
-                    <Button
-                      appearance="subtle"
-                      size="small"
-                      icon={<ArrowUpRegular />}
+                    <MdIconButton
+                      icon={<ArrowUp size={16} />}
                       aria-label={`${t('ruleMoveUp')} ${id}`}
+                      title={`${t('ruleMoveUp')} ${id}`}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
                     />
-                    <Button
-                      appearance="subtle"
-                      size="small"
-                      icon={<ArrowDownRegular />}
+                    <MdIconButton
+                      icon={<ArrowDown size={16} />}
                       aria-label={`${t('ruleMoveDown')} ${id}`}
+                      title={`${t('ruleMoveDown')} ${id}`}
                       disabled={index === selected.length - 1}
                       onClick={() => move(index, 1)}
                     />
-                    <Button
-                      appearance="subtle"
-                      size="small"
-                      icon={<DeleteRegular />}
+                    <MdIconButton
+                      icon={<Trash2 size={16} />}
                       aria-label={`${t('remove')} ${id}`}
+                      title={`${t('remove')} ${id}`}
                       onClick={() => change(selected.filter((entry) => entry !== id))}
                     />
                   </div>
@@ -131,33 +128,28 @@ export function RuleGroupPicker({
         <summary>{t('ruleChooseGroups')}</summary>
         {groups?.length === 0 && <p className="helper">{t('ruleNoGroups')}</p>}
         <div className="rule-toolbar">
-          <Field label={t('ruleAvailableGroups')}>
-            <Select
-              value={choice}
-              onChange={(_, { value }) => setChoice(value)}
-              disabled={!available.length || selected.length >= maxSelected}
-            >
-              <option value="">{t('ruleChooseGroups')}</option>
-              {available.map((group) => (
-                <option value={group.id} key={group.id}>
-                  {group.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Button disabled={!choice || selected.length >= maxSelected} onClick={add}>
+          <MdSelect
+            label={t('ruleAvailableGroups')}
+            value={choice}
+            onValueChange={setChoice}
+            disabled={!available.length || selected.length >= maxSelected}
+          >
+            <option value="">{t('ruleChooseGroups')}</option>
+            {available.map((group) => (
+              <option value={group.id} key={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </MdSelect>
+          <MdButton type="button" variant="tonal" disabled={!choice || selected.length >= maxSelected} onClick={add}>
             {t('ruleAddGroup')}
-          </Button>
-          <Button appearance="subtle" disabled={busy || !desktop} onClick={() => void load()}>
+          </MdButton>
+          <MdButton type="button" variant="text" disabled={busy || !desktop} onClick={() => void load()}>
             {t('refresh')}
-          </Button>
+          </MdButton>
         </div>
       </details>
-      {failure != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {failure != null && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
     </fieldset>
   )
 }

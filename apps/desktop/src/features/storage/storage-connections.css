@@ -4,11 +4,11 @@
   min-width: 0;
   padding-block: 0 14px;
   margin-block-end: 16px;
-  border-bottom: 1px solid var(--colorNeutralStroke2);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .storage-remote-heading,
-.storage-remote-card {
+.storage-remote-card-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -17,21 +17,27 @@
 }
 
 .storage-remote-heading h2 {
-  font-size: 18px;
+  margin: 0;
+  font-size: 1.125rem;
   text-wrap: balance;
 }
 
-.storage-remote-card,
+.storage-remote-list {
+  display: grid;
+  gap: 10px;
+}
+
 .storage-remote-form,
 .storage-qr-authorization {
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 12px;
 }
 
-.storage-remote-card p,
+.storage-remote-card-row p,
 .storage-qr-status p {
-  color: var(--colorNeutralForeground2);
-  font-size: 13px;
+  margin: 2px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
@@ -50,7 +56,7 @@
 }
 
 .storage-qr-authorization img {
-  border-radius: var(--borderRadiusMedium);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: white;
   object-fit: contain;
 }

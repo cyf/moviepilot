@@ -1,9 +1,9 @@
-import { Button, Checkbox, Field, Input, type InputProps, Select } from '@fluentui/react-components'
-import { DeleteRegular } from '@fluentui/react-icons'
+import { Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { CategoryPicker } from '@/features/classification/CategoryPicker'
 import type { ReleaseMatchField, ReleaseRule, ReleaseRuleGroup } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdButton, MdCheckbox, MdSelect, MdTextField, type MdTextFieldProps } from '@/shared/material'
 
 export type Translate = (key: TranslationKey, values?: Record<string, string>) => string
 
@@ -11,15 +11,11 @@ export function TextField({
   label,
   change,
   ...props
-}: Omit<InputProps, 'onChange'> & {
+}: Omit<MdTextFieldProps, 'onValueChange' | 'onChange'> & {
   label: string
   change: (value: string) => void
 }) {
-  return (
-    <Field label={label} required={props.required}>
-      <Input {...props} onChange={(_, data) => change(data.value)} />
-    </Field>
-  )
+  return <MdTextField label={label} {...props} onValueChange={change} />
 }
 
 export function MediaField({
@@ -34,13 +30,11 @@ export function MediaField({
   t: Translate
 }) {
   return (
-    <Field label={t('workflowMediaType')}>
-      <Select value={value ?? ''} onChange={(_, data) => change(data.value || null)}>
-        <option value="">{emptyLabel}</option>
-        <option value="movie">{t('movies')}</option>
-        <option value="tv">{t('tv')}</option>
-      </Select>
-    </Field>
+    <MdSelect label={t('workflowMediaType')} value={value ?? ''} onValueChange={(next) => change(next || null)}>
+      <option value="">{emptyLabel}</option>
+      <option value="movie">{t('movies')}</option>
+      <option value="tv">{t('tv')}</option>
+    </MdSelect>
   )
 }
 
@@ -59,19 +53,18 @@ export function CodesField({
 }) {
   const [editing, setEditing] = useState<string>()
   return (
-    <Field label={label}>
-      <Input
-        value={editing ?? value.join(', ')}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        spellCheck={false}
-        onBlur={() => setEditing(undefined)}
-        onChange={(_, data) => {
-          setEditing(data.value)
-          change(data.value.split(/[,\s]+/).filter(Boolean))
-        }}
-      />
-    </Field>
+    <MdTextField
+      label={label}
+      value={editing ?? value.join(', ')}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      spellCheck={false}
+      onBlur={() => setEditing(undefined)}
+      onValueChange={(next) => {
+        setEditing(next)
+        change(next.split(/[,\s]+/).filter(Boolean))
+      }}
+    />
   )
 }
 
@@ -115,14 +108,14 @@ export function RuleFields({
       <fieldset className="rule-checks">
         <legend>{t('ruleFields')}</legend>
         {fieldChoices.map((field) => (
-          <Checkbox
+          <MdCheckbox
             key={field}
             label={t(`ruleField_${field}`)}
             checked={rule.fields.includes(field)}
-            onChange={(_, data) =>
+            onChange={(checked) =>
               change({
                 ...rule,
-                fields: data.checked ? [...rule.fields, field] : rule.fields.filter((item) => item !== field),
+                fields: checked ? [...rule.fields, field] : rule.fields.filter((item) => item !== field),
               })
             }
           />
@@ -252,9 +245,9 @@ export function RuleRow<T extends { id: string; name: string }>({
         </div>
         {children}
         <div>
-          <Button type="button" appearance="subtle" icon={<DeleteRegular />} onClick={remove}>
+          <MdButton type="button" variant="text" icon={<Trash2 size={16} />} onClick={remove}>
             {t('remove')}
-          </Button>
+          </MdButton>
         </div>
       </div>
     </details>

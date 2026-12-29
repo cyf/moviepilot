@@ -1,36 +1,20 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Spinner,
-  useRestoreFocusSource,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DismissRegular, FolderOpenRegular, PlayRegular } from '@fluentui/react-icons'
+import { FolderOpen, Play, RotateCw } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { PlanReview } from '@/features/organization/PlanReview'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { PostprocessDetail, PostprocessOlderVersion, PostprocessTask } from '@/shared/api/generated'
 import { localizedError, type TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdDialog, MdSelect, MdSpinner } from '@/shared/material'
 import './post-processing.css'
 
 type Translate = (key: TranslationKey, values?: Record<string, string | number>) => string
 const active = (record: PostprocessTask) => record.state === 'queued' || record.state === 'running'
-const colors = {
-  queued: 'informative',
-  running: 'brand',
+const tones = {
+  queued: 'primary',
+  running: 'secondary',
   review: 'warning',
   completed: 'success',
-  skipped: 'subtle',
+  skipped: 'neutral',
 } as const
 const filterLabels = { all: 'downloadAll', review: 'downloadReview', active: 'postprocessPending' } as const
 const pageSize = 50
@@ -53,7 +37,6 @@ export function PostProcessing({
   refresh: () => void
 }) {
   const heading = useId()
-  const restore = useRestoreFocusTarget()
   const [records, setRecords] = useState<PostprocessTask[]>()
   const [detail, setDetail] = useState<PostprocessDetail>()
   const [busy, setBusy] = useState(false)
@@ -195,47 +178,44 @@ export function PostProcessing({
     <section className="postprocess-panel" aria-labelledby={heading}>
       <div className="postprocess-heading">
         <h2 id={heading}>{t('postprocessing')}</h2>
-        <Button
-          icon={<PlayRegular />}
+        <MdButton
+          variant="tonal"
+          icon={<Play size={16} />}
           disabled={busy || !enabled || !desktop}
           onClick={() => void task(() => api({ type: 'run_postprocessing' }))}
         >
           {t('processCompleted')}
-        </Button>
+        </MdButton>
       </div>
       {!enabled && (
         <div className="postprocess-settings">
           <p>{t('postprocessOff')}</p>
-          <Button appearance="subtle" onClick={settings}>
+          <MdButton variant="text" onClick={settings}>
             {t('openSettings')}
-          </Button>
+          </MdButton>
         </div>
       )}
-      {!detail && !!displayError && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(displayError)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {!detail && !!displayError && <MdBanner tone="error">{errorMessage(displayError)}</MdBanner>}
       {desktop && !records && !readError ? (
-        <Spinner size="tiny" label={t('loading')} />
+        <MdSpinner aria-label={t('loading')} />
       ) : (
         <>
           {!!records?.length && (
-            <Field className="postprocess-filter" label={t('postprocessFilter')}>
-              <Select
-                value={filter}
-                onChange={(_, { value }) => {
-                  setFilter(value as keyof typeof filterLabels)
-                  setPage(1)
-                }}
-              >
-                {(Object.keys(filterLabels) as (keyof typeof filterLabels)[]).map((value) => (
-                  <option key={value} value={value}>
-                    {t(filterLabels[value])}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <MdSelect
+              containerClassName="postprocess-filter"
+              label={t('postprocessFilter')}
+              value={filter}
+              onValueChange={(value) => {
+                setFilter(value as keyof typeof filterLabels)
+                setPage(1)
+              }}
+            >
+              {(Object.keys(filterLabels) as (keyof typeof filterLabels)[]).map((value) => (
+                <option key={value} value={value}>
+                  {t(filterLabels[value])}
+                </option>
+              ))}
+            </MdSelect>
           )}
           {!!visible.length && (
             <ul className="postprocess-list">
@@ -259,16 +239,21 @@ export function PostProcessing({
                   </div>
                   <div className="postprocess-row-actions">
                     {record.phase !== 'complete' && (
-                      <Badge appearance="tint" color={colors[record.state]}>
+                      <MdBadge variant="tonal" tone={tones[record.state]}>
                         {t(`postState_${record.state}`)}
-                      </Badge>
+                      </MdBadge>
                     )}
-                    <Button {...restore} aria-haspopup="dialog" disabled={busy} onClick={() => inspect(record.id)}>
+                    <MdButton
+                      variant="outlined"
+                      aria-haspopup="dialog"
+                      disabled={busy}
+                      onClick={() => inspect(record.id)}
+                    >
                       {t('postprocessInspect')}
-                    </Button>
+                    </MdButton>
                     {record.state === 'running' && record.job_id && (
-                      <Button
-                        appearance="subtle"
+                      <MdButton
+                        variant="text"
                         disabled={busy}
                         onClick={() => {
                           const id = record.job_id
@@ -276,12 +261,12 @@ export function PostProcessing({
                         }}
                       >
                         {t('cancelJob')}
-                      </Button>
+                      </MdButton>
                     )}
                     {record.phase !== 'organization' && (
-                      <Button appearance="subtle" icon={<FolderOpenRegular />} onClick={library}>
+                      <MdButton variant="text" icon={<FolderOpen size={16} />} onClick={library}>
                         {t('downloadOpenLibrary')}
-                      </Button>
+                      </MdButton>
                     )}
                   </div>
                 </li>
@@ -291,13 +276,13 @@ export function PostProcessing({
           {!visible.length && !readError && <p className="postprocess-empty">{t('postprocessEmpty')}</p>}
           {pages > 1 && (
             <div className="postprocess-pagination">
-              <Button disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+              <MdButton variant="outlined" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
                 {t('previousPage')}
-              </Button>
+              </MdButton>
               <span>{t('libraryPage', { page: currentPage, pages })}</span>
-              <Button disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>
+              <MdButton variant="outlined" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>
                 {t('nextPage')}
-              </Button>
+              </MdButton>
             </div>
           )}
         </>
@@ -335,192 +320,141 @@ function ProcessingDetails({
   changeTask: (operation: 'skip' | 'resume' | 'rebuild') => void
   deleteVersion: (version: PostprocessOlderVersion) => void
 }) {
-  const restore = useRestoreFocusSource()
-  const cancel = useRef<HTMLButtonElement>(null)
-  const rebuildButton = useRef<HTMLButtonElement>(null)
-  const resumeButton = useRef<HTMLButtonElement>(null)
-  const restoreRetry = useRef<'resume' | 'rebuild' | undefined>(undefined)
   const [confirmation, setConfirmation] = useState<'resume' | 'rebuild'>()
   const [version, setVersion] = useState<PostprocessOlderVersion>()
-  const deleteTrigger = useRef<HTMLButtonElement | null>(null)
   const olderVersions = detail?.older_versions ?? []
   const review = detail?.task.state === 'review'
   const canSkip = review || detail?.task.state === 'queued'
   const retryLabel = confirmation === 'rebuild' ? 'postprocessRebuild' : 'postprocessResume'
 
-  useEffect(() => {
-    if (confirmation || version) {
-      cancel.current?.focus()
-    } else if (restoreRetry.current) {
-      const trigger = restoreRetry.current === 'rebuild' ? rebuildButton : resumeButton
-      restoreRetry.current = undefined
-      trigger.current?.focus()
-    } else if (deleteTrigger.current) {
-      deleteTrigger.current.focus()
-      deleteTrigger.current = null
-    }
-  }, [confirmation, version])
-
-  function cancelRetry() {
-    restoreRetry.current = confirmation
-    setConfirmation(undefined)
-  }
-
   function dismiss() {
     setConfirmation(undefined)
     setVersion(undefined)
-    deleteTrigger.current = null
     close()
   }
 
-  return (
-    <Dialog
-      open={!!detail}
-      onOpenChange={(_, { open }) => {
-        if (!open) {
-          if (version) setVersion(undefined)
-          else if (confirmation) cancelRetry()
-          else dismiss()
-        }
-      }}
-    >
-      <DialogSurface {...restore} className="postprocess-dialog" backdrop={{ className: 'postprocess-backdrop' }}>
-        <DialogBody>
-          <DialogTitle
-            action={<Button appearance="subtle" icon={<DismissRegular />} aria-label={t('close')} onClick={dismiss} />}
+  const actions = version ? (
+    <>
+      <p className="postprocess-confirmation-text">
+        <span>{t('storageDeletePrompt', { name: version.path })}</span>
+        <br />
+        <span>{t('postprocessKeepVersion', { path: version.replacement })}</span>
+      </p>
+      <MdButton variant="text" onClick={() => setVersion(undefined)}>
+        {t('cancel')}
+      </MdButton>
+      <MdButton
+        variant="filled"
+        disabled={busy}
+        onClick={() => {
+          setVersion(undefined)
+          deleteVersion(version)
+        }}
+      >
+        {t('postprocessDeleteVersion')}
+      </MdButton>
+    </>
+  ) : confirmation ? (
+    <>
+      <p className="postprocess-confirmation-text">
+        {t(confirmation === 'rebuild' ? 'postprocessRebuildConfirm' : 'postprocessResumeConfirm')}
+      </p>
+      <MdButton variant="text" onClick={() => setConfirmation(undefined)}>
+        {t('cancel')}
+      </MdButton>
+      <MdButton
+        variant="filled"
+        disabled={busy || !enabled}
+        onClick={() => {
+          setConfirmation(undefined)
+          changeTask(confirmation)
+        }}
+      >
+        {t(retryLabel)}
+      </MdButton>
+    </>
+  ) : canSkip ? (
+    <>
+      <MdButton variant="text" disabled={busy} onClick={() => changeTask('skip')}>
+        {t('postprocessSkip')}
+      </MdButton>
+      {review && (
+        <>
+          <MdButton
+            variant="outlined"
+            icon={<RotateCw size={16} />}
+            disabled={busy || !enabled}
+            onClick={() => setConfirmation('rebuild')}
           >
-            {t('postprocessInspect')}
-          </DialogTitle>
-          {detail && (
-            <DialogContent>
-              <div className="postprocess-task-title">
-                <h3>{detail.task.title}</h3>
-                {detail.task.phase !== 'complete' && (
-                  <Badge appearance="tint" color={colors[detail.task.state]}>
-                    {t(`postState_${detail.task.state}`)}
-                  </Badge>
-                )}
-              </div>
-              <p className="postprocess-task-phase">{t(`postPhase_${detail.task.phase}`)}</p>
-              {!error && detail.task.error_code && (
-                <MessageBar intent="warning">
-                  <MessageBarBody>{localizedError(detail.task.error_code, t('postprocessReviewHint'))}</MessageBarBody>
-                </MessageBar>
-              )}
-              {!!error && (
-                <MessageBar intent="error" role="alert">
-                  <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-                </MessageBar>
-              )}
-              {detail.organization && <PlanReview plan={detail.organization} t={t} />}
-              {!!olderVersions.length && (
-                <section className="postprocess-versions">
-                  <h3>{t('postprocessOlderVersions')}</h3>
-                  <ul>
-                    {olderVersions.map((older) => (
-                      <li key={older.path}>
-                        <span>{older.path}</span>
-                        <Button
-                          size="small"
-                          disabled={busy || !!version}
-                          onClick={(event) => {
-                            deleteTrigger.current = event.currentTarget
-                            setVersion(older)
-                          }}
-                        >
-                          {t('storageDelete')}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {detail.scrapes.length > 0 && (
-                <section className="postprocess-scrapes" aria-label={t('scrapeMetadata')}>
-                  <h3>{t('scrapeMetadata')}</h3>
-                  <ul>
-                    {detail.scrapes.flatMap((plan) =>
-                      plan.entries.map((entry) => <li key={`${plan.id}:${entry.id}`}>{entry.path}</li>),
-                    )}
-                  </ul>
-                </section>
-              )}
-              {!detail.organization && !detail.scrapes.length && !olderVersions.length && (
-                <p className="postprocess-empty">{t('postprocessNoPreview')}</p>
-              )}
-            </DialogContent>
+            {t('postprocessRebuild')}
+          </MdButton>
+          <MdButton variant="filled" disabled={busy || !enabled} onClick={() => setConfirmation('resume')}>
+            {t('postprocessResume')}
+          </MdButton>
+        </>
+      )}
+    </>
+  ) : undefined
+
+  return (
+    <MdDialog
+      open={!!detail}
+      onClose={() => {
+        if (version) setVersion(undefined)
+        else if (confirmation) setConfirmation(undefined)
+        else dismiss()
+      }}
+      title={t('postprocessInspect')}
+      closeLabel={t('close')}
+      className="postprocess-dialog"
+      actions={actions}
+    >
+      {detail && (
+        <div className="postprocess-dialog-body">
+          <div className="postprocess-task-title">
+            <h3>{detail.task.title}</h3>
+            {detail.task.phase !== 'complete' && (
+              <MdBadge variant="tonal" tone={tones[detail.task.state]}>
+                {t(`postState_${detail.task.state}`)}
+              </MdBadge>
+            )}
+          </div>
+          <p className="postprocess-task-phase">{t(`postPhase_${detail.task.phase}`)}</p>
+          {!error && detail.task.error_code && (
+            <MdBanner tone="warning">{localizedError(detail.task.error_code, t('postprocessReviewHint'))}</MdBanner>
           )}
-          {version ? (
-            <DialogActions>
-              <p className="postprocess-confirmation-text">
-                <span>{t('storageDeletePrompt', { name: version.path })}</span>
-                <br />
-                <span>{t('postprocessKeepVersion', { path: version.replacement })}</span>
-              </p>
-              <Button ref={cancel} onClick={() => setVersion(undefined)}>
-                {t('cancel')}
-              </Button>
-              <Button
-                appearance="primary"
-                disabled={busy}
-                onClick={() => {
-                  setVersion(undefined)
-                  deleteVersion(version)
-                }}
-              >
-                {t('postprocessDeleteVersion')}
-              </Button>
-            </DialogActions>
-          ) : confirmation ? (
-            <DialogActions>
-              <p className="postprocess-confirmation-text">
-                {t(confirmation === 'rebuild' ? 'postprocessRebuildConfirm' : 'postprocessResumeConfirm')}
-              </p>
-              <Button ref={cancel} onClick={cancelRetry}>
-                {t('cancel')}
-              </Button>
-              <Button
-                appearance="primary"
-                disabled={busy || !enabled}
-                onClick={() => {
-                  setConfirmation(undefined)
-                  changeTask(confirmation)
-                }}
-              >
-                {t(retryLabel)}
-              </Button>
-            </DialogActions>
-          ) : (
-            canSkip && (
-              <DialogActions>
-                <Button appearance="subtle" disabled={busy} onClick={() => changeTask('skip')}>
-                  {t('postprocessSkip')}
-                </Button>
-                {review && (
-                  <>
-                    <Button
-                      ref={rebuildButton}
-                      icon={<ArrowClockwiseRegular />}
-                      disabled={busy || !enabled}
-                      onClick={() => setConfirmation('rebuild')}
-                    >
-                      {t('postprocessRebuild')}
-                    </Button>
-                    <Button
-                      ref={resumeButton}
-                      appearance="primary"
-                      disabled={busy || !enabled}
-                      onClick={() => setConfirmation('resume')}
-                    >
-                      {t('postprocessResume')}
-                    </Button>
-                  </>
-                )}
-              </DialogActions>
-            )
+          {!!error && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
+          {detail.organization && <PlanReview plan={detail.organization} t={t} />}
+          {!!olderVersions.length && (
+            <section className="postprocess-versions">
+              <h3>{t('postprocessOlderVersions')}</h3>
+              <ul>
+                {olderVersions.map((older) => (
+                  <li key={older.path}>
+                    <span>{older.path}</span>
+                    <MdButton variant="outlined" disabled={busy || !!version} onClick={() => setVersion(older)}>
+                      {t('storageDelete')}
+                    </MdButton>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+          {detail.scrapes.length > 0 && (
+            <section className="postprocess-scrapes" aria-label={t('scrapeMetadata')}>
+              <h3>{t('scrapeMetadata')}</h3>
+              <ul>
+                {detail.scrapes.flatMap((plan) =>
+                  plan.entries.map((entry) => <li key={`${plan.id}:${entry.id}`}>{entry.path}</li>),
+                )}
+              </ul>
+            </section>
+          )}
+          {!detail.organization && !detail.scrapes.length && !olderVersions.length && (
+            <p className="postprocess-empty">{t('postprocessNoPreview')}</p>
+          )}
+        </div>
+      )}
+    </MdDialog>
   )
 }

@@ -1,26 +1,20 @@
-import {
-  Button,
-  Card,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DeleteRegular, DismissRegular, SearchRegular } from '@fluentui/react-icons'
+import { RotateCw, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { storageRootLabel, storageTransferDestinations } from '@/features/storage/format'
 import TransferDialog from '@/features/storage/TransferDialog'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { OrganizationHistory as History, OrganizationHistorySources, StorageRoot } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import {
+  EmptyIllustration,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdCheckbox,
+  MdSpinner,
+  MdTextField,
+  PosterArtwork,
+} from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './organization-history.css'
 
@@ -124,7 +118,7 @@ export function OrganizationHistory({ day, revision, clearDay, t, locale }: Prop
   }
 
   return (
-    <Card className="organization-history">
+    <MdCard variant="elevated" padding="lg" className="organization-history">
       <h2 id={heading}>{t('organizationHistory')}</h2>
       <form
         className="history-search"
@@ -133,120 +127,148 @@ export function OrganizationHistory({ day, revision, clearDay, t, locale }: Prop
           if (!busy) show({ day, query: query.trim(), page: 1, attempt: request.attempt + 1 })
         }}
       >
-        <Field label={t('organizationHistoryQuery')}>
-          <Input type="search" maxLength={200} value={query} onChange={(_, { value }) => setQuery(value)} />
-        </Field>
-        <Button type="submit" icon={<SearchRegular />} disabled={busy}>
+        <MdTextField
+          label={t('organizationHistoryQuery')}
+          type="search"
+          maxLength={200}
+          value={query}
+          leadingIcon={<Search size={16} />}
+          onValueChange={setQuery}
+        />
+        <MdButton type="submit" variant="filled" icon={<Search size={15} />} disabled={busy}>
           {t('searchAction')}
-        </Button>
+        </MdButton>
         {!!history?.items.length && (
           <>
-            <Button
+            <MdButton
               type="button"
-              icon={<ArrowClockwiseRegular />}
+              variant="tonal"
+              icon={<RotateCw size={15} />}
               disabled={busy || !canTransfer}
               onClick={organizeAgain}
             >
               {t('organizationHistoryOrganizeAgain')}
-            </Button>
-            <Button type="button" icon={<DeleteRegular />} disabled={busy || !ids.length} onClick={removeRecords}>
+            </MdButton>
+            <MdButton
+              type="button"
+              variant="outlined"
+              icon={<Trash2 size={15} />}
+              disabled={busy || !ids.length}
+              onClick={removeRecords}
+            >
               {t('organizationHistoryRemove')}
-            </Button>
+            </MdButton>
           </>
         )}
         {day && (
-          <Button type="button" appearance="subtle" icon={<DismissRegular />} disabled={busy} onClick={clearDay}>
+          <MdButton type="button" variant="text" icon={<X size={15} />} disabled={busy} onClick={clearDay}>
             {t('organizationHistoryClearDate', { day })}
-          </Button>
+          </MdButton>
         )}
       </form>
       {loading && !history && (
-        <div role="status">
-          <Spinner size="small" label={t('loading')} labelPosition="after" />
+        <div role="status" className="history-loading">
+          <MdSpinner aria-label={t('loading')} />
+          <span>{t('loading')}</span>
         </div>
       )}
       {ready && response?.error != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(response.error)}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{errorMessage(response.error)}</span>
+        </MdBanner>
       )}
       {removeError != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(removeError)}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{errorMessage(removeError)}</span>
+        </MdBanner>
       )}
       {transferError != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(transferError)}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{errorMessage(transferError)}</span>
+        </MdBanner>
       )}
-      {queued && <p role="status">{t('statusQueued')}</p>}
-      {history && !history.items.length && <p role="status">{t('organizationHistoryEmpty')}</p>}
+      {queued && (
+        <MdBanner tone="success">
+          <span role="status">{t('statusQueued')}</span>
+        </MdBanner>
+      )}
+      {history && !history.items.length && (
+        <EmptyIllustration kind="library" description={t('organizationHistoryEmpty')} />
+      )}
       {history && history.items.length > 0 && (
         <div className="table-wrap">
-          <Table aria-labelledby={heading}>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell className="history-select">
-                  <Checkbox
+          <table className="mp-history-table" aria-labelledby={heading}>
+            <thead>
+              <tr>
+                <th className="history-select">
+                  <MdCheckbox
                     aria-label={t('organizationHistorySelectPage')}
-                    checked={ids.length === 0 ? false : ids.length === history.items.length ? true : 'mixed'}
+                    checked={ids.length === history.items.length}
+                    indeterminate={ids.length > 0 && ids.length < history.items.length}
                     disabled={busy}
-                    onChange={(_, data) =>
-                      setSelected(data.checked === true ? history.items.map((item) => item.id) : [])
-                    }
+                    onChange={(checked) => setSelected(checked ? history.items.map((item) => item.id) : [])}
                   />
-                </TableHeaderCell>
-                <TableHeaderCell>{t('organizationHistoryTitle')}</TableHeaderCell>
-                <TableHeaderCell>{t('source')}</TableHeaderCell>
-                <TableHeaderCell>{t('destination')}</TableHeaderCell>
-                <TableHeaderCell>{t('organizationHistoryDate')}</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+                </th>
+                <th>{t('organizationHistoryTitle')}</th>
+                <th>{t('source')}</th>
+                <th>{t('destination')}</th>
+                <th>{t('organizationHistoryDate')}</th>
+              </tr>
+            </thead>
+            <tbody>
               {history.items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="history-select">
-                    <Checkbox
+                <tr key={item.id}>
+                  <td className="history-select">
+                    <MdCheckbox
                       aria-label={t('organizationHistorySelect', { title: item.title })}
                       checked={selected.includes(item.id)}
                       disabled={busy}
-                      onChange={(_, data) =>
+                      onChange={(checked) =>
                         setSelected((current) =>
-                          data.checked === true ? [...current, item.id] : current.filter((id) => id !== item.id),
+                          checked ? [...current, item.id] : current.filter((id) => id !== item.id),
                         )
                       }
                     />
-                  </TableCell>
-                  <TableCell>{item.title}</TableCell>
-                  <TableCell>{item.source ? displayPath(item.source) : '—'}</TableCell>
-                  <TableCell>{displayPath(item.destination)}</TableCell>
-                  <TableCell>
+                  </td>
+                  <td>
+                    <div className="history-title-cell">
+                      <div className="history-poster-thumb">
+                        <PosterArtwork
+                          title={item.title}
+                          kind={item.kind === 'tv' ? 'tv' : item.kind === 'movie' ? 'movie' : undefined}
+                        />
+                      </div>
+                      <span>{item.title}</span>
+                    </div>
+                  </td>
+                  <td>{item.source ? displayPath(item.source) : '—'}</td>
+                  <td>{displayPath(item.destination)}</td>
+                  <td>
                     <time dateTime={item.organized_at}>{date.format(new Date(item.organized_at))}</time>
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
         </div>
       )}
       {history && history.pages > 1 && (
         <nav className="library-pagination" aria-labelledby={heading}>
-          <Button
-            size="small"
+          <MdButton
+            variant="outlined"
             disabled={busy || history.page <= 1}
             onClick={() => show({ ...request, page: history.page - 1 })}
           >
             {t('previousPage')}
-          </Button>
+          </MdButton>
           <span>{t('organizationHistoryPage', { page: history.page, pages: history.pages })}</span>
-          <Button
-            size="small"
+          <MdButton
+            variant="outlined"
             disabled={busy || history.page >= history.pages}
             onClick={() => show({ ...request, page: history.page + 1 })}
           >
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </nav>
       )}
       {transfer && (
@@ -266,6 +288,6 @@ export function OrganizationHistory({ day, revision, clearDay, t, locale }: Prop
           }}
         />
       )}
-    </Card>
+    </MdCard>
   )
 }

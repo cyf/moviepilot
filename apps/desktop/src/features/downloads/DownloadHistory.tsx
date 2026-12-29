@@ -1,17 +1,5 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Field,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Spinner,
-  Text,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import { ArrowSyncRegular, DeleteRegular, FolderOpenRegular, LinkRegular } from '@fluentui/react-icons'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { FolderOpen, Link2, RefreshCw, Trash2 } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import { api, errorMessage } from '@/shared/api/client'
 import type {
@@ -22,6 +10,7 @@ import type {
   Media,
 } from '@/shared/api/generated'
 import { localizedError, type TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCard, MdDialog, MdSelect, MdSpinner } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './download-history.css'
 
@@ -44,8 +33,6 @@ const pageSize = 50
 
 export function DownloadHistory({ history, downloads, connections, locale, t, refresh, library, organize }: Props) {
   const heading = useId()
-  const bindingHeading = useId()
-  const restoreOrganizeFocus = useRestoreFocusTarget()
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
   const [failure, setFailure] = useState<unknown>(null)
@@ -54,7 +41,6 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
   const [page, setPage] = useState(1)
   const [binding, setBinding] = useState<Binding | null>(null)
   const [hash, setHash] = useState('')
-  const bindingDialog = useRef<HTMLDialogElement>(null)
   const rows = history.tasks.filter((task) => filter === 'all' || (filter === 'review' ? review(task) : active(task)))
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const currentPage = Math.min(pages, page)
@@ -63,12 +49,6 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
   const error = failure ? errorMessage(failure) : ''
   const bindingError = binding?.failure ? errorMessage(binding.failure) : error
   const bindingOpen = !!binding
-
-  useLayoutEffect(() => {
-    const dialog = bindingDialog.current
-    if (bindingOpen && dialog && !dialog.open) dialog.showModal()
-    if (!bindingOpen && dialog?.open) dialog.close()
-  }, [bindingOpen])
 
   async function run(action: () => Promise<void>) {
     if (inFlight.current) return
@@ -116,10 +96,11 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
     <section className="download-history" aria-labelledby={heading}>
       <div className="section-heading">
         <h2 id={heading}>{t('downloadHistory')}</h2>
-        <Button
+        <MdButton
+          variant="outlined"
           type="button"
           disabled={busy}
-          icon={busy ? <Spinner size="tiny" /> : <ArrowSyncRegular />}
+          icon={busy ? <MdSpinner aria-label={t('working')} /> : <RefreshCw size={16} />}
           onClick={() =>
             void run(async () => {
               if ((await api({ type: 'reconcile_downloads' })).checked) setNotice('downloadChecked')
@@ -127,99 +108,83 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
           }
         >
           {t('reconcileDownloads')}
-        </Button>
+        </MdButton>
       </div>
       {history.monitor?.successful_at && (
         <p className="download-observation">{t('downloadLastCheck', { date: date(history.monitor.successful_at) })}</p>
       )}
       {history.monitor?.error_code && (
-        <MessageBar intent="warning">
-          <MessageBarBody>
-            <strong>{t('downloadMonitorFailed')}</strong>
-            <p>{localizedError(history.monitor.error_code, t('actionFailed'))}</p>
-          </MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="warning" title={t('downloadMonitorFailed')}>
+          <p>{localizedError(history.monitor.error_code, t('actionFailed'))}</p>
+        </MdBanner>
       )}
-      {error && !binding && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
-      {notice && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{t(notice)}</MessageBarBody>
-        </MessageBar>
-      )}
-      <Field className="download-history-filter" label={t('downloadFilter')}>
-        <Select
-          value={filter}
-          onChange={(_, { value }) => {
-            setFilter(value)
-            setPage(1)
-          }}
-        >
-          <option value="all">{t('downloadAll')}</option>
-          <option value="review">{t('downloadReview')}</option>
-          <option value="active">{t('downloadActive')}</option>
-        </Select>
-      </Field>
+      {error && !binding && <MdBanner tone="error">{error}</MdBanner>}
+      {notice && <MdBanner tone="success">{t(notice)}</MdBanner>}
+      <MdSelect
+        containerClassName="download-history-filter"
+        label={t('downloadFilter')}
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(value)
+          setPage(1)
+        }}
+      >
+        <option value="all">{t('downloadAll')}</option>
+        <option value="review">{t('downloadReview')}</option>
+        <option value="active">{t('downloadActive')}</option>
+      </MdSelect>
       {visible.length ? (
-        <Card className="download-history-list">
+        <MdCard variant="outlined" padding="none" className="download-history-list">
           {visible.map((item) => (
             <article key={item.id} className="download-history-row">
               <div className="download-history-info">
-                <Text weight="semibold">{item.release_title}</Text>
-                <Text size={200}>
+                <strong>{item.release_title}</strong>
+                <span>
                   {item.downloader_id
                     ? (connections.find(({ config }) => config.id === item.downloader_id)?.config.name ??
                       t('downloaderUnavailable'))
                     : t('downloaderLegacy')}
-                </Text>
+                </span>
                 {item.media && (
-                  <Text size={200}>
+                  <span>
                     {item.media.title} · {item.media.year}
-                  </Text>
+                  </span>
                 )}
-                <Text size={200}>
+                <span>
                   {date(item.created_at)} · {Math.round(item.progress * 100)}%
-                </Text>
-                <Text size={200}>
+                </span>
+                <span>
                   {item.last_seen_at
                     ? t('downloadObserved', { date: date(item.last_seen_at) })
                     : t('downloadNeverObserved')}
-                </Text>
+                </span>
                 {item.error_code && (
-                  <Text size={200} className="download-history-error">
+                  <span className="download-history-error">
                     {localizedError(item.error_code, t('downloadReviewHint'))}
-                  </Text>
+                  </span>
                 )}
                 <ClassificationDetails snapshot={item.classification} t={t} />
                 {item.requested_directory && (
-                  <Text size={200}>
+                  <span>
                     {t('downloadRequestedDirectory')} · <code>{displayPath(item.requested_directory)}</code>
-                  </Text>
+                  </span>
                 )}
-                {item.torrent_hash && (
-                  <Text size={200} font="monospace">
-                    {item.torrent_hash}
-                  </Text>
-                )}
+                {item.torrent_hash && <code className="download-history-hash">{item.torrent_hash}</code>}
                 {item.library_item_ids.length > 0 && (
-                  <Text size={200}>{t('downloadOrganized', { count: item.library_item_ids.length })}</Text>
+                  <span>{t('downloadOrganized', { count: item.library_item_ids.length })}</span>
                 )}
               </div>
-              <Badge
-                appearance="tint"
-                color={review(item) ? 'warning' : item.state === 'completed' ? 'success' : 'informative'}
+              <MdBadge
+                variant="tonal"
+                tone={review(item) ? 'warning' : item.state === 'completed' ? 'success' : 'primary'}
               >
                 {t(`downloadTask_${item.state}`)}
-              </Badge>
+              </MdBadge>
               <div className="download-history-actions">
                 {item.state === 'completed' && (
-                  <Button
-                    {...restoreOrganizeFocus}
-                    size="small"
-                    icon={<FolderOpenRegular />}
+                  <MdButton
+                    variant="tonal"
+                    icon={<FolderOpen size={16} />}
                     aria-haspopup="dialog"
                     disabled={busy}
                     onClick={() =>
@@ -233,19 +198,23 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
                     }
                   >
                     {t('organize')}
-                  </Button>
+                  </MdButton>
                 )}
                 {active(item) &&
                   !item.error_code?.startsWith('download_remov') &&
                   (review(item) || ['awaiting', 'untracked'].includes(item.state)) && (
-                    <Button size="small" icon={<LinkRegular />} disabled={busy} onClick={() => void openBinding(item)}>
+                    <MdButton
+                      variant="outlined"
+                      icon={<Link2 size={16} />}
+                      disabled={busy}
+                      onClick={() => void openBinding(item)}
+                    >
                       {t('bindDownload')}
-                    </Button>
+                    </MdButton>
                   )}
                 {active(item) && (review(item) || item.state === 'untracked') && (
-                  <Button
-                    size="small"
-                    appearance="subtle"
+                  <MdButton
+                    variant="text"
                     disabled={busy}
                     onClick={() => {
                       if (!window.confirm(t('downloadRetryPrompt'))) return
@@ -256,17 +225,16 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
                     }}
                   >
                     {t('allowRetry')}
-                  </Button>
+                  </MdButton>
                 )}
                 {item.library_item_ids.length > 0 && (
-                  <Button size="small" appearance="subtle" onClick={library}>
+                  <MdButton variant="text" onClick={library}>
                     {t('downloadOpenLibrary')}
-                  </Button>
+                  </MdButton>
                 )}
-                <Button
-                  size="small"
-                  appearance="subtle"
-                  icon={<DeleteRegular />}
+                <MdButton
+                  variant="text"
+                  icon={<Trash2 size={16} />}
                   disabled={busy}
                   onClick={() => {
                     if (!window.confirm(t('downloadHistoryRemoveConfirm', { title: item.release_title }))) return
@@ -276,83 +244,79 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
                   }}
                 >
                   {t('downloadHistoryRemove')}
-                </Button>
+                </MdButton>
               </div>
             </article>
           ))}
-        </Card>
+        </MdCard>
       ) : (
         <p className="download-observation">{t('noDownloadHistory')}</p>
       )}
       {pages > 1 && (
         <div className="download-history-actions">
-          <Button size="small" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+          <MdButton variant="outlined" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
             {t('previousPage')}
-          </Button>
-          <Text>{t('libraryPage', { page: currentPage, pages })}</Text>
-          <Button size="small" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>
+          </MdButton>
+          <span>{t('libraryPage', { page: currentPage, pages })}</span>
+          <MdButton variant="outlined" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </div>
       )}
-      <dialog
-        ref={bindingDialog}
-        className="download-binding-dialog"
-        aria-labelledby={bindingHeading}
-        onCancel={(event) => {
-          event.preventDefault()
+      <MdDialog
+        open={bindingOpen}
+        onClose={() => {
           if (!inFlight.current) closeBinding()
         }}
+        title={t('bindDownloadTitle')}
+        closeLabel={t('close')}
+        size="sm"
+        actions={
+          <>
+            <MdButton variant="text" disabled={busy} onClick={closeBinding}>
+              {t('cancel')}
+            </MdButton>
+            <MdButton
+              variant="filled"
+              disabled={busy || !hash}
+              onClick={() => {
+                if (!binding) return
+                void run(async () => {
+                  await api({ type: 'bind_download', args: { task_id: binding.task.id, hash } })
+                  closeBinding()
+                })
+              }}
+            >
+              {t('confirmTorrent')}
+            </MdButton>
+          </>
+        }
       >
         {binding && (
-          <>
-            <h2 id={bindingHeading}>{t('bindDownloadTitle')}</h2>
-            <div className="download-binding">
-              <Text weight="semibold">{binding.task.release_title}</Text>
-              <Field label={t('bindTorrent')} hint={t('bindDownloadHint')}>
-                <Select
-                  disabled={!binding.downloads?.length || busy}
-                  value={hash}
-                  onChange={(_, { value }) => setHash(value)}
-                >
-                  <option disabled value="">
-                    {t('bindTorrent')}
-                  </option>
-                  {binding.downloads?.map(({ name, hash }) => (
-                    <option key={hash} value={hash}>
-                      {name} · {hash}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              {binding.downloads?.length === 0 && <Text>{t('noBindingTorrents')}</Text>}
-              {!binding.downloads && !binding.failure && <Spinner size="small" label={t('loading')} />}
-              {bindingError && (
-                <MessageBar intent="error" role="alert">
-                  <MessageBarBody>{bindingError}</MessageBarBody>
-                </MessageBar>
-              )}
-            </div>
-            <div className="download-binding-actions">
-              <Button disabled={busy} onClick={closeBinding}>
-                {t('cancel')}
-              </Button>
-              <Button
-                appearance="primary"
-                disabled={busy || !hash}
-                onClick={() =>
-                  void run(async () => {
-                    await api({ type: 'bind_download', args: { task_id: binding.task.id, hash } })
-                    closeBinding()
-                  })
-                }
-              >
-                {t('confirmTorrent')}
-              </Button>
-            </div>
-          </>
+          <div className="download-binding">
+            <strong>{binding.task.release_title}</strong>
+            <MdSelect
+              label={t('bindTorrent')}
+              hint={t('bindDownloadHint')}
+              disabled={!binding.downloads?.length || busy}
+              value={hash}
+              onValueChange={setHash}
+            >
+              <option disabled value="">
+                {t('bindTorrent')}
+              </option>
+              {binding.downloads?.map(({ name, hash }) => (
+                <option key={hash} value={hash}>
+                  {name} · {hash}
+                </option>
+              ))}
+            </MdSelect>
+            {binding.downloads?.length === 0 && <span>{t('noBindingTorrents')}</span>}
+            {!binding.downloads && !binding.failure && <MdSpinner aria-label={t('loading')} />}
+            {bindingError && <MdBanner tone="error">{bindingError}</MdBanner>}
+          </div>
         )}
-      </dialog>
+      </MdDialog>
     </section>
   )
 }

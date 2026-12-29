@@ -1,5 +1,5 @@
-import { Badge, Button, MessageBar, MessageBarBody, ProgressBar, Spinner } from '@fluentui/react-components'
-import { ArrowDownloadRegular } from '@fluentui/react-icons'
+import { Download } from 'lucide-react'
+import { MdBadge, MdBanner, MdButton, MdProgressBar, MdSpinner } from '@/shared/material'
 
 export function StorageJob({
   title,
@@ -36,12 +36,12 @@ export function StorageJob({
         <section className="storage-job" aria-live="polite">
           <div className="storage-pathbar">
             <h3>{title}</h3>
-            <Badge
-              appearance="tint"
-              color={stateCode === 'completed' ? 'success' : stateCode === 'failed' ? 'danger' : 'subtle'}
+            <MdBadge
+              variant="tonal"
+              tone={stateCode === 'completed' ? 'success' : stateCode === 'failed' ? 'error' : 'neutral'}
             >
               {state}
-            </Badge>
+            </MdBadge>
           </div>
           {detail && <p>{detail}</p>}
           {hint && <p>{hint}</p>}
@@ -52,7 +52,15 @@ export function StorageJob({
               </p>
               {file.progress && (
                 <>
-                  <ProgressBar value={file.fraction} aria-label={file.progress} />
+                  <div
+                    role="progressbar"
+                    aria-label={file.progress}
+                    aria-valuenow={file.fraction}
+                    aria-valuemin={0}
+                    aria-valuemax={1}
+                  >
+                    <MdProgressBar value={file.fraction} />
+                  </div>
                   <p>{file.progress}</p>
                 </>
               )}
@@ -61,34 +69,30 @@ export function StorageJob({
           {(cancel || download) && (
             <div className="storage-browser-actions">
               {cancel && (
-                <Button size="small" disabled={cancel.disabled} onClick={cancel.action}>
+                <MdButton variant="outlined" disabled={cancel.disabled} onClick={cancel.action}>
                   {cancel.label}
-                </Button>
+                </MdButton>
               )}
               {download && (
                 <>
-                  <Button
-                    appearance="primary"
-                    icon={download.downloading ? <Spinner size="tiny" /> : <ArrowDownloadRegular />}
+                  <MdButton
+                    variant="filled"
+                    icon={download.downloading ? <MdSpinner aria-label={download.label} /> : <Download size={16} />}
                     disabled={download.inactive}
                     onClick={download.save}
                   >
                     {download.label}
-                  </Button>
-                  <Button disabled={download.locked} onClick={download.discard}>
+                  </MdButton>
+                  <MdButton variant="outlined" disabled={download.locked} onClick={download.discard}>
                     {download.discardLabel}
-                  </Button>
+                  </MdButton>
                 </>
               )}
             </div>
           )}
         </section>
       )}
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
     </>
   )
 }

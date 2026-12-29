@@ -1,9 +1,9 @@
-import { Button, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { ArrowDownloadRegular } from '@fluentui/react-icons'
+import { Download } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { SubtitleResult } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSpinner } from '@/shared/material'
 import { saveSubtitle } from './subtitleDownload'
 
 export function ReleaseSubtitles({
@@ -48,28 +48,23 @@ export function ReleaseSubtitles({
 
   return (
     <div className="review-subtitles">
-      <Button disabled={busy} onClick={search}>
+      <MdButton variant="outlined" disabled={busy} onClick={search}>
         {t('releaseSubtitles')}
-      </Button>
-      {busy && <Spinner size="tiny" label={t('working')} />}
+      </MdButton>
+      {busy && <MdSpinner aria-label={t('working')} />}
       {failure && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{failure}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{failure}</span>
+        </MdBanner>
       )}
       {results?.length === 0 && <p role="status">{t('releaseSubtitlesEmpty')}</p>}
       {!!results?.length && (
         <ul>
           {results.map(({ file_id, file_name }) => (
             <li key={file_id}>
-              <Button
-                appearance="subtle"
-                icon={<ArrowDownloadRegular />}
-                disabled={busy}
-                onClick={() => download(file_id)}
-              >
+              <MdButton variant="text" icon={<Download size={15} />} disabled={busy} onClick={() => download(file_id)}>
                 {t('subtitleDownloadFile', { name: file_name })}
-              </Button>
+              </MdButton>
             </li>
           ))}
         </ul>

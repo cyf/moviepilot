@@ -1,10 +1,10 @@
-import { Button, Checkbox, Field, Input, Select } from '@fluentui/react-components'
-import { FolderOpenRegular, SearchRegular } from '@fluentui/react-icons'
-import { useEffect, useRef, useState } from 'react'
+import { FolderOpen, Search } from 'lucide-react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { useEpisodeOrder } from '@/features/discovery/use-episode-order'
 import { errorMessage } from '@/shared/api/client'
 import type { Media, StorageRoot, StorageTransferMode } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdButton, MdCheckbox, MdField, MdSelect, MdTextField } from '@/shared/material'
 import { StorageOperation } from './StorageOperation'
 import { TransferFolders } from './TransferFolders'
 
@@ -50,25 +50,28 @@ function TransferEpisodeOrder({
   const { groups, catalogError, retry } = useEpisodeOrder(media, null)
   if (catalogError) {
     return (
-      <Field validationState="error" validationMessage={errorMessage(catalogError)}>
-        <Button type="button" disabled={disabled} onClick={retry}>
+      <MdField error={errorMessage(catalogError)}>
+        <MdButton type="button" variant="outlined" disabled={disabled} onClick={retry}>
           {t('episodeOrderRetry')}
-        </Button>
-      </Field>
+        </MdButton>
+      </MdField>
     )
   }
   if (!groups.length) return null
   return (
-    <Field label={t('episodeOrder')}>
-      <Select value={selected ?? ''} disabled={disabled} onChange={(_, { value }) => choose(value || null)}>
-        <option value="">{t('episodeOrderAired')}</option>
-        {groups.map((group) => (
-          <option key={group.id} value={group.id}>
-            {group.name}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <MdSelect
+      label={t('episodeOrder')}
+      value={selected ?? ''}
+      disabled={disabled}
+      onValueChange={(value) => choose(value || null)}
+    >
+      <option value="">{t('episodeOrderAired')}</option>
+      {groups.map((group) => (
+        <option key={group.id} value={group.id}>
+          {group.name}
+        </option>
+      ))}
+    </MdSelect>
   )
 }
 
@@ -90,7 +93,7 @@ export function TransferOperation({
   busy,
   t,
   ...action
-}: Omit<React.ComponentProps<typeof StorageOperation>, 'children' | 'warning'> & {
+}: Omit<ComponentProps<typeof StorageOperation>, 'children' | 'warning'> & {
   draft: Draft
   update: <Key extends keyof Draft>(key: Key, value: Draft[Key]) => void
   routes: { id: string; label: string }[]
@@ -133,28 +136,35 @@ export function TransferOperation({
       ) : (
         <p className="storage-operation-path">{sourcePaths[0]}</p>
       )}
-      <Field label={t('storageTransferTarget')}>
-        <Select value={draft.rootId} disabled={busy} onChange={(_, data) => update('rootId', data.value)}>
-          {routes.map((route) => (
-            <option key={route.id} value={route.id}>
-              {route.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdSelect
+        label={t('storageTransferTarget')}
+        value={draft.rootId}
+        disabled={busy}
+        onValueChange={(value) => update('rootId', value)}
+      >
+        {routes.map((route) => (
+          <option key={route.id} value={route.id}>
+            {route.label}
+          </option>
+        ))}
+      </MdSelect>
       <div className="storage-transfer-directory">
-        <Field label={t('storageTransferDirectory')}>
-          <Input value={draft.directory} disabled={busy} onChange={(_, data) => update('directory', data.value)} />
-        </Field>
-        <Button
+        <MdTextField
+          label={t('storageTransferDirectory')}
+          value={draft.directory}
+          disabled={busy}
+          onValueChange={(value) => update('directory', value)}
+        />
+        <MdButton
           type="button"
-          icon={<FolderOpenRegular />}
+          variant="tonal"
+          icon={<FolderOpen size={16} />}
           disabled={busy || !destination}
           aria-expanded={browsingFolders}
           onClick={() => setBrowsingFolders(!browsingFolders)}
         >
           {t(browsingFolders ? 'close' : 'storageBrowseFolders')}
-        </Button>
+        </MdButton>
       </div>
       {browsingFolders && destination && (
         <TransferFolders
@@ -168,86 +178,83 @@ export function TransferOperation({
         />
       )}
       {!draft.organize && (
-        <Field label={t(folder ? 'storageTransferFolderName' : 'storageTransferName')}>
-          <Input
-            value={draft.name}
-            required
-            maxLength={255}
-            disabled={busy}
-            onChange={(_, data) => update('name', data.value)}
-          />
-        </Field>
+        <MdTextField
+          label={t(folder ? 'storageTransferFolderName' : 'storageTransferName')}
+          value={draft.name}
+          required
+          maxLength={255}
+          disabled={busy}
+          onValueChange={(value) => update('name', value)}
+        />
       )}
       {modes.length > 1 && (
-        <Field label={t('storageTransferMode')}>
-          <Select
-            value={draft.mode}
-            disabled={busy}
-            onChange={(_, data) => update('mode', data.value as StorageTransferMode)}
-          >
-            {modes.map((mode) => (
-              <option key={mode.id} value={mode.id}>
-                {mode.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <MdSelect
+          label={t('storageTransferMode')}
+          value={draft.mode}
+          disabled={busy}
+          onValueChange={(value) => update('mode', value as StorageTransferMode)}
+        >
+          {modes.map((mode) => (
+            <option key={mode.id} value={mode.id}>
+              {mode.label}
+            </option>
+          ))}
+        </MdSelect>
       )}
       {(!batch || draft.organize) && (
         <div className="storage-transfer-options">
           {!batch && (
-            <Checkbox
+            <MdCheckbox
               label={t('storageOrganizeMedia')}
               checked={draft.organize}
               disabled={busy}
-              onChange={(_, data) => update('organize', data.checked === true)}
+              onChange={(checked) => update('organize', checked)}
             />
           )}
           {draft.organize && (
-            <Checkbox
+            <MdCheckbox
               label={t('storageOrganizeChooseTitle')}
               checked={draft.chooseTitle}
               disabled={busy || draft.useHistory}
-              onChange={(_, data) => update('chooseTitle', data.checked === true)}
+              onChange={(checked) => update('chooseTitle', checked)}
             />
           )}
           {draft.organize && historyAvailable && (
-            <Checkbox
+            <MdCheckbox
               label={t('storageOrganizeUseHistory')}
               checked={draft.useHistory}
               disabled={busy || draft.chooseTitle}
-              onChange={(_, data) => update('useHistory', data.checked === true)}
+              onChange={(checked) => update('useHistory', checked)}
             />
           )}
           {draft.organize && draft.mode !== 'softlink' && (
-            <Checkbox
+            <MdCheckbox
               label={t('storageOrganizeScrape')}
               checked={draft.scrape}
               disabled={busy}
-              onChange={(_, data) => update('scrape', data.checked === true)}
+              onChange={(checked) => update('scrape', checked)}
             />
           )}
           {draft.organize && (
-            <Checkbox
+            <MdCheckbox
               label={t('storageOrganizeSkipOrganized')}
               checked={draft.skipOrganized}
               disabled={busy}
-              onChange={(_, data) => update('skipOrganized', data.checked === true)}
+              onChange={(checked) => update('skipOrganized', checked)}
             />
           )}
         </div>
       )}
       {draft.organize && (
-        <Field label={t('organizeMinimumSize')}>
-          <Input
-            type="number"
-            min={0}
-            max={4294967295}
-            value={draft.minimumSize}
-            disabled={busy}
-            onChange={(_, data) => update('minimumSize', data.value)}
-          />
-        </Field>
+        <MdTextField
+          label={t('organizeMinimumSize')}
+          type="number"
+          min={0}
+          max={4294967295}
+          value={draft.minimumSize}
+          disabled={busy}
+          onValueChange={(value) => update('minimumSize', value)}
+        />
       )}
       {draft.organize && (
         <div className="storage-transfer-fields">
@@ -257,69 +264,66 @@ export function TransferOperation({
               ['categoryFolders', 'storageOrganizeCategoryFolders'],
             ] as const
           ).map(([key, label]) => (
-            <Field key={key} label={t(label)}>
-              <Select
-                value={draft[key]}
-                disabled={busy}
-                onChange={(_, data) => update(key, data.value as Draft[typeof key])}
-              >
-                <option value="settings">{t('storageOrganizeUseSettings')}</option>
-                <option value="include">{t('storageOrganizeIncludeFolders')}</option>
-                <option value="omit">{t('storageOrganizeOmitFolders')}</option>
-              </Select>
-            </Field>
+            <MdSelect
+              key={key}
+              label={t(label)}
+              value={draft[key]}
+              disabled={busy}
+              onValueChange={(value) => update(key, value as Draft[typeof key])}
+            >
+              <option value="settings">{t('storageOrganizeUseSettings')}</option>
+              <option value="include">{t('storageOrganizeIncludeFolders')}</option>
+              <option value="omit">{t('storageOrganizeOmitFolders')}</option>
+            </MdSelect>
           ))}
         </div>
       )}
       {choosing && (
         <>
-          <Field label={t('workflowMediaType')}>
-            <Select
-              value={draft.kind}
-              disabled={busy}
-              onChange={(_, data) => update('kind', data.value as Draft['kind'])}
-            >
-              <option value="movie">{t('movies')}</option>
-              <option value="tv">{t('tv')}</option>
-            </Select>
-          </Field>
+          <MdSelect
+            label={t('workflowMediaType')}
+            value={draft.kind}
+            disabled={busy}
+            onValueChange={(value) => update('kind', value as Draft['kind'])}
+          >
+            <option value="movie">{t('movies')}</option>
+            <option value="tv">{t('tv')}</option>
+          </MdSelect>
           <div className="storage-title-search">
-            <Field label={t('searchMedia')}>
-              <Input
-                type="search"
-                value={draft.query}
-                disabled={busy}
-                maxLength={200}
-                onChange={(_, data) => update('query', data.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                    event.preventDefault()
-                    if (canFind) find()
-                  }
-                }}
-              />
-            </Field>
-            <Button type="button" icon={<SearchRegular />} disabled={!canFind} onClick={find}>
+            <MdTextField
+              label={t('searchMedia')}
+              type="search"
+              value={draft.query}
+              disabled={busy}
+              maxLength={200}
+              onValueChange={(value) => update('query', value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  if (canFind) find()
+                }
+              }}
+            />
+            <MdButton type="button" variant="tonal" icon={<Search size={16} />} disabled={!canFind} onClick={find}>
               {t('searchAction')}
-            </Button>
+            </MdButton>
           </div>
           {matches?.length ? (
-            <Field label={t('storageOrganizeTitle')}>
-              <Select
-                value={String(draft.mediaId ?? '')}
-                disabled={busy}
-                onChange={(_, data) => update('mediaId', Number(data.value))}
-              >
-                <option value="" disabled>
-                  {t('storageOrganizeChooseTitle')}
+            <MdSelect
+              label={t('storageOrganizeTitle')}
+              value={String(draft.mediaId ?? '')}
+              disabled={busy}
+              onValueChange={(value) => update('mediaId', Number(value))}
+            >
+              <option value="" disabled>
+                {t('storageOrganizeChooseTitle')}
+              </option>
+              {matches.map((media) => (
+                <option key={media.id} value={media.id}>
+                  {media.year ? `${media.title} (${media.year})` : media.title}
                 </option>
-                {matches.map((media) => (
-                  <option key={media.id} value={media.id}>
-                    {media.year ? `${media.title} (${media.year})` : media.title}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+              ))}
+            </MdSelect>
           ) : (
             matches && <p role="status">{t('noResults')}</p>
           )}
@@ -337,59 +341,54 @@ export function TransferOperation({
       )}
       {choosing && draft.kind === 'tv' && draft.mediaId !== null && (
         <div className="storage-episode-mapping">
-          <Field label={t('season')}>
-            <Input
-              type="number"
-              min={0}
-              max={999}
-              value={draft.season}
-              disabled={busy}
-              onChange={(_, data) => update('season', data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('season')}
+            type="number"
+            min={0}
+            max={999}
+            value={draft.season}
+            disabled={busy}
+            onValueChange={(value) => update('season', value)}
+          />
           <div className="storage-title-search">
-            <Field label={t('storageEpisodePattern')}>
-              <Input
-                value={draft.episodePattern}
-                maxLength={1024}
-                disabled={busy}
-                placeholder={t('storageEpisodePatternExample')}
-                onChange={(_, data) => update('episodePattern', data.value)}
-              />
-            </Field>
-            <Button type="button" disabled={busy} onClick={suggestEpisodePattern}>
-              {t('storageEpisodeSuggestPattern')}
-            </Button>
-          </div>
-          <Field label={t('storageEpisodeOffset')}>
-            <Input
-              value={draft.episodeOffset}
-              maxLength={128}
+            <MdTextField
+              label={t('storageEpisodePattern')}
+              value={draft.episodePattern}
+              maxLength={1024}
               disabled={busy}
-              onChange={(_, data) => update('episodeOffset', data.value)}
+              placeholder={t('storageEpisodePatternExample')}
+              onValueChange={(value) => update('episodePattern', value)}
             />
-          </Field>
+            <MdButton type="button" variant="outlined" disabled={busy} onClick={suggestEpisodePattern}>
+              {t('storageEpisodeSuggestPattern')}
+            </MdButton>
+          </div>
+          <MdTextField
+            label={t('storageEpisodeOffset')}
+            value={draft.episodeOffset}
+            maxLength={128}
+            disabled={busy}
+            onValueChange={(value) => update('episodeOffset', value)}
+          />
         </div>
       )}
       {choosing && draft.kind === 'tv' && draft.mediaId !== null && (
         <div className="storage-transfer-fields">
-          <Field label={t('storageEpisodeRange')}>
-            <Input
-              value={draft.episodeRange}
-              maxLength={32}
-              placeholder={t('storageEpisodeRangeExample')}
-              disabled={busy}
-              onChange={(_, data) => update('episodeRange', data.value)}
-            />
-          </Field>
-          <Field label={t('storageEpisodePart')}>
-            <Input
-              value={draft.episodePart}
-              maxLength={40}
-              disabled={busy}
-              onChange={(_, data) => update('episodePart', data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('storageEpisodeRange')}
+            value={draft.episodeRange}
+            maxLength={32}
+            placeholder={t('storageEpisodeRangeExample')}
+            disabled={busy}
+            onValueChange={(value) => update('episodeRange', value)}
+          />
+          <MdTextField
+            label={t('storageEpisodePart')}
+            value={draft.episodePart}
+            maxLength={40}
+            disabled={busy}
+            onValueChange={(value) => update('episodePart', value)}
+          />
         </div>
       )}
       {result && (

@@ -1,9 +1,9 @@
-import { Button, Field, MessageBar, MessageBarBody, Select, Spinner } from '@fluentui/react-components'
-import { ArrowUpRegular } from '@fluentui/react-icons'
+import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { errorMessage } from '@/shared/api/client'
 import type { StoragePage, StorageRoot } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSelect, MdSpinner } from '@/shared/material'
 import { listStorage } from './list'
 
 export function TransferFolders({
@@ -49,56 +49,57 @@ export function TransferFolders({
   return (
     <div className="storage-transfer-folders">
       <div className="storage-transfer-folder-actions">
-        <Button
+        <MdButton
           type="button"
-          icon={<ArrowUpRegular />}
+          variant="text"
+          icon={<ArrowUp size={15} />}
           disabled={!path}
           onClick={() => browse(path.slice(0, Math.max(0, path.lastIndexOf('/'))))}
         >
           {t('storageParentFolder')}
-        </Button>
+        </MdButton>
         <span className="storage-operation-path">{page?.path || path || '/'}</span>
-        <Button type="button" disabled={!page || !!failure} onClick={() => page && choose(page.path)}>
+        <MdButton type="button" variant="tonal" disabled={!page || !!failure} onClick={() => page && choose(page.path)}>
           {t('storageUseFolder')}
-        </Button>
+        </MdButton>
       </div>
       {failure != null ? (
         <>
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-          </MessageBar>
-          <Button
+          <MdBanner tone="error">{errorMessage(failure)}</MdBanner>
+          <MdButton
             type="button"
+            variant="outlined"
             onClick={() => {
               setFailure(null)
               setRetry((value) => value + 1)
             }}
           >
             {t('browseRetry')}
-          </Button>
+          </MdButton>
         </>
       ) : page ? (
         <>
           {folders?.length ? (
-            <Field label={t('storageOpenFolder')}>
-              <Select value="" onChange={(_, data) => browse(data.value)}>
-                <option value="" disabled>
-                  {t('storageChooseSubfolder')}
+            <MdSelect label={t('storageOpenFolder')} value="" onValueChange={browse}>
+              <option value="" disabled>
+                {t('storageChooseSubfolder')}
+              </option>
+              {folders.map((entry) => (
+                <option key={entry.path} value={entry.path}>
+                  {entry.name}
                 </option>
-                {folders.map((entry) => (
-                  <option key={entry.path} value={entry.path}>
-                    {entry.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+              ))}
+            </MdSelect>
           ) : (
             <span className="storage-operation-path">{t('storageNoSubfolders')}</span>
           )}
           {page.truncated && <span className="storage-operation-path">{t('storageTruncated')}</span>}
         </>
       ) : (
-        <Spinner size="tiny" label={t('loading')} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <MdSpinner aria-label={t('loading')} />
+          <span>{t('loading')}</span>
+        </div>
       )}
     </div>
   )

@@ -1,6 +1,7 @@
 import type { ClassificationSnapshot } from '@/shared/api/generated'
-import './ClassificationSummary.css'
 import { component, desktopStrings } from '@/shared/controller'
+import { MdBadge } from '@/shared/material'
+import './ClassificationSummary.css'
 
 const ClassificationSummary = component<{ snapshot?: ClassificationSnapshot | null }>((_scope, props) => {
   const { t } = desktopStrings()
@@ -9,43 +10,45 @@ const ClassificationSummary = component<{ snapshot?: ClassificationSnapshot | nu
     return (
       <>
         {renderedSnapshot ? (
-          <div className={'classification-summary'} data-screen-classification-summary={''}>
-            <span data-screen-classification-summary={''}>
+          <div className="classification-summary" data-screen-classification-summary="">
+            <span data-screen-classification-summary="">
               {t('classificationEffective')}
               {': '}
-              <strong data-screen-classification-summary={''}>
+              <strong data-screen-classification-summary="">
                 {renderedSnapshot.effective?.name ?? t('classificationNone')}
               </strong>
               {renderedSnapshot.effective ? (
                 <>
                   {' · '}
-                  {t(
-                    {
-                      automatic: 'classificationAutomaticOrigin',
-                      fallback: 'classificationFallbackOrigin',
-                      manual: 'classificationManualOrigin',
-                    }[renderedSnapshot.effective.origin],
-                  )}
+                  <MdBadge tone="secondary" variant="tonal">
+                    {t(
+                      {
+                        automatic: 'classificationAutomaticOrigin',
+                        fallback: 'classificationFallbackOrigin',
+                        manual: 'classificationManualOrigin',
+                      }[renderedSnapshot.effective.origin],
+                    )}
+                  </MdBadge>
                 </>
               ) : null}
             </span>
             {renderedSnapshot.recommended?.category_id !== renderedSnapshot.effective?.category_id ? (
-              <span data-screen-classification-summary={''}>
+              <span data-screen-classification-summary="">
                 {t('classificationRecommended')}
                 {': '}
                 {renderedSnapshot.recommended?.name ?? t('classificationNone')}
               </span>
             ) : null}
             {renderedSnapshot.effective?.path.length ? (
-              <span data-screen-classification-summary={''}>
-                <code data-screen-classification-summary={''}>{renderedSnapshot.effective.path.join('/')}</code>
+              <span data-screen-classification-summary="">
+                <code data-screen-classification-summary="">{renderedSnapshot.effective.path.join('/')}</code>
               </span>
             ) : null}
             {renderedSnapshot.labels.length ? (
-              <span data-screen-classification-summary={''}>{renderedSnapshot.labels.join(' · ')}</span>
+              <span data-screen-classification-summary="">{renderedSnapshot.labels.join(' · ')}</span>
             ) : null}
             {renderedSnapshot.policy_revision ? (
-              <small title={renderedSnapshot.policy_revision} data-screen-classification-summary={''}>
+              <small title={renderedSnapshot.policy_revision} data-screen-classification-summary="">
                 {t('classificationRevision')}
                 {': '}
                 {renderedSnapshot.policy_revision.slice(0, 8)}

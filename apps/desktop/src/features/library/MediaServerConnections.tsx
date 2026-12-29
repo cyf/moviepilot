@@ -1,17 +1,7 @@
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  Select,
-} from '@fluentui/react-components'
-import { AddRegular } from '@fluentui/react-icons'
+import { Plus } from 'lucide-react'
 import type { MediaServerConfig, MediaServerInstance, ServerLibrary } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import { ScanPathFields } from './ScanPathFields'
 import './server-connections.css'
 
@@ -48,9 +38,9 @@ export function MediaServerConnections({
     <section className="server-connections" aria-label={title} aria-busy={busy}>
       <div className="server-connections-heading">
         <h2>{title}</h2>
-        <Button icon={<AddRegular />} disabled={busy} onClick={() => edit()}>
+        <MdButton variant="tonal" icon={<Plus size={15} />} disabled={busy} onClick={() => edit()}>
           {t('serverAdd')}
-        </Button>
+        </MdButton>
       </div>
       {servers.map(({ config, credential_saved }) => (
         <article key={config.id} className="server-connection-row">
@@ -58,9 +48,9 @@ export function MediaServerConnections({
             <div className="server-connection-actions">
               <h3>{config.name}</h3>
               {!config.enabled && (
-                <Badge appearance="tint" color="subtle">
+                <MdBadge variant="tonal" tone="neutral">
                   {t('disabled')}
-                </Badge>
+                </MdBadge>
               )}
             </div>
             <p>{config.url}</p>
@@ -72,29 +62,31 @@ export function MediaServerConnections({
             </p>
           </div>
           <div className="server-connection-actions">
-            <Button size="small" disabled={busy} onClick={() => edit(config)}>
+            <MdButton variant="outlined" disabled={busy} onClick={() => edit(config)}>
               {t('settings')}
-            </Button>
+            </MdButton>
             {config.enabled && (
-              <Button size="small" appearance="subtle" disabled={busy} onClick={() => test(config.id)}>
+              <MdButton variant="text" disabled={busy} onClick={() => test(config.id)}>
                 {t(tested === config.id ? 'connectionSuccess' : 'test')}
-              </Button>
+              </MdButton>
             )}
-            <Button size="small" appearance="subtle" disabled={busy} onClick={() => remove(config)}>
+            <MdButton variant="text" disabled={busy} onClick={() => remove(config)}>
               {t('remove')}
-            </Button>
+            </MdButton>
           </div>
         </article>
       ))}
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-          <MessageBarActions>
-            <Button size="small" disabled={busy} onClick={retry}>
+        <MdBanner
+          tone="error"
+          actions={
+            <MdButton variant="tonal" disabled={busy} onClick={retry}>
               {t('browseRetry')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
       {editing}
     </section>
@@ -174,68 +166,67 @@ export function MediaServerEditor({
       <h3>{t(draft.id ? 'serverEdit' : 'serverAdd')}</h3>
       <fieldset disabled={busy}>
         <div className="server-connection-fields">
-          <Field label={t('serverConnectionName')}>
-            <Input value={draft.name} required maxLength={100} onChange={(_, data) => update({ name: data.value })} />
-          </Field>
-          <Field label={t('mediaServer')}>
-            <Select value={draft.kind} onChange={(_, data) => changeProvider(data.value)}>
-              {[...providers.map(([id]) => id), ...Object.keys(localizedProviders)].map((kind) => (
-                <option key={kind} value={kind}>
-                  {providerLabel(kind, t)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t('serviceUrl')} className="full-width">
-            <Input
-              value={draft.url}
-              type="url"
-              required
-              maxLength={4096}
-              spellCheck={false}
-              onChange={(_, data) => update({ url: data.value })}
-            />
-          </Field>
+          <MdTextField
+            label={t('serverConnectionName')}
+            value={draft.name}
+            required
+            maxLength={100}
+            onValueChange={(name) => update({ name })}
+          />
+          <MdSelect label={t('mediaServer')} value={draft.kind} onValueChange={changeProvider}>
+            {[...providers.map(([id]) => id), ...Object.keys(localizedProviders)].map((kind) => (
+              <option key={kind} value={kind}>
+                {providerLabel(kind, t)}
+              </option>
+            ))}
+          </MdSelect>
+          <MdTextField
+            label={t('serviceUrl')}
+            containerClassName="full-width"
+            value={draft.url}
+            type="url"
+            required
+            maxLength={4096}
+            spellCheck={false}
+            onValueChange={(url) => update({ url })}
+          />
         </div>
         <div className="server-connection-fields">
           {credentials.usesLogin ? (
             <>
-              <Field label={t('username')}>
-                <Input
-                  value={login.username}
-                  disabled={credentials.clear}
-                  required={credentials.editingLogin && !credentials.clear}
-                  autoComplete="off"
-                  maxLength={256}
-                  onChange={(_, data) => changeLogin({ username: data.value })}
-                />
-              </Field>
-              <Field label={t('password')}>
-                <Input
-                  value={login.password}
+              <MdTextField
+                label={t('username')}
+                value={login.username}
+                disabled={credentials.clear}
+                required={credentials.editingLogin && !credentials.clear}
+                autoComplete="off"
+                maxLength={256}
+                onValueChange={(username) => changeLogin({ username })}
+              />
+              <MdTextField
+                label={t('password')}
+                value={login.password}
+                type="password"
+                disabled={credentials.clear}
+                required={credentials.editingLogin && !credentials.clear}
+                autoComplete="new-password"
+                maxLength={1024}
+                onValueChange={(password) => changeLogin({ password })}
+              />
+              {draft.kind === 'trimemedia' && (
+                <MdTextField
+                  label={t('trimeAccessCode')}
+                  value={login.access_code}
                   type="password"
                   disabled={credentials.clear}
-                  required={credentials.editingLogin && !credentials.clear}
-                  autoComplete="new-password"
-                  maxLength={1024}
-                  onChange={(_, data) => changeLogin({ password: data.value })}
+                  autoComplete="off"
+                  maxLength={512}
+                  onValueChange={(access_code) => changeLogin({ access_code })}
                 />
-              </Field>
-              {draft.kind === 'trimemedia' && (
-                <Field label={t('trimeAccessCode')}>
-                  <Input
-                    value={login.access_code}
-                    type="password"
-                    disabled={credentials.clear}
-                    autoComplete="off"
-                    maxLength={512}
-                    onChange={(_, data) => changeLogin({ access_code: data.value })}
-                  />
-                </Field>
               )}
             </>
           ) : (
-            <Field
+            <MdTextField
               label={t('apiKey')}
               hint={t(
                 draft.kind === 'kodi'
@@ -244,52 +235,48 @@ export function MediaServerEditor({
                     ? 'navidromeTokenHint'
                     : 'serverTokenHint',
               )}
-              className="full-width"
-            >
-              <Input
-                value={credentials.token}
-                type="password"
-                disabled={credentials.clear}
-                autoComplete="new-password"
-                maxLength={8192}
-                onChange={(_, data) => credentials.setToken(data.value)}
-              />
-            </Field>
+              containerClassName="full-width"
+              value={credentials.token}
+              type="password"
+              disabled={credentials.clear}
+              autoComplete="new-password"
+              maxLength={8192}
+              onValueChange={credentials.setToken}
+            />
           )}
           {credentials.saved && (
             <div className="full-width">
-              <Checkbox
+              <MdCheckbox
                 label={t(credentials.usesLogin ? 'serverClearLogin' : 'serverClearToken')}
                 checked={credentials.clear}
-                onChange={(_, data) => credentials.setClear(data.checked === true)}
+                onChange={credentials.setClear}
               />
             </div>
           )}
         </div>
         <div className="server-connection-fields">
-          <div>
-            <Checkbox
+          <div className="server-connection-checks">
+            <MdCheckbox
               label={t('serverEnabled')}
               checked={draft.enabled}
-              onChange={(_, data) => update({ enabled: data.checked === true })}
+              onChange={(enabled) => update({ enabled })}
             />
-            <Checkbox
+            <MdCheckbox
               label={t('serverSyncEnabled')}
               checked={draft.sync_enabled}
-              onChange={(_, data) => update({ sync_enabled: data.checked === true })}
+              onChange={(sync_enabled) => update({ sync_enabled })}
             />
           </div>
-          <Field label={t('serverInterval')}>
-            <Input
-              value={Number.isFinite(draft.sync_interval_minutes) ? String(draft.sync_interval_minutes) : ''}
-              type="number"
-              min={1}
-              max={10080}
-              step={1}
-              required
-              onChange={(event) => update({ sync_interval_minutes: event.currentTarget.valueAsNumber })}
-            />
-          </Field>
+          <MdTextField
+            label={t('serverInterval')}
+            value={Number.isFinite(draft.sync_interval_minutes) ? String(draft.sync_interval_minutes) : ''}
+            type="number"
+            min={1}
+            max={10080}
+            step={1}
+            required
+            onChange={(event) => update({ sync_interval_minutes: event.currentTarget.valueAsNumber })}
+          />
           {scanProviders.has(draft.kind) && (
             <ScanPathFields paths={draft.scan_paths ?? []} change={(scan_paths) => update({ scan_paths })} t={t} />
           )}
@@ -297,25 +284,25 @@ export function MediaServerEditor({
         <div className="server-library-selection">
           <div className="server-connections-heading">
             <h3>{t('serverLibraries')}</h3>
-            <Button size="small" disabled={!library.canLoad} onClick={library.load}>
+            <MdButton variant="outlined" disabled={!library.canLoad} onClick={library.load}>
               {t('serverLoadLibraries')}
-            </Button>
+            </MdButton>
           </div>
           {!library.canLoad && <p>{t('serverLoadHint')}</p>}
-          <Checkbox
+          <MdCheckbox
             label={t('serverAllLibraries')}
             checked={library.all}
             disabled={!library.items.length && library.all}
-            onChange={(_, data) => library.setAll(data.checked === true)}
+            onChange={library.setAll}
           />
           {!library.all && (
             <>
               {library.items.map(({ id, name }) => (
-                <Checkbox
+                <MdCheckbox
                   key={id}
                   label={name}
                   checked={selected.includes(id)}
-                  onChange={(_, { checked }) =>
+                  onChange={(checked) =>
                     update({
                       sync_libraries: checked ? [...selected, id] : selected.filter((item) => item !== id),
                     })
@@ -331,12 +318,12 @@ export function MediaServerEditor({
         </div>
       </fieldset>
       <div className="server-connection-actions">
-        <Button appearance="primary" type="submit" disabled={busy || !canSave}>
+        <MdButton variant="filled" type="submit" disabled={busy || !canSave}>
           {t('save')}
-        </Button>
-        <Button disabled={busy} onClick={cancel}>
+        </MdButton>
+        <MdButton variant="outlined" disabled={busy} onClick={cancel}>
           {t('cancel')}
-        </Button>
+        </MdButton>
       </div>
     </form>
   )

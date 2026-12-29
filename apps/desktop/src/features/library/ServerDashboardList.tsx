@@ -1,9 +1,18 @@
-import { Button, Spinner } from '@fluentui/react-components'
-import { OpenRegular } from '@fluentui/react-icons'
+import { ExternalLink, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, desktop } from '@/shared/api/client'
 import type { ServerPlaybackItem } from '@/shared/api/generated'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdProgressBar,
+  MdSpinner,
+  PosterArtwork,
+} from '@/shared/material'
 import './server-dashboard.css'
 
 export type PlaybackTarget = { id: string | null; revision: string; name: string; kind: string }
@@ -71,50 +80,75 @@ export function ServerDashboardList({
       <div className="section-heading">
         <h2>{heading}</h2>
         {current?.failed && (
-          <Button appearance="subtle" size="small" onClick={() => retryLoad((value) => value + 1)}>
+          <MdButton variant="text" icon={<RefreshCw size={15} />} onClick={() => retryLoad((value) => value + 1)}>
             {t('browseRetry')}
-          </Button>
+          </MdButton>
         )}
       </div>
-      {!current && <Spinner className="watching-status" size="tiny" label={t('loading')} />}
+      {!current && (
+        <div className="watching-status watching-loading" role="status">
+          <MdSpinner aria-label={t('loading')} />
+          <span>{t('loading')}</span>
+        </div>
+      )}
       {current?.failed && (
-        <p className="watching-status" role="status">
-          {t(latest ? 'serverRecentlyAddedFailed' : 'serverWatchingFailed')}
-        </p>
+        <MdBanner tone="error" className="watching-banner">
+          <span role="status">{t(latest ? 'serverRecentlyAddedFailed' : 'serverWatchingFailed')}</span>
+        </MdBanner>
       )}
       {current && !current.failed && !current.groups.length && (
-        <p className="watching-status">{t(latest ? 'serverRecentlyAddedEmpty' : 'serverWatchingEmpty')}</p>
+        <EmptyIllustration kind="media" description={t(latest ? 'serverRecentlyAddedEmpty' : 'serverWatchingEmpty')} />
       )}
       {current?.groups.map((group) => (
         <div key={group.id ?? 'legacy'} className="watching-group">
           {latest && targets.length > 1 && <h3>{group.name}</h3>}
-          {group.items.map((item) => {
-            const progress = item.percent == null ? '' : percent.format(item.percent / 100)
-            return (
-              <div key={JSON.stringify([item.url, item.id])} className="watching-item">
-                <div>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">
-                    <strong>{item.series_title || item.title}</strong>
-                    <OpenRegular />
-                  </a>
-                  {!!item.series_title && (
-                    <small>
-                      {item.season != null && item.episode != null && (
-                        <>{t('serverSeasonEpisode', { season: item.season, episodes: item.episode })} · </>
-                      )}
-                      {item.title}
-                    </small>
-                  )}
-                </div>
-                {item.percent != null && (
-                  <div className="watching-progress">
-                    <meter min={0} max={100} value={item.percent} aria-label={progress} />
-                    <small aria-hidden>{progress}</small>
+          <div className="watching-grid">
+            {group.items.map((item) => {
+              const progress = item.percent == null ? '' : percent.format(item.percent / 100)
+              const displayTitle = item.series_title || item.title
+              const episodeSubtitle =
+                item.series_title && item.season != null && item.episode != null
+                  ? t('serverSeasonEpisode', { season: item.season, episodes: item.episode })
+                  : undefined
+              return (
+                <MdCard
+                  key={JSON.stringify([item.url, item.id])}
+                  variant="outlined"
+                  padding="sm"
+                  className="watching-card"
+                >
+                  <div className="watching-poster-wrap">
+                    <PosterArtwork
+                      title={displayTitle}
+                      subtitle={episodeSubtitle}
+                      kind={item.series_title ? 'tv' : 'movie'}
+                      overlay
+                    />
                   </div>
-                )}
-              </div>
-            )
-          })}
+                  <div className="watching-card-body">
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="watching-card-link">
+                      <strong>{displayTitle}</strong>
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                    {!!item.series_title && (
+                      <small className="watching-card-sub">
+                        {episodeSubtitle ? `${episodeSubtitle} · ` : ''}
+                        {item.title}
+                      </small>
+                    )}
+                    {item.percent != null && (
+                      <div className="watching-progress">
+                        <MdProgressBar value={item.percent} max={100} />
+                        <MdBadge tone="primary" variant="tonal">
+                          {progress}
+                        </MdBadge>
+                      </div>
+                    )}
+                  </div>
+                </MdCard>
+              )
+            })}
+          </div>
         </div>
       ))}
     </section>

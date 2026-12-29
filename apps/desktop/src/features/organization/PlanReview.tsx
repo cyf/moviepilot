@@ -1,6 +1,6 @@
-import { Badge, MessageBar, MessageBarBody } from '@fluentui/react-components'
 import type { OrganizationPlan } from '@/shared/api/generated'
 import { messageText, type TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './plan-review.css'
 
@@ -24,15 +24,13 @@ export function PlanReview({
     <section className="organization-review" aria-label={t('organizationPreview')}>
       <p className="organization-counts">{t('organizationFileCounts', { videos, subtitles })}</p>
       {plan.warnings.length > 0 && (
-        <MessageBar intent="warning">
-          <MessageBarBody>
-            <ul>
-              {plan.warnings.map((warning, index) => (
-                <li key={`${index}:${warning}`}>{messageText(warning, plan.localized_warnings?.[index])}</li>
-              ))}
-            </ul>
-          </MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="warning">
+          <ul className="organization-warnings-list">
+            {plan.warnings.map((warning, index) => (
+              <li key={`${index}:${warning}`}>{messageText(warning, plan.localized_warnings?.[index])}</li>
+            ))}
+          </ul>
+        </MdBanner>
       )}
       <ul className="organization-files">
         {plan.entries.map((entry) => (
@@ -40,9 +38,9 @@ export function PlanReview({
             <header>
               <h3>{t(fileLabels[entry.kind ?? 'video'])}</h3>
               {entry.collision && (
-                <Badge appearance="tint" color="danger">
+                <MdBadge tone="error" variant="tonal">
                   {t('collision')}
-                </Badge>
+                </MdBadge>
               )}
             </header>
             <dl>

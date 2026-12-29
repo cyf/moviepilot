@@ -1,22 +1,8 @@
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
 import { useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { Download, TorrentContent } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdDialog, MdSpinner } from '@/shared/material'
 import './torrent-files.css'
 
 export type TorrentSelection = Pick<Download, 'hash' | 'name'> & { downloaderId: string }
@@ -39,7 +25,6 @@ export function TorrentFiles({
   locale: string
   t: (key: TranslationKey) => string
 }) {
-  const restoreFocus = useRestoreFocusSource()
   const busyRef = useRef(false)
   const [busy, setBusy] = useState(false)
   const [content, setContent] = useState<TorrentContent | null>(null)
@@ -118,80 +103,58 @@ export function TorrentFiles({
   }
 
   return (
-    <Dialog
+    <MdDialog
       open={selection !== null}
-      onOpenChange={(_, { open }) => {
-        if (!open) dismiss()
-      }}
+      onClose={dismiss}
+      title={t('torrentFilesTitle')}
+      closeLabel={t('close')}
+      className="torrent-file-dialog"
+      actions={
+        <>
+          <MdButton variant="text" disabled={busy} onClick={dismiss}>
+            {t('cancel')}
+          </MdButton>
+          {failure != null && !content ? (
+            <MdButton variant="filled" disabled={busy} onClick={() => setReload((value) => value + 1)}>
+              {t('torrentFilesReload')}
+            </MdButton>
+          ) : (
+            <MdButton variant="filled" disabled={busy || !content || !selected.length} onClick={() => void apply()}>
+              {t('torrentFilesApply')}
+            </MdButton>
+          )}
+        </>
+      }
     >
-      <DialogSurface
-        {...restoreFocus}
-        className="torrent-file-dialog"
-        backdrop={{ className: 'torrent-file-backdrop' }}
-      >
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                disabledFocusable={busy}
-                onClick={dismiss}
-              />
-            }
-          >
-            {t('torrentFilesTitle')}
-          </DialogTitle>
-          <DialogContent className="torrent-file-content">
-            <p className="torrent-file-name">{selection?.name}</p>
-            {content && <p className="helper">{t('torrentFilesHint')}</p>}
-            {selection && (busy || (!content && failure == null)) && (
-              <Spinner className="torrent-file-loading" size="tiny" label={t('working')} />
-            )}
-            {failure != null && (
-              <MessageBar intent="error" role="alert">
-                <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-              </MessageBar>
-            )}
-            {content && (
-              <ul className="torrent-files">
-                {content.files.map((file) => (
-                  <li key={file.index}>
-                    <Checkbox
-                      label={file.name}
-                      checked={selected.includes(file.index)}
-                      disabled={busy}
-                      onChange={(_, { checked }) =>
-                        setSelected((current) =>
-                          checked === true ? [...current, file.index] : current.filter((index) => index !== file.index),
-                        )
-                      }
-                    />
-                    {file.progress_percent != null && (
-                      <span className="file-progress">{percent.format(file.progress_percent / 100)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </DialogContent>
-          <DialogActions fluid>
-            <Button disabledFocusable={busy} onClick={dismiss}>
-              {t('cancel')}
-            </Button>
-            {failure != null && !content ? (
-              <Button appearance="primary" disabled={busy} onClick={() => setReload((value) => value + 1)}>
-                {t('torrentFilesReload')}
-              </Button>
-            ) : (
-              <Button appearance="primary" disabled={busy || !content || !selected.length} onClick={() => void apply()}>
-                {t('torrentFilesApply')}
-              </Button>
-            )}
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      <div className="torrent-file-content">
+        <p className="torrent-file-name">{selection?.name}</p>
+        {content && <p className="helper">{t('torrentFilesHint')}</p>}
+        {selection && (busy || (!content && failure == null)) && (
+          <MdSpinner className="torrent-file-loading" aria-label={t('working')} />
+        )}
+        {failure != null && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
+        {content && (
+          <ul className="torrent-files">
+            {content.files.map((file) => (
+              <li key={file.index}>
+                <MdCheckbox
+                  label={file.name}
+                  checked={selected.includes(file.index)}
+                  disabled={busy}
+                  onChange={(checked) =>
+                    setSelected((current) =>
+                      checked ? [...current, file.index] : current.filter((index) => index !== file.index),
+                    )
+                  }
+                />
+                {file.progress_percent != null && (
+                  <span className="file-progress">{percent.format(file.progress_percent / 100)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </MdDialog>
   )
 }

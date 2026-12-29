@@ -1,8 +1,8 @@
-import { Badge, Button, Checkbox, Input, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, SearchRegular } from '@fluentui/react-icons'
+import { RefreshCw, Search } from 'lucide-react'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import type { LibraryFile, Media, NfoImportPlan, NfoImportResult } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { LibraryReview } from './LibraryReview'
 
@@ -73,47 +73,43 @@ export function NfoImportView({
       >
         <summary>{title}</summary>
         <div className="library-review-content">
-          {!available && (
-            <MessageBar>
-              <MessageBarBody>{t('errorDesktop')}</MessageBarBody>
-            </MessageBar>
-          )}
+          {!available && <MdBanner tone="info">{t('errorDesktop')}</MdBanner>}
           {error && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{error}</MessageBarBody>
-            </MessageBar>
+            <MdBanner tone="error">
+              <span role="alert">{error}</span>
+            </MdBanner>
           )}
           {available && (
             <>
               <div className="library-review-actions">
-                <Input
-                  contentBefore={<SearchRegular />}
+                <MdTextField
+                  containerClassName="library-batch-search"
+                  leadingIcon={<Search size={16} />}
                   aria-label={t('filterLibrary')}
                   placeholder={t('filterLibrary')}
                   value={query}
-                  onChange={(_, data) => commands.filter(data.value)}
+                  onValueChange={commands.filter}
                 />
-                <Checkbox
+                <MdCheckbox
                   label={t('nfoImportOnlyUnidentified')}
                   checked={unidentified}
-                  onChange={(_, data) => commands.setUnidentified(data.checked === true)}
+                  onChange={commands.setUnidentified}
                 />
               </div>
               <div className="library-review-actions">
-                <Button size="small" disabled={busy || !files.length || !canSelectPage} onClick={commands.selectPage}>
-                  {t('nfoImportSelectPage')}
-                </Button>
-                <Button size="small" appearance="subtle" disabled={busy || !selected.length} onClick={commands.clear}>
-                  {t('nfoImportClear')}
-                </Button>
-                <Button
-                  size="small"
-                  appearance="primary"
-                  disabled={busy || !selected.length}
-                  onClick={commands.preview}
+                <MdButton
+                  variant="outlined"
+                  disabled={busy || !files.length || !canSelectPage}
+                  onClick={commands.selectPage}
                 >
+                  {t('nfoImportSelectPage')}
+                </MdButton>
+                <MdButton variant="text" disabled={busy || !selected.length} onClick={commands.clear}>
+                  {t('nfoImportClear')}
+                </MdButton>
+                <MdButton variant="filled" disabled={busy || !selected.length} onClick={commands.preview}>
                   {t('nfoImportPreview', { count: selected.length })}
-                </Button>
+                </MdButton>
               </div>
               {!canSelectPage && <p className="library-review-muted">{t('nfoImportLimit')}</p>}
               {files.length ? (
@@ -122,7 +118,7 @@ export function NfoImportView({
                     const checked = selected.includes(file.id)
                     return (
                       <li key={file.id}>
-                        <Checkbox
+                        <MdCheckbox
                           label={
                             <span>
                               {file.path}
@@ -131,7 +127,7 @@ export function NfoImportView({
                           }
                           checked={checked}
                           disabled={busy || (!checked && selected.length >= 200)}
-                          onChange={(_, data) => commands.select(file.id, data.checked === true)}
+                          onChange={(next) => commands.select(file.id, next)}
                         />
                       </li>
                     )
@@ -142,25 +138,27 @@ export function NfoImportView({
               )}
               {pages > 1 && (
                 <nav className="library-review-actions" aria-label={title}>
-                  <Button size="small" disabled={busy || page <= 1} onClick={() => commands.changePage(page - 1)}>
+                  <MdButton
+                    variant="outlined"
+                    disabled={busy || page <= 1}
+                    onClick={() => commands.changePage(page - 1)}
+                  >
                     {t('previousPage')}
-                  </Button>
+                  </MdButton>
                   <span>{t('libraryPage', { page, pages })}</span>
-                  <Button size="small" disabled={busy || page >= pages} onClick={() => commands.changePage(page + 1)}>
+                  <MdButton
+                    variant="outlined"
+                    disabled={busy || page >= pages}
+                    onClick={() => commands.changePage(page + 1)}
+                  >
                     {t('nextPage')}
-                  </Button>
+                  </MdButton>
                 </nav>
               )}
               <div className="library-review-actions">
-                <Button
-                  size="small"
-                  appearance="subtle"
-                  icon={<ArrowClockwiseRegular />}
-                  disabled={busy}
-                  onClick={commands.load}
-                >
+                <MdButton variant="text" icon={<RefreshCw size={15} />} disabled={busy} onClick={commands.load}>
                   {t('nfoImportReload')}
-                </Button>
+                </MdButton>
               </div>
               {!!plans.length && <h3>{t('nfoImportPending')}</h3>}
               {plans.map((plan) => (
@@ -169,12 +167,12 @@ export function NfoImportView({
                     {t('nfoImportFileCount', { count: plan.entries.length })} · {date(plan.created_at)}
                   </span>
                   <div className="library-review-actions">
-                    <Button size="small" disabled={busy} onClick={() => commands.review(plan)}>
+                    <MdButton variant="tonal" disabled={busy} onClick={() => commands.review(plan)}>
                       {t('nfoImportReview')}
-                    </Button>
-                    <Button size="small" appearance="subtle" disabled={busy} onClick={() => commands.discard(plan)}>
+                    </MdButton>
+                    <MdButton variant="text" disabled={busy} onClick={() => commands.discard(plan)}>
                       {t('nfoImportDiscard')}
-                    </Button>
+                    </MdButton>
                   </div>
                 </article>
               ))}
@@ -198,13 +196,13 @@ export function NfoImportView({
                     {job.detail && <p className="library-review-muted">{job.detail}</p>}
                   </div>
                   <div className="library-review-actions">
-                    <Badge appearance="tint" color="subtle">
+                    <MdBadge variant="tonal" tone="neutral">
                       {job.state}
-                    </Badge>
+                    </MdBadge>
                     {job.running && (
-                      <Button size="small" onClick={() => commands.cancel(job.id)}>
+                      <MdButton variant="outlined" onClick={() => commands.cancel(job.id)}>
                         {t('cancelJob')}
-                      </Button>
+                      </MdButton>
                     )}
                   </div>
                 </article>
@@ -247,42 +245,41 @@ export function NfoReviewView({
       close={close}
       actions={
         <>
-          <Button disabledFocusable={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t(result ? 'close' : 'cancel')}
-          </Button>
+          </MdButton>
           {!result && (
-            <Button
-              appearance="primary"
-              disabledFocusable={busy}
-              disabled={!approved.length}
-              icon={busy ? <Spinner size="tiny" /> : undefined}
+            <MdButton
+              variant="filled"
+              disabled={busy || !approved.length}
+              icon={busy ? <MdSpinner /> : undefined}
               onClick={execute}
             >
               {t('nfoImportConfirm', { count: approved.length })}
-            </Button>
+            </MdButton>
           )}
         </>
       }
     >
       <p className="library-review-muted">{displayPath(plan.root)}</p>
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
       {result && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{t('nfoImportDone', { count: result.items.length })}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          <span role="status">{t('nfoImportDone', { count: result.items.length })}</span>
+        </MdBanner>
       )}
       <div>
         {plan.entries.map((entry) => (
           <article key={entry.file_id} className="library-review-entry">
-            <Checkbox
+            <MdCheckbox
               label={entry.path}
               checked={approved.includes(entry.file_id)}
               disabled={busy || !!result || !!entry.error_code || !entry.media}
-              onChange={(_, data) => approve(entry.file_id, data.checked === true)}
+              onChange={(checked) => approve(entry.file_id, checked)}
             />
             {entry.error_code && <p className="library-review-error">{reason(entry.error_code)}</p>}
             {entry.media && (

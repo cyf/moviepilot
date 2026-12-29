@@ -1,4 +1,3 @@
-import { Text } from '@fluentui/react-components'
 import type { ClassificationSnapshot } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
 
@@ -18,26 +17,27 @@ export function ClassificationDetails({
   if (!snapshot) return null
   const { effective, recommended, labels, policy_revision: revision } = snapshot
   return (
-    <div className="download-classification">
-      <Text size={200}>
+    <div
+      className="download-classification"
+      style={{ fontSize: '0.75rem', color: 'var(--md-sys-color-on-surface-variant)' }}
+    >
+      <span>
         {t('classificationEffective')} · <strong>{effective?.name ?? t('classificationNone')}</strong>
         {effective && <> · {t(origins[effective.origin])}</>}
-      </Text>
+      </span>
       {recommended?.category_id !== effective?.category_id && (
-        <Text size={200}>
+        <span>
           {t('classificationRecommended')} · {recommended?.name ?? t('classificationNone')}
-        </Text>
+        </span>
       )}
       {!!effective?.path.length && (
-        <Text size={200} font="monospace">
-          {effective.path.join('/')}
-        </Text>
+        <code style={{ fontFamily: 'var(--font-mono, monospace)' }}>{effective.path.join('/')}</code>
       )}
-      {!!labels.length && <Text size={200}>{labels.join(' · ')}</Text>}
+      {!!labels.length && <span>{labels.join(' · ')}</span>}
       {revision && (
-        <Text size={200} title={revision}>
+        <span title={revision}>
           {t('classificationRevision')} · {revision.slice(0, 8)}
-        </Text>
+        </span>
       )}
     </div>
   )

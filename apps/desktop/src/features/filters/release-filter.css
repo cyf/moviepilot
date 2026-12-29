@@ -4,21 +4,71 @@
   padding: 12px 0 0;
   grid-column: 1 / -1;
   border: 0;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  display: grid;
+  gap: 12px;
 }
 
-.release-filter legend { padding-inline-end: 8px; font-size: 14px; font-weight: 600; }
-.release-filter summary { cursor: pointer; margin-block: 12px; }
-.release-filter .fui-Input, .release-filter .fui-Select, .release-filter .fui-Textarea { width: 100%; }
-.release-filter output { display: grid; gap: 4px; margin-block: 12px; }
+.release-filter legend {
+  padding-inline-end: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
 
-.rule-selection { padding-inline-start: 22px; }
-.rule-selection li + li { border-block-start: 1px solid var(--border); }
-.rule-selection-row { display: flex; align-items: center; gap: 8px; padding-block: 4px; }
-.rule-selection-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.rule-selection-actions { display: flex; flex-wrap: wrap; }
-.rule-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
-.rule-toolbar .fui-Field { flex: 1 1 160px; }
+.release-filter summary {
+  cursor: pointer;
+  margin-block: 8px;
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
+}
 
-.release-text-preview { display: grid; gap: 12px; }
-.release-text-preview > button { justify-self: start; }
+.release-filter output {
+  display: grid;
+  gap: 4px;
+  margin-block: 10px;
+}
+
+.rule-selection {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+.rule-selection li + li {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.rule-selection-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.rule-selection-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rule-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.rule-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.rule-toolbar > .mp-field {
+  flex: 1 1 160px;
+}
+
+.release-text-preview {
+  display: grid;
+  gap: 12px;
+}

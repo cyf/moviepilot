@@ -1,28 +1,15 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DismissRegular } from '@fluentui/react-icons'
+import { RotateCw } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { Download, DownloadRemovalPage, DownloadRemovalPreview } from '@/shared/api/generated'
 import { localizedError, type TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdDialog, MdSpinner } from '@/shared/material'
 import { blankConsent, RemovalOptions } from './RemovalOptions'
 import './download-removal.css'
 
 type Translate = (key: TranslationKey, values?: Record<string, string | number>) => string
 export type RemovalCandidate = { download: Download; downloaderId: string; routed: boolean }
-const colors = { removing: 'informative', review: 'warning', removed: 'success', failed: 'danger' } as const
+const tones = { removing: 'primary', review: 'warning', removed: 'success', failed: 'error' } as const
 const discard = (id: string) => api({ type: 'discard_download_removal', args: { preview_id: id } }).catch(() => {})
 
 export function DownloadRemoval({
@@ -108,16 +95,12 @@ export function DownloadRemoval({
     <section className="removal-history" aria-labelledby={heading}>
       <div className="removal-heading">
         <h2 id={heading}>{t('downloadRemovalHistory')}</h2>
-        <Button appearance="subtle" icon={<ArrowClockwiseRegular />} disabled={loading} onClick={() => void load()}>
+        <MdButton variant="text" icon={<RotateCw size={16} />} disabled={loading} onClick={() => void load()}>
           {t('refresh')}
-        </Button>
+        </MdButton>
       </div>
-      {!!failure && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-        </MessageBar>
-      )}
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      {!!failure && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {history.items.length > 0 ? (
         <ul className="removal-records">
           {history.items.map((item) => (
@@ -132,17 +115,18 @@ export function DownloadRemoval({
                 {item.error_code && <p>{localizedError(item.error_code, t('errorServiceResponse'))}</p>}
               </div>
               <div className="removal-record-actions">
-                <Badge color={colors[item.state]} appearance="tint">
+                <MdBadge tone={tones[item.state]} variant="tonal">
                   {t(`downloadRemovalState_${item.state}`)}
-                </Badge>
+                </MdBadge>
                 {(item.state === 'removing' || item.state === 'review') && (
-                  <Button
-                    icon={checking === item.id ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />}
+                  <MdButton
+                    variant="outlined"
+                    icon={checking === item.id ? <MdSpinner aria-label={t('working')} /> : <RotateCw size={16} />}
                     disabled={!!checking || !!candidate}
                     onClick={() => void check(item.id)}
                   >
                     {t('downloadRemovalCheck')}
-                  </Button>
+                  </MdButton>
                 )}
               </div>
             </li>
@@ -153,13 +137,21 @@ export function DownloadRemoval({
       )}
       {pages > 1 && (
         <div className="removal-pages">
-          <Button disabled={loading || history.page <= 1} onClick={() => void load(history.page - 1)}>
+          <MdButton
+            variant="outlined"
+            disabled={loading || history.page <= 1}
+            onClick={() => void load(history.page - 1)}
+          >
             {t('previousPage')}
-          </Button>
+          </MdButton>
           <span>{t('browsePage', { page: history.page, pages })}</span>
-          <Button disabled={loading || history.page >= pages} onClick={() => void load(history.page + 1)}>
+          <MdButton
+            variant="outlined"
+            disabled={loading || history.page >= pages}
+            onClick={() => void load(history.page + 1)}
+          >
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </div>
       )}
       <RemovalDialog
@@ -189,7 +181,6 @@ function RemovalDialog({
   t: Translate
   onSubmitted: (success: boolean) => Promise<void>
 }) {
-  const restore = useRestoreFocusSource()
   const [preview, setPreview] = useState<DownloadRemovalPreview>()
   const [failure, setFailure] = useState<unknown>()
   const [attempt, setAttempt] = useState(0)
@@ -288,93 +279,77 @@ function RemovalDialog({
   }
 
   return (
-    <Dialog
+    <MdDialog
       open={!!candidate}
-      onOpenChange={(_, { open }) => {
-        if (!open) close()
-      }}
-    >
-      <DialogSurface {...restore} className="removal-dialog" backdrop={{ className: 'removal-backdrop' }}>
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                disabled={busy}
-                onClick={close}
-              />
-            }
+      onClose={close}
+      title={t('downloadRemovalTitle')}
+      closeLabel={t('close')}
+      className="removal-dialog"
+      actions={
+        <>
+          <MdButton variant="text" disabled={busy} onClick={close}>
+            {t('cancel')}
+          </MdButton>
+          <MdButton
+            variant="filled"
+            disabled={busy || !preview || !!failure || !consent.torrent || (consent.deleteFiles && !consent.files)}
+            onClick={() => void submit()}
           >
-            {t('downloadRemovalTitle')}
-          </DialogTitle>
-          <DialogContent className="removal-content">
-            {download && (
-              <div className="removal-subject">
-                <h3>{download.name}</h3>
-                <code>{download.hash}</code>
-              </div>
-            )}
-            {busy && <Spinner size="tiny" label={t('working')} />}
-            {!!failure && (
-              <>
-                <MessageBar intent="error" role="alert">
-                  <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-                </MessageBar>
-                <div>
-                  <Button
-                    appearance="subtle"
-                    icon={<ArrowClockwiseRegular />}
-                    disabled={busy}
-                    onClick={() => setAttempt((number) => number + 1)}
-                  >
-                    {t('downloadRemovalReload')}
-                  </Button>
-                </div>
-              </>
-            )}
-            {preview && (
-              <RemovalOptions
-                consent={consent}
-                update={setConsent}
-                busy={busy}
-                deleteSupported={preview.delete_files_supported}
-                local={!!preview.local_source_path}
-                confirmation={t('downloadRemovalConfirm', { name: preview.download.name })}
-                t={t}
+            {t(consent.deleteFiles ? 'downloadRemovalSubmitFiles' : 'downloadRemovalSubmit')}
+          </MdButton>
+        </>
+      }
+    >
+      <div className="removal-content">
+        {download && (
+          <div className="removal-subject">
+            <h3>{download.name}</h3>
+            <code>{download.hash}</code>
+          </div>
+        )}
+        {busy && <MdSpinner aria-label={t('working')} />}
+        {!!failure && (
+          <>
+            <MdBanner tone="error">{errorMessage(failure)}</MdBanner>
+            <div>
+              <MdButton
+                variant="text"
+                icon={<RotateCw size={16} />}
+                disabled={busy}
+                onClick={() => setAttempt((number) => number + 1)}
               >
-                <dl className="removal-paths">
-                  <dt>{t('downloadRemovalPath')}</dt>
+                {t('downloadRemovalReload')}
+              </MdButton>
+            </div>
+          </>
+        )}
+        {preview && (
+          <RemovalOptions
+            consent={consent}
+            update={setConsent}
+            busy={busy}
+            deleteSupported={preview.delete_files_supported}
+            local={!!preview.local_source_path}
+            confirmation={t('downloadRemovalConfirm', { name: preview.download.name })}
+            t={t}
+          >
+            <dl className="removal-paths">
+              <dt>{t('downloadRemovalPath')}</dt>
+              <dd>
+                <code>{preview.download.content_path || t('downloadRemovalUnknownPath')}</code>
+              </dd>
+              {consent.deleteFiles && preview.local_source_path && (
+                <>
+                  <dt>{t('downloadRemovalLocalPath')}</dt>
                   <dd>
-                    <code>{preview.download.content_path || t('downloadRemovalUnknownPath')}</code>
+                    <code>{preview.local_source_path}</code>
                   </dd>
-                  {consent.deleteFiles && preview.local_source_path && (
-                    <>
-                      <dt>{t('downloadRemovalLocalPath')}</dt>
-                      <dd>
-                        <code>{preview.local_source_path}</code>
-                      </dd>
-                    </>
-                  )}
-                </dl>
-              </RemovalOptions>
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Button disabled={busy} onClick={close}>
-              {t('cancel')}
-            </Button>
-            <Button
-              appearance="primary"
-              disabled={busy || !preview || !!failure || !consent.torrent || (consent.deleteFiles && !consent.files)}
-              onClick={() => void submit()}
-            >
-              {t(consent.deleteFiles ? 'downloadRemovalSubmitFiles' : 'downloadRemovalSubmit')}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+                </>
+              )}
+            </dl>
+          </RemovalOptions>
+        )}
+      </div>
+    </MdDialog>
   )
 }

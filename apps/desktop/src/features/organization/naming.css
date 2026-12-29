@@ -1,6 +1,6 @@
 .naming-settings {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .naming-heading {
@@ -11,9 +11,16 @@
   gap: 8px;
 }
 
+.naming-heading h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
 .naming-hint {
-  color: var(--colorNeutralForeground2);
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
+  font-size: 0.875rem;
 }
 
 .naming-fields,
@@ -23,16 +30,16 @@
 }
 
 .naming-fields textarea {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono, monospace);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .naming-variables,
 .naming-preview {
-  margin-block-start: 8px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  margin-block-start: 4px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .naming-variables {
@@ -41,7 +48,8 @@
 
 .naming-variables summary {
   cursor: pointer;
-  color: var(--colorBrandForegroundLink);
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
 }
 
 .naming-variables > :is(p, code, table) {
@@ -52,12 +60,17 @@
   display: block;
 }
 
+.naming-variables table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
 .naming-variables th,
 .naming-variables td {
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding: 8px;
   background: transparent;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: start;
 }
 
@@ -75,7 +88,7 @@
 .naming-output {
   display: grid;
   gap: 6px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px;
   overflow-wrap: anywhere;
   scroll-margin-bottom: 110px;

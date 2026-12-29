@@ -1,15 +1,26 @@
 .download-link {
   margin-block: 16px;
-  border-block: 1px solid var(--colorNeutralStroke2);
+  border-color: var(--md-sys-color-outline-variant);
 }
 
-.download-link :is(.fui-AccordionHeader__button, .fui-AccordionPanel) {
-  margin: 0;
-}
-
-.download-link .fui-AccordionHeader__button {
-  padding-inline: 0;
+.download-link-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.download-link-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .download-link-form {
@@ -17,11 +28,7 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px;
-  padding-block: 4px 16px;
-}
-
-.download-link-form .fui-Input {
-  width: 100%;
+  padding-block: 12px 4px;
 }
 
 @media (max-width: 720px) {
@@ -29,7 +36,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .download-link-form .fui-Button {
+  .download-link-form > md-filled-button {
     justify-self: start;
   }
 }

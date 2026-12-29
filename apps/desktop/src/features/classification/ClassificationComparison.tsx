@@ -1,8 +1,9 @@
 import type { ClassificationChangeField, ClassificationSnapshot } from '@/shared/api/generated'
+import { component, desktopStrings } from '@/shared/controller'
+import { MdCard } from '@/shared/material'
 import ClassificationSummary from './ClassificationSummary'
 import { fieldKey } from './facts'
 import './ClassificationComparison.css'
-import { component, desktopStrings } from '@/shared/controller'
 
 const ClassificationComparison = component<{
   before: ClassificationSnapshot | null
@@ -18,38 +19,40 @@ const ClassificationComparison = component<{
     const renderedFields = props.fields
     return (
       <>
-        <div className={'classification-comparison'} data-screen-classification-comparison={''}>
+        <div className="classification-comparison" data-screen-classification-comparison="">
           {[renderedBefore, renderedAfter].map((snapshot, index) => (
-            <div key={index} data-screen-classification-comparison={''}>
-              <h4 data-screen-classification-comparison={''}>
-                {t(
-                  renderedDraft
-                    ? index === 0
-                      ? 'impactBefore'
-                      : 'impactAfter'
-                    : index === 0
-                      ? 'impactSavedBefore'
-                      : 'impactSavedAfter',
+            <MdCard key={index} variant="outlined" padding="md" className="classification-comparison-card">
+              <div data-screen-classification-comparison="">
+                <h4 data-screen-classification-comparison="">
+                  {t(
+                    renderedDraft
+                      ? index === 0
+                        ? 'impactBefore'
+                        : 'impactAfter'
+                      : index === 0
+                        ? 'impactSavedBefore'
+                        : 'impactSavedAfter',
+                  )}
+                </h4>
+                {snapshot ? (
+                  <ClassificationSummary snapshot={snapshot} />
+                ) : (
+                  <p className="helper" data-screen-classification-comparison="">
+                    {t('classificationNone')}
+                  </p>
                 )}
-              </h4>
-              {snapshot ? (
-                <ClassificationSummary snapshot={snapshot} />
-              ) : (
-                <p className={'helper'} data-screen-classification-comparison={''}>
-                  {t('classificationNone')}
-                </p>
-              )}
-              {snapshot?.missing_fields.length ? (
-                <p className={'helper'} data-screen-classification-comparison={''}>
-                  {t('impactMissing', {
-                    fields: snapshot.missing_fields.map((field) => t(fieldKey(field))).join(', '),
-                  })}
-                </p>
-              ) : null}
-            </div>
+                {snapshot?.missing_fields.length ? (
+                  <p className="helper" data-screen-classification-comparison="">
+                    {t('impactMissing', {
+                      fields: snapshot.missing_fields.map((field) => t(fieldKey(field))).join(', '),
+                    })}
+                  </p>
+                ) : null}
+              </div>
+            </MdCard>
           ))}
         </div>
-        <p className={'helper'} data-screen-classification-comparison={''}>
+        <p className="helper" data-screen-classification-comparison="">
           {renderedFields.length
             ? renderedFields.map((field) => t(`change_${field}`)).join(' · ')
             : t('impactNoChanges')}

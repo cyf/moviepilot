@@ -1,7 +1,7 @@
-import { Button, Field, Input, MessageBar, MessageBarBody, Select, Spinner } from '@fluentui/react-components'
-import { CheckmarkRegular, SearchRegular } from '@fluentui/react-icons'
+import { Check, Search } from 'lucide-react'
 import type { Media } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSelect, MdSpinner, MdTextField, PosterArtwork } from '@/shared/material'
 import { LibraryReview } from './LibraryReview'
 
 export function IdentifyFile({
@@ -54,12 +54,12 @@ export function IdentifyFile({
       close={close}
       actions={
         <>
-          <Button disabled={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t('cancel')}
-          </Button>
-          <Button appearance="primary" disabled={busy || selected === undefined} onClick={confirm}>
+          </MdButton>
+          <MdButton variant="filled" disabled={busy || selected === undefined} onClick={confirm}>
             {t('confirmFileMatch')}
-          </Button>
+          </MdButton>
         </>
       }
     >
@@ -71,82 +71,73 @@ export function IdentifyFile({
           if (!busy && query.trim()) search()
         }}
       >
-        <Input
-          value={query}
-          aria-label={t('searchMedia')}
-          disabled={busy}
-          required
-          onChange={(_, data) => setQuery(data.value)}
-        />
-        <Select
-          value={kind}
-          aria-label={t('workflowMediaType')}
-          disabled={busy}
-          onChange={(_, data) => setKind(data.value)}
-        >
+        <MdTextField value={query} aria-label={t('searchMedia')} disabled={busy} required onValueChange={setQuery} />
+        <MdSelect value={kind} aria-label={t('workflowMediaType')} disabled={busy} onValueChange={setKind}>
           <option value="movie">{t('movies')}</option>
           <option value="tv">{t('tv')}</option>
-        </Select>
-        <Button
+        </MdSelect>
+        <MdButton
           type="submit"
+          variant="tonal"
           disabled={busy || !query.trim()}
-          icon={busy ? <Spinner size="tiny" /> : <SearchRegular />}
+          icon={busy ? <MdSpinner /> : <Search size={15} />}
         >
           {t('searchAction')}
-        </Button>
+        </MdButton>
       </form>
       {searched && !candidates.length && <p role="status">{t('noResults')}</p>}
       {!!candidates.length && (
         <ul className="library-review-list library-identify-results">
           {candidates.map((media) => (
             <li key={media.id}>
-              <Button
-                appearance="subtle"
+              <MdButton
+                variant={media.id === selected ? 'tonal' : 'text'}
                 aria-label={[media.title, media.year].filter(Boolean).join(' ')}
                 aria-pressed={media.id === selected}
                 disabled={busy}
-                icon={media.id === selected ? <CheckmarkRegular /> : undefined}
-                iconPosition="after"
+                icon={media.id === selected ? <Check size={16} /> : undefined}
+                trailingIcon
                 onClick={() => choose(media)}
               >
-                {media.poster && <img src={media.poster} alt="" />}
+                <span className="library-identify-poster">
+                  <PosterArtwork src={media.poster} title={media.title} kind={media.kind === 'tv' ? 'tv' : 'movie'} />
+                </span>
                 <span>
                   <strong>{media.title}</strong>
-                  {media.year && <small>{media.year}</small>}
+                  {media.year && <small> {media.year}</small>}
                 </span>
-              </Button>
+              </MdButton>
             </li>
           ))}
         </ul>
       )}
       {kind === 'tv' && !remote && (
         <div className="library-identify-episodes">
-          <Field label={t('season')}>
-            <Input
-              type="number"
-              value={Number.isFinite(season) ? String(season) : ''}
-              min={0}
-              max={99}
-              required
-              disabled={busy}
-              onChange={(event) => setSeason(event.currentTarget.valueAsNumber)}
-            />
-          </Field>
-          <Field label={t('fileEpisodes')} hint={t('fileEpisodesHint')}>
-            <Input
-              value={episodes}
-              placeholder="1,2,3"
-              required
-              disabled={busy}
-              onChange={(_, data) => setEpisodes(data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('season')}
+            type="number"
+            value={Number.isFinite(season) ? String(season) : ''}
+            min={0}
+            max={99}
+            required
+            disabled={busy}
+            onChange={(event) => setSeason(event.currentTarget.valueAsNumber)}
+          />
+          <MdTextField
+            label={t('fileEpisodes')}
+            hint={t('fileEpisodesHint')}
+            value={episodes}
+            placeholder="1,2,3"
+            required
+            disabled={busy}
+            onValueChange={setEpisodes}
+          />
         </div>
       )}
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
     </LibraryReview>
   )

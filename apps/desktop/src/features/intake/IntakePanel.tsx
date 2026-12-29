@@ -1,14 +1,24 @@
-import { FolderInput, LoaderCircle, Plus, RefreshCw, ScanLine, Square } from 'lucide-react'
+import { FolderInput, Plus, RefreshCw, ScanLine, Square } from 'lucide-react'
 import { api, desktop } from '@/shared/api/client'
 import type { IntakeEntry, IntakePage, IntakeSource, IntakeState, Job } from '@/shared/api/generated'
-import { fieldValue, forwardEvent, joinClasses, optionValue } from '@/shared/form-controls'
+import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { messageText, stateKeys } from '@/shared/i18n'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdCheckbox,
+  MdIconButton,
+  MdSelect,
+  MdSpinner,
+} from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import EntryReview from './EntryReview'
 import { intakeError } from './errors'
 import SourceEditor from './SourceEditor'
 import './IntakePanel.css'
-import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 
 const IntakePanel = component<{ active: boolean; revision: number }>((scope, props) => {
   const { t, locale } = desktopStrings()
@@ -260,135 +270,112 @@ const IntakePanel = component<{ active: boolean; revision: number }>((scope, pro
     const renderedRevision = props.revision
     const renderedDetailRevision = detailRevision.value
     return (
-      <section aria-label={t('intakeTitle')} className={'intake-panel'} data-screen-intake-panel={''}>
-        <div className={'section-heading intake-heading'} data-screen-intake-panel={''}>
-          <div data-screen-intake-panel={''}>
-            <h2 data-screen-intake-panel={''}>{t('intakeTitle')}</h2>
-            <p className={'helper'} data-screen-intake-panel={''}>
+      <section aria-label={t('intakeTitle')} className="intake-panel" data-screen-intake-panel="">
+        <div className="intake-heading" data-screen-intake-panel="">
+          <div data-screen-intake-panel="">
+            <h2 data-screen-intake-panel="">{t('intakeTitle')}</h2>
+            <p className="helper" data-screen-intake-panel="">
               {t('intakeHint')}
             </p>
           </div>
-          <button
-            type={'button'}
+          <MdButton
+            type="button"
+            variant="tonal"
+            icon={<RefreshCw size={15} />}
             disabled={!desktop || renderedBusy || renderedSourceLoading || renderedHistoryLoading}
-            onClick={($event) => {
-              forwardEvent(refresh, $event)
-            }}
-            className={'button secondary'}
-            data-screen-intake-panel={''}
+            onClick={() => void refresh()}
           >
-            <RefreshCw size={15} />
             {t('intakeRefresh')}
-          </button>
+          </MdButton>
         </div>
-        <p className={'info-note'} data-screen-intake-panel={''}>
-          {t('intakePreserveHint')}
-        </p>
-        <p className={'helper intake-stability'} data-screen-intake-panel={''}>
+        <MdBanner tone="info">{t('intakePreserveHint')}</MdBanner>
+        <p className="helper intake-stability" data-screen-intake-panel="">
           {t('intakeStabilityHint')}
         </p>
-        <div className={'section-heading intake-heading'} data-screen-intake-panel={''}>
-          <h3 data-screen-intake-panel={''}>{t('intakeSources')}</h3>
-          <button
-            type={'button'}
+        <div className="intake-heading" data-screen-intake-panel="">
+          <h3 data-screen-intake-panel="">{t('intakeSources')}</h3>
+          <MdButton
+            type="button"
+            variant="filled"
+            icon={<Plus size={15} />}
             disabled={!desktop || renderedBusy || renderedEditing || renderedSourceLoading || !!renderedSourceFailure}
-            onClick={() => {
-              edit(null)
-            }}
-            className={'button primary small-button'}
-            data-screen-intake-panel={''}
+            onClick={() => edit(null)}
           >
-            <Plus size={15} />
             {t('intakeAddSource')}
-          </button>
+          </MdButton>
         </div>
         {renderedSourceLoading && !renderedSources.length ? (
-          <p role={'status'} className={'loading-line'} data-screen-intake-panel={''}>
-            <LoaderCircle size={15} className={'spin'} />
+          <p
+            role="status"
+            style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}
+            data-screen-intake-panel=""
+          >
+            <MdSpinner aria-label={t('loading')} />
             {t('loading')}
           </p>
         ) : null}
-        {renderedSourceFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-intake-panel={''}>
-            {intakeError(renderedSourceFailure, t)}
-          </p>
-        ) : null}
+        {renderedSourceFailure ? <MdBanner tone="error">{intakeError(renderedSourceFailure, t)}</MdBanner> : null}
         {renderedSources.length ? (
-          <div className={'intake-source-grid'} data-screen-intake-panel={''}>
+          <div className="intake-source-grid" data-screen-intake-panel="">
             {renderedSources.map((source) => (
-              <article
-                key={source.id}
-                data-source-id={source.id}
-                className={'panel intake-source-card'}
-                data-screen-intake-panel={''}
-              >
-                <h4 data-screen-intake-panel={''}>
-                  <FolderInput size={17} />
-                  {source.name}
-                </h4>
-                <p className={'intake-path'} data-screen-intake-panel={''}>
-                  {displayPath(source.source_path)}
-                </p>
-                <p className={'helper'} data-screen-intake-panel={''}>
-                  {t('intakeDestination')}
-                </p>
-                <p className={'intake-path'} data-screen-intake-panel={''}>
-                  {displayPath(source.destination_path)}
-                </p>
-                <div className={'intake-badges'} data-screen-intake-panel={''}>
-                  <span className={'badge'} data-screen-intake-panel={''}>
-                    {t(source.monitoring_enabled ? 'intakeMonitoringOn' : 'intakeMonitoringOff')}
-                  </span>
-                  <span className={'badge'} data-screen-intake-panel={''}>
-                    {t(source.auto_organize ? 'intakeAutomaticOn' : 'intakeAutomaticOff')}
-                  </span>
-                </div>
-                <label className={'checkbox-label'} data-screen-intake-panel={''}>
-                  <input
-                    type={'checkbox'}
+              <MdCard key={source.id} variant="outlined" padding="md">
+                <article data-source-id={source.id} className="intake-source-card" data-screen-intake-panel="">
+                  <h4 data-screen-intake-panel="">
+                    <FolderInput size={17} />
+                    {source.name}
+                  </h4>
+                  <p className="intake-path" data-screen-intake-panel="">
+                    {displayPath(source.source_path)}
+                  </p>
+                  <p className="helper" data-screen-intake-panel="">
+                    {t('intakeDestination')}
+                  </p>
+                  <p className="intake-path" data-screen-intake-panel="">
+                    {displayPath(source.destination_path)}
+                  </p>
+                  <div className="intake-badges" data-screen-intake-panel="">
+                    <MdBadge tone={source.monitoring_enabled ? 'primary' : 'neutral'} variant="tonal">
+                      {t(source.monitoring_enabled ? 'intakeMonitoringOn' : 'intakeMonitoringOff')}
+                    </MdBadge>
+                    <MdBadge tone={source.auto_organize ? 'tertiary' : 'neutral'} variant="tonal">
+                      {t(source.auto_organize ? 'intakeAutomaticOn' : 'intakeAutomaticOff')}
+                    </MdBadge>
+                  </div>
+                  <MdCheckbox
+                    label={t('intakeIncludeExisting')}
                     disabled={renderedBusy}
-                    data-screen-intake-panel={''}
                     checked={!!renderedImportExisting[source.id]}
-                    onChange={($event) => {
-                      renderedImportExisting[source.id] = $event.currentTarget.checked
+                    onChange={(checked) => {
+                      renderedImportExisting[source.id] = checked
                     }}
-                  />{' '}
-                  {t('intakeIncludeExisting')}
-                </label>
-                <div className={'intake-actions'} data-screen-intake-panel={''}>
-                  <button
-                    type={'button'}
-                    disabled={renderedBusy || renderedSourceLoading || !!renderedSourceFailure}
-                    onClick={() => {
-                      scan(source)
-                    }}
-                    className={'button secondary small-button'}
-                    data-screen-intake-panel={''}
-                  >
-                    <ScanLine size={15} />
-                    {t('intakeScan')}
-                  </button>
-                  <button
-                    type={'button'}
-                    disabled={renderedBusy || renderedEditing || renderedSourceLoading || !!renderedSourceFailure}
-                    onClick={() => {
-                      edit(source)
-                    }}
-                    className={'text-button'}
-                    data-screen-intake-panel={''}
-                  >
-                    {t('intakeEditSource')}
-                  </button>
-                </div>
-              </article>
+                  />
+                  <div className="intake-actions" data-screen-intake-panel="">
+                    <MdButton
+                      type="button"
+                      variant="tonal"
+                      icon={<ScanLine size={15} />}
+                      disabled={renderedBusy || renderedSourceLoading || !!renderedSourceFailure}
+                      onClick={() => void scan(source)}
+                    >
+                      {t('intakeScan')}
+                    </MdButton>
+                    <MdButton
+                      type="button"
+                      variant="text"
+                      disabled={renderedBusy || renderedEditing || renderedSourceLoading || !!renderedSourceFailure}
+                      onClick={() => edit(source)}
+                    >
+                      {t('intakeEditSource')}
+                    </MdButton>
+                  </div>
+                </article>
+              </MdCard>
             ))}
           </div>
         ) : !renderedSourceLoading && !renderedSourceFailure ? (
-          <p className={'helper'} data-screen-intake-panel={''}>
-            {t('intakeNoSources')}
-          </p>
+          <EmptyIllustration kind="library" description={t('intakeNoSources')} />
         ) : null}
-        <p className={'helper'} data-screen-intake-panel={''}>
+        <p className="helper" data-screen-intake-panel="">
           {t('intakeManualHint')}
         </p>
         {renderedEditing ? (
@@ -396,8 +383,8 @@ const IntakePanel = component<{ active: boolean; revision: number }>((scope, pro
             key={renderedEditorKey}
             source={renderedCurrentSource}
             disabled={renderedScanning || renderedDetailBusy}
-            onBusy={($event) => {
-              editorBusy.value = $event
+            onBusy={(value) => {
+              editorBusy.value = value
             }}
             onSaved={saved}
             onDeleted={deleted}
@@ -406,198 +393,166 @@ const IntakePanel = component<{ active: boolean; revision: number }>((scope, pro
             }}
           />
         ) : null}
-        {renderedActionFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-intake-panel={''}>
-            {intakeError(renderedActionFailure, t)}
-          </p>
-        ) : null}
-        {renderedNotice ? (
-          <p role={'status'} className={'info-note'} data-screen-intake-panel={''}>
-            {t('intakeScanAccepted')}
-          </p>
-        ) : null}
-        {renderedJobFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-intake-panel={''}>
-            {intakeError(renderedJobFailure, t)}
-          </p>
-        ) : null}
+        {renderedActionFailure ? <MdBanner tone="error">{intakeError(renderedActionFailure, t)}</MdBanner> : null}
+        {renderedNotice ? <MdBanner tone="info">{t('intakeScanAccepted')}</MdBanner> : null}
+        {renderedJobFailure ? <MdBanner tone="error">{intakeError(renderedJobFailure, t)}</MdBanner> : null}
         {renderedScanJobs.length ? (
-          <section
-            aria-label={t('intakeScanHistory')}
-            className={'panel intake-scan-jobs'}
-            data-screen-intake-panel={''}
-          >
-            <h3 data-screen-intake-panel={''}>{t('intakeScanHistory')}</h3>
-            {renderedScanJobs.map((job) => (
-              <article key={job.id} className={'intake-scan-job'} data-screen-intake-panel={''}>
-                <div className={'intake-entry-info'} data-screen-intake-panel={''}>
-                  <h4 data-screen-intake-panel={''}>{job.title}</h4>
-                  <p className={'helper'} data-screen-intake-panel={''}>
-                    {jobDetail(job)}
-                  </p>
-                  {renderedCancellationRequested.includes(job.id) ? (
-                    <p role={'status'} className={'helper'} data-screen-intake-panel={''}>
-                      {t('intakeCancelling')}
+          <MdCard variant="outlined" padding="md">
+            <section aria-label={t('intakeScanHistory')} className="intake-scan-jobs" data-screen-intake-panel="">
+              <h3 data-screen-intake-panel="">{t('intakeScanHistory')}</h3>
+              {renderedScanJobs.map((job) => (
+                <article key={job.id} className="intake-scan-job" data-screen-intake-panel="">
+                  <div className="intake-entry-info" data-screen-intake-panel="">
+                    <h4 data-screen-intake-panel="">{job.title}</h4>
+                    <p className="helper" data-screen-intake-panel="">
+                      {jobDetail(job)}
                     </p>
-                  ) : null}
-                </div>
-                <span className={joinClasses('badge', job.state)} data-screen-intake-panel={''}>
-                  {stateKeys[job.state] ? t(stateKeys[job.state]) : job.state}
-                </span>
-                {activeJob(job) ? (
-                  <button
-                    type={'button'}
-                    aria-label={t('cancelJob')}
-                    disabled={renderedBusy || renderedCancellationRequested.includes(job.id)}
-                    onClick={() => {
-                      cancelScan(job)
-                    }}
-                    className={'icon-button'}
-                    data-screen-intake-panel={''}
+                    {renderedCancellationRequested.includes(job.id) ? (
+                      <p role="status" className="helper" data-screen-intake-panel="">
+                        {t('intakeCancelling')}
+                      </p>
+                    ) : null}
+                  </div>
+                  <MdBadge
+                    tone={job.state === 'completed' ? 'success' : job.state === 'failed' ? 'error' : 'neutral'}
+                    variant="tonal"
                   >
-                    <Square size={15} />
-                  </button>
-                ) : null}
-              </article>
-            ))}
-          </section>
+                    {stateKeys[job.state] ? t(stateKeys[job.state]) : job.state}
+                  </MdBadge>
+                  {activeJob(job) ? (
+                    <MdIconButton
+                      icon={<Square size={15} />}
+                      aria-label={t('cancelJob')}
+                      title={t('cancelJob')}
+                      disabled={renderedBusy || renderedCancellationRequested.includes(job.id)}
+                      onClick={() => void cancelScan(job)}
+                    />
+                  ) : null}
+                </article>
+              ))}
+            </section>
+          </MdCard>
         ) : null}
-        <div className={'section-heading intake-heading intake-history-heading'} data-screen-intake-panel={''}>
-          <h3 data-screen-intake-panel={''}>{t('intakeHistory')}</h3>
-          <div className={'intake-filters'} data-screen-intake-panel={''}>
-            <label data-screen-intake-panel={''}>
-              {t('intakeSourceFolder')}
-              <select
-                disabled={renderedBusy}
-                data-screen-intake-panel={''}
-                value={renderedSourceFilter ?? ''}
-                onChange={($event) => {
-                  sourceFilter.value = fieldValue($event.currentTarget, 'text')
-                }}
-              >
-                <option value={''} data-screen-intake-panel={''}>
-                  {t('intakeAllSources')}
+        <div className="intake-heading intake-history-heading" data-screen-intake-panel="">
+          <h3 data-screen-intake-panel="">{t('intakeHistory')}</h3>
+          <div className="intake-filters" data-screen-intake-panel="">
+            <MdSelect
+              label={t('intakeSourceFolder')}
+              disabled={renderedBusy}
+              value={renderedSourceFilter ?? ''}
+              onValueChange={(value) => {
+                sourceFilter.value = value
+              }}
+            >
+              <option value="">{t('intakeAllSources')}</option>
+              {renderedSources.map((source) => (
+                <option key={source.id} value={source.id}>
+                  {source.name}
                 </option>
-                {renderedSources.map((source) => (
-                  <option key={source.id} data-screen-intake-panel={''} {...optionValue(source.id)}>
-                    {source.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label data-screen-intake-panel={''}>
-              {t('intakeStatus')}
-              <select
-                disabled={renderedBusy}
-                data-screen-intake-panel={''}
-                value={renderedStateFilter ?? ''}
-                onChange={($event) => {
-                  stateFilter.value = fieldValue($event.currentTarget, 'text')
-                }}
-              >
-                <option value={''} data-screen-intake-panel={''}>
-                  {t('intakeAllStates')}
+              ))}
+            </MdSelect>
+            <MdSelect
+              label={t('intakeStatus')}
+              disabled={renderedBusy}
+              value={renderedStateFilter ?? ''}
+              onValueChange={(value) => {
+                stateFilter.value = value as IntakeState | ''
+              }}
+            >
+              <option value="">{t('intakeAllStates')}</option>
+              {states.map((state) => (
+                <option key={state} value={state}>
+                  {t(`intakeState_${state}`)}
                 </option>
-                {states.map((state) => (
-                  <option key={state} data-screen-intake-panel={''} {...optionValue(state)}>
-                    {t(`intakeState_${state}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+              ))}
+            </MdSelect>
           </div>
         </div>
         {renderedHistoryLoading && !renderedHistory ? (
-          <p role={'status'} className={'loading-line'} data-screen-intake-panel={''}>
-            <LoaderCircle size={15} className={'spin'} />
+          <p
+            role="status"
+            style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}
+            data-screen-intake-panel=""
+          >
+            <MdSpinner aria-label={t('loading')} />
             {t('loading')}
           </p>
         ) : null}
-        {renderedHistoryFailure ? (
-          <p role={'alert'} className={'error-banner'} data-screen-intake-panel={''}>
-            {intakeError(renderedHistoryFailure, t)}
-          </p>
-        ) : null}
+        {renderedHistoryFailure ? <MdBanner tone="error">{intakeError(renderedHistoryFailure, t)}</MdBanner> : null}
         {renderedHistory?.items.length ? (
-          <div aria-busy={renderedHistoryLoading} className={'panel intake-history'} data-screen-intake-panel={''}>
-            {renderedHistory.items.map((entry) => (
-              <article
-                key={entry.id}
-                data-entry-id={entry.id}
-                data-state={entry.state}
-                className={'intake-entry'}
-                data-screen-intake-panel={''}
-              >
-                <div className={'intake-entry-info'} data-screen-intake-panel={''}>
-                  <h4 data-screen-intake-panel={''}>
-                    {entry.media?.title || entry.recognition.title || displayPath(entry.path)}
-                  </h4>
-                  <p className={'intake-path'} data-screen-intake-panel={''}>
-                    {displayPath(entry.path)}
-                  </p>
-                  <p className={'helper'} data-screen-intake-panel={''}>
-                    {sourceName(entry.source_id)}
-                    {' · '}
-                    {date(entry.updated_at)}
-                  </p>
-                  {entry.error ? (
-                    <p className={'intake-entry-error'} data-screen-intake-panel={''}>
-                      {intakeError(entry.error, t)}
+          <MdCard variant="outlined" padding="none">
+            <div aria-busy={renderedHistoryLoading} className="intake-history" data-screen-intake-panel="">
+              {renderedHistory.items.map((entry) => (
+                <article
+                  key={entry.id}
+                  data-entry-id={entry.id}
+                  data-state={entry.state}
+                  className="intake-entry"
+                  data-screen-intake-panel=""
+                >
+                  <div className="intake-entry-info" data-screen-intake-panel="">
+                    <h4 data-screen-intake-panel="">
+                      {entry.media?.title || entry.recognition.title || displayPath(entry.path)}
+                    </h4>
+                    <p className="intake-path" data-screen-intake-panel="">
+                      {displayPath(entry.path)}
                     </p>
-                  ) : null}
-                </div>
-                <span
-                  className={joinClasses('badge', entry.error ? 'failed' : entry.state)}
-                  data-screen-intake-panel={''}
-                >
-                  {t(`intakeState_${entry.state}`)}
-                </span>
-                <button
-                  type={'button'}
-                  disabled={renderedBusy}
-                  onClick={() => {
-                    inspect(entry)
-                  }}
-                  className={'button secondary small-button'}
-                  data-screen-intake-panel={''}
-                >
-                  {t('intakeInspect')}
-                </button>
-              </article>
-            ))}
-          </div>
+                    <p className="helper" data-screen-intake-panel="">
+                      {sourceName(entry.source_id)}
+                      {' · '}
+                      {date(entry.updated_at)}
+                    </p>
+                    {entry.error ? (
+                      <p className="intake-entry-error" data-screen-intake-panel="">
+                        {intakeError(entry.error, t)}
+                      </p>
+                    ) : null}
+                  </div>
+                  <MdBadge
+                    tone={
+                      entry.error
+                        ? 'error'
+                        : entry.state === 'completed'
+                          ? 'success'
+                          : entry.state === 'ready'
+                            ? 'primary'
+                            : 'neutral'
+                    }
+                    variant="tonal"
+                  >
+                    {t(`intakeState_${entry.state}`)}
+                  </MdBadge>
+                  <MdButton type="button" variant="tonal" disabled={renderedBusy} onClick={() => inspect(entry)}>
+                    {t('intakeInspect')}
+                  </MdButton>
+                </article>
+              ))}
+            </div>
+          </MdCard>
         ) : renderedHistory && !renderedHistoryFailure ? (
-          <p className={'helper'} data-screen-intake-panel={''}>
-            {t('intakeEmpty')}
-          </p>
+          <EmptyIllustration kind="downloads" description={t('intakeEmpty')} />
         ) : null}
         {renderedHistory && renderedHistory.pages > 1 ? (
-          <nav aria-label={t('intakeHistory')} className={'library-pagination'} data-screen-intake-panel={''}>
-            <button
-              type={'button'}
+          <nav aria-label={t('intakeHistory')} className="library-pagination" data-screen-intake-panel="">
+            <MdButton
+              type="button"
+              variant="outlined"
               disabled={renderedBusy || renderedHistoryLoading || renderedHistory.page <= 1}
-              onClick={() => {
-                loadHistory(renderedHistory.page - 1)
-              }}
-              className={'button secondary'}
-              data-screen-intake-panel={''}
+              onClick={() => void loadHistory(renderedHistory.page - 1)}
             >
               {t('previousPage')}
-            </button>
-            <span data-screen-intake-panel={''}>
+            </MdButton>
+            <span data-screen-intake-panel="">
               {t('browsePage', { page: renderedHistory.page, pages: renderedHistory.pages })}
             </span>
-            <button
-              type={'button'}
+            <MdButton
+              type="button"
+              variant="outlined"
               disabled={renderedBusy || renderedHistoryLoading || renderedHistory.page >= renderedHistory.pages}
-              onClick={() => {
-                loadHistory(renderedHistory.page + 1)
-              }}
-              className={'button secondary'}
-              data-screen-intake-panel={''}
+              onClick={() => void loadHistory(renderedHistory.page + 1)}
             >
               {t('nextPage')}
-            </button>
+            </MdButton>
           </nav>
         ) : null}
         {renderedSelectedId ? (
@@ -607,8 +562,8 @@ const IntakePanel = component<{ active: boolean; revision: number }>((scope, pro
             sources={renderedSources}
             sourcesReliable={!renderedSourceFailure && !renderedSourceLoading}
             revision={renderedRevision + renderedDetailRevision}
-            onBusy={($event) => {
-              detailBusy.value = $event
+            onBusy={(value) => {
+              detailBusy.value = value
             }}
             onChanged={() => {
               refreshQueued = true

@@ -1,17 +1,25 @@
 .classification-condition[data-screen-condition-editor] {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-low);
   padding: 14px;
-  margin-top: 12px;
+  margin-top: 10px;
   display: grid;
   gap: 12px;
 }
+
 .classification-condition legend[data-screen-condition-editor] {
   padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
 }
+
 .classification-child[data-screen-condition-editor] {
   min-width: 0;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--md-sys-color-outline-variant);
   padding-left: 12px;
+  display: grid;
+  gap: 8px;
 }

@@ -2,9 +2,11 @@
   display: grid;
   gap: 5px;
   margin: 10px 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
+  color: var(--md-sys-color-on-surface);
 }
+
 .classification-summary small[data-screen-classification-summary] {
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
 }

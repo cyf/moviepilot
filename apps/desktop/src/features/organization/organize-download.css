@@ -1,14 +1,4 @@
-.organize-download-dialog.fui-DialogSurface {
-  width: min(740px, calc(100% - 32px));
-  max-width: none;
-  z-index: 51;
-}
-
-.organize-download-backdrop {
-  z-index: 50;
-}
-
-.organize-download-content.fui-DialogContent {
+.organize-download-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -18,15 +8,16 @@
 .organize-download-subject {
   display: grid;
   gap: 4px;
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding-block-end: 12px;
   overflow-wrap: anywhere;
 }
 
 .organize-download-subject p,
 .organize-media-match span span {
-  color: var(--colorNeutralForeground2);
-  font-size: 13px;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
 }
 
 .organize-media-search {
@@ -36,29 +27,21 @@
   gap: 10px;
 }
 
-.organize-media-search :is(.fui-Input, .fui-Select) {
-  width: 100%;
-}
-
 .organize-download-content .download-classification {
   display: grid;
   gap: 4px;
   overflow-wrap: anywhere;
 }
 
-.organize-media-matches.fui-RadioGroup {
+.organize-media-matches {
   display: grid;
   gap: 0;
 }
 
-.organize-media-matches .fui-Radio {
-  min-width: 0;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
-}
-
-.organize-media-matches .fui-Radio__label {
+.organize-media-matches > .mp-choice-row {
   min-width: 0;
   padding-block: 8px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .organize-media-match {
@@ -72,10 +55,11 @@
   width: 32px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: var(--borderRadiusSmall);
+  border-radius: var(--md-sys-shape-corner-extra-small);
 }
 
 .organize-matched-title {
+  margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -92,9 +76,5 @@
 @media (max-width: 540px) {
   .organize-media-search {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .organize-media-search .fui-Button {
-    justify-self: start;
   }
 }

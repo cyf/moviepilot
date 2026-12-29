@@ -1,18 +1,9 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Spinner,
-} from '@fluentui/react-components'
-import { AddRegular, ArrowClockwiseRegular, SaveRegular } from '@fluentui/react-icons'
+import { Plus, RefreshCw, Save } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { ReleaseRule, ReleaseRuleCatalog, ReleaseRuleGroup } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCard, MdDialog, MdSpinner } from '@/shared/material'
 import { GroupFields, RuleFields, RuleRow, type Translate } from './RuleFields'
 import { RulePreview } from './RulePreview'
 import './release-rules.css'
@@ -137,167 +128,175 @@ export function ReleaseRules({ t, hasLabel }: { t: Translate; hasLabel: (key: st
   const reload = confirm === 'reload'
   const currentBuiltins = builtins.filter((rule) => !draft?.rules.some(({ value }) => value.id === rule.id))
   return (
-    <section className="settings-section release-rules-panel" aria-labelledby="release-rules-heading">
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-        onInvalid={(event) => {
-          const target = event.target as HTMLElement
-          const row = target.closest('details')
-          if (row) row.open = true
-        }}
-      >
-        <div className="rule-heading">
-          <h2 id="release-rules-heading">{t('releaseRules')}</h2>
-          <div className="rule-actions">
-            <Button
-              type="button"
-              appearance="subtle"
-              icon={<ArrowClockwiseRegular />}
-              disabled={!!action || !desktop}
-              onClick={() => (draft ? setConfirm('reload') : void load())}
-            >
-              {t('refresh')}
-            </Button>
-            {draft && (
-              <Button type="submit" icon={<SaveRegular />} disabled={!!action}>
-                {t('ruleSave')}
-              </Button>
-            )}
+    <MdCard variant="outlined" padding="lg">
+      <section className="settings-section release-rules-panel" aria-labelledby="release-rules-heading">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void save()
+          }}
+          onInvalid={(event) => {
+            const target = event.target as HTMLElement
+            const row = target.closest('details')
+            if (row) row.open = true
+          }}
+        >
+          <div className="rule-heading">
+            <h2 id="release-rules-heading">{t('releaseRules')}</h2>
+            <div className="rule-actions">
+              <MdButton
+                type="button"
+                variant="text"
+                icon={<RefreshCw size={16} />}
+                disabled={!!action || !desktop}
+                onClick={() => (draft ? setConfirm('reload') : void load())}
+              >
+                {t('refresh')}
+              </MdButton>
+              {draft && (
+                <MdButton type="submit" variant="filled" icon={<Save size={16} />} disabled={!!action}>
+                  {t('ruleSave')}
+                </MdButton>
+              )}
+            </div>
           </div>
-        </div>
-        {!!failure && (
-          <p className="error-banner" role="alert">
-            {errorMessage(failure)}
-          </p>
-        )}
-        {saved && (
-          <p className="rule-feedback" role="status">
-            {t('ruleSaved')}
-          </p>
-        )}
-        {!draft && action === 'load' && <Spinner size="tiny" label={t('loading')} />}
-        {draft && (
-          <fieldset className="rule-catalog" disabled={!!action}>
-            <div className="rule-section">
-              <div className="rule-heading">
-                <h3>{t('ruleCustom')}</h3>
-                <Button type="button" icon={<AddRegular />} disabled={draft.rules.length >= 64} onClick={addRule}>
-                  {t('ruleAdd')}
-                </Button>
-              </div>
-              {!draft.rules.length && <p className="rule-hint">{t('ruleNoCustom')}</p>}
-              {draft.rules.map(({ key, value, open }) => {
-                const change = (value: ReleaseRule) =>
-                  changeDraft((current) => ({
-                    ...current,
-                    rules: current.rules.map((row) => (row.key === key ? { ...row, value } : row)),
-                  }))
-                return (
-                  <RuleRow
-                    key={key}
-                    item={value}
-                    detail={value.required}
-                    open={open}
-                    change={change}
-                    remove={() => setConfirm({ section: 'rules', key })}
-                    t={t}
-                  >
-                    <RuleFields rule={value} change={change} t={t} />
-                  </RuleRow>
-                )
-              })}
-              <details className="rule-builtin-details">
-                <summary>{t('ruleBuiltins')}</summary>
-                <p className="rule-hint">{t('ruleBuiltinsHint')}</p>
-                <dl className="rule-builtins">
-                  {currentBuiltins.map((rule) => {
-                    const key = `ruleBuiltin_${rule.id}` as TranslationKey
-                    return (
-                      <div key={rule.id}>
-                        <dt>
-                          <code>{rule.id}</code>
-                        </dt>
-                        <dd>
-                          <span>{hasLabel(key) ? t(key) : rule.name}</span>
-                          {rule.required && <code>{rule.required}</code>}
-                          {rule.excluded && (
-                            <span>
-                              {t('excluded')} · <code>{rule.excluded}</code>
-                            </span>
-                          )}
-                          {rule.download_volume_factor != null && (
-                            <span>
-                              {t('ruleFactor')} · {rule.download_volume_factor}
-                            </span>
-                          )}
-                          {!!rule.original_languages?.length && (
-                            <span>
-                              {t('ruleLanguages')} · {rule.original_languages.join(', ')}
-                            </span>
-                          )}
-                          {!!rule.origin_countries?.length && (
-                            <span>
-                              {t('ruleCountries')} · {rule.origin_countries.join(', ')}
-                            </span>
-                          )}
-                        </dd>
-                      </div>
-                    )
-                  })}
-                </dl>
-              </details>
+          {!!failure && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
+          {saved && <MdBanner tone="success">{t('ruleSaved')}</MdBanner>}
+          {!draft && action === 'load' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBlock: 8 }}>
+              <MdSpinner aria-label={t('loading')} />
+              <span>{t('loading')}</span>
             </div>
-            <div className="rule-section">
-              <div className="rule-heading">
-                <h3>{t('ruleGroups')}</h3>
-                <Button type="button" icon={<AddRegular />} disabled={draft.groups.length >= 32} onClick={addGroup}>
-                  {t('ruleAddGroup')}
-                </Button>
-              </div>
-              <p className="rule-hint">{t('ruleExpressionHint')}</p>
-              {draft.groups.map(({ key, value, open }) => {
-                const change = (value: ReleaseRuleGroup) =>
-                  changeDraft((current) => ({
-                    ...current,
-                    groups: current.groups.map((row) => (row.key === key ? { ...row, value } : row)),
-                  }))
-                return (
-                  <RuleRow
-                    key={key}
-                    item={value}
-                    detail={value.expression}
-                    open={open}
-                    change={change}
-                    remove={() => setConfirm({ section: 'groups', key })}
-                    t={t}
+          )}
+          {draft && (
+            <fieldset className="rule-catalog" disabled={!!action}>
+              <div className="rule-section">
+                <div className="rule-heading">
+                  <h3>{t('ruleCustom')}</h3>
+                  <MdButton
+                    type="button"
+                    variant="tonal"
+                    icon={<Plus size={16} />}
+                    disabled={draft.rules.length >= 64}
+                    onClick={addRule}
                   >
-                    <GroupFields group={value} change={change} t={t} />
-                  </RuleRow>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
-      </form>
-      {catalog && <RulePreview catalog={catalog} disabled={!!action} t={t} />}
-      <Dialog
-        open={!!confirm}
-        modalType="alert"
-        onOpenChange={(_, data) => {
-          if (!data.open) setConfirm(undefined)
-        }}
-      >
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>{t(reload ? 'refresh' : 'remove')}</DialogTitle>
-            <DialogContent>{t(reload ? 'ruleReloadConfirm' : 'ruleDeleteConfirm')}</DialogContent>
-            <DialogActions>
-              <Button onClick={() => setConfirm(undefined)}>{t('cancel')}</Button>
-              <Button
-                appearance="primary"
+                    {t('ruleAdd')}
+                  </MdButton>
+                </div>
+                {!draft.rules.length && <p className="rule-hint">{t('ruleNoCustom')}</p>}
+                {draft.rules.map(({ key, value, open }) => {
+                  const change = (value: ReleaseRule) =>
+                    changeDraft((current) => ({
+                      ...current,
+                      rules: current.rules.map((row) => (row.key === key ? { ...row, value } : row)),
+                    }))
+                  return (
+                    <RuleRow
+                      key={key}
+                      item={value}
+                      detail={value.required}
+                      open={open}
+                      change={change}
+                      remove={() => setConfirm({ section: 'rules', key })}
+                      t={t}
+                    >
+                      <RuleFields rule={value} change={change} t={t} />
+                    </RuleRow>
+                  )
+                })}
+                <details className="rule-builtin-details">
+                  <summary>{t('ruleBuiltins')}</summary>
+                  <p className="rule-hint">{t('ruleBuiltinsHint')}</p>
+                  <dl className="rule-builtins">
+                    {currentBuiltins.map((rule) => {
+                      const key = `ruleBuiltin_${rule.id}` as TranslationKey
+                      return (
+                        <div key={rule.id}>
+                          <dt>
+                            <code>{rule.id}</code>
+                          </dt>
+                          <dd>
+                            <span>{hasLabel(key) ? t(key) : rule.name}</span>
+                            {rule.required && <code>{rule.required}</code>}
+                            {rule.excluded && (
+                              <span>
+                                {t('excluded')} · <code>{rule.excluded}</code>
+                              </span>
+                            )}
+                            {rule.download_volume_factor != null && (
+                              <span>
+                                {t('ruleFactor')} · {rule.download_volume_factor}
+                              </span>
+                            )}
+                            {!!rule.original_languages?.length && (
+                              <span>
+                                {t('ruleLanguages')} · {rule.original_languages.join(', ')}
+                              </span>
+                            )}
+                            {!!rule.origin_countries?.length && (
+                              <span>
+                                {t('ruleCountries')} · {rule.origin_countries.join(', ')}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      )
+                    })}
+                  </dl>
+                </details>
+              </div>
+              <div className="rule-section">
+                <div className="rule-heading">
+                  <h3>{t('ruleGroups')}</h3>
+                  <MdButton
+                    type="button"
+                    variant="tonal"
+                    icon={<Plus size={16} />}
+                    disabled={draft.groups.length >= 32}
+                    onClick={addGroup}
+                  >
+                    {t('ruleAddGroup')}
+                  </MdButton>
+                </div>
+                <p className="rule-hint">{t('ruleExpressionHint')}</p>
+                {draft.groups.map(({ key, value, open }) => {
+                  const change = (value: ReleaseRuleGroup) =>
+                    changeDraft((current) => ({
+                      ...current,
+                      groups: current.groups.map((row) => (row.key === key ? { ...row, value } : row)),
+                    }))
+                  return (
+                    <RuleRow
+                      key={key}
+                      item={value}
+                      detail={value.expression}
+                      open={open}
+                      change={change}
+                      remove={() => setConfirm({ section: 'groups', key })}
+                      t={t}
+                    >
+                      <GroupFields group={value} change={change} t={t} />
+                    </RuleRow>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
+        </form>
+        {catalog && <RulePreview catalog={catalog} disabled={!!action} t={t} />}
+        <MdDialog
+          open={!!confirm}
+          onClose={() => setConfirm(undefined)}
+          title={t(reload ? 'refresh' : 'remove')}
+          size="sm"
+          closeLabel={t('cancel')}
+          actions={
+            <>
+              <MdButton variant="text" onClick={() => setConfirm(undefined)}>
+                {t('cancel')}
+              </MdButton>
+              <MdButton
+                variant="filled"
                 onClick={() => {
                   if (!confirm) return
                   setConfirm(undefined)
@@ -315,11 +314,13 @@ export function ReleaseRules({ t, hasLabel }: { t: Translate; hasLabel: (key: st
                 }}
               >
                 {t(reload ? 'refresh' : 'remove')}
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
-    </section>
+              </MdButton>
+            </>
+          }
+        >
+          <p>{t(reload ? 'ruleReloadConfirm' : 'ruleDeleteConfirm')}</p>
+        </MdDialog>
+      </section>
+    </MdCard>
   )
 }

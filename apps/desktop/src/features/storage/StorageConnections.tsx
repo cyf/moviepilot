@@ -1,11 +1,11 @@
-import { Badge, Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { AddRegular, OpenRegular } from '@fluentui/react-icons'
+import { ExternalLink, Plus } from 'lucide-react'
 import type {
   AliPanAuthorization,
   AliPanAuthorizationStatus,
   StorageConnection,
   StorageConnectionConfig,
 } from '@/shared/api/generated'
+import { MdBadge, MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import type { TranslateStorage } from './StorageBrowser'
 import './storage-connections.css'
 
@@ -69,64 +69,62 @@ export function StorageConnections({
     <section className="storage-remote-config" aria-label={t('storageRemote')}>
       <div className="storage-remote-heading">
         <h2>{t('storageRemote')}</h2>
-        <Button icon={<AddRegular />} disabled={busy} onClick={() => commands.edit()}>
+        <MdButton variant="tonal" icon={<Plus size={16} />} disabled={busy} onClick={() => commands.edit()}>
           {t('storageRemoteNew')}
-        </Button>
+        </MdButton>
       </div>
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {!!connections.length && (
         <div className="storage-remote-list">
           {connections.map((connection) => {
             const { config } = connection
             const provider = isQrProvider(config.kind)
             return (
-              <article key={config.id} className="storage-remote-card">
-                <div>
-                  <div className="storage-browser-actions">
-                    <strong>{config.name}</strong>
-                    {!config.enabled && (
-                      <Badge appearance="tint" color="subtle">
-                        {t('storageRemoteDisabled')}
-                      </Badge>
-                    )}
+              <MdCard key={config.id} variant="outlined" padding="md">
+                <article className="storage-remote-card-row">
+                  <div>
+                    <div className="storage-browser-actions">
+                      <strong>{config.name}</strong>
+                      {!config.enabled && (
+                        <MdBadge tone="neutral" variant="tonal">
+                          {t('storageRemoteDisabled')}
+                        </MdBadge>
+                      )}
+                    </div>
+                    <p>
+                      {provider ? providerName(config.kind) : config.url}
+                      {config.base_path ? `/${config.base_path}` : ''}
+                    </p>
                   </div>
-                  <p>
-                    {provider ? providerName(config.kind) : config.url}
-                    {config.base_path ? `/${config.base_path}` : ''}
-                  </p>
-                </div>
-                <div className="storage-browser-actions">
-                  {provider && (
-                    <Button size="small" disabled={busy} onClick={() => commands.authorize(connection)}>
-                      {t(connection.credential_saved ? 'storageQrReconnect' : 'storageQrConnect', {
-                        provider: providerName(config.kind),
-                      })}
-                    </Button>
-                  )}
-                  {config.kind === 'u115' && (
-                    <Button size="small" disabled={busy} onClick={() => commands.browser(connection)}>
-                      {t('storageBrowserConnect')}
-                    </Button>
-                  )}
-                  <Button
-                    size="small"
-                    disabled={busy || (provider && !connection.credential_saved)}
-                    onClick={() => commands.test(connection)}
-                  >
-                    {t('storageRemoteTest')}
-                  </Button>
-                  <Button size="small" disabled={busy} onClick={() => commands.edit(connection)}>
-                    {t('storageRemoteEdit')}
-                  </Button>
-                  <Button size="small" appearance="subtle" disabled={busy} onClick={() => commands.remove(connection)}>
-                    {t('storageRemoteDelete')}
-                  </Button>
-                </div>
-              </article>
+                  <div className="storage-browser-actions">
+                    {provider && (
+                      <MdButton variant="tonal" disabled={busy} onClick={() => commands.authorize(connection)}>
+                        {t(connection.credential_saved ? 'storageQrReconnect' : 'storageQrConnect', {
+                          provider: providerName(config.kind),
+                        })}
+                      </MdButton>
+                    )}
+                    {config.kind === 'u115' && (
+                      <MdButton variant="tonal" disabled={busy} onClick={() => commands.browser(connection)}>
+                        {t('storageBrowserConnect')}
+                      </MdButton>
+                    )}
+                    <MdButton
+                      variant="outlined"
+                      disabled={busy || (provider && !connection.credential_saved)}
+                      onClick={() => commands.test(connection)}
+                    >
+                      {t('storageRemoteTest')}
+                    </MdButton>
+                    <MdButton variant="outlined" disabled={busy} onClick={() => commands.edit(connection)}>
+                      {t('storageRemoteEdit')}
+                    </MdButton>
+                    <MdButton variant="text" disabled={busy} onClick={() => commands.remove(connection)}>
+                      {t('storageRemoteDelete')}
+                    </MdButton>
+                  </div>
+                </article>
+              </MdCard>
             )
           })}
         </div>
@@ -139,23 +137,22 @@ export function StorageConnections({
             if (!busy) commands.signIn()
           }}
         >
-          <Field label={t('storageBrokerUrl')}>
-            <Input
-              value={browserSetup.url}
-              type="url"
-              required
-              maxLength={2048}
-              disabled={busy}
-              onChange={(_, data) => browserSetup.change(data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('storageBrokerUrl')}
+            value={browserSetup.url}
+            type="url"
+            required
+            maxLength={2048}
+            disabled={busy}
+            onValueChange={browserSetup.change}
+          />
           <div className="storage-browser-actions">
-            <Button type="submit" appearance="primary" disabled={busy}>
+            <MdButton type="submit" variant="filled" disabled={busy}>
               {t('storageBrowserConnect')}
-            </Button>
-            <Button type="button" onClick={commands.closeAuthorization}>
+            </MdButton>
+            <MdButton type="button" variant="text" onClick={commands.closeAuthorization}>
               {t('cancel')}
-            </Button>
+            </MdButton>
           </div>
         </form>
       )}
@@ -175,29 +172,27 @@ export function StorageConnections({
             if (!busy) commands.save()
           }}
         >
-          <Field label={t('storageRemoteName')}>
-            <Input
-              value={draft.name}
-              required
-              maxLength={100}
-              disabled={busy}
-              onChange={(_, data) => commands.change({ name: data.value })}
-            />
-          </Field>
-          <Field label={t('storageRemoteProvider')}>
-            <Select
-              value={draft.kind}
-              disabled={busy}
-              onChange={(_, data) => commands.change({ kind: data.value as StorageConnectionConfig['kind'] })}
-            >
-              {providers.map(([id, label]) => (
-                <option value={id} key={id}>
-                  {label || t('storageAliPan')}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field
+          <MdTextField
+            label={t('storageRemoteName')}
+            value={draft.name}
+            required
+            maxLength={100}
+            disabled={busy}
+            onValueChange={(value) => commands.change({ name: value })}
+          />
+          <MdSelect
+            label={t('storageRemoteProvider')}
+            value={draft.kind}
+            disabled={busy}
+            onValueChange={(value) => commands.change({ kind: value as StorageConnectionConfig['kind'] })}
+          >
+            {providers.map(([id, label]) => (
+              <option value={id} key={id}>
+                {label || t('storageAliPan')}
+              </option>
+            ))}
+          </MdSelect>
+          <MdTextField
             label={
               rclone
                 ? t('storageRcloneRemote')
@@ -205,59 +200,53 @@ export function StorageConnections({
                   ? t('storageQrAppId', { provider: providerName(draft.kind) })
                   : t(smb ? 'storageSmbShare' : 'storageRemoteUrl')
             }
-          >
-            <Input
-              value={draft.url}
-              type={rclone || qr ? 'text' : 'url'}
-              required
-              disabled={busy}
-              maxLength={rclone ? 100 : qr ? 128 : undefined}
-              placeholder={smb ? 'smb://nas/media' : undefined}
-              onChange={(_, data) => commands.change({ url: data.value })}
-            />
-          </Field>
-          <Field label={t('storageRemotePath')}>
-            <Input
-              value={draft.base_path}
-              disabled={busy}
-              placeholder={t('storageRemotePathPlaceholder')}
-              onChange={(_, data) => commands.change({ base_path: data.value })}
-            />
-          </Field>
+            value={draft.url}
+            type={rclone || qr ? 'text' : 'url'}
+            required
+            disabled={busy}
+            maxLength={rclone ? 100 : qr ? 128 : undefined}
+            placeholder={smb ? 'smb://nas/media' : undefined}
+            onValueChange={(value) => commands.change({ url: value })}
+          />
+          <MdTextField
+            label={t('storageRemotePath')}
+            value={draft.base_path}
+            disabled={busy}
+            placeholder={t('storageRemotePathPlaceholder')}
+            onValueChange={(value) => commands.change({ base_path: value })}
+          />
           {usesPassword && (
             <>
-              <Field label={t('storageRemoteUsername')}>
-                <Input
-                  value={credentials.username}
-                  autoComplete="username"
-                  disabled={busy}
-                  onChange={(_, data) => credentials.setUser(data.value)}
-                />
-              </Field>
-              <Field label={t('storageRemotePassword')}>
-                <Input
-                  value={credentials.password}
-                  type="password"
-                  autoComplete="new-password"
-                  disabled={busy}
-                  onChange={(_, data) => credentials.setPassword(data.value)}
-                />
-              </Field>
+              <MdTextField
+                label={t('storageRemoteUsername')}
+                value={credentials.username}
+                autoComplete="username"
+                disabled={busy}
+                onValueChange={credentials.setUser}
+              />
+              <MdTextField
+                label={t('storageRemotePassword')}
+                value={credentials.password}
+                type="password"
+                autoComplete="new-password"
+                disabled={busy}
+                onValueChange={credentials.setPassword}
+              />
             </>
           )}
-          <Checkbox
+          <MdCheckbox
             label={t('storageRemoteEnabled')}
             checked={draft.enabled}
             disabled={busy}
-            onChange={(_, data) => commands.change({ enabled: data.checked === true })}
+            onChange={(checked) => commands.change({ enabled: checked })}
           />
           <div className="storage-browser-actions">
-            <Button type="submit" appearance="primary" disabled={busy}>
+            <MdButton type="submit" variant="filled" disabled={busy}>
               {t('storageRemoteSave')}
-            </Button>
-            <Button type="button" disabled={busy} onClick={() => commands.edit()}>
+            </MdButton>
+            <MdButton type="button" variant="text" disabled={busy} onClick={() => commands.edit()}>
               {t('cancel')}
-            </Button>
+            </MdButton>
           </div>
         </form>
       )}
@@ -291,28 +280,19 @@ function StorageAuthorization({
         (qr.image ? (
           <img src={`data:${qr.image.mime_type};base64,${qr.image.data}`} alt={title} width={160} height={160} />
         ) : (
-          <Field label={t('storageQrUrl')}>
-            <Input value={qr.qr_url} readOnly />
-          </Field>
+          <MdTextField label={t('storageQrUrl')} value={qr.qr_url} readOnly />
         ))}
       <div className="storage-qr-status">
         <p role="status">{t(statusText[status], { provider })}</p>
         <div className="storage-browser-actions">
           {browser && status === 'waiting' && (
-            <Button
-              as="a"
-              href={browser}
-              appearance="primary"
-              icon={<OpenRegular />}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <MdButton as="a" href={browser} variant="filled" icon={<ExternalLink size={16} />} target="_blank">
               {t('storageBrowserLink')}
-            </Button>
+            </MdButton>
           )}
-          <Button size="small" onClick={close}>
+          <MdButton variant="outlined" onClick={close}>
             {t('close')}
-          </Button>
+          </MdButton>
         </div>
       </div>
     </section>

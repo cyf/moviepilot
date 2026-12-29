@@ -1,9 +1,9 @@
-import { Button, Checkbox } from '@fluentui/react-components'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import { fieldKey } from '@/features/classification/facts'
 import { errorMessage } from '@/shared/api/client'
 import type { LibraryClassificationPlan } from '@/shared/api/generated'
 import { en, type TranslationKey } from '@/shared/i18n'
+import { MdButton, MdCheckbox } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { BatchFeedback, SelectionLabel, type Translate } from './LibraryBatch'
 import { LibraryReview } from './LibraryReview'
@@ -37,13 +37,13 @@ export function ClassificationReview({
       close={close}
       actions={
         <>
-          <Button disabledFocusable={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t('close')}
-          </Button>
+          </MdButton>
           {!done && (
-            <Button appearance="primary" disabledFocusable={busy} disabled={!approved.length} onClick={execute}>
+            <MdButton variant="filled" disabled={busy || !approved.length} onClick={execute}>
               {busy ? t('working') : t('reclassConfirm', { count: approved.length })}
-            </Button>
+            </MdButton>
           )}
         </>
       }
@@ -53,12 +53,12 @@ export function ClassificationReview({
       <div>
         {plan.entries.map((entry) => (
           <article className="library-review-entry library-batch-entry" key={entry.item_id}>
-            <Checkbox
+            <MdCheckbox
               aria-label={t('reclassApprove', { path: entry.path })}
               label={<SelectionLabel title={entry.title} path={entry.path} />}
               checked={approved.includes(entry.item_id)}
               disabled={busy || done || !!entry.error}
-              onChange={(_, data) => approve(entry.item_id, data.checked === true)}
+              onChange={(checked) => approve(entry.item_id, checked)}
             />
             <div className="library-entry-fields">
               {entry.error ? (

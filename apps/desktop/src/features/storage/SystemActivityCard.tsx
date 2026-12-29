@@ -1,19 +1,9 @@
-import {
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-} from '@fluentui/react-components'
 import { useEffect, useRef, useState } from 'react'
 import { useDesktopSnapshot } from '@/app/use-desktop-snapshot'
 import { api, errorMessage } from '@/shared/api/client'
 import type { SystemActivity, SystemProcess, SystemSummary } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdCard, MdProgressBar, MdSpinner } from '@/shared/material'
 import './system-overview.css'
 
 const loadSummary = async () => {
@@ -65,6 +55,9 @@ export function SystemActivityCard({ size, t, locale }: Props) {
       hours: Math.floor((seconds % 86400) / 3600),
       minutes: Math.floor((seconds % 3600) / 60),
     })
+  const usedMemory = Math.max(0, summary.total_memory - summary.available_memory)
+  const memoryFraction = summary.total_memory > 0 ? usedMemory / summary.total_memory : 0
+  const cpuPercent = activity ? Math.max(0, Math.min(100, activity.cpu_percent)) : null
   const counters: [TranslationKey, string][] = [
     ['dashboardHost', summary.hostname],
     ['dashboardOperatingSystem', summary.operating_system],
@@ -88,51 +81,81 @@ export function SystemActivityCard({ size, t, locale }: Props) {
       ['dashboardNetworkSent', `${size(activity.sent_per_second)}/s`],
     )
   return (
-    <section className="dashboard-section dashboard-system">
-      <h2>{t('dashboardSystem')}</h2>
-      <dl className="system-counters">
-        {counters.map(([label, value]) => (
-          <div key={label}>
-            <dt>{t(label)}</dt>
-            <dd>{value}</dd>
+    <MdCard variant="filled" padding="md" className="dashboard-section">
+      <section className="dashboard-system">
+        <h2>{t('dashboardSystem')}</h2>
+        <div className="system-bars">
+          {cpuPercent !== null && (
+            <div className="system-bar-item">
+              <div className="system-bar-label">
+                <span>{t('dashboardCpuUsage')}</span>
+                <span>
+                  {new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(
+                    cpuPercent / 100,
+                  )}
+                </span>
+              </div>
+              <MdProgressBar value={cpuPercent / 100} />
+            </div>
+          )}
+          <div className="system-bar-item">
+            <div className="system-bar-label">
+              <span>{t('dashboardAvailableMemory')}</span>
+              <span>
+                {t('dashboardMemoryCapacity', {
+                  available: size(summary.available_memory),
+                  total: size(summary.total_memory),
+                })}
+              </span>
+            </div>
+            <MdProgressBar value={memoryFraction} />
           </div>
-        ))}
-      </dl>
-      <details
-        onToggle={(event) => {
-          if (event.currentTarget.open) void loadProcesses()
-        }}
-      >
-        <summary>{t('dashboardProcesses')}</summary>
-        {loading ? (
-          <Spinner size="small" label={t('loading')} labelPosition="after" />
-        ) : failure != null ? (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-          </MessageBar>
-        ) : (
-          <Table aria-label={t('dashboardProcesses')} size="small">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>PID</TableHeaderCell>
-                <TableHeaderCell>{t('dashboardProcessName')}</TableHeaderCell>
-                <TableHeaderCell>{t('dashboardProcessMemory')}</TableHeaderCell>
-                <TableHeaderCell>{t('dashboardProcessRuntime')}</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {processes.map((process) => (
-                <TableRow key={process.pid}>
-                  <TableCell>{process.pid}</TableCell>
-                  <TableCell>{process.name}</TableCell>
-                  <TableCell>{size(process.memory)}</TableCell>
-                  <TableCell>{duration(process.runtime_seconds)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </details>
-    </section>
+        </div>
+        <dl className="system-counters">
+          {counters.map(([label, value]) => (
+            <div key={label}>
+              <dt>{t(label)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <details
+          onToggle={(event) => {
+            if (event.currentTarget.open) void loadProcesses()
+          }}
+        >
+          <summary>{t('dashboardProcesses')}</summary>
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBlock: 8 }}>
+              <MdSpinner aria-label={t('loading')} />
+              <span>{t('loading')}</span>
+            </div>
+          ) : failure != null ? (
+            <MdBanner tone="error">{errorMessage(failure)}</MdBanner>
+          ) : (
+            <table className="system-process-table" aria-label={t('dashboardProcesses')}>
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>{t('dashboardProcessName')}</th>
+                  <th>{t('dashboardProcessMemory')}</th>
+                  <th>{t('dashboardProcessRuntime')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {processes.map((process) => (
+                  <tr key={process.pid}>
+                    <td>{process.pid}</td>
+                    <td>{process.name}</td>
+                    <td>{size(process.memory)}</td>
+                    <td>{duration(process.runtime_seconds)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </details>
+      </section>
+    </MdCard>
   )
 }

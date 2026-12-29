@@ -7,13 +7,14 @@ import type {
   Media,
   MusicClassificationSubject,
 } from '@/shared/api/generated'
-import { checkboxSelection, fieldValue, forwardEvent, optionValue } from '@/shared/form-controls'
+import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
+import { checkboxSelection } from '@/shared/form-controls'
+import { MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdSwitch, MdTextField } from '@/shared/material'
 import ClassificationImpactPanel from './ClassificationImpactPanel'
 import ClassificationSummary from './ClassificationSummary'
 import ConditionEditor from './ConditionEditor'
 import { emptyFacts, fieldKey, splitValues } from './facts'
 import './ClassificationPanel.css'
-import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 
 const ClassificationPanel = component((scope) => {
   const { t } = desktopStrings()
@@ -260,307 +261,218 @@ const ClassificationPanel = component((scope) => {
     const renderedPreviewing = previewing.value
     const renderedResult = result.value
     return (
-      <section
-        aria-label={t('classification')}
-        className={'panel settings-section classification-panel'}
-        data-screen-classification-panel={''}
-      >
-        <div className={'section-heading'} data-screen-classification-panel={''}>
-          <div data-screen-classification-panel={''}>
-            <h2 data-screen-classification-panel={''}>{t('classification')}</h2>
-            <p className={'helper'} data-screen-classification-panel={''}>
-              {t('classificationHint')}
-            </p>
+      <MdCard variant="outlined" padding="lg">
+        <section
+          aria-label={t('classification')}
+          className="settings-section classification-panel"
+          data-screen-classification-panel=""
+        >
+          <div className="section-heading" data-screen-classification-panel="">
+            <div data-screen-classification-panel="">
+              <h2 data-screen-classification-panel="">{t('classification')}</h2>
+              <p className="helper" data-screen-classification-panel="">
+                {t('classificationHint')}
+              </p>
+            </div>
+            <MdButton type="button" variant="text" disabled={renderedSaving || !desktop} onClick={() => void load()}>
+              {t('classificationReload')}
+            </MdButton>
           </div>
-          <button
-            type={'button'}
-            disabled={renderedSaving || !desktop}
-            onClick={($event) => {
-              forwardEvent(load, $event)
-            }}
-            className={'text-button'}
-            data-screen-classification-panel={''}
-          >
-            {t('classificationReload')}
-          </button>
-        </div>
-        {renderedError ? (
-          <p role={'alert'} className={'feed-error'} data-screen-classification-panel={''}>
-            {errorMessage(renderedError)}
-          </p>
-        ) : null}
-        {renderedSaved ? (
-          <p role={'status'} className={'info-note'} data-screen-classification-panel={''}>
-            {t('classificationSaved')}
-          </p>
-        ) : null}
-        {renderedDraft ? (
-          <fieldset disabled={renderedSaving} className={'classification-draft'} data-screen-classification-panel={''}>
-            <label className={'checkbox-label'} data-screen-classification-panel={''}>
-              <input
-                type={'checkbox'}
-                data-screen-classification-panel={''}
+          {renderedError ? <MdBanner tone="error">{errorMessage(renderedError)}</MdBanner> : null}
+          {renderedSaved ? <MdBanner tone="success">{t('classificationSaved')}</MdBanner> : null}
+          {renderedDraft ? (
+            <fieldset disabled={renderedSaving} className="classification-draft" data-screen-classification-panel="">
+              <MdSwitch
+                label={t('classificationEnabled')}
                 checked={!!renderedDraft.enabled}
-                onChange={($event) => {
-                  renderedDraft.enabled = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.enabled = checked
                 }}
               />
-              {t('classificationEnabled')}
-            </label>
-            <label className={'checkbox-label'} data-screen-classification-panel={''}>
-              <input
-                type={'checkbox'}
-                data-screen-classification-panel={''}
+              <MdSwitch
+                label={t('classificationFolders')}
                 checked={!!renderedDraft.category_folders}
-                onChange={($event) => {
-                  renderedDraft.category_folders = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.category_folders = checked
                 }}
               />
-              {t('classificationFolders')}
-            </label>
-            <p className={'helper'} data-screen-classification-panel={''}>
-              {t('classificationFolderHint')}
-            </p>
-            <label className={'checkbox-label'} data-screen-classification-panel={''}>
-              <input
-                type={'checkbox'}
-                data-screen-classification-panel={''}
+              <p className="helper" data-screen-classification-panel="">
+                {t('classificationFolderHint')}
+              </p>
+              <MdCheckbox
+                label={t('classificationFetch')}
                 checked={!!renderedDraft.fetch_missing_metadata}
-                onChange={($event) => {
-                  renderedDraft.fetch_missing_metadata = $event.currentTarget.checked
+                onChange={(checked) => {
+                  renderedDraft.fetch_missing_metadata = checked
                 }}
               />
-              {t('classificationFetch')}
-            </label>
-            {renderedDraft.fetch_missing_metadata ? (
-              <label className={'checkbox-label'} data-screen-classification-panel={''}>
-                <input
-                  type={'checkbox'}
-                  data-screen-classification-panel={''}
+              {renderedDraft.fetch_missing_metadata ? (
+                <MdCheckbox
+                  label={t('classificationFetchOtherSources')}
                   checked={!!renderedDraft.enrich_missing}
-                  onChange={($event) => {
-                    renderedDraft.enrich_missing = $event.currentTarget.checked
+                  onChange={(checked) => {
+                    renderedDraft.enrich_missing = checked
                   }}
                 />
-                {t('classificationFetchOtherSources')}
-              </label>
-            ) : null}
-            <h3 data-screen-classification-panel={''}>{t('classificationCategories')}</h3>
-            {renderedDraft.categories.map((category, index) => (
-              <fieldset key={index} className={'classification-card'} data-screen-classification-panel={''}>
-                <legend data-screen-classification-panel={''}>{category.name}</legend>
-                <div className={'form-grid'} data-screen-classification-panel={''}>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationId')}
-                    <input
+              ) : null}
+              <h3 data-screen-classification-panel="">{t('classificationCategories')}</h3>
+              {renderedDraft.categories.map((category, index) => (
+                <fieldset key={index} className="classification-card" data-screen-classification-panel="">
+                  <legend data-screen-classification-panel="">{category.name}</legend>
+                  <div className="form-grid" data-screen-classification-panel="">
+                    <MdTextField
+                      label={t('classificationId')}
                       maxLength={64}
-                      data-screen-classification-panel={''}
                       value={category.id ?? ''}
-                      onChange={($event) => {
-                        category.id = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        category.id = value
                       }}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationName')}
-                    <input
+                    <MdTextField
+                      label={t('classificationName')}
                       maxLength={200}
-                      data-screen-classification-panel={''}
                       value={category.name ?? ''}
-                      onChange={($event) => {
-                        category.name = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        category.name = value
                       }}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationType')}
-                    <select
-                      data-screen-classification-panel={''}
+                    <MdSelect
+                      label={t('classificationType')}
                       value={category.media_kind ?? ''}
-                      onChange={($event) => {
-                        category.media_kind = fieldValue($event.currentTarget, 'text')
+                      onValueChange={(value) => {
+                        category.media_kind = value as typeof category.media_kind
                       }}
                     >
-                      <option value={'movie'} data-screen-classification-panel={''}>
-                        {t('movies')}
-                      </option>
-                      <option value={'tv'} data-screen-classification-panel={''}>
-                        {t('tv')}
-                      </option>
-                      <option value={'music'} data-screen-classification-panel={''}>
-                        {t('sourceMusic')}
-                      </option>
-                    </select>
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationPath')}
-                    <input
+                      <option value="movie">{t('movies')}</option>
+                      <option value="tv">{t('tv')}</option>
+                      <option value="music">{t('sourceMusic')}</option>
+                    </MdSelect>
+                    <MdTextField
+                      label={t('classificationPath')}
                       value={category.path.join('/')}
-                      onInput={($event) => {
-                        category.path = ($event.target as HTMLInputElement).value.split('/')
+                      placeholder="Animation/Family"
+                      onValueChange={(value) => {
+                        category.path = value.split('/')
                       }}
-                      placeholder={'Animation/Family'}
-                      data-screen-classification-panel={''}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationLabels')}
-                    <input
+                    <MdTextField
+                      label={t('classificationLabels')}
                       value={category.labels.join(', ')}
-                      onInput={($event) => {
-                        forwardEvent(invalidate, $event)
+                      onValueChange={(value) => {
+                        invalidate()
+                        category.labels = splitValues(value)
                       }}
-                      onChange={($event) => {
-                        category.labels = splitValues(($event.target as HTMLInputElement).value)
-                      }}
-                      data-screen-classification-panel={''}
                     />
-                  </label>
-                </div>
-                <label className={'checkbox-label'} data-screen-classification-panel={''}>
-                  <input
-                    type={'checkbox'}
-                    data-screen-classification-panel={''}
-                    checked={!!category.enabled}
-                    onChange={($event) => {
-                      category.enabled = $event.currentTarget.checked
-                    }}
-                  />
-                  {t('classificationActive')}
-                </label>
-                <button
-                  type={'button'}
-                  onClick={() => {
-                    renderedDraft.categories.splice(index, 1)
-                  }}
-                  className={'text-button danger'}
-                  data-screen-classification-panel={''}
+                  </div>
+                  <div className="classification-actions" data-screen-classification-panel="">
+                    <MdCheckbox
+                      label={t('classificationActive')}
+                      checked={!!category.enabled}
+                      onChange={(checked) => {
+                        category.enabled = checked
+                      }}
+                    />
+                    <MdButton
+                      type="button"
+                      variant="text"
+                      onClick={() => {
+                        renderedDraft.categories.splice(index, 1)
+                      }}
+                    >
+                      {t('remove')}
+                    </MdButton>
+                  </div>
+                </fieldset>
+              ))}
+              <div>
+                <MdButton
+                  type="button"
+                  variant="tonal"
+                  disabled={renderedDraft.categories.length >= 64}
+                  onClick={addCategory}
                 >
-                  {t('remove')}
-                </button>
-              </fieldset>
-            ))}
-            <button
-              type={'button'}
-              disabled={renderedDraft.categories.length >= 64}
-              onClick={($event) => {
-                forwardEvent(addCategory, $event)
-              }}
-              className={'button secondary'}
-              data-screen-classification-panel={''}
-            >
-              {t('classificationAddCategory')}
-            </button>
-            <div className={'form-grid'} data-screen-classification-panel={''}>
-              {['movie', 'tv', 'music'].map((kind) => (
-                <label key={kind} data-screen-classification-panel={''}>
-                  {t('classificationFallback')}
-                  {' · '}
-                  {t(kind === 'tv' ? 'tv' : kind === 'music' ? 'sourceMusic' : 'movies')}
-                  <select
+                  {t('classificationAddCategory')}
+                </MdButton>
+              </div>
+              <div className="form-grid" data-screen-classification-panel="">
+                {['movie', 'tv', 'music'].map((kind) => (
+                  <MdSelect
+                    key={kind}
+                    label={`${t('classificationFallback')} · ${t(
+                      kind === 'tv' ? 'tv' : kind === 'music' ? 'sourceMusic' : 'movies',
+                    )}`}
                     value={renderedDraft.fallbacks[kind] ?? ''}
-                    onChange={($event) => {
-                      setFallback(kind, ($event.target as HTMLSelectElement).value)
-                    }}
-                    data-screen-classification-panel={''}
+                    onValueChange={(value) => setFallback(kind, value)}
                   >
-                    <option value={''} data-screen-classification-panel={''}>
-                      {t('classificationNone')}
-                    </option>
+                    <option value="">{t('classificationNone')}</option>
                     {renderedDraft.fallbacks[kind] &&
                     !renderedDraft.categories.some(
                       (c) => c.id === renderedDraft?.fallbacks[kind] && c.enabled && c.media_kind === kind,
                     ) ? (
-                      <option
-                        disabled={true}
-                        data-screen-classification-panel={''}
-                        {...optionValue(renderedDraft.fallbacks[kind])}
-                      >
+                      <option disabled value={renderedDraft.fallbacks[kind]}>
                         {t('classificationUnavailable')}
                       </option>
                     ) : null}
                     {renderedDraft.categories
                       .filter((c) => c.enabled && c.media_kind === kind)
                       .map((category) => (
-                        <option key={category.id} data-screen-classification-panel={''} {...optionValue(category.id)}>
+                        <option key={category.id} value={category.id}>
                           {category.name}
                         </option>
                       ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <h3 data-screen-classification-panel={''}>{t('classificationRules')}</h3>
-            {renderedDraft.rules.map((rule, index) => (
-              <fieldset key={index} className={'classification-card'} data-screen-classification-panel={''}>
-                <legend data-screen-classification-panel={''}>
-                  {index + 1}
-                  {' · '}
-                  {rule.name}
-                </legend>
-                <div className={'form-grid'} data-screen-classification-panel={''}>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationId')}
-                    <input
+                  </MdSelect>
+                ))}
+              </div>
+              <h3 data-screen-classification-panel="">{t('classificationRules')}</h3>
+              {renderedDraft.rules.map((rule, index) => (
+                <fieldset key={index} className="classification-card" data-screen-classification-panel="">
+                  <legend data-screen-classification-panel="">
+                    {index + 1}
+                    {' · '}
+                    {rule.name}
+                  </legend>
+                  <div className="form-grid" data-screen-classification-panel="">
+                    <MdTextField
+                      label={t('classificationId')}
                       maxLength={64}
-                      data-screen-classification-panel={''}
                       value={rule.id ?? ''}
-                      onChange={($event) => {
-                        rule.id = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        rule.id = value
                       }}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationName')}
-                    <input
+                    <MdTextField
+                      label={t('classificationName')}
                       maxLength={200}
-                      data-screen-classification-panel={''}
                       value={rule.name ?? ''}
-                      onChange={($event) => {
-                        rule.name = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        rule.name = value
                       }}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationRuleKind')}
-                    <select
-                      data-screen-classification-panel={''}
+                    <MdSelect
+                      label={t('classificationRuleKind')}
                       value={rule.kind ?? ''}
-                      onChange={($event) => {
-                        rule.kind = fieldValue($event.currentTarget, 'text')
-                        ;((_event) => {
-                          if (rule.kind === 'label') rule.category_id = null
-                        })($event)
+                      onValueChange={(value) => {
+                        rule.kind = value as typeof rule.kind
+                        if (rule.kind === 'label') rule.category_id = null
                       }}
                     >
-                      <option value={'category'} data-screen-classification-panel={''}>
-                        {t('classificationCategoryRule')}
-                      </option>
-                      <option value={'label'} data-screen-classification-panel={''}>
-                        {t('classificationLabelRule')}
-                      </option>
-                    </select>
-                  </label>
-                  {rule.kind === 'category' ? (
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationCategoryRule')}
-                      <select
-                        data-screen-classification-panel={''}
+                      <option value="category">{t('classificationCategoryRule')}</option>
+                      <option value="label">{t('classificationLabelRule')}</option>
+                    </MdSelect>
+                    {rule.kind === 'category' ? (
+                      <MdSelect
+                        label={t('classificationCategoryRule')}
                         value={rule.category_id ?? ''}
-                        onChange={($event) => {
-                          rule.category_id = fieldValue($event.currentTarget, 'text')
+                        onValueChange={(value) => {
+                          rule.category_id = value || null
                         }}
                       >
-                        <option disabled={true} data-screen-classification-panel={''} {...optionValue(null)}>
+                        <option disabled value="">
                           {t('classificationNone')}
                         </option>
                         {rule.category_id &&
                         !renderedDraft.categories.some((c) => c.id === rule.category_id && c.enabled) ? (
-                          <option
-                            disabled={true}
-                            data-screen-classification-panel={''}
-                            {...optionValue(rule.category_id)}
-                          >
+                          <option disabled value={rule.category_id}>
                             {t('classificationUnavailable')}
                             {' · '}
                             {rule.category_id}
@@ -569,11 +481,7 @@ const ClassificationPanel = component((scope) => {
                         {renderedDraft.categories
                           .filter((c) => c.enabled)
                           .map((category) => (
-                            <option
-                              key={category.id}
-                              data-screen-classification-panel={''}
-                              {...optionValue(category.id)}
-                            >
+                            <option key={category.id} value={category.id}>
                               {category.name}
                               {' · '}
                               {t(
@@ -585,527 +493,396 @@ const ClassificationPanel = component((scope) => {
                               )}
                             </option>
                           ))}
-                      </select>
-                    </label>
-                  ) : null}
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationLabels')}
-                    <input
+                      </MdSelect>
+                    ) : null}
+                    <MdTextField
+                      label={t('classificationLabels')}
                       value={rule.labels.join(', ')}
-                      onInput={($event) => {
-                        forwardEvent(invalidate, $event)
+                      onValueChange={(value) => {
+                        invalidate()
+                        rule.labels = splitValues(value)
                       }}
-                      onChange={($event) => {
-                        rule.labels = splitValues(($event.target as HTMLInputElement).value)
-                      }}
-                      data-screen-classification-panel={''}
                     />
-                  </label>
-                </div>
-                <div className={'classification-actions'} data-screen-classification-panel={''}>
-                  <label className={'checkbox-label'} data-screen-classification-panel={''}>
-                    <input
-                      type={'checkbox'}
-                      data-screen-classification-panel={''}
+                  </div>
+                  <div className="classification-actions" data-screen-classification-panel="">
+                    <MdCheckbox
+                      label={t('classificationActive')}
                       checked={!!rule.enabled}
-                      onChange={($event) => {
-                        rule.enabled = $event.currentTarget.checked
+                      onChange={(checked) => {
+                        rule.enabled = checked
                       }}
                     />
-                    {t('classificationActive')}
-                  </label>
-                  {['movie', 'tv', 'music'].map((kind) => (
-                    <label key={kind} className={'checkbox-label'} data-screen-classification-panel={''}>
-                      <input
-                        type={'checkbox'}
-                        value={kind}
-                        data-screen-classification-panel={''}
+                    {['movie', 'tv', 'music'].map((kind) => (
+                      <MdCheckbox
+                        key={kind}
+                        label={t(kind === 'tv' ? 'tv' : kind === 'music' ? 'sourceMusic' : 'movies')}
                         checked={checkboxSelection(rule.media_kinds, kind)}
-                        onChange={($event) => {
-                          rule.media_kinds = checkboxSelection(rule.media_kinds, kind, $event.currentTarget.checked)
+                        onChange={(checked) => {
+                          rule.media_kinds = checkboxSelection(rule.media_kinds, kind, checked)
                         }}
-                      />{' '}
-                      {t(kind === 'tv' ? 'tv' : kind === 'music' ? 'sourceMusic' : 'movies')}
-                    </label>
-                  ))}
-                </div>
-                <ConditionEditor
-                  fields={renderedFields}
-                  modelValue={rule.when}
-                  onModelValueChange={(value) => {
-                    rule.when = value
-                  }}
-                />
-                <div className={'classification-actions'} data-screen-classification-panel={''}>
-                  <button
-                    type={'button'}
-                    disabled={index === 0}
-                    onClick={() => {
-                      move(index, -1)
+                      />
+                    ))}
+                  </div>
+                  <ConditionEditor
+                    fields={renderedFields}
+                    modelValue={rule.when}
+                    onModelValueChange={(value) => {
+                      rule.when = value
                     }}
-                    className={'text-button'}
-                    data-screen-classification-panel={''}
-                  >
-                    {t('classificationUp')}
-                  </button>
-                  <button
-                    type={'button'}
-                    disabled={index === renderedDraft.rules.length - 1}
-                    onClick={() => {
-                      move(index, 1)
-                    }}
-                    className={'text-button'}
-                    data-screen-classification-panel={''}
-                  >
-                    {t('classificationDown')}
-                  </button>
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      renderedDraft.rules.splice(index, 1)
-                    }}
-                    className={'text-button danger'}
-                    data-screen-classification-panel={''}
-                  >
-                    {t('remove')}
-                  </button>
-                </div>
-              </fieldset>
-            ))}
-            <button
-              type={'button'}
-              disabled={renderedDraft.rules.length >= 128}
-              onClick={($event) => {
-                forwardEvent(addRule, $event)
-              }}
-              className={'button secondary'}
-              data-screen-classification-panel={''}
-            >
-              {t('classificationAddRule')}
-            </button>
-            <details data-screen-classification-panel={''}>
-              <summary data-screen-classification-panel={''}>{t('classificationAliases')}</summary>
-              {renderedAliases.map((alias, index) => (
-                <div key={index} className={'classification-card form-grid'} data-screen-classification-panel={''}>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationField')}
-                    <select
-                      data-screen-classification-panel={''}
+                  />
+                  <div className="classification-actions" data-screen-classification-panel="">
+                    <MdButton type="button" variant="text" disabled={index === 0} onClick={() => move(index, -1)}>
+                      {t('classificationUp')}
+                    </MdButton>
+                    <MdButton
+                      type="button"
+                      variant="text"
+                      disabled={index === renderedDraft.rules.length - 1}
+                      onClick={() => move(index, 1)}
+                    >
+                      {t('classificationDown')}
+                    </MdButton>
+                    <MdButton
+                      type="button"
+                      variant="text"
+                      onClick={() => {
+                        renderedDraft.rules.splice(index, 1)
+                      }}
+                    >
+                      {t('remove')}
+                    </MdButton>
+                  </div>
+                </fieldset>
+              ))}
+              <div>
+                <MdButton type="button" variant="tonal" disabled={renderedDraft.rules.length >= 128} onClick={addRule}>
+                  {t('classificationAddRule')}
+                </MdButton>
+              </div>
+              <details data-screen-classification-panel="">
+                <summary data-screen-classification-panel="">{t('classificationAliases')}</summary>
+                {renderedAliases.map((alias, index) => (
+                  <div key={index} className="classification-card form-grid" data-screen-classification-panel="">
+                    <MdSelect
+                      label={t('classificationField')}
                       value={alias.field ?? ''}
-                      onChange={($event) => {
-                        alias.field = fieldValue($event.currentTarget, 'text')
+                      onValueChange={(value) => {
+                        alias.field = value as ClassificationField
                       }}
                     >
                       {renderedAliasFields.map((field) => (
-                        <option key={field.id} data-screen-classification-panel={''} {...optionValue(field.id)}>
+                        <option key={field.id} value={field.id}>
                           {t(fieldKey(field.id))}
                         </option>
                       ))}
-                    </select>
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationAliasFrom')}
-                    <input
+                    </MdSelect>
+                    <MdTextField
+                      label={t('classificationAliasFrom')}
                       maxLength={200}
-                      data-screen-classification-panel={''}
                       value={alias.from ?? ''}
-                      onChange={($event) => {
-                        alias.from = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        alias.from = value
                       }}
                     />
-                  </label>
-                  <label data-screen-classification-panel={''}>
-                    {t('classificationAliasTo')}
-                    <input
+                    <MdTextField
+                      label={t('classificationAliasTo')}
                       maxLength={200}
-                      data-screen-classification-panel={''}
                       value={alias.to ?? ''}
-                      onChange={($event) => {
-                        alias.to = $event.currentTarget.value
+                      onValueChange={(value) => {
+                        alias.to = value
                       }}
                     />
-                  </label>
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      renderedAliases.splice(index, 1)
-                    }}
-                    className={'text-button danger'}
-                    data-screen-classification-panel={''}
-                  >
-                    {t('remove')}
-                  </button>
-                </div>
-              ))}
-              <button
-                type={'button'}
-                disabled={renderedAliases.length >= 256}
-                onClick={() => {
-                  renderedAliases.push({ field: 'media.genre_keys', from: '', to: '' })
-                }}
-                className={'button secondary'}
-                data-screen-classification-panel={''}
-              >
-                {t('classificationAddAlias')}
-              </button>
-            </details>
-            {renderedLibrary?.state.history.length ? (
-              <details data-screen-classification-panel={''}>
-                <summary data-screen-classification-panel={''}>{t('classificationHistory')}</summary>
-                <p className={'helper'} data-screen-classification-panel={''}>
-                  {t('classificationHistoryHint')}
-                </p>
-                <select
-                  aria-label={t('classificationHistory')}
-                  data-screen-classification-panel={''}
-                  value={renderedHistory ?? ''}
-                  onChange={($event) => {
-                    history.value = fieldValue($event.currentTarget, 'text')
-                    ;(($event) => {
-                      forwardEvent(restore, $event)
-                    })($event)
-                  }}
-                >
-                  <option value={''} disabled={true} data-screen-classification-panel={''}>
-                    {'—'}
-                  </option>
-                  {renderedLibrary.state.history.map((previous) => (
-                    <option
-                      key={previous.revision}
-                      data-screen-classification-panel={''}
-                      {...optionValue(previous.revision)}
-                    >
-                      {previous.revision}
-                    </option>
-                  ))}
-                </select>
-              </details>
-            ) : null}
-            <div className={'classification-actions'} data-screen-classification-panel={''}>
-              <button
-                type={'button'}
-                disabled={renderedLoadingDefaults || renderedSaving}
-                onClick={($event) => {
-                  forwardEvent(restoreDefaults, $event)
-                }}
-                className={'button'}
-                data-screen-classification-panel={''}
-              >
-                {t('classificationRestoreDefaults')}
-              </button>
-              <button
-                type={'button'}
-                disabled={renderedLoadingDefaults || renderedSaving}
-                onClick={($event) => {
-                  forwardEvent(publish, $event)
-                }}
-                className={'button primary'}
-                data-screen-classification-panel={''}
-              >
-                {t(renderedSaving ? 'saving' : 'classificationSave')}
-              </button>
-            </div>
-            <ClassificationImpactPanel policy={renderedImpactDraft} />
-            <details className={'classification-preview'} data-screen-classification-panel={''}>
-              <summary data-screen-classification-panel={''}>{t('classificationPreview')}</summary>
-              <p className={'helper'} data-screen-classification-panel={''}>
-                {t('classificationPreviewHint')}
-              </p>
-              <div className={'form-grid'} data-screen-classification-panel={''}>
-                <label data-screen-classification-panel={''}>
-                  {t('classificationType')}
-                  <select
-                    data-screen-classification-panel={''}
-                    value={renderedSample.kind ?? ''}
-                    onChange={($event) => {
-                      renderedSample.kind = fieldValue($event.currentTarget, 'text')
-                      ;((_event) => {
-                        manual.value = null
-                      })($event)
-                    }}
-                  >
-                    <option value={'movie'} data-screen-classification-panel={''}>
-                      {t('movies')}
-                    </option>
-                    <option value={'tv'} data-screen-classification-panel={''}>
-                      {t('tv')}
-                    </option>
-                    <option value={'music'} data-screen-classification-panel={''}>
-                      {t('sourceMusic')}
-                    </option>
-                  </select>
-                </label>
-                {renderedSample.kind !== 'music' ? (
-                  <>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMediaId')}
-                      <input
-                        type={'number'}
-                        min={'1'}
-                        data-screen-classification-panel={''}
-                        value={renderedSample.id ?? ''}
-                        onChange={($event) => {
-                          renderedSample.id = fieldValue($event.currentTarget, 'number')
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationTitle')}
-                      <input
-                        maxLength={200}
-                        data-screen-classification-panel={''}
-                        value={renderedSample.title ?? ''}
-                        onChange={($event) => {
-                          renderedSample.title = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationYear')}
-                      <input
-                        maxLength={4}
-                        data-screen-classification-panel={''}
-                        value={renderedSample.year ?? ''}
-                        onChange={($event) => {
-                          renderedSample.year = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationLanguage')}
-                      <input
-                        value={renderedSample.original_language ?? ''}
-                        onInput={($event) => {
-                          renderedSample.original_language = ($event.target as HTMLInputElement).value || null
-                        }}
-                        maxLength={10}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationGenres')}
-                      <input
-                        data-screen-classification-panel={''}
-                        value={renderedGenres ?? ''}
-                        onChange={($event) => {
-                          genres.value = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationCountries')}
-                      <input
-                        data-screen-classification-panel={''}
-                        value={renderedCountries ?? ''}
-                        onChange={($event) => {
-                          countries.value = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                  </>
-                ) : (
-                  <>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicEntity')}
-                      <select
-                        data-screen-classification-panel={''}
-                        value={renderedMusic.entity_type ?? ''}
-                        onChange={($event) => {
-                          renderedMusic.entity_type = fieldValue($event.currentTarget, 'text')
+                    <div>
+                      <MdButton
+                        type="button"
+                        variant="text"
+                        onClick={() => {
+                          renderedAliases.splice(index, 1)
                         }}
                       >
-                        <option value={'album'} data-screen-classification-panel={''}>
-                          {t('classificationMusicAlbum')}
-                        </option>
-                        <option value={'recording'} data-screen-classification-panel={''}>
-                          {t('classificationMusicRecording')}
-                        </option>
-                        <option value={'artist'} data-screen-classification-panel={''}>
-                          {t('classificationMusicArtist')}
-                        </option>
-                      </select>
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicId')}
-                      <input
-                        maxLength={128}
-                        data-screen-classification-panel={''}
-                        value={renderedMusic.id ?? ''}
-                        onChange={($event) => {
-                          renderedMusic.id = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationTitle')}
-                      <input
-                        maxLength={200}
-                        data-screen-classification-panel={''}
-                        value={renderedMusic.title ?? ''}
-                        onChange={($event) => {
-                          renderedMusic.title = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicAlbumType')}
-                      <input
-                        maxLength={100}
-                        data-screen-classification-panel={''}
-                        value={renderedMusic.album_type ?? ''}
-                        onChange={($event) => {
-                          renderedMusic.album_type = $event.currentTarget.value
-                        }}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicSecondary')}
-                      <input
-                        value={renderedMusic.secondary_types.join(', ')}
-                        onInput={($event) => {
-                          renderedMusic.secondary_types = splitValues(($event.target as HTMLInputElement).value)
-                        }}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicGenres')}
-                      <input
-                        value={renderedMusic.genres.join(', ')}
-                        onInput={($event) => {
-                          renderedMusic.genres = splitValues(($event.target as HTMLInputElement).value)
-                        }}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicTags')}
-                      <input
-                        value={renderedMusic.tags.join(', ')}
-                        onInput={($event) => {
-                          renderedMusic.tags = splitValues(($event.target as HTMLInputElement).value)
-                        }}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicArtists')}
-                      <input
-                        value={renderedMusic.artists.join(', ')}
-                        onInput={($event) => {
-                          renderedMusic.artists = splitValues(($event.target as HTMLInputElement).value)
-                        }}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicArtistCountry')}
-                      <input
-                        value={renderedMusic.artist_country ?? ''}
-                        onInput={($event) => {
-                          renderedMusic.artist_country = ($event.target as HTMLInputElement).value || null
-                        }}
-                        maxLength={2}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                    <label data-screen-classification-panel={''}>
-                      {t('classificationMusicReleaseStatus')}
-                      <input
-                        value={renderedMusic.release_status ?? ''}
-                        onInput={($event) => {
-                          renderedMusic.release_status = ($event.target as HTMLInputElement).value || null
-                        }}
-                        maxLength={100}
-                        data-screen-classification-panel={''}
-                      />
-                    </label>
-                  </>
-                )}
-                <label data-screen-classification-panel={''}>
-                  {t('classificationOverride')}
-                  <select
-                    data-screen-classification-panel={''}
-                    value={renderedManual ?? ''}
-                    onChange={($event) => {
-                      manual.value = fieldValue($event.currentTarget, 'text')
+                        {t('remove')}
+                      </MdButton>
+                    </div>
+                  </div>
+                ))}
+                <div>
+                  <MdButton
+                    type="button"
+                    variant="tonal"
+                    disabled={renderedAliases.length >= 256}
+                    onClick={() => {
+                      renderedAliases.push({ field: 'media.genre_keys', from: '', to: '' })
                     }}
                   >
-                    <option data-screen-classification-panel={''} {...optionValue(null)}>
-                      {t('classificationAutomatic')}
+                    {t('classificationAddAlias')}
+                  </MdButton>
+                </div>
+              </details>
+              {renderedLibrary?.state.history.length ? (
+                <details data-screen-classification-panel="">
+                  <summary data-screen-classification-panel="">{t('classificationHistory')}</summary>
+                  <p className="helper" data-screen-classification-panel="">
+                    {t('classificationHistoryHint')}
+                  </p>
+                  <MdSelect
+                    aria-label={t('classificationHistory')}
+                    value={renderedHistory ?? ''}
+                    onValueChange={(value) => {
+                      history.value = value
+                      restore()
+                    }}
+                  >
+                    <option value="" disabled>
+                      {'—'}
                     </option>
+                    {renderedLibrary.state.history.map((previous) => (
+                      <option key={previous.revision} value={previous.revision}>
+                        {previous.revision}
+                      </option>
+                    ))}
+                  </MdSelect>
+                </details>
+              ) : null}
+              <div className="classification-actions" data-screen-classification-panel="">
+                <MdButton
+                  type="button"
+                  variant="outlined"
+                  disabled={renderedLoadingDefaults || renderedSaving}
+                  onClick={() => void restoreDefaults()}
+                >
+                  {t('classificationRestoreDefaults')}
+                </MdButton>
+                <MdButton
+                  type="button"
+                  variant="filled"
+                  disabled={renderedLoadingDefaults || renderedSaving}
+                  onClick={() => void publish()}
+                >
+                  {t(renderedSaving ? 'saving' : 'classificationSave')}
+                </MdButton>
+              </div>
+              <ClassificationImpactPanel policy={renderedImpactDraft} />
+              <details className="classification-preview" data-screen-classification-panel="">
+                <summary data-screen-classification-panel="">{t('classificationPreview')}</summary>
+                <p className="helper" data-screen-classification-panel="">
+                  {t('classificationPreviewHint')}
+                </p>
+                <div className="form-grid" data-screen-classification-panel="">
+                  <MdSelect
+                    label={t('classificationType')}
+                    value={renderedSample.kind ?? ''}
+                    onValueChange={(value) => {
+                      renderedSample.kind = value as typeof renderedSample.kind
+                      manual.value = null
+                    }}
+                  >
+                    <option value="movie">{t('movies')}</option>
+                    <option value="tv">{t('tv')}</option>
+                    <option value="music">{t('sourceMusic')}</option>
+                  </MdSelect>
+                  {renderedSample.kind !== 'music' ? (
+                    <>
+                      <MdTextField
+                        label={t('classificationMediaId')}
+                        type="number"
+                        min={1}
+                        value={renderedSample.id ?? ''}
+                        onValueChange={(value) => {
+                          renderedSample.id = Number(value)
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationTitle')}
+                        maxLength={200}
+                        value={renderedSample.title ?? ''}
+                        onValueChange={(value) => {
+                          renderedSample.title = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationYear')}
+                        maxLength={4}
+                        value={renderedSample.year ?? ''}
+                        onValueChange={(value) => {
+                          renderedSample.year = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationLanguage')}
+                        maxLength={10}
+                        value={renderedSample.original_language ?? ''}
+                        onValueChange={(value) => {
+                          renderedSample.original_language = value || null
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationGenres')}
+                        value={renderedGenres ?? ''}
+                        onValueChange={(value) => {
+                          genres.value = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationCountries')}
+                        value={renderedCountries ?? ''}
+                        onValueChange={(value) => {
+                          countries.value = value
+                        }}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <MdSelect
+                        label={t('classificationMusicEntity')}
+                        value={renderedMusic.entity_type ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.entity_type = value as typeof renderedMusic.entity_type
+                        }}
+                      >
+                        <option value="album">{t('classificationMusicAlbum')}</option>
+                        <option value="recording">{t('classificationMusicRecording')}</option>
+                        <option value="artist">{t('classificationMusicArtist')}</option>
+                      </MdSelect>
+                      <MdTextField
+                        label={t('classificationMusicId')}
+                        maxLength={128}
+                        value={renderedMusic.id ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.id = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationTitle')}
+                        maxLength={200}
+                        value={renderedMusic.title ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.title = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicAlbumType')}
+                        maxLength={100}
+                        value={renderedMusic.album_type ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.album_type = value
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicSecondary')}
+                        value={renderedMusic.secondary_types.join(', ')}
+                        onValueChange={(value) => {
+                          renderedMusic.secondary_types = splitValues(value)
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicGenres')}
+                        value={renderedMusic.genres.join(', ')}
+                        onValueChange={(value) => {
+                          renderedMusic.genres = splitValues(value)
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicTags')}
+                        value={renderedMusic.tags.join(', ')}
+                        onValueChange={(value) => {
+                          renderedMusic.tags = splitValues(value)
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicArtists')}
+                        value={renderedMusic.artists.join(', ')}
+                        onValueChange={(value) => {
+                          renderedMusic.artists = splitValues(value)
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicArtistCountry')}
+                        maxLength={2}
+                        value={renderedMusic.artist_country ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.artist_country = value || null
+                        }}
+                      />
+                      <MdTextField
+                        label={t('classificationMusicReleaseStatus')}
+                        maxLength={100}
+                        value={renderedMusic.release_status ?? ''}
+                        onValueChange={(value) => {
+                          renderedMusic.release_status = value || null
+                        }}
+                      />
+                    </>
+                  )}
+                  <MdSelect
+                    label={t('classificationOverride')}
+                    value={renderedManual ?? ''}
+                    onValueChange={(value) => {
+                      manual.value = value || null
+                    }}
+                  >
+                    <option value="">{t('classificationAutomatic')}</option>
                     {renderedDraft.categories
                       .filter((c) => c.enabled && c.media_kind === renderedSample.kind)
                       .map((category) => (
-                        <option key={category.id} data-screen-classification-panel={''} {...optionValue(category.id)}>
+                        <option key={category.id} value={category.id}>
                           {category.name}
                         </option>
                       ))}
-                  </select>
-                </label>
-              </div>
-              <label className={'checkbox-label'} data-screen-classification-panel={''}>
-                <input
-                  type={'checkbox'}
-                  data-screen-classification-panel={''}
+                  </MdSelect>
+                </div>
+                <MdCheckbox
+                  label={t('classificationMetadata')}
                   checked={!!renderedFetchMetadata}
-                  onChange={($event) => {
-                    fetchMetadata.value = $event.currentTarget.checked
+                  onChange={(checked) => {
+                    fetchMetadata.value = checked
                   }}
                 />
-                {t('classificationMetadata')}
-              </label>
-              <button
-                type={'button'}
-                disabled={renderedPreviewing}
-                onClick={($event) => {
-                  forwardEvent(preview, $event)
-                }}
-                className={'button secondary'}
-                data-screen-classification-panel={''}
-              >
-                {t(renderedPreviewing ? 'working' : 'classificationPreview')}
-              </button>
-              {renderedResult ? (
-                <output aria-live={'polite'} className={'classification-result'} data-screen-classification-panel={''}>
-                  <ClassificationSummary snapshot={renderedResult.snapshot} />
-                  <p data-screen-classification-panel={''}>
-                    {t('classificationMissing')}
-                    {': '}
-                    {renderedResult.snapshot.missing_fields.map((field) => t(fieldKey(field))).join(', ') || '—'}
-                  </p>
-                  <details data-screen-classification-panel={''}>
-                    <summary data-screen-classification-panel={''}>{t('classificationTrace')}</summary>
-                    {renderedResult.trace.map((trace) => (
-                      <div key={trace.rule_id} className={'classification-card'} data-screen-classification-panel={''}>
-                        <strong data-screen-classification-panel={''}>
-                          {renderedDraft.rules.find((r) => r.id === trace.rule_id)?.name ?? trace.rule_id}
-                          {' · '}
-                          {t(trace.matched ? 'classificationMatched' : 'classificationUnmatched')}
-                        </strong>
-                        {trace.conditions.map((condition, index) => (
-                          <p key={index} data-screen-classification-panel={''}>
-                            {t(fieldKey(condition.field))}
+                <div>
+                  <MdButton type="button" variant="tonal" disabled={renderedPreviewing} onClick={() => void preview()}>
+                    {t(renderedPreviewing ? 'working' : 'classificationPreview')}
+                  </MdButton>
+                </div>
+                {renderedResult ? (
+                  <output aria-live="polite" className="classification-result" data-screen-classification-panel="">
+                    <ClassificationSummary snapshot={renderedResult.snapshot} />
+                    <p data-screen-classification-panel="">
+                      {t('classificationMissing')}
+                      {': '}
+                      {renderedResult.snapshot.missing_fields.map((field) => t(fieldKey(field))).join(', ') || '—'}
+                    </p>
+                    <details data-screen-classification-panel="">
+                      <summary data-screen-classification-panel="">{t('classificationTrace')}</summary>
+                      {renderedResult.trace.map((trace) => (
+                        <div key={trace.rule_id} className="classification-card" data-screen-classification-panel="">
+                          <strong data-screen-classification-panel="">
+                            {renderedDraft.rules.find((r) => r.id === trace.rule_id)?.name ?? trace.rule_id}
                             {' · '}
-                            {t(`classificationOp_${condition.operator}`)}
-                            {' · '}
-                            {t(condition.matched ? 'classificationMatched' : 'classificationUnmatched')}
-                            <code data-screen-classification-panel={''}>
-                              {JSON.stringify(condition.actual)}
-                              {' → '}
-                              {JSON.stringify(condition.expected)}
-                            </code>
-                          </p>
-                        ))}
-                      </div>
-                    ))}
-                  </details>
-                </output>
-              ) : null}
-            </details>
-          </fieldset>
-        ) : null}
-      </section>
+                            {t(trace.matched ? 'classificationMatched' : 'classificationUnmatched')}
+                          </strong>
+                          {trace.conditions.map((condition, index) => (
+                            <p key={index} data-screen-classification-panel="">
+                              {t(fieldKey(condition.field))}
+                              {' · '}
+                              {t(`classificationOp_${condition.operator}`)}
+                              {' · '}
+                              {t(condition.matched ? 'classificationMatched' : 'classificationUnmatched')}
+                              <code data-screen-classification-panel="">
+                                {JSON.stringify(condition.actual)}
+                                {' → '}
+                                {JSON.stringify(condition.expected)}
+                              </code>
+                            </p>
+                          ))}
+                        </div>
+                      ))}
+                    </details>
+                  </output>
+                ) : null}
+              </details>
+            </fieldset>
+          ) : null}
+        </section>
+      </MdCard>
     )
   }
 })

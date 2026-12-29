@@ -26,6 +26,34 @@
   gap: 16px;
   padding-inline-end: 28px;
 }
+.server-library-grid[data-screen-server-library-panel] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+.server-poster-card[data-screen-server-library-panel] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+.server-poster-wrap[data-screen-server-library-panel] {
+  width: 100%;
+}
+.server-item-actions[data-screen-server-library-panel] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.server-detail-poster[data-screen-server-library-panel] {
+  width: 104px;
+  flex-shrink: 0;
+}
 .server-detail-heading img[data-screen-server-library-panel] {
   width: min(24%, 96px);
   max-height: 144px;

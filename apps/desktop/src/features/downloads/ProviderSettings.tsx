@@ -1,6 +1,6 @@
-import { Badge, Button, Field, Input, Select } from '@fluentui/react-components'
 import type { DownloaderKind, Settings } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdButton, MdSelect, MdTextField } from '@/shared/material'
 import './destination-fields.css'
 
 export const providers = {
@@ -58,67 +58,66 @@ export function ProviderSettings({
       : undefined
   return (
     <fieldset className="downloader-settings" aria-label={t('downloader')}>
-      <Field label={t('downloader')} hint={t('downloaderChoiceHint')}>
-        <Select
-          value={kind}
-          onChange={(_, { value }) => {
-            if (Object.hasOwn(providers, value)) update('downloader_kind', value as DownloaderKind)
-          }}
-        >
-          {Object.entries(providers).map(([value, { name }]) => (
-            <option key={value} value={value}>
-              {name}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdSelect
+        label={t('downloader')}
+        hint={t('downloaderChoiceHint')}
+        value={kind}
+        onValueChange={(value) => {
+          if (Object.hasOwn(providers, value)) update('downloader_kind', value as DownloaderKind)
+        }}
+      >
+        {Object.entries(providers).map(([value, { name }]) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </MdSelect>
       <div className="service-form-heading">
         <h3>{provider.name}</h3>
         {showCredentialStatus && (
-          <Badge appearance="tint" color={passwordSaved ? 'success' : 'subtle'}>
+          <MdBadge variant="tonal" tone={passwordSaved ? 'success' : 'neutral'}>
             {t(passwordSaved ? 'credentialSaved' : 'credentialMissing')}
-          </Badge>
+          </MdBadge>
         )}
       </div>
       <div className="form-grid">
-        <Field className="full-width" label={t(provider.label)} hint={connectionHint && t(connectionHint)}>
-          <Input
-            type={rpc ? 'text' : 'url'}
-            inputMode="url"
-            spellCheck={false}
-            value={url}
-            placeholder={provider.example}
-            onChange={(_, { value }) => update(urlKey, value)}
-          />
-        </Field>
+        <MdTextField
+          containerClassName="full-width"
+          label={t(provider.label)}
+          hint={connectionHint && t(connectionHint)}
+          type={rpc ? 'text' : 'url'}
+          inputMode="url"
+          spellCheck={false}
+          value={url}
+          placeholder={provider.example}
+          onValueChange={(value) => update(urlKey, value)}
+        />
         {useCredentials && (
           <>
-            <Field label={t('username')}>
-              <Input
-                value={username}
-                autoComplete="username"
-                placeholder={kind === 'qbittorrent' ? 'admin' : undefined}
-                onChange={(_, { value }) => update(usernameKey, value)}
-              />
-            </Field>
-            <Field label={t('password')}>
-              <Input
-                type="password"
-                value={password}
-                autoComplete="new-password"
-                placeholder={passwordSaved ? '••••••••' : ''}
-                onChange={(_, { value }) => updatePassword(`${kind}_password`, value)}
-              />
-            </Field>
+            <MdTextField
+              label={t('username')}
+              value={username}
+              autoComplete="username"
+              placeholder={kind === 'qbittorrent' ? 'admin' : undefined}
+              onValueChange={(value) => update(usernameKey, value)}
+            />
+            <MdTextField
+              label={t('password')}
+              type="password"
+              value={password}
+              autoComplete="new-password"
+              placeholder={passwordSaved ? '••••••••' : ''}
+              onValueChange={(value) => updatePassword(`${kind}_password`, value)}
+            />
           </>
         )}
       </div>
       {authHint && <p className="helper">{t(authHint)}</p>}
       <div className="downloader-test">
         {changed && <p className="helper">{t('downloaderSaveHint')}</p>}
-        <Button disabled={testing || changed} onClick={test}>
+        <MdButton variant="tonal" disabled={testing || changed} onClick={test}>
           {t(tested && !changed ? 'connectionSuccess' : 'test')}
-        </Button>
+        </MdButton>
       </div>
     </fieldset>
   )

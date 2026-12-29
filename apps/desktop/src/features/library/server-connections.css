@@ -27,14 +27,14 @@
 }
 
 .server-connections-heading h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
   text-wrap: balance;
 }
 
 .server-connection-row,
 .server-connection-fields,
 .server-library-selection {
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 12px 0;
 }
 
@@ -44,8 +44,8 @@
 }
 
 .server-connections p {
-  font-size: 12px;
-  color: var(--colorNeutralForeground2);
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .server-connection-editor fieldset {
@@ -60,13 +60,11 @@
   gap: 12px;
 }
 
-.server-connection-fields > div:has(> .fui-Checkbox),
+.server-connection-checks,
 .server-library-selection {
+  display: grid;
   justify-items: start;
-}
-
-.server-connection-fields .fui-Checkbox {
-  width: 100%;
+  gap: 8px;
 }
 
 .server-library-selection {
@@ -85,17 +83,17 @@
 .callback-confirmation,
 .callback-receipts {
   justify-items: start;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-block-start: 12px;
 }
 
-.callback-confirmation .fui-Field,
+.callback-confirmation .mp-field,
 .callback-receipts > div {
   width: 100%;
 }
 
 .callback-receipt {
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px;
 }
 
@@ -104,12 +102,12 @@
 }
 
 .callback-receipt .callback-receipt-error {
-  color: var(--colorStatusDangerForeground1);
+  color: var(--md-sys-color-error);
 }
 
 .callback-receipt summary {
   width: fit-content;
-  color: var(--colorBrandForeground1);
+  color: var(--md-sys-color-primary);
   cursor: pointer;
 }
 

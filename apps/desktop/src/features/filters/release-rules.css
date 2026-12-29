@@ -1,7 +1,7 @@
 .settings-content .release-rules-panel {
   padding: 24px 0;
   margin-block: 0;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   scroll-margin-block-start: 88px;
 }
 
@@ -18,16 +18,14 @@
 }
 
 .rule-heading h2 {
-  font-size: 18px;
+  margin: 0;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
 .rule-heading h3 {
-  font-size: 15px;
-}
-
-.release-rules-panel .fui-Field__label {
-  display: inline;
+  margin: 0;
+  font-size: 0.9375rem;
 }
 
 .rule-catalog,
@@ -44,7 +42,7 @@
 
 .rule-section + .rule-section,
 .rule-preview {
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .rule-section .rule-heading {
@@ -54,17 +52,18 @@
 .rule-hint,
 .rule-summary-detail,
 .rule-order {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
 }
 
 .rule-hint {
-  font-size: 13px;
+  margin: 0;
+  font-size: 0.8125rem;
   max-inline-size: 78ch;
 }
 
 .rule-card {
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .rule-hint + .rule-card {
@@ -76,11 +75,12 @@
 .rule-preview > summary {
   padding-block: 12px;
   cursor: pointer;
-  color: var(--colorBrandForegroundLink);
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
 }
 
 .rule-card > summary {
-  color: var(--colorNeutralForeground1);
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 
@@ -91,11 +91,11 @@
 
 .rule-card > summary > :is(code, .rule-summary-detail) {
   margin-inline-start: 12px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .rule-summary-detail {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .rule-editor,
@@ -117,7 +117,8 @@
 .rule-advanced > summary {
   padding-block: 6px;
   cursor: pointer;
-  color: var(--colorBrandForegroundLink);
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
 }
 
 .rule-advanced .rule-form-grid {
@@ -128,11 +129,12 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 8px 14px;
 }
 
 .rule-order {
   flex-basis: 100%;
+  margin: 0;
 }
 
 .rule-builtins {
@@ -145,7 +147,7 @@
   grid-template-columns: minmax(84px, 1fr) minmax(0, 5fr);
   gap: 12px;
   padding-block: 8px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .rule-builtins dd {
@@ -158,16 +160,12 @@
 
 .rule-decision {
   gap: 4px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px 0;
 }
 
 .rule-decision ul {
   margin-block: 0;
-}
-
-.rule-feedback {
-  color: var(--colorPaletteGreenForeground1);
 }
 
 @media (max-width: 640px) {

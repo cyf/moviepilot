@@ -1,9 +1,9 @@
 import { api, errorMessage } from '@/shared/api/client'
 import type { ClassificationImpact, ClassificationPolicy } from '@/shared/api/generated'
-import { fieldValue, forwardEvent } from '@/shared/form-controls'
+import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
+import { MdBanner, MdButton, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import ClassificationComparison from './ClassificationComparison'
 import './ClassificationImpactPanel.css'
-import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 
 const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | null }>((scope, props) => {
   const { t } = desktopStrings()
@@ -81,42 +81,36 @@ const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | nul
     return (
       <details
         aria-label={t('impactTitle')}
-        className={'classification-impact'}
-        data-screen-classification-impact-panel={''}
+        className="classification-impact"
+        data-screen-classification-impact-panel=""
       >
-        <summary data-screen-classification-impact-panel={''}>{t('impactTitle')}</summary>
-        <p className={'helper'} data-screen-classification-impact-panel={''}>
+        <summary data-screen-classification-impact-panel="">{t('impactTitle')}</summary>
+        <p className="helper" data-screen-classification-impact-panel="">
           {t('impactHint')}
         </p>
-        <div className={'impact-actions'} data-screen-classification-impact-panel={''}>
-          <label data-screen-classification-impact-panel={''}>
-            {t('impactLimit')}
-            <input
-              type={'number'}
-              min={'1'}
-              max={'100'}
-              disabled={renderedBusy}
-              data-screen-classification-impact-panel={''}
-              value={renderedLimit ?? ''}
-              onChange={($event) => {
-                limit.value = fieldValue($event.currentTarget, 'number')
-              }}
-            />
-          </label>
-          <label className={'checkbox-label'} data-screen-classification-impact-panel={''}>
-            <input
-              type={'checkbox'}
-              disabled={renderedBusy}
-              data-screen-classification-impact-panel={''}
-              checked={!!renderedFetchMetadata}
-              onChange={($event) => {
-                fetchMetadata.value = $event.currentTarget.checked
-              }}
-            />
-            {t('impactFetch')}
-          </label>
-          <button
-            type={'button'}
+        <div className="impact-actions" data-screen-classification-impact-panel="">
+          <MdTextField
+            label={t('impactLimit')}
+            type="number"
+            min={1}
+            max={100}
+            disabled={renderedBusy}
+            value={renderedLimit ?? ''}
+            onValueChange={(value) => {
+              limit.value = Number(value)
+            }}
+          />
+          <MdCheckbox
+            label={t('impactFetch')}
+            disabled={renderedBusy}
+            checked={!!renderedFetchMetadata}
+            onChange={(checked) => {
+              fetchMetadata.value = checked
+            }}
+          />
+          <MdButton
+            type="button"
+            variant="tonal"
             disabled={
               renderedBusy ||
               !renderedPolicy ||
@@ -124,54 +118,36 @@ const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | nul
               renderedLimit < 1 ||
               renderedLimit > 100
             }
-            onClick={($event) => {
-              forwardEvent(analyze, $event)
-            }}
-            className={'button secondary'}
-            data-screen-classification-impact-panel={''}
+            icon={renderedBusy ? <MdSpinner aria-label={t('working')} /> : undefined}
+            onClick={() => void analyze()}
           >
             {t(renderedBusy ? 'working' : 'impactRun')}
-          </button>
+          </MdButton>
           {renderedBusy ? (
-            <button
-              type={'button'}
-              onClick={($event) => {
-                forwardEvent(cancel, $event)
-              }}
-              className={'text-button'}
-              data-screen-classification-impact-panel={''}
-            >
+            <MdButton type="button" variant="text" onClick={() => void cancel()}>
               {t('impactCancel')}
-            </button>
+            </MdButton>
           ) : null}
         </div>
-        <p className={'helper'} data-screen-classification-impact-panel={''}>
+        <p className="helper" data-screen-classification-impact-panel="">
           {t('impactFetchingHint')}
         </p>
-        {renderedError ? (
-          <p role={'alert'} className={'error-banner'} data-screen-classification-impact-panel={''}>
-            {errorMessage(renderedError)}
-          </p>
-        ) : null}
+        {renderedError ? <MdBanner tone="error">{errorMessage(renderedError)}</MdBanner> : null}
         {renderedResult ? (
-          <div className={'impact-result'} data-screen-classification-impact-panel={''}>
-            <p role={'status'} className={'info-note'} data-screen-classification-impact-panel={''}>
+          <div className="impact-result" data-screen-classification-impact-panel="">
+            <MdBanner tone="info">
               {t('impactSummary', {
                 compared: renderedResult.compared,
                 changed: renderedResult.changed,
                 failed: renderedResult.entries.filter((e) => e.error).length,
               })}
-            </p>
-            <p className={'helper'} data-screen-classification-impact-panel={''}>
+            </MdBanner>
+            <p className="helper" data-screen-classification-impact-panel="">
               {t('impactPartial', renderedResult)}
             </p>
-            {renderedResult.truncated ? (
-              <p className={'info-note'} data-screen-classification-impact-panel={''}>
-                {t('impactTruncated')}
-              </p>
-            ) : null}
+            {renderedResult.truncated ? <MdBanner tone="warning">{t('impactTruncated')}</MdBanner> : null}
             {renderedResult.groups.map((group) => (
-              <p key={group.kind} className={'helper'} data-screen-classification-impact-panel={''}>
+              <p key={group.kind} className="helper" data-screen-classification-impact-panel="">
                 {t('impactGroup', {
                   kind: t(group.kind === 'tv' ? 'tv' : 'movies'),
                   sampled: group.sampled,
@@ -180,25 +156,21 @@ const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | nul
               </p>
             ))}
             {renderedCategories.length ? (
-              <table className={'impact-counts'} data-screen-classification-impact-panel={''}>
-                <caption data-screen-classification-impact-panel={''}>{t('impactCategoryCounts')}</caption>
-                <thead data-screen-classification-impact-panel={''}>
-                  <tr data-screen-classification-impact-panel={''}>
-                    <th data-screen-classification-impact-panel={''}>{t('classificationEffective')}</th>
-                    <th data-screen-classification-impact-panel={''}>{t('impactBaselineCount')}</th>
-                    <th data-screen-classification-impact-panel={''}>{t('impactCandidateCount')}</th>
+              <table className="impact-counts" data-screen-classification-impact-panel="">
+                <caption data-screen-classification-impact-panel="">{t('impactCategoryCounts')}</caption>
+                <thead data-screen-classification-impact-panel="">
+                  <tr data-screen-classification-impact-panel="">
+                    <th data-screen-classification-impact-panel="">{t('classificationEffective')}</th>
+                    <th data-screen-classification-impact-panel="">{t('impactBaselineCount')}</th>
+                    <th data-screen-classification-impact-panel="">{t('impactCandidateCount')}</th>
                   </tr>
                 </thead>
-                <tbody data-screen-classification-impact-panel={''}>
+                <tbody data-screen-classification-impact-panel="">
                   {renderedCategories.map((id) => (
-                    <tr key={id} data-screen-classification-impact-panel={''}>
-                      <td data-screen-classification-impact-panel={''}>{categoryName(id)}</td>
-                      <td data-screen-classification-impact-panel={''}>
-                        {renderedResult.previous_categories[id] ?? 0}
-                      </td>
-                      <td data-screen-classification-impact-panel={''}>
-                        {renderedResult.proposed_categories[id] ?? 0}
-                      </td>
+                    <tr key={id} data-screen-classification-impact-panel="">
+                      <td data-screen-classification-impact-panel="">{categoryName(id)}</td>
+                      <td data-screen-classification-impact-panel="">{renderedResult.previous_categories[id] ?? 0}</td>
+                      <td data-screen-classification-impact-panel="">{renderedResult.proposed_categories[id] ?? 0}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -207,10 +179,10 @@ const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | nul
             {renderedResult.entries.map((entry) => (
               <details
                 key={`${entry.source}:${entry.record_id}`}
-                className={'impact-entry'}
-                data-screen-classification-impact-panel={''}
+                className="impact-entry"
+                data-screen-classification-impact-panel=""
               >
-                <summary data-screen-classification-impact-panel={''}>
+                <summary data-screen-classification-impact-panel="">
                   {entry.media.title}
                   {' ('}
                   {entry.media.year}
@@ -222,9 +194,7 @@ const ClassificationImpactPanel = component<{ policy: ClassificationPolicy | nul
                       : t('impactNoChanges')}
                 </summary>
                 {entry.error ? (
-                  <p role={'alert'} className={'error-banner'} data-screen-classification-impact-panel={''}>
-                    {errorMessage(entry.error)}
-                  </p>
+                  <MdBanner tone="error">{errorMessage(entry.error)}</MdBanner>
                 ) : (
                   <ClassificationComparison
                     before={entry.previous}

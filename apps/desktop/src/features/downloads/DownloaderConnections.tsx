@@ -1,39 +1,21 @@
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  Menu,
-  MenuItem,
-  MenuList,
-  MenuPopover,
-  MenuTrigger,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Spinner,
-  Switch,
-  useRestoreFocusSource,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import {
-  AddRegular,
-  CheckmarkCircleRegular,
-  ChevronRightRegular,
-  MoreHorizontalRegular,
-  ServerRegular,
-} from '@fluentui/react-icons'
+import { CheckCircle2, ChevronRight, MoreHorizontal, Plus, Server } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { DownloaderConnections as Connections, DownloaderConfig } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import {
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCheckbox,
+  MdDialog,
+  MdIconButton,
+  MdMenu,
+  MdSelect,
+  MdSpinner,
+  MdSwitch,
+  MdTextField,
+} from '@/shared/material'
 import { DestinationDirectory } from './DestinationFields'
 import { providers } from './ProviderSettings'
 import './connections.css'
@@ -64,8 +46,7 @@ export function DownloaderConnections({
   t: Translate
 }) {
   const heading = useId()
-  const restoreSource = useRestoreFocusSource()
-  const restoreTarget = useRestoreFocusTarget()
+  const editorForm = useRef<HTMLFormElement>(null)
   const [draft, setDraft] = useState<DownloaderConfig>()
   const [remove, setRemove] = useState<DownloaderConfig>()
   const [password, setPassword] = useState('')
@@ -142,62 +123,91 @@ export function DownloaderConnections({
   const passwordSaved = state.instances.some(
     ({ config, credential_saved }) => config.id === draft?.id && credential_saved,
   )
-  const failureMessage = failure != null && (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-    </MessageBar>
-  )
+  const failureMessage = failure != null && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>
 
   return (
     <section className="downloader-connections" lang={locale} aria-labelledby={heading} aria-busy={busy}>
       <div className="downloader-connections-heading">
         <h2 id={heading}>{t('downloaderConnections')}</h2>
-        <Button {...restoreTarget} icon={<AddRegular />} disabled={busy} onClick={() => edit()}>
+        <MdButton variant="tonal" icon={<Plus size={16} />} disabled={busy} onClick={() => edit()}>
           {t('downloaderAdd')}
-        </Button>
+        </MdButton>
       </div>
       <div className="downloader-connections-list">
         <div className="downloader-connection">
-          <ServerRegular aria-hidden />
+          <Server size={20} aria-hidden="true" />
           <div className="downloader-connection-info">
             <h3>{t('downloaderLegacy')}</h3>
             {!state.default_id && (
-              <Badge appearance="tint" color="brand">
+              <MdBadge variant="tonal" tone="primary">
                 {t('downloaderDefault')}
-              </Badge>
+              </MdBadge>
             )}
           </div>
           {!!state.default_id && (
-            <Button appearance="subtle" disabled={busy} onClick={() => setDefault(null)}>
+            <MdButton variant="text" disabled={busy} onClick={() => setDefault(null)}>
               {t('downloaderMakeDefault')}
-            </Button>
+            </MdButton>
           )}
         </div>
         {state.instances.map(({ config, credential_saved }) => {
           const requiresPassword =
             config.kind === 'qbittorrent' ||
             (!!config.username && (config.kind !== 'rtorrent' || /^https?:/i.test(config.url)))
+          const menuItems = [
+            ...(config.enabled
+              ? [
+                  {
+                    id: 'test',
+                    label: t('test'),
+                    onSelect: () =>
+                      void run(async () => {
+                        await api({ type: 'test_downloader_connection', args: { id: config.id } })
+                        setTested(config.id)
+                      }),
+                  },
+                ]
+              : []),
+            ...(config.enabled && state.default_id !== config.id
+              ? [
+                  {
+                    id: 'default',
+                    label: t('downloaderMakeDefault'),
+                    onSelect: () => setDefault(config.id),
+                  },
+                ]
+              : []),
+            {
+              id: 'remove',
+              label: t('remove'),
+              onSelect: () => {
+                setFailure(undefined)
+                setRemove(config)
+              },
+            },
+          ]
+
           return (
             <article className="downloader-connection" key={config.id}>
-              <ServerRegular aria-hidden />
+              <Server size={20} aria-hidden="true" />
               <div className="downloader-connection-info">
                 <h3>{config.name}</h3>
                 {state.default_id === config.id && (
-                  <Badge appearance="tint" color="brand">
+                  <MdBadge variant="tonal" tone="primary">
                     {t('downloaderDefault')}
-                  </Badge>
+                  </MdBadge>
                 )}
                 {!config.enabled && (
-                  <Badge appearance="tint" color="subtle">
+                  <MdBadge variant="tonal" tone="neutral">
                     {t('disabled')}
-                  </Badge>
+                  </MdBadge>
                 )}
                 <p>
                   {providers[config.kind].name} · {config.url}
                 </p>
                 {tested === config.id ? (
                   <p className="downloader-test-result" role="status">
-                    <CheckmarkCircleRegular />
+                    <CheckCircle2 size={16} aria-hidden="true" />
                     {t('connectionSuccess')}
                   </p>
                 ) : (
@@ -207,257 +217,223 @@ export function DownloaderConnections({
                 )}
               </div>
               <div className="downloader-connection-actions">
-                <Button
-                  {...restoreTarget}
-                  appearance="subtle"
-                  icon={<ChevronRightRegular />}
-                  iconPosition="after"
+                <MdButton
+                  variant="text"
+                  icon={<ChevronRight size={16} />}
+                  trailingIcon
                   disabled={busy}
                   onClick={() => edit(config)}
                 >
                   {t('settings')}
-                </Button>
-                <Menu>
-                  <MenuTrigger disableButtonEnhancement>
-                    <Button
-                      appearance="subtle"
-                      icon={<MoreHorizontalRegular />}
+                </MdButton>
+                <MdMenu
+                  items={menuItems}
+                  trigger={({ open, toggle }) => (
+                    <MdIconButton
+                      variant="standard"
+                      icon={<MoreHorizontal size={18} />}
                       aria-label={t('downloaderActions', { name: config.name })}
+                      aria-expanded={open}
                       disabled={busy}
+                      onClick={toggle}
                     />
-                  </MenuTrigger>
-                  <MenuPopover>
-                    <MenuList>
-                      {config.enabled && (
-                        <MenuItem
-                          onClick={() =>
-                            void run(async () => {
-                              await api({ type: 'test_downloader_connection', args: { id: config.id } })
-                              setTested(config.id)
-                            })
-                          }
-                        >
-                          {t('test')}
-                        </MenuItem>
-                      )}
-                      {config.enabled && state.default_id !== config.id && (
-                        <MenuItem onClick={() => setDefault(config.id)}>{t('downloaderMakeDefault')}</MenuItem>
-                      )}
-                      <MenuItem
-                        onClick={() => {
-                          setFailure(undefined)
-                          setRemove(config)
-                        }}
-                      >
-                        {t('remove')}
-                      </MenuItem>
-                    </MenuList>
-                  </MenuPopover>
-                </Menu>
+                  )}
+                />
               </div>
             </article>
           )
         })}
       </div>
-      {busy && !draft && !remove && <Spinner size="tiny" label={t('loading')} />}
+      {busy && !draft && !remove && <MdSpinner aria-label={t('loading')} />}
       {!draft && !remove && failureMessage}
       {!draft && !remove && failure != null && (
-        <Button appearance="subtle" onClick={() => void run(load)}>
+        <MdButton variant="text" onClick={() => void run(load)}>
           {t('browseRetry')}
-        </Button>
+        </MdButton>
       )}
-      {draft && (
-        <Dialog
-          open={!!draft}
-          onOpenChange={(_, { open }) => {
-            if (!open && !busy) closeEditor()
-          }}
-        >
-          <DialogSurface {...restoreSource} className="downloader-editor" lang={locale}>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                save(draft)
+      <MdDialog
+        open={!!draft}
+        onClose={() => {
+          if (!busy) closeEditor()
+        }}
+        title={
+          draft?.id
+            ? (state.instances.find(({ config }) => config.id === draft.id)?.config.name ?? t('settings'))
+            : t('downloaderAdd')
+        }
+        closeLabel={t('close')}
+        className="downloader-editor"
+        actions={
+          <>
+            <MdButton variant="text" type="button" disabled={busy} onClick={closeEditor}>
+              {t('cancel')}
+            </MdButton>
+            <MdButton variant="filled" disabled={busy} onClick={() => editorForm.current?.requestSubmit()}>
+              {t(busy ? 'saving' : 'save')}
+            </MdButton>
+          </>
+        }
+      >
+        {draft && (
+          <form
+            ref={editorForm}
+            lang={locale}
+            onSubmit={(event) => {
+              event.preventDefault()
+              save(draft)
+            }}
+          >
+            <fieldset className="downloader-editor-fields" disabled={busy}>
+              <MdTextField
+                label={t('downloaderConnectionName')}
+                required
+                value={draft.name}
+                maxLength={100}
+                onValueChange={(value) => update({ name: value })}
+              />
+              <MdSelect
+                label={t('downloader')}
+                value={draft.kind}
+                onValueChange={(value) => {
+                  if (Object.hasOwn(providers, value)) update({ kind: value as DownloaderConfig['kind'] })
+                }}
+              >
+                {Object.entries(providers).map(([kind, provider]) => (
+                  <option key={kind} value={kind}>
+                    {provider.name}
+                  </option>
+                ))}
+              </MdSelect>
+              <MdTextField
+                containerClassName="full-width"
+                label={t('serviceUrl')}
+                required
+                value={draft.url}
+                inputMode="url"
+                maxLength={4096}
+                spellCheck={false}
+                placeholder={providers[draft.kind].example}
+                onValueChange={(value) => update({ url: value })}
+              />
+              <MdTextField
+                label={t('username')}
+                value={draft.username}
+                autoComplete="username"
+                maxLength={256}
+                onValueChange={(value) => update({ username: value })}
+              />
+              <MdTextField
+                label={t('password')}
+                hint={passwordSaved && !clearPassword ? t('downloaderPasswordHint') : undefined}
+                type="password"
+                value={clearPassword ? '' : password}
+                disabled={clearPassword}
+                autoComplete="new-password"
+                maxLength={8192}
+                onValueChange={setPassword}
+              />
+              {passwordSaved && (
+                <MdCheckbox
+                  className="full-width"
+                  label={t('downloaderClearPassword')}
+                  checked={clearPassword}
+                  onChange={setClearPassword}
+                />
+              )}
+              <MdSwitch
+                className="full-width"
+                label={t('downloaderEnabled')}
+                checked={draft.enabled}
+                onChange={(checked) => update({ enabled: checked })}
+              />
+              <DestinationDirectory
+                directory={draft.download_directory}
+                systemDefault
+                change={(value) => update({ download_directory: value })}
+                t={t}
+              />
+              <div className="downloader-mappings full-width">
+                <h3>{t('pathMappings')}</h3>
+                {draft.path_mappings.map((mapping, index) => (
+                  <div className="downloader-mapping" key={index}>
+                    <MdTextField
+                      label={t('remotePath')}
+                      required
+                      value={mapping.remote}
+                      onValueChange={(value) =>
+                        update({
+                          path_mappings: draft.path_mappings.map((item, i) =>
+                            i === index ? { ...item, remote: value } : item,
+                          ),
+                        })
+                      }
+                    />
+                    <MdTextField
+                      label={t('localPath')}
+                      required
+                      value={mapping.local}
+                      onValueChange={(value) =>
+                        update({
+                          path_mappings: draft.path_mappings.map((item, i) =>
+                            i === index ? { ...item, local: value } : item,
+                          ),
+                        })
+                      }
+                    />
+                    <MdButton
+                      variant="text"
+                      type="button"
+                      onClick={() => update({ path_mappings: draft.path_mappings.filter((_, i) => i !== index) })}
+                    >
+                      {t('remove')}
+                    </MdButton>
+                  </div>
+                ))}
+                <MdButton
+                  variant="outlined"
+                  type="button"
+                  icon={<Plus size={16} />}
+                  onClick={() => update({ path_mappings: [...draft.path_mappings, { remote: '', local: '' }] })}
+                >
+                  {t('addMapping')}
+                </MdButton>
+              </div>
+            </fieldset>
+            {failureMessage}
+          </form>
+        )}
+      </MdDialog>
+      <MdDialog
+        open={!!remove}
+        onClose={() => {
+          if (!busy) {
+            setRemove(undefined)
+            setFailure(undefined)
+          }
+        }}
+        title={remove ? t('downloaderDeleteConfirm', { name: remove.name }) : ''}
+        closeLabel={t('close')}
+        size="sm"
+        actions={
+          <>
+            <MdButton
+              variant="text"
+              disabled={busy}
+              onClick={() => {
+                setRemove(undefined)
+                setFailure(undefined)
               }}
             >
-              <DialogBody>
-                <DialogTitle>
-                  {draft.id
-                    ? (state.instances.find(({ config }) => config.id === draft.id)?.config.name ?? t('settings'))
-                    : t('downloaderAdd')}
-                </DialogTitle>
-                <DialogContent>
-                  <fieldset className="downloader-editor-fields" disabled={busy}>
-                    <Field label={t('downloaderConnectionName')} required>
-                      <Input
-                        required
-                        value={draft.name}
-                        maxLength={100}
-                        onChange={(_, { value }) => update({ name: value })}
-                      />
-                    </Field>
-                    <Field label={t('downloader')}>
-                      <Select
-                        value={draft.kind}
-                        onChange={(_, { value }) => {
-                          if (Object.hasOwn(providers, value)) update({ kind: value as DownloaderConfig['kind'] })
-                        }}
-                      >
-                        {Object.entries(providers).map(([kind, provider]) => (
-                          <option key={kind} value={kind}>
-                            {provider.name}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Field className="full-width" label={t('serviceUrl')} required>
-                      <Input
-                        required
-                        value={draft.url}
-                        inputMode="url"
-                        maxLength={4096}
-                        spellCheck={false}
-                        placeholder={providers[draft.kind].example}
-                        onChange={(_, { value }) => update({ url: value })}
-                      />
-                    </Field>
-                    <Field label={t('username')}>
-                      <Input
-                        value={draft.username}
-                        autoComplete="username"
-                        maxLength={256}
-                        onChange={(_, { value }) => update({ username: value })}
-                      />
-                    </Field>
-                    <Field
-                      label={t('password')}
-                      hint={passwordSaved && !clearPassword ? t('downloaderPasswordHint') : undefined}
-                    >
-                      <Input
-                        type="password"
-                        value={clearPassword ? '' : password}
-                        disabled={clearPassword}
-                        autoComplete="new-password"
-                        maxLength={8192}
-                        onChange={(_, { value }) => setPassword(value)}
-                      />
-                    </Field>
-                    {passwordSaved && (
-                      <Checkbox
-                        className="full-width"
-                        label={t('downloaderClearPassword')}
-                        checked={clearPassword}
-                        onChange={(_, { checked }) => setClearPassword(checked === true)}
-                      />
-                    )}
-                    <Switch
-                      className="full-width"
-                      label={t('downloaderEnabled')}
-                      checked={draft.enabled}
-                      onChange={(_, { checked }) => update({ enabled: checked })}
-                    />
-                    <DestinationDirectory
-                      directory={draft.download_directory}
-                      systemDefault
-                      change={(value) => update({ download_directory: value })}
-                      t={t}
-                    />
-                    <div className="downloader-mappings full-width">
-                      <h3>{t('pathMappings')}</h3>
-                      {draft.path_mappings.map((mapping, index) => (
-                        <div className="downloader-mapping" key={index}>
-                          <Field label={t('remotePath')} required>
-                            <Input
-                              required
-                              value={mapping.remote}
-                              onChange={(_, { value }) =>
-                                update({
-                                  path_mappings: draft.path_mappings.map((item, i) =>
-                                    i === index ? { ...item, remote: value } : item,
-                                  ),
-                                })
-                              }
-                            />
-                          </Field>
-                          <Field label={t('localPath')} required>
-                            <Input
-                              required
-                              value={mapping.local}
-                              onChange={(_, { value }) =>
-                                update({
-                                  path_mappings: draft.path_mappings.map((item, i) =>
-                                    i === index ? { ...item, local: value } : item,
-                                  ),
-                                })
-                              }
-                            />
-                          </Field>
-                          <Button
-                            type="button"
-                            appearance="subtle"
-                            onClick={() => update({ path_mappings: draft.path_mappings.filter((_, i) => i !== index) })}
-                          >
-                            {t('remove')}
-                          </Button>
-                        </div>
-                      ))}
-                      <Button
-                        type="button"
-                        icon={<AddRegular />}
-                        onClick={() => update({ path_mappings: [...draft.path_mappings, { remote: '', local: '' }] })}
-                      >
-                        {t('addMapping')}
-                      </Button>
-                    </div>
-                  </fieldset>
-                  {failureMessage}
-                </DialogContent>
-                <DialogActions>
-                  <Button type="button" disabled={busy} onClick={closeEditor}>
-                    {t('cancel')}
-                  </Button>
-                  <Button type="submit" appearance="primary" disabled={busy}>
-                    {t(busy ? 'saving' : 'save')}
-                  </Button>
-                </DialogActions>
-              </DialogBody>
-            </form>
-          </DialogSurface>
-        </Dialog>
-      )}
-      {remove && (
-        <Dialog
-          modalType="alert"
-          open={!!remove}
-          onOpenChange={(_, { open }) => {
-            if (!open && !busy) {
-              setRemove(undefined)
-              setFailure(undefined)
-            }
-          }}
-        >
-          <DialogSurface {...restoreSource} lang={locale}>
-            <DialogBody>
-              <DialogTitle>{t('downloaderDeleteConfirm', { name: remove.name })}</DialogTitle>
-              {failureMessage && <DialogContent>{failureMessage}</DialogContent>}
-              <DialogActions>
-                <Button
-                  disabled={busy}
-                  onClick={() => {
-                    setRemove(undefined)
-                    setFailure(undefined)
-                  }}
-                >
-                  {t('cancel')}
-                </Button>
-                <Button appearance="primary" disabled={busy} onClick={() => deleteConnection(remove)}>
-                  {t('remove')}
-                </Button>
-              </DialogActions>
-            </DialogBody>
-          </DialogSurface>
-        </Dialog>
-      )}
+              {t('cancel')}
+            </MdButton>
+            <MdButton variant="filled" disabled={busy} onClick={() => remove && deleteConnection(remove)}>
+              {t('remove')}
+            </MdButton>
+          </>
+        }
+      >
+        {failureMessage}
+      </MdDialog>
     </section>
   )
 }

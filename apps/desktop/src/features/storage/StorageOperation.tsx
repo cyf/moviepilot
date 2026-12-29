@@ -1,20 +1,5 @@
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { MdBanner, MdButton, MdCheckbox, MdDialog, MdSpinner, MdTextField } from '@/shared/material'
 import './storage-operation.css'
 
 export function StorageOperation({
@@ -40,54 +25,46 @@ export function StorageOperation({
   warning?: boolean
   children: ReactNode
 }) {
-  const restore = useRestoreFocusSource()
   return (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, data) => {
-        if (!data.open && !busy && data.type !== 'backdropClick') cancel()
+      onClose={() => {
+        if (!busy) cancel()
       }}
+      title={title}
+      size="md"
+      closeLabel={cancelLabel}
+      actions={
+        <>
+          <MdButton type="button" variant="text" disabled={busy} onClick={cancel}>
+            {cancelLabel}
+          </MdButton>
+          <MdButton
+            type="button"
+            variant="filled"
+            className={warning ? 'storage-operation-delete' : undefined}
+            disabled={!ready || busy}
+            icon={busy ? <MdSpinner aria-label={submitLabel} /> : undefined}
+            onClick={() => {
+              if (ready && !busy) submit()
+            }}
+          >
+            {submitLabel}
+          </MdButton>
+        </>
+      }
     >
-      <DialogSurface
-        {...restore}
-        aria-label={title}
-        className="storage-operation-dialog"
-        backdrop={{ className: 'storage-operation-backdrop' }}
+      <form
+        className="storage-operation-content"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (ready && !busy) submit()
+        }}
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (ready && !busy) submit()
-          }}
-        >
-          <DialogBody>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogContent className="storage-operation-content">
-              {children}
-              {error && (
-                <MessageBar intent="error" role="alert">
-                  <MessageBarBody>{error}</MessageBarBody>
-                </MessageBar>
-              )}
-            </DialogContent>
-            <DialogActions>
-              <Button type="button" disabled={busy} onClick={cancel}>
-                {cancelLabel}
-              </Button>
-              <Button
-                type="submit"
-                appearance="primary"
-                className={warning ? 'storage-operation-delete' : undefined}
-                disabled={!ready || busy}
-                icon={busy ? <Spinner size="tiny" /> : undefined}
-              >
-                {submitLabel}
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </form>
-      </DialogSurface>
-    </Dialog>
+        {children}
+        {error && <MdBanner tone="error">{error}</MdBanner>}
+      </form>
+    </MdDialog>
   )
 }
 
@@ -97,7 +74,7 @@ export function FileOperation({
   removal,
   busy,
   ...action
-}: Omit<React.ComponentProps<typeof StorageOperation>, 'children' | 'warning'> & {
+}: Omit<ComponentProps<typeof StorageOperation>, 'children' | 'warning'> & {
   path: string
   name: { label: string; value: string; change: (value: string) => void }
   removal?: {
@@ -120,37 +97,42 @@ export function FileOperation({
         <>
           <p>{removal.prompt}</p>
           {removal.loading ? (
-            <Spinner size="small" label={removal.loadingText} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MdSpinner aria-label={removal.loadingText} />
+              <span>{removal.loadingText}</span>
+            </div>
           ) : removal.summary ? (
             <>
               <strong>{removal.summary}</strong>
-              <Checkbox
-                // The review loads after the surface mounts; focusing it here
-                // keeps the open modalizer active for assistive technology.
-                autoFocus
+              <MdCheckbox
                 checked={removal.confirmed}
                 label={removal.confirmLabel}
                 disabled={busy}
-                onChange={(_, data) => removal.setConfirmed(data.checked === true)}
+                onChange={removal.setConfirmed}
               />
             </>
           ) : (
-            <Button type="button" className="storage-operation-inline" disabled={busy} onClick={removal.retry}>
+            <MdButton
+              type="button"
+              variant="outlined"
+              className="storage-operation-inline"
+              disabled={busy}
+              onClick={removal.retry}
+            >
               {removal.retryLabel}
-            </Button>
+            </MdButton>
           )}
         </>
       ) : (
-        <Field label={name.label}>
-          <Input
-            value={name.value}
-            autoFocus
-            required
-            maxLength={255}
-            disabled={busy}
-            onChange={(_, data) => name.change(data.value)}
-          />
-        </Field>
+        <MdTextField
+          label={name.label}
+          value={name.value}
+          autoFocus
+          required
+          maxLength={255}
+          disabled={busy}
+          onValueChange={name.change}
+        />
       )}
     </StorageOperation>
   )

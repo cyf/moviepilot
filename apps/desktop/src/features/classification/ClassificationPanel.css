@@ -1,41 +1,61 @@
+.classification-panel[data-screen-classification-panel] {
+  display: grid;
+  gap: 14px;
+}
+
 .classification-draft[data-screen-classification-panel] {
   border: 0;
   padding: 0;
+  margin: 0;
   min-width: 0;
   display: grid;
   gap: 16px;
 }
-.classification-card[data-screen-classification-panel],
-.classification-condition[data-screen-classification-panel] {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+
+.classification-card[data-screen-classification-panel] {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
   padding: 16px;
   margin: 8px 0;
   min-width: 0;
+  display: grid;
+  gap: 12px;
 }
+
 .classification-card legend[data-screen-classification-panel] {
   padding: 0 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
 }
+
 .classification-actions[data-screen-classification-panel] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px;
 }
+
 .classification-result[data-screen-classification-panel] {
   display: grid;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 14px;
   overflow-wrap: anywhere;
 }
+
 .classification-result code[data-screen-classification-panel] {
   display: block;
   white-space: pre-wrap;
 }
+
 summary[data-screen-classification-panel] {
   cursor: pointer;
-  padding: 10px 0;
+  padding: 8px 0;
+  font-weight: 500;
 }
+
 h3[data-screen-classification-panel] {
-  margin-top: 14px;
+  margin: 12px 0 0;
+  font-size: 1rem;
 }

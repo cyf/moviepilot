@@ -26,7 +26,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .removal-record {
@@ -34,7 +34,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px 16px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 14px;
 }
 
@@ -49,7 +49,7 @@
 .removal-subject code,
 .removal-empty,
 .removal-paths dt {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .removal-record-summary code,
@@ -62,24 +62,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.removal-dialog.fui-DialogSurface {
+.removal-dialog {
   width: min(620px, calc(100% - 32px));
-  max-width: none;
-  z-index: 51;
 }
 
-.removal-backdrop {
-  z-index: 50;
-}
-
-.removal-content.fui-DialogContent {
+.removal-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-inline-size: 0;
 }
 
-.removal-content .fui-MessageBarBody {
+.removal-content .mp-banner-body {
   min-inline-size: 0;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -94,7 +88,7 @@
   gap: 4px;
   margin: 0;
   padding-block: 12px;
-  border-block: 1px solid var(--colorNeutralStroke2);
+  border-block: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .removal-paths dd {
@@ -108,6 +102,7 @@
 
 .removal-consent {
   display: grid;
+  gap: 8px;
 }
 
 .removal-targets {
@@ -118,17 +113,8 @@
   overflow-wrap: anywhere;
 }
 
-.removal-consent .fui-Checkbox__label {
+.removal-consent .mp-choice-row {
   overflow-wrap: anywhere;
-}
-
-.removal-dialog .fui-DialogActions {
-  grid-column: 1 / -1;
-  justify-self: stretch;
-  justify-content: flex-end;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
-  flex-wrap: wrap;
 }
 
 @media (max-width: 720px) {

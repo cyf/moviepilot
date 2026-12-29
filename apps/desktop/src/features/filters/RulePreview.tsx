@@ -1,9 +1,9 @@
-import { Button, Checkbox, Field, Textarea } from '@fluentui/react-components'
-import { BeakerRegular } from '@fluentui/react-icons'
+import { FlaskConical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CategoryPicker } from '@/features/classification/CategoryPicker'
 import { api, errorMessage } from '@/shared/api/client'
 import type { ReleaseRuleCatalog, ReleaseRuleDecision } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCheckbox, MdTextarea } from '@/shared/material'
 import { MediaField, TextField, type Translate } from './RuleFields'
 
 const example = {
@@ -114,12 +114,12 @@ export function RulePreview({
           <fieldset className="rule-checks">
             <legend>{t('ruleGroups')}</legend>
             {catalog.groups.map((group, index) => (
-              <Checkbox
+              <MdCheckbox
                 key={`${group.id}-${index}`}
                 label={group.name}
                 checked={groupIds.includes(group.id)}
-                onChange={(_, data) =>
-                  setSelection(data.checked ? [...groupIds, group.id] : groupIds.filter((id) => id !== group.id))
+                onChange={(checked) =>
+                  setSelection(checked ? [...groupIds, group.id] : groupIds.filter((id) => id !== group.id))
                 }
               />
             ))}
@@ -141,9 +141,12 @@ export function RulePreview({
             value={sample.description}
             change={(value) => update('description', value)}
           />
-          <Field label={t('releaseTextSampleLabels')}>
-            <Textarea value={sample.labels} rows={2} onChange={(_, data) => update('labels', data.value)} />
-          </Field>
+          <MdTextarea
+            label={t('releaseTextSampleLabels')}
+            value={sample.labels}
+            rows={2}
+            onValueChange={(value) => update('labels', value)}
+          />
           <MediaField
             value={sample.kind}
             emptyLabel={t('ruleUnknownMedia')}
@@ -221,15 +224,11 @@ export function RulePreview({
           <p className="rule-hint">{t('ruleSampleFactsHint')}</p>
         </details>
         <div>
-          <Button type="submit" icon={<BeakerRegular />} disabled={busy || disabled}>
+          <MdButton type="submit" variant="tonal" icon={<FlaskConical size={16} />} disabled={busy || disabled}>
             {t(busy ? 'working' : 'ruleTest')}
-          </Button>
+          </MdButton>
         </div>
-        {!!failure && (
-          <p role="alert" className="error-banner">
-            {errorMessage(failure)}
-          </p>
-        )}
+        {!!failure && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
         {result && (
           <output className="rule-decision" aria-live="polite">
             <strong>{t(result.matches ? 'ruleAccepted' : 'ruleRejected')}</strong>

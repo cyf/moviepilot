@@ -1,9 +1,9 @@
-import { Button, Field, Input } from '@fluentui/react-components'
 import { Fragment, createElement as h } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { Job, LibraryItem, ScrapeBatch } from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { messageText, stateKeys } from '@/shared/i18n'
+import { MdButton, MdTextField } from '@/shared/material'
 import { FileSelection, LibraryBatch, type Translate } from './LibraryBatch'
 import { ScrapeBatchReview, ScrapeOptionsFields } from './ScrapeReview'
 
@@ -221,18 +221,18 @@ const ScrapeBatchPanel = component<{ items: LibraryItem[]; jobs: Job[] } & { onR
                   h('summary', null, translate('scrapeSeries')),
                   ...selectedTv.value.map((item) => {
                     const label = translate('batchScrapeShowRoot', { title: item.media.title })
-                    return h(
-                      Field,
-                      { key: item.id, label, hint: item.path, className: 'library-scrape-root' },
-                      h(Input, {
-                        value: roots.value[item.id] ?? '',
-                        'aria-label': `${label} · ${item.path}`,
-                        disabled: busy.value,
-                        onChange: (_, data) => {
-                          roots.value[item.id] = data.value
-                        },
-                      }),
-                    )
+                    return h(MdTextField, {
+                      key: item.id,
+                      label,
+                      hint: item.path,
+                      containerClassName: 'library-scrape-root',
+                      value: roots.value[item.id] ?? '',
+                      'aria-label': `${label} · ${item.path}`,
+                      disabled: busy.value,
+                      onValueChange: (value) => {
+                        roots.value[item.id] = value
+                      },
+                    })
                   }),
                 )
               : null,
@@ -278,8 +278,8 @@ const ScrapeBatchPanel = component<{ items: LibraryItem[]; jobs: Job[] } & { onR
                       `${translate('batchScrapeCount', { count: batch.selected_item_ids?.length ?? 0 })} · ${batch.completed_at ? date(batch.completed_at) : '—'}`,
                     ),
                     h(
-                      Button,
-                      { size: 'small', disabled: busy.value, onClick: () => open(batch) },
+                      MdButton,
+                      { variant: 'tonal', disabled: busy.value, onClick: () => open(batch) },
                       translate('batchScrapeReview'),
                     ),
                   ),

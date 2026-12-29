@@ -1,8 +1,8 @@
-import { Button, Field, MessageBar, MessageBarActions, MessageBarBody, Select } from '@fluentui/react-components'
 import { useEffect, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { ClassificationCategory } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSelect } from '@/shared/material'
 
 export function CategoryPicker({
   value,
@@ -51,28 +51,36 @@ export function CategoryPicker({
   const available = categories.filter((category) => category.enabled && (!kind || category.media_kind === kind))
   return (
     <div className="category-picker">
-      <Field label={label ?? t('classificationOverride')} hint={hint ?? t('classificationOverrideHint')}>
-        <Select disabled={disabled} value={value ?? ''} onChange={(_, { value }) => change(value || null)}>
-          <option value="">{emptyLabel ?? t('classificationAutomatic')}</option>
-          {value && !available.some((category) => category.id === value) && (
-            <option value={value} disabled>
-              {t('classificationUnavailable')} · {value}
-            </option>
-          )}
-          {available.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name} · {t(category.media_kind === 'tv' ? 'tv' : 'movies')}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdSelect
+        label={label ?? t('classificationOverride')}
+        hint={hint ?? t('classificationOverrideHint')}
+        disabled={disabled}
+        value={value ?? ''}
+        onValueChange={(next) => change(next || null)}
+      >
+        <option value="">{emptyLabel ?? t('classificationAutomatic')}</option>
+        {value && !available.some((category) => category.id === value) && (
+          <option value={value} disabled>
+            {t('classificationUnavailable')} · {value}
+          </option>
+        )}
+        {available.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name} · {t(category.media_kind === 'tv' ? 'tv' : 'movies')}
+          </option>
+        ))}
+      </MdSelect>
       {failure != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-          <MessageBarActions>
-            <Button onClick={() => reload((current) => current + 1)}>{t('refresh')}</Button>
-          </MessageBarActions>
-        </MessageBar>
+        <MdBanner
+          tone="error"
+          actions={
+            <MdButton variant="text" onClick={() => reload((current) => current + 1)}>
+              {t('refresh')}
+            </MdButton>
+          }
+        >
+          {errorMessage(failure)}
+        </MdBanner>
       )}
     </div>
   )

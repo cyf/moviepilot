@@ -1,4 +1,3 @@
-import { Checkbox, Input, Select } from '@fluentui/react-components'
 import { Fragment, createElement as h } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type {
@@ -10,6 +9,7 @@ import type {
 } from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { messageText, stateKeys } from '@/shared/i18n'
+import { MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import { FileSelection, LibraryBatch, type Translate } from './LibraryBatch'
 import { type MatchDraft, MatchReview } from './MatchReview'
 
@@ -221,11 +221,11 @@ const LibraryMatchingPanel = component<
             },
           })
         }),
-        filters: h(Checkbox, {
+        filters: h(MdCheckbox, {
           label: translate('nfoImportOnlyUnidentified'),
           checked: onlyUnidentified.value,
-          onChange: (_, data) => {
-            onlyUnidentified.value = data.checked === true
+          onChange: (checked) => {
+            onlyUnidentified.value = checked
           },
         }),
         options: selectedFiles.value.length
@@ -239,24 +239,24 @@ const LibraryMatchingPanel = component<
                   'div',
                   { key: file.id, className: 'library-batch-override' },
                   h('p', { className: 'library-review-muted' }, file.path),
-                  h(Input, {
+                  h(MdTextField, {
                     'aria-label': translate('onlineMatchQuery', { path: file.path }),
                     placeholder: file.recognition.title,
                     value: draft.query,
                     maxLength: 200,
                     disabled: busy.value,
-                    onChange: (_, data) => {
-                      draft.query = data.value
+                    onValueChange: (value) => {
+                      draft.query = value
                     },
                   }),
                   h(
-                    Select,
+                    MdSelect,
                     {
                       'aria-label': translate('onlineMatchKind', { path: file.path }),
                       value: draft.kind,
                       disabled: busy.value,
-                      onChange: (_, data) => {
-                        draft.kind = data.value
+                      onValueChange: (value) => {
+                        draft.kind = value
                       },
                     },
                     h('option', { value: '' }, translate('onlineMatchAutomatic')),

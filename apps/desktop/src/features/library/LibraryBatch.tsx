@@ -1,7 +1,7 @@
-import { Badge, Button, Checkbox, Input, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, SearchRegular } from '@fluentui/react-icons'
+import { RefreshCw, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCheckbox, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './library-review.css'
 
@@ -20,14 +20,14 @@ export function BatchFeedback({ error, success }: { error: string; success?: str
   return (
     <>
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
       {success && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{success}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          <span role="status">{success}</span>
+        </MdBanner>
       )}
     </>
   )
@@ -116,44 +116,35 @@ export function LibraryBatch<
       >
         <summary>{title}</summary>
         <div className="library-review-content">
-          {!available && (
-            <MessageBar>
-              <MessageBarBody>{t('errorDesktop')}</MessageBarBody>
-            </MessageBar>
-          )}
+          {!available && <MdBanner tone="info">{t('errorDesktop')}</MdBanner>}
           <BatchFeedback error={error} />
           {available && (
             <>
               <div className="library-review-actions library-batch-toolbar">
-                <Input
-                  contentBefore={<SearchRegular />}
+                <MdTextField
+                  containerClassName="library-batch-search"
+                  leadingIcon={<Search size={16} />}
                   aria-label={t('filterLibrary')}
                   placeholder={t('filterLibrary')}
                   value={query}
-                  onChange={(_, data) => commands.filter(data.value)}
+                  onValueChange={commands.filter}
                 />
                 {filters}
-                <Button
-                  size="small"
-                  appearance="subtle"
-                  icon={<ArrowClockwiseRegular />}
-                  disabled={busy}
-                  onClick={commands.load}
-                >
+                <MdButton variant="text" icon={<RefreshCw size={15} />} disabled={busy} onClick={commands.load}>
                   {t(labels.reload)}
-                </Button>
+                </MdButton>
               </div>
               <div className="library-review-actions">
-                <Button
-                  size="small"
+                <MdButton
+                  variant="outlined"
                   disabled={busy || !canSelectPage || !children?.length}
                   onClick={commands.selectPage}
                 >
                   {t('batchScrapeSelectPage')}
-                </Button>
-                <Button size="small" appearance="subtle" disabled={busy || !selectionCount} onClick={commands.clear}>
+                </MdButton>
+                <MdButton variant="text" disabled={busy || !selectionCount} onClick={commands.clear}>
                   {t('batchScrapeClear')}
-                </Button>
+                </MdButton>
               </div>
               {children?.length ? (
                 <ul className="library-review-list">{children}</ul>
@@ -163,24 +154,28 @@ export function LibraryBatch<
               {(!canSelectPage || selectionCount >= 50) && <p className="library-review-muted">{t(labels.limit)}</p>}
               {pages > 1 && (
                 <nav className="library-review-actions" aria-label={title}>
-                  <Button size="small" disabled={busy || page === 1} onClick={() => commands.changePage(page - 1)}>
+                  <MdButton
+                    variant="outlined"
+                    disabled={busy || page === 1}
+                    onClick={() => commands.changePage(page - 1)}
+                  >
                     {t('previousPage')}
-                  </Button>
+                  </MdButton>
                   <span>{t('libraryPage', { page, pages })}</span>
-                  <Button size="small" disabled={busy || page === pages} onClick={() => commands.changePage(page + 1)}>
+                  <MdButton
+                    variant="outlined"
+                    disabled={busy || page === pages}
+                    onClick={() => commands.changePage(page + 1)}
+                  >
                     {t('nextPage')}
-                  </Button>
+                  </MdButton>
                 </nav>
               )}
               {options}
               <div className="library-review-actions">
-                <Button
-                  appearance="primary"
-                  disabled={busy || !selectionCount || !canPreview}
-                  onClick={commands.preview}
-                >
+                <MdButton variant="filled" disabled={busy || !selectionCount || !canPreview} onClick={commands.preview}>
                   {busy ? t('working') : t(labels.preview, { count: selectionCount })}
-                </Button>
+                </MdButton>
               </div>
               {!!plans.length && <h3>{t(labels.saved)}</h3>}
               {plans.map((plan) => (
@@ -189,12 +184,12 @@ export function LibraryBatch<
                     {t('batchScrapeCount', { count: plan.entries.length })} · {date(plan.created_at)}
                   </span>
                   <div className="library-review-actions">
-                    <Button size="small" disabled={busy} onClick={() => commands.review(plan)}>
+                    <MdButton variant="tonal" disabled={busy} onClick={() => commands.review(plan)}>
                       {t(labels.review)}
-                    </Button>
-                    <Button size="small" appearance="subtle" disabled={busy} onClick={() => commands.discard(plan)}>
+                    </MdButton>
+                    <MdButton variant="text" disabled={busy} onClick={() => commands.discard(plan)}>
                       {t(labels.discard)}
-                    </Button>
+                    </MdButton>
                   </div>
                 </article>
               ))}
@@ -215,13 +210,13 @@ export function LibraryBatch<
                     {job.detail && <p className="library-review-muted">{job.detail}</p>}
                   </div>
                   <div className="library-review-actions">
-                    <Badge appearance="tint" color="subtle">
+                    <MdBadge variant="tonal" tone="neutral">
                       {job.state}
-                    </Badge>
+                    </MdBadge>
                     {job.running && (
-                      <Button size="small" onClick={() => commands.cancel(job.id)}>
+                      <MdButton variant="outlined" onClick={() => commands.cancel(job.id)}>
                         {t('cancelJob')}
-                      </Button>
+                      </MdButton>
                     )}
                   </div>
                 </article>
@@ -251,11 +246,11 @@ export function FileSelection({
 }) {
   return (
     <li className="library-selection-row">
-      <Checkbox
+      <MdCheckbox
         label={<SelectionLabel title={title} path={path} />}
         checked={checked}
         disabled={disabled}
-        onChange={(_, data) => select(data.checked === true)}
+        onChange={select}
       />
       {children}
     </li>

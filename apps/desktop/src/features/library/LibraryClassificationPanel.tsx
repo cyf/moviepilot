@@ -1,4 +1,3 @@
-import { Checkbox, Select } from '@fluentui/react-components'
 import { Fragment, createElement as h } from 'react'
 import { ClassificationDetails } from '@/features/classification/ClassificationDetails'
 import { api, desktop, errorMessage } from '@/shared/api/client'
@@ -12,6 +11,7 @@ import type {
 } from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { messageText, stateKeys } from '@/shared/i18n'
+import { MdCheckbox, MdSelect } from '@/shared/material'
 import { ClassificationReview } from './ClassificationReview'
 import { FileSelection, LibraryBatch, type Translate } from './LibraryBatch'
 
@@ -200,13 +200,13 @@ const LibraryClassificationPanel = component<
             },
             checked &&
               h(
-                Select,
+                MdSelect,
                 {
                   value: choices.value[item.id] ?? 'keep_manual',
                   'aria-label': translate('reclassChoice', { path: item.path }),
                   disabled: busy.value,
-                  onChange: (_, data) => {
-                    choices.value[item.id] = data.value
+                  onValueChange: (value) => {
+                    choices.value[item.id] = value
                   },
                 },
                 h('option', { value: 'keep_manual' }, translate('reclassKeep')),
@@ -219,12 +219,12 @@ const LibraryClassificationPanel = component<
               ),
           )
         }),
-        options: h(Checkbox, {
+        options: h(MdCheckbox, {
           label: translate('impactFetch'),
           checked: fetchMetadata.value,
           disabled: busy.value,
-          onChange: (_, data) => {
-            fetchMetadata.value = data.checked === true
+          onChange: (checked) => {
+            fetchMetadata.value = checked
           },
         }),
         jobs: jobs.value.map((job) => ({

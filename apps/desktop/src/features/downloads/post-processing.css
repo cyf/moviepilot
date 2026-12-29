@@ -22,7 +22,7 @@
 
 .postprocess-settings {
   justify-content: flex-start;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 8px;
 }
 
@@ -31,7 +31,7 @@
 .postprocess-summary p,
 .postprocess-task-phase,
 .postprocess-confirmation-text {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
 }
 
@@ -43,7 +43,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .postprocess-row {
@@ -52,7 +52,7 @@
   align-items: start;
   gap: 8px 16px;
   padding-block: 14px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .postprocess-summary {
@@ -78,14 +78,13 @@
   justify-content: flex-end;
 }
 
-.postprocess-dialog.fui-DialogSurface {
+.postprocess-dialog {
   width: min(720px, calc(100% - 32px));
-  max-width: none;
-  z-index: 51;
 }
 
-.postprocess-backdrop {
-  z-index: 50;
+.postprocess-dialog-body {
+  display: grid;
+  gap: 12px;
 }
 
 .postprocess-task-title h3 {
@@ -94,7 +93,7 @@
 }
 
 .postprocess-task-phase {
-  margin-block: 2px 12px;
+  margin-block: 0 4px;
 }
 
 .postprocess-dialog .organization-files {
@@ -103,7 +102,7 @@
 
 .postprocess-scrapes,
 .postprocess-versions {
-  margin-block: 12px;
+  margin-block: 4px;
 }
 
 .postprocess-scrapes ul {
@@ -128,18 +127,10 @@
   overflow-wrap: anywhere;
 }
 
-.postprocess-dialog .fui-DialogActions {
-  grid-column: 1 / -1;
-  justify-self: stretch;
-  justify-content: flex-end;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
-  flex-wrap: wrap;
-  padding-block-start: 12px;
-}
-
 .postprocess-confirmation-text {
   flex-basis: 100%;
   overflow-wrap: anywhere;
+  margin: 0;
 }
 
 @media (max-width: 720px) {

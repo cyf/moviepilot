@@ -9,14 +9,15 @@
 }
 
 .download-history .section-heading h2,
-.download-history .fui-MessageBar p,
+.download-history .mp-banner p,
 .download-history .download-observation {
   margin: 0;
 }
 
 .download-observation,
 .download-history-info > span:not(:first-child) {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
 }
 
 .download-history .download-history-filter {
@@ -27,11 +28,13 @@
 .download-history .download-history-list {
   gap: 0;
   padding: 0;
+  border-color: var(--md-sys-color-outline-variant);
+  border-radius: var(--mp-radius-lg);
 }
 
 .download-history .download-history-row {
   align-items: start;
-  border-color: var(--colorNeutralStroke2);
+  border-color: var(--md-sys-color-outline-variant);
   padding: 16px;
 }
 
@@ -44,14 +47,19 @@
 }
 
 .download-history-info > span.download-history-error {
-  color: var(--colorPaletteRedForeground1);
+  color: var(--md-sys-color-error);
+}
+
+.download-history-hash {
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .download-classification {
   display: grid;
   gap: 4px;
   margin-block: 4px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .download-history-actions {
@@ -63,40 +71,6 @@
 
 .download-binding {
   display: grid;
-  margin-block: 16px 20px;
   gap: 12px;
   overflow-wrap: anywhere;
-}
-
-.download-binding-dialog {
-  width: min(100% - 32px, 480px);
-  max-height: calc(100% - 32px);
-  padding: 24px;
-  border: 1px solid var(--colorNeutralStroke2);
-  border-radius: var(--borderRadiusXLarge);
-  color: var(--colorNeutralForeground1);
-  background: var(--colorNeutralBackground1);
-  box-shadow: var(--shadow16);
-}
-
-.download-binding-dialog::backdrop {
-  background: var(--colorBackgroundOverlay);
-}
-
-.download-binding-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .download-binding-dialog[open] {
-    animation: shell-scrim-in 160ms ease-out;
-  }
-}
-
-.download-binding .fui-Select {
-  min-width: 0;
-  width: 100%;
 }

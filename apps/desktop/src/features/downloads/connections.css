@@ -24,16 +24,15 @@
   gap: 12px;
   min-block-size: 56px;
   padding: 12px 0;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .downloader-connection:last-child {
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .downloader-connection > svg {
-  font-size: 20px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .downloader-connection-info {
@@ -46,29 +45,24 @@
 
 .downloader-connection-info p {
   flex-basis: 100%;
+  margin: 0;
   font-size: 13px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .downloader-connection-info .downloader-test-result {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--colorPaletteGreenForeground1);
+  color: var(--mp-success);
 }
 
-.downloader-connections > .fui-Button,
-.downloader-connections > .fui-Spinner {
+.downloader-connections > md-circular-progress {
   justify-self: start;
 }
 
-.downloader-editor.fui-DialogSurface {
-  max-inline-size: min(620px, calc(100% - 24px));
-}
-
-.downloader-editor .fui-DialogContent {
-  padding: 4px 4px 0;
-  margin-inline: -4px;
+.downloader-editor {
+  width: min(620px, calc(100% - 24px));
 }
 
 .downloader-editor-fields {
@@ -81,12 +75,7 @@
   border: 0;
 }
 
-.downloader-editor-fields .fui-Select,
-.downloader-editor-fields .fui-Input {
-  width: 100%;
-}
-
-.downloader-editor .fui-MessageBar {
+.downloader-editor .mp-banner {
   margin-block-start: 12px;
   overflow-wrap: anywhere;
 }
@@ -95,10 +84,10 @@
   display: grid;
   gap: 8px;
   padding-block-start: 16px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.downloader-mappings > .fui-Button {
+.downloader-mappings > md-outlined-button {
   justify-self: start;
 }
 
@@ -115,7 +104,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .downloader-mapping .fui-Button {
+  .downloader-mapping > md-text-button {
     justify-self: start;
   }
 
@@ -124,8 +113,7 @@
     gap: 6px 10px;
   }
 
-  .downloader-connection-actions,
-  .downloader-connection > .fui-Button {
+  .downloader-connection-actions {
     grid-column: 2;
     justify-self: start;
   }

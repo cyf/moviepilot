@@ -1,6 +1,6 @@
-import { Checkbox, Field, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
 import type { ReactNode } from 'react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdCheckbox, MdSelect } from '@/shared/material'
 
 export const blankConsent = { deleteFiles: false, torrent: false, files: false }
 
@@ -25,38 +25,35 @@ export function RemovalOptions({
 }) {
   return (
     <>
-      <Field label={t('downloadRemovalMode')}>
-        <Select
-          value={consent.deleteFiles ? 'delete' : 'keep'}
-          disabled={busy}
-          onChange={(_, { value }) => update({ ...blankConsent, deleteFiles: value === 'delete' })}
-        >
-          <option value="keep">{t('downloadRemovalKeepFiles')}</option>
-          <option value="delete" disabled={!deleteSupported}>
-            {t('downloadRemovalDeleteFiles')}
-          </option>
-        </Select>
-      </Field>
+      <MdSelect
+        label={t('downloadRemovalMode')}
+        value={consent.deleteFiles ? 'delete' : 'keep'}
+        disabled={busy}
+        onValueChange={(value) => update({ ...blankConsent, deleteFiles: value === 'delete' })}
+      >
+        <option value="keep">{t('downloadRemovalKeepFiles')}</option>
+        <option value="delete" disabled={!deleteSupported}>
+          {t('downloadRemovalDeleteFiles')}
+        </option>
+      </MdSelect>
       {!deleteSupported && <p className="removal-empty">{t('downloadRemovalRtorrent')}</p>}
       {children}
       {consent.deleteFiles && (
-        <MessageBar intent="warning">
-          <MessageBarBody>{t(local ? 'downloadRemovalLocalWarning' : 'downloadRemovalFilesWarning')}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="warning">{t(local ? 'downloadRemovalLocalWarning' : 'downloadRemovalFilesWarning')}</MdBanner>
       )}
       <div className="removal-consent">
-        <Checkbox
+        <MdCheckbox
           label={confirmation}
           checked={consent.torrent}
           disabled={busy}
-          onChange={(_, { checked }) => update({ ...consent, torrent: checked === true })}
+          onChange={(checked) => update({ ...consent, torrent: checked })}
         />
         {consent.deleteFiles && (
-          <Checkbox
+          <MdCheckbox
             label={t(local ? 'downloadRemovalConfirmLocal' : 'downloadRemovalConfirmFiles')}
             checked={consent.files}
             disabled={busy}
-            onChange={(_, { checked }) => update({ ...consent, files: checked === true })}
+            onChange={(checked) => update({ ...consent, files: checked })}
           />
         )}
       </div>

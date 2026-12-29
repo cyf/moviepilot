@@ -1,16 +1,7 @@
-import {
-  Button,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  Select,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowDownloadRegular, SearchRegular } from '@fluentui/react-icons'
+import { Download, Search } from 'lucide-react'
 import type { SubtitleResult } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdBanner, MdButton, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
 import './subtitle-search.css'
 
 type Translate = (key: TranslationKey, values?: Record<string, string | number>) => string
@@ -69,14 +60,16 @@ export function SubtitleSearchView({
   const content = (
     <>
       {!canSearch && (
-        <MessageBar>
-          <MessageBarBody>{t('subtitleSearchNeedsKey')}</MessageBarBody>
-          <MessageBarActions>
-            <Button size="small" onClick={settings}>
+        <MdBanner
+          tone="info"
+          actions={
+            <MdButton variant="tonal" onClick={settings}>
               {t('openSettings')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          {t('subtitleSearchNeedsKey')}
+        </MdBanner>
       )}
       <form
         className="subtitle-search-form"
@@ -86,51 +79,48 @@ export function SubtitleSearchView({
         }}
       >
         {!!providers.length && (
-          <Field label={t('subtitleSearchSource')}>
-            <Select value={provider} disabled={active} onChange={(_, data) => setProvider(data.value)}>
-              {configured && <option value="">OpenSubtitles</option>}
-              {providers.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect label={t('subtitleSearchSource')} value={provider} disabled={active} onValueChange={setProvider}>
+            {configured && <option value="">OpenSubtitles</option>}
+            {providers.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </MdSelect>
         )}
-        <Field label={t('subtitleSearchQuery')} className="subtitle-query">
-          <Input
-            value={query}
-            maxLength={200}
-            disabled={!canSearch || active}
-            placeholder={t('subtitleSearchPlaceholder')}
-            required
-            onChange={(_, data) => setQuery(data.value)}
-          />
-        </Field>
+        <MdTextField
+          label={t('subtitleSearchQuery')}
+          containerClassName="subtitle-query"
+          value={query}
+          maxLength={200}
+          disabled={!canSearch || active}
+          placeholder={t('subtitleSearchPlaceholder')}
+          required
+          onValueChange={setQuery}
+        />
         {!site && (
-          <Field label={t('subtitleSearchLanguage')}>
-            <Input
-              value={language}
-              maxLength={16}
-              disabled={!configured || active}
-              placeholder={t('subtitleDefaultLanguagePlaceholder')}
-              onChange={(_, data) => setLanguage(data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('subtitleSearchLanguage')}
+            value={language}
+            maxLength={16}
+            disabled={!configured || active}
+            placeholder={t('subtitleDefaultLanguagePlaceholder')}
+            onValueChange={setLanguage}
+          />
         )}
-        <Button
-          appearance="primary"
+        <MdButton
+          variant="filled"
           type="submit"
           disabled={!ready}
-          icon={busy === 0 ? <Spinner size="tiny" /> : <SearchRegular />}
+          icon={busy === 0 ? <MdSpinner /> : <Search size={15} />}
         >
           {t('subtitleSearchAction')}
-        </Button>
+        </MdButton>
       </form>
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">
+          <span role="alert">{error}</span>
+        </MdBanner>
       )}
       {applied && <p className="subtitle-muted">{t('subtitleSearchPage', { query: applied, page })}</p>}
       {results.length ? (
@@ -144,39 +134,39 @@ export function SubtitleSearchView({
                   {t('subtitleDownloadCount', { count: item.downloads })}
                 </p>
               </div>
-              <Button
-                size="small"
+              <MdButton
+                variant="tonal"
                 disabled={active}
-                icon={busy === item.file_id ? <Spinner size="tiny" /> : <ArrowDownloadRegular />}
+                icon={busy === item.file_id ? <MdSpinner /> : <Download size={15} />}
                 aria-label={t(inLibrary ? 'subtitleSaveFile' : 'subtitleDownloadFile', { name: item.file_name })}
                 onClick={() => download(item)}
               >
                 {t(inLibrary ? 'subtitleSaveToLibrary' : 'subtitleDownload')}
-              </Button>
+              </MdButton>
             </article>
           ))}
         </div>
       ) : (
-        applied && !active && !error && <p>{t('subtitleSearchEmpty')}</p>
+        applied && !active && !error && <EmptyIllustration kind="search" description={t('subtitleSearchEmpty')} />
       )}
       {downloaded && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{t(inLibrary ? 'subtitleSaved' : 'subtitleDownloaded', { name: downloaded })}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          <span role="status">{t(inLibrary ? 'subtitleSaved' : 'subtitleDownloaded', { name: downloaded })}</span>
+        </MdBanner>
       )}
       {applied && (page > 1 || results.length === pageSize) && (
         <nav className="library-pagination" aria-label={t('subtitleSearchTitle')}>
-          <Button size="small" disabled={active || page <= 1} onClick={() => search(page - 1)}>
+          <MdButton variant="outlined" disabled={active || page <= 1} onClick={() => search(page - 1)}>
             {t('previousPage')}
-          </Button>
+          </MdButton>
           <span>{t('subtitleSearchPageNumber', { page })}</span>
-          <Button
-            size="small"
+          <MdButton
+            variant="outlined"
             disabled={active || results.length < pageSize || page >= 20}
             onClick={() => search(page + 1)}
           >
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </nav>
       )}
     </>

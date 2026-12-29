@@ -1,6 +1,6 @@
-import { Badge, Button, Checkbox, Input, Select } from '@fluentui/react-components'
-import { FolderOpenRegular, SearchRegular } from '@fluentui/react-icons'
+import { FolderOpen, Search } from 'lucide-react'
 import type { RemoteLibraryFile, StorageRoot } from '@/shared/api/generated'
+import { EmptyIllustration, MdBadge, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import { BatchFeedback, type Translate } from './LibraryBatch'
 
 export function RemoteLibrary({
@@ -57,30 +57,30 @@ export function RemoteLibrary({
         <summary>{t('remoteLibrary')}</summary>
         <div className="library-review-content">
           <BatchFeedback error={error} />
-          {!roots.length && !busy && <p className="library-review-muted">{t('remoteLibraryNoStorage')}</p>}
+          {!roots.length && !busy && <EmptyIllustration kind="library" description={t('remoteLibraryNoStorage')} />}
           {!!roots.length && (
             <div className="library-review-actions library-batch-toolbar">
-              <Select
+              <MdSelect
                 aria-label={t('remoteLibraryStorage')}
                 value={selected}
                 disabled={busy}
-                onChange={(_, data) => commands.select(data.value)}
+                onValueChange={commands.select}
               >
                 {roots.map((root) => (
                   <option value={root.id} key={root.id}>
                     {root.name}
                   </option>
                 ))}
-              </Select>
-              <Button
-                appearance="primary"
-                icon={<FolderOpenRegular />}
+              </MdSelect>
+              <MdButton
+                variant="filled"
+                icon={<FolderOpen size={15} />}
                 disabled={busy || !selected}
                 onClick={commands.scan}
               >
                 {t('scanLibrary')}
-              </Button>
-              <Checkbox
+              </MdButton>
+              <MdCheckbox
                 label={t('remoteLibraryWatch')}
                 checked={watching}
                 disabled={busy || !selected}
@@ -91,13 +91,14 @@ export function RemoteLibrary({
           {scanned && <p className="library-review-muted">{t('lastLibraryScan', { date: scanned })}</p>}
           {hasFiles && (
             <div className="library-review-actions library-batch-toolbar">
-              <Input
+              <MdTextField
                 type="search"
-                contentBefore={<SearchRegular />}
+                containerClassName="library-batch-search"
+                leadingIcon={<Search size={16} />}
                 aria-label={t('filterLibrary')}
                 placeholder={t('filterLibrary')}
                 value={query}
-                onChange={(_, data) => commands.filter(data.value)}
+                onValueChange={commands.filter}
               />
             </div>
           )}
@@ -115,39 +116,33 @@ export function RemoteLibrary({
                       {title && <p className="library-review-muted">{file.path}</p>}
                     </div>
                     <div className="library-review-actions">
-                      <Badge appearance="tint" color={present ? 'subtle' : 'danger'}>
+                      <MdBadge variant="tonal" tone={present ? 'neutral' : 'error'}>
                         {t(present ? 'libraryPresent' : 'libraryMissing')}
-                      </Badge>
+                      </MdBadge>
                       {scrapedPath === file.path && (
                         <p role="status" className="library-review-muted">
                           {t('remoteLibraryScraped')}
                         </p>
                       )}
                       {present && media?.provider === 'tmdb' && writable && (
-                        <Button
-                          size="small"
-                          appearance="subtle"
+                        <MdButton
+                          variant="text"
                           disabled={busy}
                           aria-label={t('scrapeMetadataFor', { title: media.title })}
                           onClick={() => commands.scrape(entry)}
                         >
                           {t('scrapeMetadata')}
-                        </Button>
+                        </MdButton>
                       )}
                       {present && (
-                        <Button size="small" disabled={busy} onClick={() => commands.identify(entry)}>
+                        <MdButton variant="tonal" disabled={busy} onClick={() => commands.identify(entry)}>
                           {t(media ? 'correctIdentification' : 'identifyFile')}
-                        </Button>
+                        </MdButton>
                       )}
                       {present && media && writable && (
-                        <Button
-                          size="small"
-                          appearance="subtle"
-                          disabled={busy}
-                          onClick={() => commands.subtitles(entry)}
-                        >
+                        <MdButton variant="text" disabled={busy} onClick={() => commands.subtitles(entry)}>
                           {t('subtitleSearchTitle')}
-                        </Button>
+                        </MdButton>
                       )}
                     </div>
                   </li>
@@ -157,13 +152,13 @@ export function RemoteLibrary({
           )}
           {pages > 1 && (
             <nav className="library-review-actions" aria-label={t('remoteLibrary')}>
-              <Button size="small" disabled={page === 1} onClick={() => commands.paginate(page - 1)}>
+              <MdButton variant="outlined" disabled={page === 1} onClick={() => commands.paginate(page - 1)}>
                 {t('previousPage')}
-              </Button>
+              </MdButton>
               <span>{t('libraryPage', { page, pages })}</span>
-              <Button size="small" disabled={pages === page} onClick={() => commands.paginate(page + 1)}>
+              <MdButton variant="outlined" disabled={pages === page} onClick={() => commands.paginate(page + 1)}>
                 {t('nextPage')}
-              </Button>
+              </MdButton>
             </nav>
           )}
         </div>

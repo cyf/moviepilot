@@ -1,8 +1,8 @@
-import { Badge, Button, Checkbox, Field, Input } from '@fluentui/react-components'
 import { useId } from 'react'
 import { errorMessage } from '@/shared/api/client'
 import type { ScrapeBatch, ScrapeEntry, ScrapePlan, ScrapeResult } from '@/shared/api/generated'
 import { en, type TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdButton, MdCheckbox, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { BatchFeedback, SelectionLabel, type Translate } from './LibraryBatch'
 import { LibraryReview } from './LibraryReview'
@@ -31,30 +31,25 @@ export function ScrapeOptionsFields({
 }) {
   return (
     <div className="library-scrape-options">
-      <Checkbox
-        label={t('scrapeNfo')}
-        checked={options.nfo}
-        disabled={busy}
-        onChange={(_, data) => change('nfo', data.checked === true)}
-      />
-      <Checkbox
+      <MdCheckbox label={t('scrapeNfo')} checked={options.nfo} disabled={busy} onChange={(c) => change('nfo', c)} />
+      <MdCheckbox
         label={t('scrapeArtwork')}
         checked={options.artwork}
         disabled={busy}
-        onChange={(_, data) => change('artwork', data.checked === true)}
+        onChange={(c) => change('artwork', c)}
       />
-      <Checkbox
+      <MdCheckbox
         label={t('scrapeReplaceExisting')}
         checked={options.replaceExisting}
         disabled={busy}
-        onChange={(_, data) => change('replaceExisting', data.checked === true)}
+        onChange={(c) => change('replaceExisting', c)}
       />
       {showSeasonArtwork && (
-        <Checkbox
+        <MdCheckbox
           label={t('scrapeAllSeasonArtwork')}
           checked={options.allSeasonArtwork}
           disabled={busy || seasonArtworkDisabled}
-          onChange={(_, data) => change('allSeasonArtwork', data.checked === true)}
+          onChange={(c) => change('allSeasonArtwork', c)}
         />
       )}
     </div>
@@ -71,9 +66,9 @@ function SidecarList({ entries, result, t }: { entries: ScrapeEntry[]; result?: 
           <li className="library-review-entry" key={entry.id}>
             <div className="library-sidecar-title">
               <strong>{Object.hasOwn(en, kind) ? t(kind) : entry.kind}</strong>
-              <Badge appearance="tint" color={disposition === 'replace' ? 'warning' : 'subtle'}>
+              <MdBadge variant="tonal" tone={disposition === 'replace' ? 'warning' : 'neutral'}>
                 {t(`sidecar_${disposition}`)}
-              </Badge>
+              </MdBadge>
             </div>
             <p className="library-review-muted">{entry.path}</p>
             {entry.backup_path && (
@@ -155,33 +150,27 @@ export function ScrapeReview({
       actions={
         <>
           {running && busy && (
-            <Button appearance="subtle" onClick={cancel}>
+            <MdButton variant="text" onClick={cancel}>
               {t('cancelJob')}
-            </Button>
+            </MdButton>
           )}
-          <Button disabledFocusable={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t(plan || result ? 'close' : 'cancel')}
-          </Button>
+          </MdButton>
           {!result &&
             (plan ? (
               <>
-                <Button appearance="subtle" disabled={busy} onClick={discard}>
+                <MdButton variant="text" disabled={busy} onClick={discard}>
                   {t(hasItem ? 'newScrapePreview' : 'discardScrape')}
-                </Button>
-                <Button appearance="primary" disabledFocusable={busy} onClick={execute}>
+                </MdButton>
+                <MdButton variant="filled" disabled={busy} onClick={execute}>
                   {busy ? t('working') : t('confirmSidecars')}
-                </Button>
+                </MdButton>
               </>
             ) : (
-              <Button
-                appearance="primary"
-                type="submit"
-                form={formId}
-                disabledFocusable={busy}
-                disabled={!options.nfo && !options.artwork}
-              >
+              <MdButton variant="filled" disabled={busy || (!options.nfo && !options.artwork)} onClick={preview}>
                 {busy ? t('working') : t('previewSidecars')}
-              </Button>
+              </MdButton>
             ))}
         </>
       }
@@ -237,21 +226,21 @@ export function ScrapeReview({
           />
           {series && (
             <>
-              <Checkbox
+              <MdCheckbox
                 label={t('scrapeSeries')}
                 checked={includeSeries}
                 disabled={busy}
-                onChange={(_, data) => setIncludeSeries(data.checked === true)}
+                onChange={setIncludeSeries}
               />
               {includeSeries && (
-                <Field label={t('scrapeSeriesRoot')} hint={t('scrapeSeriesHint')}>
-                  <Input
-                    value={seriesRoot}
-                    disabled={busy}
-                    required
-                    onChange={(_, data) => setSeriesRoot(data.value)}
-                  />
-                </Field>
+                <MdTextField
+                  label={t('scrapeSeriesRoot')}
+                  hint={t('scrapeSeriesHint')}
+                  value={seriesRoot}
+                  disabled={busy}
+                  required
+                  onValueChange={setSeriesRoot}
+                />
               )}
             </>
           )}
@@ -293,21 +282,21 @@ export function ScrapeBatchReview({
       actions={
         <>
           {jobs.map((id) => (
-            <Button key={id} appearance="subtle" onClick={() => cancel(id)}>
+            <MdButton key={id} variant="text" onClick={() => cancel(id)}>
               {t('cancelJob')}
-            </Button>
+            </MdButton>
           ))}
-          <Button disabledFocusable={busy} onClick={close}>
+          <MdButton variant="outlined" disabled={busy} onClick={close}>
             {t('close')}
-          </Button>
+          </MdButton>
           {!batch.completed_at && (
-            <Button appearance="primary" disabledFocusable={busy} disabled={!approved.length} onClick={execute}>
+            <MdButton variant="filled" disabled={busy || !approved.length} onClick={execute}>
               {busy
                 ? t('working')
                 : locked
                   ? t('batchScrapeResume')
                   : t('batchScrapeConfirm', { count: approved.length })}
-            </Button>
+            </MdButton>
           )}
         </>
       }
@@ -328,11 +317,11 @@ export function ScrapeBatchReview({
       <div>
         {batch.entries.map((entry) => (
           <article className="library-review-entry library-batch-entry" key={entry.item_id}>
-            <Checkbox
+            <MdCheckbox
               label={<SelectionLabel title={entry.title || entry.item_id} path={entry.source} />}
               checked={approved.includes(entry.item_id)}
               disabled={busy || !entry.plan || locked}
-              onChange={(_, data) => approve(entry.item_id, data.checked === true)}
+              onChange={(checked) => approve(entry.item_id, checked)}
             />
             <div className="library-entry-fields">
               {entry.error && (

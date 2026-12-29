@@ -1,7 +1,7 @@
-import { Badge, Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, KeyRegular } from '@fluentui/react-icons'
+import { KeyRound, RefreshCw } from 'lucide-react'
 import type { CallbackConfig, CallbackReceiptPage, CallbackStatus } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import './server-connections.css'
 
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -21,9 +21,9 @@ type Controls = {
 function CallbackMessage({ children, intent }: { children: string; intent: 'warning' | 'error' | 'success' }) {
   if (!children) return null
   return (
-    <MessageBar intent={intent} role={intent === 'error' ? 'alert' : intent === 'success' ? 'status' : 'note'}>
-      <MessageBarBody>{children}</MessageBarBody>
-    </MessageBar>
+    <MdBanner tone={intent}>
+      <span role={intent === 'error' ? 'alert' : intent === 'success' ? 'status' : 'note'}>{children}</span>
+    </MdBanner>
   )
 }
 
@@ -66,13 +66,14 @@ export function CallbackSettings({
     <section className="server-connections callback-settings" aria-label={title}>
       <div className="server-connections-heading">
         <h2>{title}</h2>
-        <Button
-          icon={loading ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />}
+        <MdButton
+          variant="outlined"
+          icon={loading ? <MdSpinner /> : <RefreshCw size={15} />}
           disabled={loading || locked}
           onClick={action.refresh}
         >
           {t('callbacksRefresh')}
-        </Button>
+        </MdButton>
       </div>
       {errors.map((message) => (
         <CallbackMessage key={message} intent="error">
@@ -82,15 +83,13 @@ export function CallbackSettings({
       {status && draft && (
         <>
           <div className="server-connection-actions">
-            <Badge appearance="tint" color={status.running ? 'success' : 'subtle'}>
+            <MdBadge variant="tonal" tone={status.running ? 'success' : 'neutral'}>
               {stateLabel}
-            </Badge>
+            </MdBadge>
             <p>{t(status.token_saved ? 'callbacksTokenSaved' : 'callbacksTokenMissing')}</p>
           </div>
           {status.endpoint && (
-            <Field label={t('callbacksEndpoint')}>
-              <Input value={status.endpoint} readOnly spellCheck={false} />
-            </Field>
+            <MdTextField label={t('callbacksEndpoint')} value={status.endpoint} readOnly spellCheck={false} />
           )}
           <CallbackMessage intent="success">{notice}</CallbackMessage>
           <form
@@ -104,39 +103,40 @@ export function CallbackSettings({
             <fieldset disabled={locked}>
               <div className="server-connection-fields">
                 <div className="full-width callback-options">
-                  <Checkbox
+                  <MdCheckbox
                     label={t('callbacksEnabled')}
                     checked={draft.enabled}
-                    onChange={(_, data) => update({ enabled: data.checked === true })}
+                    onChange={(enabled) => update({ enabled })}
                   />
-                  <Checkbox
+                  <MdCheckbox
                     label={t('callbacksBodyDedup')}
                     checked={draft.body_dedup}
-                    onChange={(_, data) => update({ body_dedup: data.checked === true })}
+                    onChange={(body_dedup) => update({ body_dedup })}
                   />
                   <p>{t('callbacksBodyDedupHint')}</p>
                 </div>
                 <p className="full-width">{t('callbacksReachability')}</p>
-                <Field label={t('callbacksToken')} hint={t('callbacksTokenHint')} className="full-width">
-                  <Input
-                    value={credentials.token}
-                    type="password"
-                    autoComplete="new-password"
-                    maxLength={256}
-                    spellCheck={false}
-                    placeholder={status.token_saved ? '••••••••' : ''}
-                    onChange={(_, data) => credentials.changeToken(data.value)}
-                  />
-                </Field>
+                <MdTextField
+                  label={t('callbacksToken')}
+                  hint={t('callbacksTokenHint')}
+                  containerClassName="full-width"
+                  value={credentials.token}
+                  type="password"
+                  autoComplete="new-password"
+                  maxLength={256}
+                  spellCheck={false}
+                  placeholder={status.token_saved ? '••••••••' : ''}
+                  onValueChange={credentials.changeToken}
+                />
               </div>
               {action.stale && <CallbackMessage intent="warning">{t('callbacksStale')}</CallbackMessage>}
               <div className="server-connection-actions">
-                <Button type="submit" appearance="primary" disabled={!action.dirty || locked}>
+                <MdButton type="submit" variant="filled" disabled={!action.dirty || locked}>
                   {t('callbacksSave')}
-                </Button>
-                <Button disabled={action.healthLoading || locked} onClick={action.reload}>
+                </MdButton>
+                <MdButton variant="outlined" disabled={action.healthLoading || locked} onClick={action.reload}>
                   {t('callbacksReload')}
-                </Button>
+                </MdButton>
               </div>
             </fieldset>
           </form>
@@ -144,41 +144,51 @@ export function CallbackSettings({
             <div className="callback-confirmation">
               <p>{t('callbacksDiscardPrompt')}</p>
               <div className="server-connection-actions">
-                <Button disabled={locked} onClick={action.reload}>
+                <MdButton variant="tonal" disabled={locked} onClick={action.reload}>
                   {t('callbacksDiscard')}
-                </Button>
-                <Button appearance="subtle" disabled={locked} onClick={action.keepDraft}>
+                </MdButton>
+                <MdButton variant="text" disabled={locked} onClick={action.keepDraft}>
                   {t('cancel')}
-                </Button>
+                </MdButton>
               </div>
             </div>
           )}
           <div className="callback-confirmation">
-            <Button icon={<KeyRegular />} disabled={locked || action.dirty} onClick={credentials.request}>
+            <MdButton
+              variant="outlined"
+              icon={<KeyRound size={15} />}
+              disabled={locked || action.dirty}
+              onClick={credentials.request}
+            >
               {t('callbacksRotate')}
-            </Button>
+            </MdButton>
             {action.dirty && <p>{t('callbacksRotateFirst')}</p>}
             {credentials.confirm && (
               <>
                 <p>{t('callbacksRotatePrompt')}</p>
                 <div className="server-connection-actions">
-                  <Button appearance="primary" disabled={locked || action.dirty} onClick={credentials.rotate}>
+                  <MdButton variant="filled" disabled={locked || action.dirty} onClick={credentials.rotate}>
                     {t('callbacksRotateConfirm')}
-                  </Button>
-                  <Button appearance="subtle" disabled={locked} onClick={credentials.cancel}>
+                  </MdButton>
+                  <MdButton variant="text" disabled={locked} onClick={credentials.cancel}>
                     {t('cancel')}
-                  </Button>
+                  </MdButton>
                 </div>
               </>
             )}
             {credentials.returned && (
               <>
-                <Field label={t('callbacksReturnedToken')} hint={t('callbacksOneTime')}>
-                  <Input value={credentials.returned} readOnly autoComplete="off" spellCheck={false} />
-                </Field>
-                <Button appearance="subtle" onClick={credentials.hide}>
+                <MdTextField
+                  label={t('callbacksReturnedToken')}
+                  hint={t('callbacksOneTime')}
+                  value={credentials.returned}
+                  readOnly
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <MdButton variant="text" onClick={credentials.hide}>
                   {t('callbacksDismissToken')}
-                </Button>
+                </MdButton>
               </>
             )}
           </div>
@@ -220,12 +230,12 @@ export function CallbackReceipts({
           <article key={receipt.id} className="callback-receipt" data-receipt-id={receipt.id}>
             <div className="server-connections-heading">
               <h4>{receipt.source || t('callbacksUnknownSource')}</h4>
-              <Badge
-                appearance="tint"
-                color={receipt.state === 'processed' ? 'success' : receipt.state === 'rejected' ? 'danger' : 'subtle'}
+              <MdBadge
+                variant="tonal"
+                tone={receipt.state === 'processed' ? 'success' : receipt.state === 'rejected' ? 'error' : 'neutral'}
               >
                 {t(`callbacksState_${receipt.state}`)}
-              </Badge>
+              </MdBadge>
             </div>
             <p>
               {t('callbacksReceived', { time: date(receipt.received_at) })}
@@ -256,15 +266,15 @@ export function CallbackReceipts({
       {!!receipts.total && (
         <nav className="server-connection-actions" aria-label={title}>
           {receipts.pages > 1 && (
-            <Button size="small" disabled={loading || page <= 1} onClick={() => load(page - 1)}>
+            <MdButton variant="outlined" disabled={loading || page <= 1} onClick={() => load(page - 1)}>
               {t('callbacksPrevious')}
-            </Button>
+            </MdButton>
           )}
           <p>{t('callbacksPage', { page: receipts.page, pages: receipts.pages, total: receipts.total })}</p>
           {receipts.pages > 1 && (
-            <Button size="small" disabled={loading || page >= receipts.pages} onClick={() => load(page + 1)}>
+            <MdButton variant="outlined" disabled={loading || page >= receipts.pages} onClick={() => load(page + 1)}>
               {t('callbacksNext')}
-            </Button>
+            </MdButton>
           )}
         </nav>
       )}

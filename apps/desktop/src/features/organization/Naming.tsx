@@ -1,9 +1,9 @@
-import { Button, Checkbox, Field, Input, Select, Spinner, Textarea } from '@fluentui/react-components'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { emptyFacts } from '@/features/classification/facts'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import { DEFAULT_NAMING, type NamingPreviewRequest, type NamingRules } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdSpinner, MdTextarea, MdTextField } from '@/shared/material'
 import './naming.css'
 
 const variables = [
@@ -103,55 +103,56 @@ export function Naming({
   }
 
   return (
-    <section className="settings-section naming-settings" aria-labelledby="naming-rules-heading">
-      <div className="naming-heading">
-        <h2 id="naming-rules-heading">{t('namingRules')}</h2>
-        <Button type="button" appearance="subtle" onClick={() => update({ ...DEFAULT_NAMING })}>
-          {t('resetNaming')}
-        </Button>
-      </div>
-      <p className="naming-hint">{t('namingHint')}</p>
-      <div className="naming-fields">
-        {(Object.keys(fields) as (keyof NamingRules)[]).map((field) => (
-          <Field key={field} label={t(fields[field])}>
-            <Textarea
+    <MdCard variant="outlined" padding="lg">
+      <section className="settings-section naming-settings" aria-labelledby="naming-rules-heading">
+        <div className="naming-heading">
+          <h2 id="naming-rules-heading">{t('namingRules')}</h2>
+          <MdButton type="button" variant="text" onClick={() => update({ ...DEFAULT_NAMING })}>
+            {t('resetNaming')}
+          </MdButton>
+        </div>
+        <p className="naming-hint">{t('namingHint')}</p>
+        <div className="naming-fields">
+          {(Object.keys(fields) as (keyof NamingRules)[]).map((field) => (
+            <MdTextarea
+              key={field}
+              label={t(fields[field])}
               value={rules[field]}
               rows={field === 'unrecognized_tv' ? 2 : 3}
-              onChange={(_, data) => update({ ...rules, [field]: data.value })}
+              onValueChange={(value) => update({ ...rules, [field]: value })}
               maxLength={4096}
               required
               spellCheck={false}
             />
-          </Field>
-        ))}
-      </div>
-      <details className="naming-variables">
-        <summary>{t('namingVariables')}</summary>
-        <p className="naming-hint">{t('namingSyntax')}</p>
-        <code>{'{{ title }}{% if year %} ({{ year }}){% endif %}{{ fileExt }}'}</code>
-        <table>
-          <tbody>
-            {variables.map(([names, key]) => (
-              <tr key={key}>
-                <th scope="row">
-                  <code>{names}</code>
-                </th>
-                <td>{t(key)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-      <div className="naming-preview">
-        <h3>{t('namingExample')}</h3>
-        <div className="naming-example-fields">
-          <Field label={t('namingExampleType')}>
-            <Select
+          ))}
+        </div>
+        <details className="naming-variables">
+          <summary>{t('namingVariables')}</summary>
+          <p className="naming-hint">{t('namingSyntax')}</p>
+          <code>{'{{ title }}{% if year %} ({{ year }}){% endif %}{{ fileExt }}'}</code>
+          <table>
+            <tbody>
+              {variables.map(([names, key]) => (
+                <tr key={key}>
+                  <th scope="row">
+                    <code>{names}</code>
+                  </th>
+                  <td>{t(key)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+        <div className="naming-preview">
+          <h3>{t('namingExample')}</h3>
+          <div className="naming-example-fields">
+            <MdSelect
+              label={t('namingExampleType')}
               value={sample}
-              onChange={(_, data) => {
-                const value = data.value as Example
-                setSample(value)
-                setFilename(examples[value].filename)
+              onValueChange={(value) => {
+                const next = value as Example
+                setSample(next)
+                setFilename(examples[next].filename)
               }}
             >
               {(Object.keys(examples) as Example[]).map((value) => (
@@ -159,50 +160,38 @@ export function Naming({
                   {t(examples[value].label)}
                 </option>
               ))}
-            </Select>
-          </Field>
-          <Field label={t('year')}>
-            <Input value={year} maxLength={10} onChange={(_, data) => setYear(data.value)} />
-          </Field>
-          <Field label={t('namingExampleTitle')}>
-            <Input value={title} maxLength={150} onChange={(_, data) => setTitle(data.value)} />
-          </Field>
-          <Field label={t('namingExampleFilename')}>
-            <Input
+            </MdSelect>
+            <MdTextField label={t('year')} value={year} maxLength={10} onValueChange={setYear} />
+            <MdTextField label={t('namingExampleTitle')} value={title} maxLength={150} onValueChange={setTitle} />
+            <MdTextField
+              label={t('namingExampleFilename')}
               value={filename}
               maxLength={1024}
               spellCheck={false}
-              onChange={(_, data) => setFilename(data.value)}
+              onValueChange={setFilename}
             />
-          </Field>
+          </div>
+          <MdCheckbox label={t('namingMultiple')} checked={multiple} onChange={setMultiple} />
+          <div>
+            <MdButton
+              type="button"
+              variant="tonal"
+              disabled={busy || !desktop}
+              icon={busy ? <MdSpinner aria-label={t('previewNaming')} /> : undefined}
+              onClick={() => void preview()}
+            >
+              {t('previewNaming')}
+            </MdButton>
+          </div>
+          {!!error && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
+          {path && (
+            <output ref={output} className="naming-output" aria-live="polite">
+              <strong>{t('namingResult')}</strong>
+              <code>{path}</code>
+            </output>
+          )}
         </div>
-        <Checkbox
-          label={t('namingMultiple')}
-          checked={multiple}
-          onChange={(_, data) => setMultiple(data.checked === true)}
-        />
-        <div>
-          <Button
-            type="button"
-            disabled={busy || !desktop}
-            icon={busy ? <Spinner size="tiny" /> : undefined}
-            onClick={() => void preview()}
-          >
-            {t('previewNaming')}
-          </Button>
-        </div>
-        {!!error && (
-          <p role="alert" className="modal-error">
-            {errorMessage(error)}
-          </p>
-        )}
-        {path && (
-          <output ref={output} className="naming-output" aria-live="polite">
-            <strong>{t('namingResult')}</strong>
-            <code>{path}</code>
-          </output>
-        )}
-      </div>
-    </section>
+      </section>
+    </MdCard>
   )
 }
