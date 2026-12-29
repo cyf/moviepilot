@@ -1,6 +1,6 @@
-import { Field, Input, Select } from '@fluentui/react-components'
 import { useState } from 'react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdSelect, MdTextField } from '@/shared/material'
 import './editor-fields.css'
 
 export function ScheduleFields({
@@ -21,49 +21,45 @@ export function ScheduleFields({
   const factor = hours ? 60 : 1
   return (
     <div className="subscription-schedule">
-      <Field
+      <MdSelect
         label={t('subscriptionSchedule')}
         hint={value == null && systemHours ? t('subscriptionScheduleInherited', { hours: systemHours }) : undefined}
+        value={value == null ? 'system' : 'custom'}
+        onValueChange={(next) => {
+          setUnit('hours')
+          change(next === 'system' ? null : 24 * 60)
+        }}
       >
-        <Select
-          value={value == null ? 'system' : 'custom'}
-          onChange={(_, { value }) => {
-            setUnit('hours')
-            change(value === 'system' ? null : 24 * 60)
-          }}
-        >
-          <option value="system">{t('subscriptionScheduleSystem')}</option>
-          <option value="custom">{t('subscriptionScheduleCustom')}</option>
-        </Select>
-      </Field>
+        <option value="system">{t('subscriptionScheduleSystem')}</option>
+        <option value="custom">{t('subscriptionScheduleCustom')}</option>
+      </MdSelect>
       {value != null && (
         <div className="form-grid">
-          <Field label={t('subscriptionScheduleValue')} required>
-            <Input
-              type="number"
-              min={hours ? 1 : 5}
-              max={hours ? 8760 : 525600}
-              step={1}
-              value={value ? String(value / factor) : ''}
-              onChange={(_, { value }) => change(Number(value) * factor)}
-            />
-          </Field>
-          <Field label={t('subscriptionScheduleUnit')}>
-            <Select
-              value={unit}
-              onChange={(_, data) => {
-                if (data.value === 'hours') {
-                  setUnit('hours')
-                  change(Math.max(1, Math.ceil(value / 60)) * 60)
-                } else {
-                  setUnit('minutes')
-                }
-              }}
-            >
-              <option value="hours">{t('subscriptionScheduleHours')}</option>
-              <option value="minutes">{t('subscriptionScheduleMinutes')}</option>
-            </Select>
-          </Field>
+          <MdTextField
+            label={t('subscriptionScheduleValue')}
+            required
+            type="number"
+            min={hours ? 1 : 5}
+            max={hours ? 8760 : 525600}
+            step={1}
+            value={value ? String(value / factor) : ''}
+            onValueChange={(next) => change(Number(next) * factor)}
+          />
+          <MdSelect
+            label={t('subscriptionScheduleUnit')}
+            value={unit}
+            onValueChange={(next) => {
+              if (next === 'hours') {
+                setUnit('hours')
+                change(Math.max(1, Math.ceil(value / 60)) * 60)
+              } else {
+                setUnit('minutes')
+              }
+            }}
+          >
+            <option value="hours">{t('subscriptionScheduleHours')}</option>
+            <option value="minutes">{t('subscriptionScheduleMinutes')}</option>
+          </MdSelect>
         </div>
       )}
       <small>{t('subscriptionScheduleHint')}</small>

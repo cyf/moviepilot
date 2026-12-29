@@ -1,6 +1,6 @@
-import { Button, Checkbox, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, StopRegular } from '@fluentui/react-icons'
+import { RefreshCw, Square } from 'lucide-react'
 import type { MusicProcessingPolicy, MusicProcessingSettings, MusicProcessingTask } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCheckbox, MdSpinner } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import type { TranslateMusic } from './DetailControls'
 import { MusicDialog } from './MusicDialog'
@@ -102,24 +102,20 @@ export function ProcessingAttempt({
             </>
           )}
         </div>
-        <Button size="small" icon={<ArrowClockwiseRegular />} disabled={busy || loading} onClick={reload}>
+        <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={busy || loading} onClick={reload}>
           {t('musicProcessingReloadTask')}
-        </Button>
+        </MdButton>
       </div>
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {errors.map((error) => (
-        <MessageBar key={error} intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner key={error} tone="error">
+          {error}
+        </MdBanner>
       ))}
       {task && (
         <>
           {taskError && <p className="processing-task-error">{taskError}</p>}
-          {cancelling && (
-            <MessageBar role="status">
-              <MessageBarBody>{t('musicProcessingCancelling')}</MessageBarBody>
-            </MessageBar>
-          )}
+          {cancelling && <MdBanner tone="info">{t('musicProcessingCancelling')}</MdBanner>}
           <section className="recognition-section">
             <h3>{t('musicProcessingSource')}</h3>
             {task.source ? (
@@ -156,51 +152,52 @@ export function ProcessingAttempt({
             <section className="recognition-section">
               <p className="recognition-muted">{t('musicProcessingReviewHint')}</p>
               <p className="recognition-muted">{t('musicProcessingRebuildHint')}</p>
-              {!decision.samePolicy && (
-                <MessageBar intent="warning">
-                  <MessageBarBody>{t('musicProcessingPolicyMismatch')}</MessageBarBody>
-                </MessageBar>
-              )}
+              {!decision.samePolicy && <MdBanner tone="warning">{t('musicProcessingPolicyMismatch')}</MdBanner>}
               <div className="recognition-approval">
-                <Checkbox
+                <MdCheckbox
                   checked={approval.checked}
                   disabled={!decision.ready || !decision.enabled}
                   label={t('musicProcessingApproveRetry')}
-                  onChange={(_, data) => approval.change(data.checked === true)}
+                  onChange={approval.change}
                 />
                 <div className="recognition-actions">
-                  <Button
-                    appearance="primary"
+                  <MdButton
+                    variant="filled"
                     disabled={!decision.retry || !decision.samePolicy}
                     onClick={decision.resume}
                   >
                     {t('musicProcessingResume')}
-                  </Button>
-                  <Button disabled={!decision.retry} onClick={decision.rebuild}>
+                  </MdButton>
+                  <MdButton variant="outlined" disabled={!decision.retry} onClick={decision.rebuild}>
                     {t('musicProcessingRebuild')}
-                  </Button>
+                  </MdButton>
                 </div>
               </div>
             </section>
           )}
           {(task.state === 'review' || task.state === 'queued') && (
             <div className="recognition-approval">
-              <Checkbox
+              <MdCheckbox
                 checked={skipApproval.checked}
                 disabled={!decision.ready}
                 label={t('musicProcessingApproveSkip')}
-                onChange={(_, data) => skipApproval.change(data.checked === true)}
+                onChange={skipApproval.change}
               />
-              <Button disabled={!decision.ready || !skipApproval.checked} onClick={decision.skip}>
+              <MdButton variant="outlined" disabled={!decision.ready || !skipApproval.checked} onClick={decision.skip}>
                 {t('musicProcessingSkip')}
-              </Button>
+              </MdButton>
             </div>
           )}
           {task.state === 'running' && task.job_id && (
             <div className="recognition-actions">
-              <Button icon={<StopRegular />} disabled={!decision.ready || cancelling} onClick={decision.cancel}>
+              <MdButton
+                variant="outlined"
+                icon={<Square size={16} />}
+                disabled={!decision.ready || cancelling}
+                onClick={decision.cancel}
+              >
                 {t('cancelJob')}
-              </Button>
+              </MdButton>
             </div>
           )}
           <div className="recognition-section">

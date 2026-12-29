@@ -1,17 +1,7 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  Select,
-  Spinner,
-} from '@fluentui/react-components'
-import { DismissRegular, SearchRegular } from '@fluentui/react-icons'
+import { Search, X } from 'lucide-react'
 import type { BrowseFilters, CatalogKeywordPage } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdChip, MdChipSet, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
 import './advanced-filters.css'
 
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -31,16 +21,14 @@ function CatalogChoice({
   change: (value: string) => void
 }) {
   return (
-    <Field label={label} hint={hint}>
-      <Select value={value} onChange={(_, data) => change(data.value)}>
-        {value && !choices.some((choice) => choice.value === value) && <option value={value}>{value}</option>}
-        {choices.map((choice) => (
-          <option key={choice.value} value={choice.value}>
-            {choice.label}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <MdSelect label={label} hint={hint} value={value} onValueChange={change}>
+      {value && !choices.some((choice) => choice.value === value) && <option value={value}>{value}</option>}
+      {choices.map((choice) => (
+        <option key={choice.value} value={choice.value}>
+          {choice.label}
+        </option>
+      ))}
+    </MdSelect>
   )
 }
 
@@ -73,53 +61,46 @@ function Keywords({
     <fieldset className="catalog-keywords">
       <legend>{t('catalogKeywords')}</legend>
       <div className="catalog-keyword-search">
-        <Field label={t('catalogKeywordQuery')}>
-          <Input
-            value={query}
-            maxLength={100}
-            onChange={(_, data) => controls.setQuery(data.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                event.preventDefault()
-                if (canSearch) search()
-              }
-            }}
-          />
-        </Field>
-        <Button
-          icon={busy ? <Spinner size="tiny" /> : <SearchRegular />}
+        <MdTextField
+          label={t('catalogKeywordQuery')}
+          value={query}
+          maxLength={100}
+          onValueChange={(value) => controls.setQuery(value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              if (canSearch) search()
+            }
+          }}
+        />
+        <MdButton
+          variant="tonal"
+          icon={busy ? <MdSpinner /> : <Search size={16} />}
           type="button"
           disabled={!canSearch}
           onClick={() => search()}
         >
           {t('catalogFindKeywords')}
-        </Button>
+        </MdButton>
       </div>
       {!!ids.length && (
-        <div className="catalog-keyword-selected">
+        <MdChipSet className="catalog-keyword-selected" aria-label={t('catalogKeywords')}>
           {ids.map((id) => {
             const name = names[id] ?? t('catalogKeywordFallback', { id })
             return (
-              <Button
+              <MdChip
                 key={id}
-                type="button"
-                size="small"
-                icon={<DismissRegular />}
-                iconPosition="after"
-                aria-label={t('catalogRemoveKeyword', { name })}
+                variant="input"
+                label={name}
+                selected
+                icon={<X size={14} />}
                 onClick={() => controls.toggle(id, '', false)}
-              >
-                {name}
-              </Button>
+              />
             )
           })}
-        </div>
+        </MdChipSet>
       )}
-      {controls.error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{controls.error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {controls.error && <MdBanner tone="error">{controls.error}</MdBanner>}
       {page && (
         <>
           <p className="catalog-filter-hint">{t('catalogKeywordResults', { query: applied })}</p>
@@ -127,12 +108,12 @@ function Keywords({
           {!!page.items.length && (
             <div className="catalog-keyword-results">
               {page.items.map(({ id, name }) => (
-                <Checkbox
+                <MdCheckbox
                   key={id}
                   label={name}
                   checked={ids.includes(id)}
                   disabled={!ids.includes(id) && ids.length >= 20}
-                  onChange={(_, data) => controls.toggle(id, name, data.checked === true)}
+                  onChange={(checked) => controls.toggle(id, name, checked)}
                 />
               ))}
             </div>
@@ -140,23 +121,23 @@ function Keywords({
           {ids.length >= 20 && <p className="catalog-filter-hint">{t('catalogKeywordLimit')}</p>}
           {page.total_pages > 1 && (
             <nav className="catalog-keyword-selected" aria-label={t('catalogKeywords')}>
-              <Button
+              <MdButton
                 type="button"
-                size="small"
+                variant="outlined"
                 disabled={busy || page.page <= 1}
                 onClick={() => search(page.page - 1, applied)}
               >
                 {t('previousPage')}
-              </Button>
+              </MdButton>
               <span>{t('browsePage', { page: page.page, pages: page.total_pages })}</span>
-              <Button
+              <MdButton
                 type="button"
-                size="small"
+                variant="outlined"
                 disabled={busy || page.page >= page.total_pages}
                 onClick={() => search(page.page + 1, applied)}
               >
                 {t('nextPage')}
-              </Button>
+              </MdButton>
             </nav>
           )}
         </>
@@ -211,16 +192,23 @@ export function AdvancedFiltersView({
     >
       <summary>{t('catalogAdvanced')}</summary>
       <div className="catalog-filter-body">
-        {busy && <Spinner size="tiny" label={t('catalogChoicesLoading')} />}
+        {busy && (
+          <div className="recommendation-loading" role="status">
+            <MdSpinner aria-label={t('catalogChoicesLoading')} />
+            <span>{t('catalogChoicesLoading')}</span>
+          </div>
+        )}
         {error && (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{error}</MessageBarBody>
-            <MessageBarActions>
-              <Button type="button" size="small" disabled={busy || !configured} onClick={refresh}>
+          <MdBanner
+            tone="error"
+            actions={
+              <MdButton type="button" variant="text" disabled={busy || !configured} onClick={refresh}>
                 {t('catalogChoicesRetry')}
-              </Button>
-            </MessageBarActions>
-          </MessageBar>
+              </MdButton>
+            }
+          >
+            {error}
+          </MdBanner>
         )}
         <div className="catalog-filter-grid">
           <CatalogChoice
@@ -235,44 +223,42 @@ export function AdvancedFiltersView({
             choices={[empty(t('catalogAnyCountry')), ...countries]}
             change={(value) => update({ origin_country: value || null })}
           />
-          <Field label={t('catalogMinRating')}>
-            <Input
-              type="number"
-              min={0}
-              max={10}
-              step={0.1}
-              value={String(filters.min_rating ?? '')}
-              onChange={(_, data) => update({ min_rating: numeric(data.value) })}
-            />
-          </Field>
-          <Field label={t('catalogMinVotes')} hint={t('catalogVotesHint')}>
-            <Input
-              type="number"
-              min={0}
-              max={1000000000}
-              step={1}
-              value={String(filters.min_votes ?? '')}
-              onChange={(_, data) => update({ min_votes: numeric(data.value) })}
-            />
-          </Field>
-          <Field label={t('catalogReleaseFrom')}>
-            <Input
-              type="date"
-              min="1870-01-01"
-              max="2200-12-31"
-              value={filters.release_from ?? ''}
-              onChange={(_, data) => update({ release_from: data.value || null })}
-            />
-          </Field>
-          <Field label={t('catalogReleaseTo')} hint={t('catalogDatesHint')}>
-            <Input
-              type="date"
-              min={filters.release_from ?? '1870-01-01'}
-              max="2200-12-31"
-              value={filters.release_to ?? ''}
-              onChange={(_, data) => update({ release_to: data.value || null })}
-            />
-          </Field>
+          <MdTextField
+            label={t('catalogMinRating')}
+            type="number"
+            min={0}
+            max={10}
+            step={0.1}
+            value={String(filters.min_rating ?? '')}
+            onValueChange={(value) => update({ min_rating: numeric(value) })}
+          />
+          <MdTextField
+            label={t('catalogMinVotes')}
+            hint={t('catalogVotesHint')}
+            type="number"
+            min={0}
+            max={1000000000}
+            step={1}
+            value={String(filters.min_votes ?? '')}
+            onValueChange={(value) => update({ min_votes: numeric(value) })}
+          />
+          <MdTextField
+            label={t('catalogReleaseFrom')}
+            type="date"
+            min="1870-01-01"
+            max="2200-12-31"
+            value={filters.release_from ?? ''}
+            onValueChange={(value) => update({ release_from: value || null })}
+          />
+          <MdTextField
+            label={t('catalogReleaseTo')}
+            hint={t('catalogDatesHint')}
+            type="date"
+            min={filters.release_from ?? '1870-01-01'}
+            max="2200-12-31"
+            value={filters.release_to ?? ''}
+            onValueChange={(value) => update({ release_to: value || null })}
+          />
           <CatalogChoice
             label={t('catalogGenreMatch')}
             value={filters.genre_match}
@@ -300,31 +286,31 @@ export function AdvancedFiltersView({
             choices={match}
             change={(value) => update({ watch_provider_match: value as 'all' | 'any' })}
           />
-          <Field label={t('catalogWatchProviders')} hint={t('catalogWatchHint')} className="full-width">
-            <Select
-              className="catalog-provider-select"
-              multiple
-              select={{ size: 4 }}
-              icon={null}
-              value={filters.watch_provider_ids.map(String)}
-              disabled={!filters.watch_region || busy || !!error}
-              onChange={(event) =>
-                update({
-                  watch_provider_ids: Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)),
-                })
-              }
-            >
-              {providers.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect
+            label={t('catalogWatchProviders')}
+            hint={t('catalogWatchHint')}
+            containerClassName="full-width"
+            className="catalog-provider-select"
+            multiple
+            size={4}
+            value={filters.watch_provider_ids.map(String)}
+            disabled={!filters.watch_region || busy || !!error}
+            onChange={(event) =>
+              update({
+                watch_provider_ids: Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)),
+              })
+            }
+          >
+            {providers.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </MdSelect>
         </div>
-        <Button type="button" appearance="subtle" onClick={reset}>
+        <MdButton type="button" variant="text" onClick={reset}>
           {t('catalogReset')}
-        </Button>
+        </MdButton>
       </div>
     </details>
   )

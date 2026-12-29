@@ -1,19 +1,7 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-  ToggleButton,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import { ArrowDownloadRegular, GridRegular, TableRegular } from '@fluentui/react-icons'
+import { Download, LayoutGrid, Table as TableIcon } from 'lucide-react'
 import type { Release } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdBadge, MdButton, MdCard, MdChip, MdChipSet } from '@/shared/material'
 import './resource-results.css'
 
 export type ResultsLayout = 'table' | 'cards'
@@ -46,104 +34,111 @@ export function ResourceResults({
   changeLayout,
   download,
 }: Props) {
-  const restore = useRestoreFocusTarget()
-  if (!results.length)
+  if (!results.length) {
     return (
-      <div className="panel resource-empty" role="status">
-        <h3>{t(filtered ? 'resourceNoFilteredResults' : searched ? 'noResults' : 'noReleases')}</h3>
-        {!filtered && <p>{t(searched ? 'tryQuery' : 'noReleasesBody')}</p>}
-      </div>
+      <MdCard variant="outlined" padding="lg" className="resource-empty" aria-live="polite">
+        <EmptyIllustration
+          kind="search"
+          title={t(filtered ? 'resourceNoFilteredResults' : searched ? 'noResults' : 'noReleases')}
+          description={!filtered ? t(searched ? 'tryQuery' : 'noReleasesBody') : undefined}
+        />
+      </MdCard>
     )
+  }
+
   const downloadButton = (release: Release) => (
-    <Button
-      {...restore}
+    <MdButton
       type="button"
-      size="small"
-      icon={<ArrowDownloadRegular />}
+      variant="tonal"
+      icon={<Download size={16} />}
       disabled={searching}
-      aria-haspopup="dialog"
       onClick={() => download(release)}
     >
       {t('download')}
-    </Button>
+    </MdButton>
   )
 
   return (
     <>
       <fieldset className="resource-layout" aria-label={t('search')}>
-        <ToggleButton
-          type="button"
-          appearance="subtle"
-          icon={<TableRegular />}
-          checked={layout === 'table'}
-          onClick={() => changeLayout('table')}
-        >
-          {t('resourceTable')}
-        </ToggleButton>
-        <ToggleButton
-          type="button"
-          appearance="subtle"
-          icon={<GridRegular />}
-          checked={layout === 'cards'}
-          onClick={() => changeLayout('cards')}
-        >
-          {t('resourceCards')}
-        </ToggleButton>
+        <MdChipSet aria-label={t('search')}>
+          <MdChip
+            variant="filter"
+            label={t('resourceTable')}
+            icon={<TableIcon size={16} />}
+            selected={layout === 'table'}
+            onClick={() => changeLayout('table')}
+          />
+          <MdChip
+            variant="filter"
+            label={t('resourceCards')}
+            icon={<LayoutGrid size={16} />}
+            selected={layout === 'cards'}
+            onClick={() => changeLayout('cards')}
+          />
+        </MdChipSet>
       </fieldset>
       {layout === 'cards' ? (
         <div className="resource-card-grid fluent-resource-cards">
           {groups.map(([first, ...remaining]) => (
-            <Card key={first.guid} className="resource-card">
-              <div>
+            <MdCard key={first.guid} variant="outlined" padding="md" className="resource-card">
+              <div className="resource-card-head">
                 <h3>{first.title}</h3>
-                <p className="helper">{size(first.size)}</p>
-              </div>
-              {[first, ...remaining].map((release) => (
-                <div key={release.guid} className="resource-card-source">
-                  <span>
-                    {release.indexer} · {t('seeders')} {release.seeders}
-                  </span>
-                  {downloadButton(release)}
+                <div className="resource-card-badges">
+                  <MdBadge tone="secondary">{size(first.size)}</MdBadge>
                 </div>
-              ))}
-            </Card>
+              </div>
+              <div className="resource-card-sources">
+                {[first, ...remaining].map((release) => (
+                  <div key={release.guid} className="resource-card-source">
+                    <div className="resource-card-source-meta">
+                      <MdBadge tone="tertiary">{release.indexer}</MdBadge>
+                      <MdBadge tone={release.seeders > 0 ? 'success' : 'neutral'}>
+                        {t('seeders')} {release.seeders}
+                      </MdBadge>
+                    </div>
+                    {downloadButton(release)}
+                  </div>
+                ))}
+              </div>
+            </MdCard>
           ))}
         </div>
       ) : (
-        <div className="panel table-wrap fluent-resource-table">
-          <Table aria-label={t('search')}>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>{t('release')}</TableHeaderCell>
-                <TableHeaderCell>{t('indexer')}</TableHeaderCell>
-                <TableHeaderCell>{t('size')}</TableHeaderCell>
-                <TableHeaderCell>{t('seeders')}</TableHeaderCell>
-                {published && <TableHeaderCell>{t('resourcePublished')}</TableHeaderCell>}
-                <TableHeaderCell />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        <MdCard variant="outlined" padding="none" className="table-wrap fluent-resource-table">
+          <table aria-label={t('search')}>
+            <thead>
+              <tr>
+                <th>{t('release')}</th>
+                <th>{t('indexer')}</th>
+                <th>{t('size')}</th>
+                <th>{t('seeders')}</th>
+                {published && <th>{t('resourcePublished')}</th>}
+                <th />
+              </tr>
+            </thead>
+            <tbody>
               {results.map((release) => (
-                <TableRow key={release.guid}>
-                  <TableCell className="release-title">{release.title}</TableCell>
-                  <TableCell>
-                    <Badge appearance="tint" color="subtle">
-                      {release.indexer}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="nowrap">{size(release.size)}</TableCell>
-                  <TableCell className="seeder-value">{release.seeders}</TableCell>
+                <tr key={release.guid}>
+                  <td className="release-title">{release.title}</td>
+                  <td>
+                    <MdBadge tone="secondary">{release.indexer}</MdBadge>
+                  </td>
+                  <td className="nowrap">{size(release.size)}</td>
+                  <td className="seeder-value">
+                    <MdBadge tone={release.seeders > 0 ? 'success' : 'neutral'}>{release.seeders}</MdBadge>
+                  </td>
                   {published && (
-                    <TableCell className="nowrap">
+                    <td className="nowrap">
                       {release.attributes.published_at ? date(release.attributes.published_at) : '—'}
-                    </TableCell>
+                    </td>
                   )}
-                  <TableCell>{downloadButton(release)}</TableCell>
-                </TableRow>
+                  <td>{downloadButton(release)}</td>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </tbody>
+          </table>
+        </MdCard>
       )}
     </>
   )

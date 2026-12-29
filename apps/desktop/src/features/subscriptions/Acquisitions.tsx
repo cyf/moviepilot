@@ -1,9 +1,9 @@
-import { Badge, Button, Checkbox, Field, Input, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { CheckmarkRegular } from '@fluentui/react-icons'
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, errorMessage } from '@/shared/api/client'
 import type { AcquisitionScope, SubscriptionAcquisition } from '@/shared/api/generated'
+import { EmptyIllustration, MdBadge, MdBanner, MdButton, MdCard, MdCheckbox, MdTextField } from '@/shared/material'
 import './subscription-records.css'
 
 type ScopeDraft = { season?: string; first?: string; last?: string; fullSeason?: boolean }
@@ -90,105 +90,97 @@ export function Acquisitions({
             const showsScope = uncertain && record.scope.kind === 'legacy' && record.media_kind === 'tv'
             const draft = drafts[record.id] ?? {}
             return (
-              <article className="subscription-record" key={record.id}>
-                <div className="subscription-copy">
-                  <div className="subscription-heading">
-                    <h3>{record.release_title}</h3>
-                    <Badge
-                      appearance="tint"
-                      color={uncertain ? 'warning' : record.state === 'submitted' ? 'success' : 'informative'}
-                    >
-                      {stateLabel(record.state)}
-                    </Badge>
-                  </div>
-                  <p>
-                    {scopeLabel(record.scope, t)} · {record.recognition.resolution || t('unknownQuality')} ·{' '}
-                    {date(record.created_at)}
-                  </p>
-                  {record.error_code && record.state !== 'submitted' && (
-                    <p className="subscription-record-error">
-                      {errorMessage({ code: record.error_code, message: record.error_code })}
+              <MdCard variant="outlined" padding="md" className="subscription-record" key={record.id}>
+                <article>
+                  <div className="subscription-copy">
+                    <div className="subscription-heading">
+                      <h3>{record.release_title}</h3>
+                      <MdBadge tone={uncertain ? 'warning' : record.state === 'submitted' ? 'success' : 'primary'}>
+                        {stateLabel(record.state)}
+                      </MdBadge>
+                    </div>
+                    <p>
+                      {scopeLabel(record.scope, t)} · {record.recognition.resolution || t('unknownQuality')} ·{' '}
+                      {date(record.created_at)}
                     </p>
-                  )}
-                </div>
-                {uncertain && (
-                  <div className="subscription-row-buttons">
-                    <Button
-                      type="button"
-                      size="small"
-                      disabled={busy}
-                      icon={<CheckmarkRegular />}
-                      onClick={() => resolve(record, true)}
-                    >
-                      {t('markSubmitted')}
-                    </Button>
-                    <Button type="button" size="small" disabled={busy} onClick={() => resolve(record, false)}>
-                      {t('allowRetry')}
-                    </Button>
+                    {record.error_code && record.state !== 'submitted' && (
+                      <p className="subscription-record-error">
+                        {errorMessage({ code: record.error_code, message: record.error_code })}
+                      </p>
+                    )}
                   </div>
-                )}
-                {showsScope && (
-                  <div className="acquisition-scope">
-                    <p>{t('legacyScopeHint')}</p>
-                    <div className="form-grid">
-                      <Field label={t('season')}>
-                        <Input
+                  {uncertain && (
+                    <div className="subscription-row-buttons">
+                      <MdButton
+                        type="button"
+                        variant="tonal"
+                        disabled={busy}
+                        icon={<Check size={16} />}
+                        onClick={() => resolve(record, true)}
+                      >
+                        {t('markSubmitted')}
+                      </MdButton>
+                      <MdButton type="button" variant="outlined" disabled={busy} onClick={() => resolve(record, false)}>
+                        {t('allowRetry')}
+                      </MdButton>
+                    </div>
+                  )}
+                  {showsScope && (
+                    <div className="acquisition-scope">
+                      <p>{t('legacyScopeHint')}</p>
+                      <div className="form-grid">
+                        <MdTextField
+                          label={t('season')}
                           type="number"
                           min={0}
                           max={99}
                           placeholder="1"
                           value={draft.season ?? ''}
-                          onChange={(_, { value }) => update(record.id, { season: value })}
+                          onValueChange={(value) => update(record.id, { season: value })}
                           disabled={busy}
                         />
-                      </Field>
-                      <Checkbox
-                        label={t('completeSeason')}
-                        checked={!!draft.fullSeason}
-                        disabled={busy}
-                        onChange={(_, { checked }) => update(record.id, { fullSeason: checked === true })}
-                      />
-                      {!draft.fullSeason && (
-                        <>
-                          <Field label={t('startEpisode')}>
-                            <Input
+                        <MdCheckbox
+                          label={t('completeSeason')}
+                          checked={!!draft.fullSeason}
+                          disabled={busy}
+                          onChange={(checked) => update(record.id, { fullSeason: checked })}
+                        />
+                        {!draft.fullSeason && (
+                          <>
+                            <MdTextField
+                              label={t('startEpisode')}
                               type="number"
                               min={1}
                               max={999}
                               placeholder="1"
                               value={draft.first ?? ''}
-                              onChange={(_, { value }) => update(record.id, { first: value })}
+                              onValueChange={(value) => update(record.id, { first: value })}
                               disabled={busy}
                             />
-                          </Field>
-                          <Field label={t('endEpisode')}>
-                            <Input
+                            <MdTextField
+                              label={t('endEpisode')}
                               type="number"
                               min={1}
                               max={999}
                               placeholder="1"
                               value={draft.last ?? ''}
-                              onChange={(_, { value }) => update(record.id, { last: value })}
+                              onValueChange={(value) => update(record.id, { last: value })}
                               disabled={busy}
                             />
-                          </Field>
-                        </>
-                      )}
+                          </>
+                        )}
+                      </div>
+                      {invalidRecord === record.id && <MdBanner tone="error">{t('errorAcquisitionScope')}</MdBanner>}
                     </div>
-                    {invalidRecord === record.id && (
-                      <MessageBar intent="error" role="alert">
-                        <MessageBarBody>{t('errorAcquisitionScope')}</MessageBarBody>
-                      </MessageBar>
-                    )}
-                  </div>
-                )}
-              </article>
+                  )}
+                </article>
+              </MdCard>
             )
           })}
         </div>
       ) : (
         <div className="subscription-list-empty">
-          <h3>{t('noAcquisitions')}</h3>
+          <EmptyIllustration kind="subscriptions" title={t('noAcquisitions')} />
         </div>
       )}
     </div>

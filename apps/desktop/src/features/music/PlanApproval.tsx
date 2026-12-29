@@ -1,5 +1,5 @@
-import { Button, Checkbox } from '@fluentui/react-components'
-import { DeleteRegular } from '@fluentui/react-icons'
+import { Trash2 } from 'lucide-react'
+import { MdButton, MdCheckbox } from '@/shared/material'
 import './plan-approval.css'
 
 export function PlanApproval({
@@ -23,20 +23,15 @@ export function PlanApproval({
 }) {
   return (
     <div className="music-plan-approval">
-      <Checkbox
-        label={confirmation}
-        checked={approved}
-        disabled={locked}
-        onChange={(_, { checked }) => setApproved(checked === true)}
-      />
-      <Button
-        appearance={discard ? 'secondary' : 'primary'}
-        icon={discard ? <DeleteRegular /> : undefined}
+      <MdCheckbox label={confirmation} checked={approved} disabled={locked} onChange={setApproved} />
+      <MdButton
+        variant={discard ? 'tonal' : 'filled'}
+        icon={discard ? <Trash2 size={16} /> : undefined}
         disabled={!ready}
         onClick={apply}
       >
         {label}
-      </Button>
+      </MdButton>
     </div>
   )
 }

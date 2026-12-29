@@ -1,7 +1,7 @@
-import { Button, Checkbox, Field, Input, Select, Spinner } from '@fluentui/react-components'
-import { MoviesAndTvRegular, SearchRegular } from '@fluentui/react-icons'
+import { Clapperboard, Search } from 'lucide-react'
 import type { Media } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdButton, MdCard, MdCheckbox, MdSelect, MdSpinner, MdTextField, PosterArtwork } from '@/shared/material'
 import './resource-results.css'
 
 const modes = {
@@ -53,10 +53,13 @@ export function ResourceQuery({
   const imdb = view.mode === 'movie' || view.mode === 'tv'
   const queryLabel = t(imdb ? 'resourceImdbPlaceholder' : 'searchResources')
   return (
-    <section className="panel fluent-resource-query" aria-label={t('search')}>
+    <MdCard variant="outlined" padding="md" className="fluent-resource-query" aria-label={t('search')}>
       {view.media && (
         <div className="resource-selected">
-          <MoviesAndTvRegular aria-hidden="true" />
+          <div className="resource-selected-poster">
+            <PosterArtwork src={view.media.poster} title={view.media.title} />
+          </div>
+          <Clapperboard size={18} aria-hidden="true" />
           <span>
             {t('selectedMedia')}{' '}
             <strong>
@@ -65,17 +68,19 @@ export function ResourceQuery({
               {view.season !== null ? ` · S${String(view.season).padStart(2, '0')}` : ''}
             </strong>
           </span>
-          <Button appearance="subtle" size="small" onClick={actions.clearMedia}>
+          <MdButton variant="text" onClick={actions.clearMedia}>
             {t('clear')}
-          </Button>
+          </MdButton>
         </div>
       )}
-      <Field label={t('resourceQueryType')} hint={imdb ? t('resourceImdbHint') : undefined}>
-        <Select
+      <div className="resource-query-mode">
+        <MdSelect
+          label={t('resourceQueryType')}
+          hint={imdb ? t('resourceImdbHint') : undefined}
           value={view.mode}
           disabled={view.busy}
-          onChange={(_, data) => {
-            if (Object.hasOwn(modes, data.value)) actions.mode(data.value as QueryMode)
+          onValueChange={(value) => {
+            if (Object.hasOwn(modes, value)) actions.mode(value as QueryMode)
           }}
         >
           {Object.entries(modes).map(([value, label]) => (
@@ -83,8 +88,8 @@ export function ResourceQuery({
               {t(label)}
             </option>
           ))}
-        </Select>
-      </Field>
+        </MdSelect>
+      </div>
       <form
         className="resource-search"
         onSubmit={(event) => {
@@ -92,74 +97,72 @@ export function ResourceQuery({
           if (!view.busy && view.hasSource) actions.search()
         }}
       >
-        <Input
-          className="resource-query-input"
+        <MdTextField
+          containerClassName="resource-query-input"
           value={view.query}
-          onChange={(_, data) => actions.query(data.value)}
+          onValueChange={(value) => actions.query(value)}
           aria-label={t('searchResources')}
           placeholder={queryLabel}
           maxLength={imdb ? 14 : 500}
           pattern={imdb ? 'tt[0-9]{7,12}' : undefined}
           required
-          contentBefore={<SearchRegular />}
+          leadingIcon={<Search size={18} />}
         />
-        <Button
+        <MdButton
           type="submit"
-          appearance="primary"
+          variant="filled"
           disabled={view.busy || !view.hasSource}
-          icon={view.busy ? <Spinner size="tiny" /> : <SearchRegular />}
+          icon={view.busy ? <MdSpinner /> : <Search size={18} />}
         >
           {t('searchAction')}
-        </Button>
+        </MdButton>
       </form>
       {(view.sites.length > 0 || view.prowlarr || !view.allSources) && (
         <details className="resource-search-report">
           <summary>{t('resourceSources')}</summary>
           <div className="resource-source-options">
-            <Checkbox
+            <MdCheckbox
               checked={view.allSources}
               disabled={view.busy}
               label={t('resourceAllSources')}
-              onChange={(_, data) => actions.allSources(data.checked === true)}
+              onChange={(checked) => actions.allSources(checked)}
             />
             {!view.allSources &&
               view.sites.map(({ id, name }) => (
-                <Checkbox
+                <MdCheckbox
                   key={id}
                   checked={view.selectedSites.includes(id)}
                   disabled={view.busy}
                   label={name}
-                  onChange={(_, data) =>
+                  onChange={(checked) =>
                     actions.selectedSites(
-                      data.checked
-                        ? [...view.selectedSites, id]
-                        : view.selectedSites.filter((selected) => selected !== id),
+                      checked ? [...view.selectedSites, id] : view.selectedSites.filter((selected) => selected !== id),
                     )
                   }
                 />
               ))}
             {!view.allSources && view.prowlarr && (
-              <Checkbox
+              <MdCheckbox
                 checked={view.includeProwlarr}
                 disabled={view.busy}
                 label="Prowlarr"
-                onChange={(_, data) => actions.prowlarr(data.checked === true)}
+                onChange={(checked) => actions.prowlarr(checked)}
               />
             )}
-            <Checkbox
+            <MdCheckbox
               checked={view.onePage}
               disabled={view.busy}
               label={t('resourceOnePage')}
-              onChange={(_, data) => actions.onePage(data.checked === true)}
+              onChange={(checked) => actions.onePage(checked)}
             />
           </div>
         </details>
       )}
       {view.more && (
-        <Button className="resource-load-more" disabled={view.busy} onClick={actions.more}>
+        <MdButton variant="tonal" className="resource-load-more" disabled={view.busy} onClick={actions.more}>
           {t('resourceLoadMore')}
-        </Button>
+        </MdButton>
       )}
-    </section>
+    </MdCard>
   )
 }

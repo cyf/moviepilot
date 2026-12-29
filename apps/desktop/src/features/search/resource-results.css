@@ -1,24 +1,152 @@
-.resource-layout { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0; border: 0; padding: 0; min-width: 0; }
-.resource-layout [aria-pressed='true'] { color: var(--colorBrandForeground2); background: var(--colorBrandBackground2); }
-.resource-empty { display: grid; gap: 5px; padding: 22px; margin-block: 14px; }
-.resource-empty p { color: var(--colorNeutralForeground2); }
-.fluent-resource-table { overflow-x: auto; }
-.fluent-resource-table table { min-width: 600px; }
-.fluent-resource-table th { background: var(--colorNeutralBackground2); color: var(--colorNeutralForeground1); }
-.fluent-resource-table td { color: var(--colorNeutralForeground1); }
-.fluent-resource-table th, .fluent-resource-table td { padding: 9px 12px; }
-.fluent-resource-table .release-title { overflow-wrap: anywhere; }
-.fluent-resource-table td:last-child { text-align: end; }
-.fluent-resource-cards .resource-card { min-width: 0; }
-.fluent-resource-cards h3 { overflow-wrap: anywhere; }
-.fluent-resource-cards .resource-card-source { gap: 10px; }
-.fluent-resource-query { display: grid; gap: 12px; padding: 16px; margin-bottom: 14px; }
-.fluent-resource-query .fui-Field { max-width: 370px; }
-.fluent-resource-query .fui-Select { width: 100%; }
-.fluent-resource-query .resource-search { margin: 0; gap: 8px; }
-.resource-query-input { flex: 1; min-width: 0; }
-.resource-selected { display: flex; align-items: center; gap: 8px; }
-.resource-selected > button { margin-inline-start: auto; }
-.resource-source-options { display: grid; }
-.fluent-resource-query .resource-search-report { margin: 0; }
-.resource-load-more { justify-self: start; }
+.resource-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.resource-empty {
+  margin-block: 14px;
+}
+
+.fluent-resource-table {
+  overflow-x: auto;
+}
+
+.fluent-resource-table table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.fluent-resource-table th {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.fluent-resource-table td {
+  color: var(--md-sys-color-on-surface);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.fluent-resource-table th,
+.fluent-resource-table td {
+  padding: 10px 14px;
+}
+
+.fluent-resource-table .release-title {
+  overflow-wrap: anywhere;
+}
+
+.fluent-resource-table td:last-child {
+  text-align: end;
+}
+
+.fluent-resource-cards .resource-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resource-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fluent-resource-cards h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.resource-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.resource-card-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fluent-resource-cards .resource-card-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.resource-card-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fluent-resource-query {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.resource-query-mode {
+  max-width: 370px;
+}
+
+.fluent-resource-query .resource-search {
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  gap: 10px;
+}
+
+.resource-query-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource-selected {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+.resource-selected-poster {
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.resource-selected > button,
+.resource-selected > md-text-button {
+  margin-inline-start: auto;
+}
+
+.resource-source-options {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.fluent-resource-query .resource-search-report {
+  margin: 0;
+}
+
+.resource-load-more {
+  justify-self: start;
+}

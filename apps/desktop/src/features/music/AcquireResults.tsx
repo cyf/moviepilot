@@ -1,7 +1,7 @@
-import { Badge, Button } from '@fluentui/react-components'
-import { ChevronRightRegular } from '@fluentui/react-icons'
+import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { MusicRecordingResourceCandidate, MusicResourceCandidate } from '@/shared/api/generated'
+import { MdBadge, MdButton, MdCard } from '@/shared/material'
 import type { TranslateMusic } from './DetailControls'
 import './music-acquisition.css'
 
@@ -60,68 +60,70 @@ export function AcquireResults<T extends Candidate>({
           ...audio.conflicts.map(audioConflict),
         ]
         return (
-          <article
-            key={release.guid}
-            className={album ? 'music-acquire-result' : 'music-acquire-result recording-resource'}
-            data-resource-id={release.guid}
-            data-match-status={matching.status}
-            data-policy-accepted={policy.accepted}
-          >
-            <header className="music-acquire-result-heading">
-              <div>
-                <h4>{release.title}</h4>
-                <p className="music-acquire-meta">
-                  {release.indexer} · {size(release.size)} · {release.seeders} {t('seeders')}
-                </p>
-              </div>
-              <Button
-                size="small"
-                icon={<ChevronRightRegular />}
-                iconPosition="after"
-                disabled={!selectable(candidate)}
-                aria-label={t('musicAcquisitionReview', { title: release.title })}
-                onClick={() => select(candidate)}
-              >
-                {t(album ? 'musicAcquisitionDownloadReview' : 'recordingAcquisitionReview')}
-              </Button>
-            </header>
-            <div className="music-acquire-result-status">
-              <Badge
-                appearance="tint"
-                color={
-                  matching.status === 'matched' ? 'success' : matching.status === 'candidate' ? 'warning' : 'danger'
-                }
-              >
-                {matchStatus(matching.status)}
-              </Badge>
-              {album && (
-                <span>
-                  {t(
-                    candidate.edition === 'exact' ? 'musicAcquisitionEditionExact' : 'musicAcquisitionEditionUnproven',
-                  )}
-                </span>
-              )}
-              {album && (
-                <span>{t(policy.accepted ? 'musicResourcePolicyAccepted' : 'musicResourcePolicyRejected')}</span>
-              )}
-            </div>
-            {reasons.length > 0 && (
-              <ul className="music-acquire-reasons">
-                {[...new Set(reasons)].map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            )}
-            <dl className="music-acquire-audio-facts">
-              {audioFacts.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
+          <MdCard variant="outlined" padding="md" key={release.guid}>
+            <article
+              className={album ? 'music-acquire-result' : 'music-acquire-result recording-resource'}
+              data-resource-id={release.guid}
+              data-match-status={matching.status}
+              data-policy-accepted={policy.accepted}
+            >
+              <header className="music-acquire-result-heading">
+                <div>
+                  <h4>{release.title}</h4>
+                  <p className="music-acquire-meta">
+                    {release.indexer} · {size(release.size)} · {release.seeders} {t('seeders')}
+                  </p>
                 </div>
-              ))}
-            </dl>
-            <p className="music-acquire-meta">{t('musicAcquisitionListingFacts')}</p>
-          </article>
+                <MdButton
+                  variant="tonal"
+                  icon={<ChevronRight size={16} />}
+                  trailingIcon
+                  disabled={!selectable(candidate)}
+                  aria-label={t('musicAcquisitionReview', { title: release.title })}
+                  onClick={() => select(candidate)}
+                >
+                  {t(album ? 'musicAcquisitionDownloadReview' : 'recordingAcquisitionReview')}
+                </MdButton>
+              </header>
+              <div className="music-acquire-result-status">
+                <MdBadge
+                  tone={
+                    matching.status === 'matched' ? 'success' : matching.status === 'candidate' ? 'warning' : 'error'
+                  }
+                >
+                  {matchStatus(matching.status)}
+                </MdBadge>
+                {album && (
+                  <span>
+                    {t(
+                      candidate.edition === 'exact'
+                        ? 'musicAcquisitionEditionExact'
+                        : 'musicAcquisitionEditionUnproven',
+                    )}
+                  </span>
+                )}
+                {album && (
+                  <span>{t(policy.accepted ? 'musicResourcePolicyAccepted' : 'musicResourcePolicyRejected')}</span>
+                )}
+              </div>
+              {reasons.length > 0 && (
+                <ul className="music-acquire-reasons">
+                  {[...new Set(reasons)].map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              )}
+              <dl className="music-acquire-audio-facts">
+                {audioFacts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="music-acquire-meta">{t('musicAcquisitionListingFacts')}</p>
+            </article>
+          </MdCard>
         )
       })}
     </div>

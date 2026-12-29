@@ -1,9 +1,9 @@
-import { Badge, Button } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import { X } from 'lucide-react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api } from '@/shared/api/client'
 import type { Job } from '@/shared/api/generated'
 import { jobTitle } from '@/shared/i18n'
+import { MdBadge, MdCard, MdIconButton } from '@/shared/material'
 import './subscription-records.css'
 
 export function JobHistory({
@@ -32,47 +32,45 @@ export function JobHistory({
           const search = job.subscription_search
           const detail = jobDetail(job) || (search ? t(`subscriptionSearch_${search.trigger}`) : '')
           return (
-            <article className="subscription-record" key={job.id}>
-              <div className="subscription-copy">
-                <div className="subscription-heading">
-                  <h3>{jobTitle(job)}</h3>
-                  <Badge appearance="tint" color={job.state === 'completed' ? 'success' : 'informative'}>
-                    {stateLabel(job.state)}
-                  </Badge>
-                </div>
-                <p>
-                  {detail ? `${detail} · ` : ''}
-                  {date(job.created_at)}
-                </p>
-                {search?.started_at && (
+            <MdCard variant="outlined" padding="md" className="subscription-record" key={job.id}>
+              <article>
+                <div className="subscription-copy">
+                  <div className="subscription-heading">
+                    <h3>{jobTitle(job)}</h3>
+                    <MdBadge tone={job.state === 'completed' ? 'success' : 'primary'}>{stateLabel(job.state)}</MdBadge>
+                  </div>
                   <p>
-                    {t('subscriptionSearchStarted')}
-                    {': '}
-                    {date(search.started_at)}
+                    {detail ? `${detail} · ` : ''}
+                    {date(job.created_at)}
                   </p>
-                )}
-                {search?.finished_at && (
-                  <p>
-                    {t('subscriptionSearchFinished')}
-                    {': '}
-                    {date(search.finished_at)}
-                  </p>
-                )}
-              </div>
-              {(job.state === 'running' || job.state === 'queued') && (
-                <div className="subscription-row-buttons">
-                  <Button
-                    type="button"
-                    size="small"
-                    appearance="subtle"
-                    icon={<DismissRegular />}
-                    aria-label={t('cancelJob')}
-                    disabled={busy}
-                    onClick={() => void task(() => api({ type: 'cancel_job', args: { id: job.id } }))}
-                  />
+                  {search?.started_at && (
+                    <p>
+                      {t('subscriptionSearchStarted')}
+                      {': '}
+                      {date(search.started_at)}
+                    </p>
+                  )}
+                  {search?.finished_at && (
+                    <p>
+                      {t('subscriptionSearchFinished')}
+                      {': '}
+                      {date(search.finished_at)}
+                    </p>
+                  )}
                 </div>
-              )}
-            </article>
+                {(job.state === 'running' || job.state === 'queued') && (
+                  <div className="subscription-row-buttons">
+                    <MdIconButton
+                      variant="standard"
+                      icon={<X size={16} />}
+                      aria-label={t('cancelJob')}
+                      disabled={busy}
+                      onClick={() => void task(() => api({ type: 'cancel_job', args: { id: job.id } }))}
+                    />
+                  </div>
+                )}
+              </article>
+            </MdCard>
           )
         })}
       </div>

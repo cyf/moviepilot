@@ -1,6 +1,6 @@
-import { Badge, Button, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowClockwiseRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import type { MusicServerRecordingPresence } from '@/shared/api/generated'
+import { MdBadge, MdBanner, MdButton, MdCard } from '@/shared/material'
 import { MusicFeedback, type TranslateMusic } from './DetailControls'
 import './music-status.css'
 
@@ -34,51 +34,53 @@ export function RecordingServerStatus({
     <section className="music-status-section music-recording-server" aria-label={heading} aria-busy={busy}>
       <div className="music-status-header">
         <h3>{heading}</h3>
-        <Button size="small" icon={<ArrowClockwiseRegular />} disabled={busy || !available} onClick={refresh}>
+        <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={busy || !available} onClick={refresh}>
           {t('musicServerPresenceRefresh')}
-        </Button>
+        </MdButton>
       </div>
       <MusicFeedback loading={busy} error={error} retry={refresh} t={t} />
       {result && !busy && (
         <>
-          <MessageBar intent={result.current ? 'info' : 'warning'} role="status">
-            <MessageBarBody>{state}</MessageBarBody>
-          </MessageBar>
+          <MdBanner tone={result.current ? 'info' : 'warning'}>{state}</MdBanner>
           {!!result.sources.length && (
-            <div>
+            <div style={{ display: 'grid', gap: 10 }}>
               {result.sources.map((source) => (
-                <article key={source.server_id} className="music-status-row" data-server-id={source.server_id}>
-                  <header className="music-status-header">
-                    <div>
-                      <h4>{source.name}</h4>
-                      <p className="helper">{source.kind}</p>
-                    </div>
-                    <Badge appearance="tint" color={source.current ? 'subtle' : 'warning'}>
-                      {t(
-                        source.current
-                          ? 'musicServerRecordingPresenceCurrent'
-                          : 'musicServerRecordingPresenceNeedsSync',
-                      )}
-                    </Badge>
-                  </header>
-                  {source.error_code && <p className="music-status-warning">{reason(source.error_code)}</p>}
-                  {source.synced_at && (
-                    <p className="helper">{t('musicServerPresenceSavedAt', { date: date(source.synced_at) })}</p>
-                  )}
-                  {!!source.tracks.length && (
-                    <ul>
-                      {source.tracks.map((track) => (
-                        <li key={`${track.library_id}:${track.item_id}`}>
-                          <strong>{track.title}</strong>
-                          <p className="helper">{[...track.artists, track.recording_id].filter(Boolean).join(' · ')}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {source.current && !source.tracks.length && (
-                    <p className="helper">{t('musicServerRecordingPresenceNoMatch')}</p>
-                  )}
-                </article>
+                <MdCard variant="outlined" padding="sm" key={source.server_id}>
+                  <article className="music-status-row" data-server-id={source.server_id}>
+                    <header className="music-status-header">
+                      <div>
+                        <h4>{source.name}</h4>
+                        <p className="helper">{source.kind}</p>
+                      </div>
+                      <MdBadge tone={source.current ? 'neutral' : 'warning'}>
+                        {t(
+                          source.current
+                            ? 'musicServerRecordingPresenceCurrent'
+                            : 'musicServerRecordingPresenceNeedsSync',
+                        )}
+                      </MdBadge>
+                    </header>
+                    {source.error_code && <p className="music-status-warning">{reason(source.error_code)}</p>}
+                    {source.synced_at && (
+                      <p className="helper">{t('musicServerPresenceSavedAt', { date: date(source.synced_at) })}</p>
+                    )}
+                    {!!source.tracks.length && (
+                      <ul>
+                        {source.tracks.map((track) => (
+                          <li key={`${track.library_id}:${track.item_id}`}>
+                            <strong>{track.title}</strong>
+                            <p className="helper">
+                              {[...track.artists, track.recording_id].filter(Boolean).join(' · ')}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {source.current && !source.tracks.length && (
+                      <p className="helper">{t('musicServerRecordingPresenceNoMatch')}</p>
+                    )}
+                  </article>
+                </MdCard>
               ))}
             </div>
           )}
@@ -118,9 +120,9 @@ export function BatchServerStatus({
     <section className="music-status-section" aria-label={heading} aria-busy={busy}>
       <div className="music-status-header">
         <h3>{heading}</h3>
-        <Button size="small" icon={<ArrowClockwiseRegular />} disabled={busy || !available} onClick={refresh}>
+        <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={busy || !available} onClick={refresh}>
           {t('musicServerBatchRefresh')}
-        </Button>
+        </MdButton>
       </div>
       <MusicFeedback loading={busy} error={error} retry={refresh} t={t} />
       {!!counts.length && (
@@ -133,26 +135,25 @@ export function BatchServerStatus({
           ))}
         </dl>
       )}
-      <div>
+      <div style={{ display: 'grid', gap: 10 }}>
         {rows.map(({ id, title, subtitle, state, status, exact, sources }) => (
-          <article key={id} className="music-status-row" data-batch-target-id={id} data-batch-state={state}>
-            <div className="music-status-header">
-              <div>
-                <h4>{title}</h4>
-                {subtitle && <p className="helper">{subtitle}</p>}
+          <MdCard variant="outlined" padding="sm" key={id}>
+            <article className="music-status-row" data-batch-target-id={id} data-batch-state={state}>
+              <div className="music-status-header">
+                <div>
+                  <h4>{title}</h4>
+                  {subtitle && <p className="helper">{subtitle}</p>}
+                </div>
+                <MdBadge tone={state === 'available' ? 'success' : state === 'stale' ? 'warning' : 'neutral'}>
+                  {status}
+                </MdBadge>
               </div>
-              <Badge
-                appearance="tint"
-                color={state === 'available' ? 'success' : state === 'stale' ? 'warning' : 'subtle'}
-              >
-                {status}
-              </Badge>
-            </div>
-            <p className="helper">
-              {sources}
-              {exact && ` · ${t('musicServerBatchExact')}`}
-            </p>
-          </article>
+              <p className="helper">
+                {sources}
+                {exact && ` · ${t('musicServerBatchExact')}`}
+              </p>
+            </article>
+          </MdCard>
         ))}
       </div>
       {checked && <p className="helper">{checked}</p>}

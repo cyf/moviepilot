@@ -1,5 +1,5 @@
-import { Button, MessageBar, MessageBarActions, MessageBarBody, Spinner } from '@fluentui/react-components'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSpinner } from '@/shared/material'
 import './music-details.css'
 
 export type TranslateMusic = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -19,16 +19,18 @@ export function MusicFeedback({
 }) {
   return (
     <>
-      {loading && <Spinner className="music-detail-loading" size="tiny" label={t('loading')} />}
+      {loading && <MdSpinner className="music-detail-loading" aria-label={t('loading')} />}
       {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-          <MessageBarActions>
-            <Button size="small" disabled={disabled} onClick={retry}>
+        <MdBanner
+          tone="error"
+          actions={
+            <MdButton variant="text" disabled={disabled} onClick={retry}>
               {t('browseRetry')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          {error}
+        </MdBanner>
       )}
     </>
   )
@@ -52,13 +54,13 @@ export function MusicPagination({
   if (pages <= 1) return null
   return (
     <nav className="music-detail-pagination" aria-label={label}>
-      <Button size="small" disabled={disabled || page <= 1} onClick={() => change(page - 1)}>
+      <MdButton variant="outlined" disabled={disabled || page <= 1} onClick={() => change(page - 1)}>
         {t('previousPage')}
-      </Button>
+      </MdButton>
       <span>{t('browsePage', { page, pages })}</span>
-      <Button size="small" disabled={disabled || page >= pages} onClick={() => change(page + 1)}>
+      <MdButton variant="outlined" disabled={disabled || page >= pages} onClick={() => change(page + 1)}>
         {t('nextPage')}
-      </Button>
+      </MdButton>
     </nav>
   )
 }

@@ -1,17 +1,6 @@
-import { Badge, Button } from '@fluentui/react-components'
-import { MoviesAndTvRegular, StarFilled } from '@fluentui/react-icons'
-import { useState } from 'react'
 import type { Media } from '@/shared/api/generated'
+import { MdCard, PosterArtwork } from '@/shared/material'
 import './media-grid.css'
-
-function Poster({ url }: { url?: string | null }) {
-  const [failed, setFailed] = useState(false)
-  return url && !failed ? (
-    <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} />
-  ) : (
-    <MoviesAndTvRegular />
-  )
-}
 
 export function MediaGrid({
   items,
@@ -27,26 +16,27 @@ export function MediaGrid({
   return (
     <div className="media-grid fluent-media-grid">
       {items.map((media) => (
-        <Button
+        <MdCard
           key={`${media.provider ?? 'tmdb'}:${media.kind}:${media.id}`}
-          type="button"
-          appearance="transparent"
+          variant="elevated"
+          padding="none"
+          interactive
           className="media-card"
           onClick={() => select(media)}
         >
-          <span className="poster">
-            <Poster key={media.poster} url={media.poster} />
-            {media.rating > 0 && (
-              <Badge appearance="filled" color="important" className="media-rating" icon={<StarFilled />}>
-                {media.rating.toFixed(1)}
-              </Badge>
-            )}
-          </span>
-          <strong>{media.title}</strong>
-          <span className="media-description">
-            {[media.year, media.kind === 'tv' ? television : movies].filter(Boolean).join(' · ')}
-          </span>
-        </Button>
+          <PosterArtwork
+            src={media.poster}
+            title={media.title}
+            kind={media.kind === 'tv' ? 'tv' : 'movie'}
+            rating={media.rating > 0 ? media.rating.toFixed(1) : null}
+          />
+          <div className="media-card-meta">
+            <strong>{media.title}</strong>
+            <span className="media-description">
+              {[media.year, media.kind === 'tv' ? television : movies].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+        </MdCard>
       ))}
     </div>
   )

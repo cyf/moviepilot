@@ -1,5 +1,4 @@
-import { Button, Field, Input, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ChevronRightRegular, FingerprintRegular, SearchRegular } from '@fluentui/react-icons'
+import { ChevronRight, Fingerprint, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type {
   CommandResults,
@@ -8,6 +7,7 @@ import type {
   MusicArtist,
   MusicRecognitionReview,
 } from '@/shared/api/generated'
+import { AvatarArtwork, CoverArtwork, MdBanner, MdButton, MdTextField } from '@/shared/material'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 import { RecognitionIdentity } from './RecognitionIdentity'
 
@@ -36,31 +36,33 @@ function CandidateRow({
   name,
   label,
   disabled,
+  artwork,
   children,
   choose,
 }: {
   name: string
   label: string
   disabled: boolean
+  artwork?: ReactNode
   children?: ReactNode
   choose: () => void
 }) {
   return (
     <li>
-      <Button
-        appearance="subtle"
+      <button
+        type="button"
         className="recognition-catalog-choice"
-        icon={<ChevronRightRegular />}
-        iconPosition="after"
         aria-label={label}
         disabled={disabled}
         onClick={choose}
       >
+        {artwork}
         <span className="recognition-catalog-label">
           <strong>{name}</strong>
           {children}
         </span>
-      </Button>
+        <ChevronRight size={16} aria-hidden />
+      </button>
     </li>
   )
 }
@@ -78,33 +80,31 @@ export function RecognitionCandidates(props: CandidatesProps) {
           if (enabled && typed) props.search(typed)
         }}
       >
-        <Field label={label}>
-          <Input
-            maxLength={200}
-            value={props.query}
-            disabled={!enabled}
-            onChange={(_, data) => props.setQuery(data.value)}
-          />
-        </Field>
-        <Button appearance="primary" type="submit" icon={<SearchRegular />} disabled={!enabled || !typed}>
+        <MdTextField
+          label={label}
+          maxLength={200}
+          value={props.query}
+          disabled={!enabled}
+          onValueChange={props.setQuery}
+        />
+        <MdButton variant="filled" type="submit" icon={<Search size={16} />} disabled={!enabled || !typed}>
           {t('searchAction')}
-        </Button>
+        </MdButton>
       </form>
       <div className="recognition-actions">
-        <Button size="small" disabled={!enabled} onClick={() => props.search(null)}>
+        <MdButton variant="tonal" disabled={!enabled} onClick={() => props.search(null)}>
           {t('musicRecognitionTagged')}
-        </Button>
+        </MdButton>
         {props.allowFingerprint && (
           <>
-            <Button
-              size="small"
-              icon={<FingerprintRegular />}
-              aria-describedby="recognition-fingerprint-help"
+            <MdButton
+              variant="tonal"
+              icon={<Fingerprint size={16} />}
               disabled={!enabled || busy}
               onClick={() => props.search(null, 1, true)}
             >
               {t('musicRecognitionFingerprint')}
-            </Button>
+            </MdButton>
             <p className="recognition-muted" id="recognition-fingerprint-help">
               {t('musicRecognitionFingerprintHint')}
             </p>
@@ -115,11 +115,7 @@ export function RecognitionCandidates(props: CandidatesProps) {
       {results && (
         <section className="recognition-section" aria-label={props.resultTitle}>
           <h3>{props.resultTitle}</h3>
-          {results.truncated && (
-            <MessageBar intent="warning">
-              <MessageBarBody>{t('musicRecognitionCandidatesPartial')}</MessageBarBody>
-            </MessageBar>
-          )}
+          {results.truncated && <MdBanner tone="warning">{t('musicRecognitionCandidatesPartial')}</MdBanner>}
           {!!results.proposals.length && (
             <section aria-label={t('musicRecognitionProposals')}>
               <h4>{t('musicRecognitionProposals')}</h4>
@@ -127,8 +123,8 @@ export function RecognitionCandidates(props: CandidatesProps) {
                 {results.proposals.map((candidate) => (
                   <li key={`${candidate.release.id}-${candidate.track.id}`} className="recognition-row">
                     <RecognitionIdentity candidate={candidate} compact t={t} />
-                    <Button
-                      size="small"
+                    <MdButton
+                      variant="tonal"
                       data-release-id={candidate.release.id}
                       data-track-id={candidate.track.id}
                       aria-label={t('musicRecognitionReviewProposal', {
@@ -138,7 +134,7 @@ export function RecognitionCandidates(props: CandidatesProps) {
                       onClick={() => props.review(candidate)}
                     >
                       {t('musicRecognitionReviewProposal', { name: candidate.track.title })}
-                    </Button>
+                    </MdButton>
                   </li>
                 ))}
               </ul>
@@ -152,6 +148,7 @@ export function RecognitionCandidates(props: CandidatesProps) {
                   name={item.name}
                   label={t('musicRecognitionChooseArtist', { name: item.name })}
                   disabled={!enabled || !props.canBrowse(item.source, item.id, 'artist')}
+                  artwork={<AvatarArtwork name={item.name} size="sm" />}
                   choose={() => props.artist(item)}
                 />
               ))}
@@ -161,6 +158,11 @@ export function RecognitionCandidates(props: CandidatesProps) {
                   name={item.title}
                   label={t('musicRecognitionChooseAlbum', { name: `${item.artist_name} · ${item.title}` })}
                   disabled={!enabled || !props.canBrowse(item.source, item.id, 'album')}
+                  artwork={
+                    <div style={{ width: 36, flexShrink: 0 }}>
+                      <CoverArtwork title={item.title} />
+                    </div>
+                  }
                   choose={() => props.album(item)}
                 >
                   <p className="recognition-muted">{item.artist_name}</p>
@@ -174,6 +176,11 @@ export function RecognitionCandidates(props: CandidatesProps) {
                     name: `${item.album.title} · ${item.release_id ?? t('musicUnknown')}`,
                   })}
                   disabled={!enabled}
+                  artwork={
+                    <div style={{ width: 36, flexShrink: 0 }}>
+                      <CoverArtwork title={item.album.title} />
+                    </div>
+                  }
                   choose={() => props.edition(item)}
                 >
                   <p className="recognition-muted">

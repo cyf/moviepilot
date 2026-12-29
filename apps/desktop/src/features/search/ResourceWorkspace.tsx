@@ -1,16 +1,8 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  MessageBar,
-  MessageBarBody,
-  MessageBarTitle,
-  Select,
-} from '@fluentui/react-components'
 import { useMemo, useState } from 'react'
 import type { Release, ResourceSearchResult } from '@/shared/api/generated'
 import { localizedError } from '@/shared/i18n'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdBanner, MdButton, MdCheckbox, MdSelect } from '@/shared/material'
 import { ResourceQuery, type ResourceQueryActions, type SearchQueryView } from './ResourceQuery'
 import { ResourceResults, type ResultsLayout } from './ResourceResults'
 import {
@@ -100,19 +92,21 @@ export function ResourceWorkspace({
         <div className="resource-search-report">
           <p className="helper">{t('siteSearchAttempt', { count: report.searched, query: attempt })}</p>
           {!!report.failures.length && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>
-                <MessageBarTitle>{t('siteSearchFailures')}</MessageBarTitle>
-                {report.failures.map((issue) => (
-                  <p key={issue.site_id ?? issue.name}>
-                    {issue.name}: {localizedError(issue.code, t('errorSiteResponse'))}
-                  </p>
-                ))}
-                <Button size="small" appearance="subtle" onClick={openSites}>
+            <MdBanner
+              tone="error"
+              title={t('siteSearchFailures')}
+              actions={
+                <MdButton variant="text" onClick={openSites}>
                   {t('siteSearchSources')}
-                </Button>
-              </MessageBarBody>
-            </MessageBar>
+                </MdButton>
+              }
+            >
+              {report.failures.map((issue) => (
+                <p key={issue.site_id ?? issue.name}>
+                  {issue.name}: {localizedError(issue.code, t('errorSiteResponse'))}
+                </p>
+              ))}
+            </MdBanner>
           )}
           {!!report.truncated.length && (
             <p className="info-note">{t('siteSearchLimited', { sites: report.truncated.join(' · ') })}</p>
@@ -131,22 +125,22 @@ export function ResourceWorkspace({
         <details className="resource-search-report">
           <summary>{t('resourceFilterResults')}</summary>
           <div className="form-grid resource-filter-controls">
-            <Field label={t('resourceSortBy')}>
-              <Select value={sort} onChange={(_, data) => setSort(data.value as ReleaseSort)}>
-                {sortFields.map((field) => (
-                  <option key={field} value={field}>
-                    {t(field)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <MdSelect label={t('resourceSortBy')} value={sort} onValueChange={(value) => setSort(value as ReleaseSort)}>
+              {sortFields.map((field) => (
+                <option key={field} value={field}>
+                  {t(field)}
+                </option>
+              ))}
+            </MdSelect>
             {sort !== 'resourceDefaultOrder' && (
-              <Field label={t('resourceSortDirection')}>
-                <Select value={String(ascending)} onChange={(_, data) => setAscending(data.value === 'true')}>
-                  <option value="false">{t('resourceDescending')}</option>
-                  <option value="true">{t('resourceAscending')}</option>
-                </Select>
-              </Field>
+              <MdSelect
+                label={t('resourceSortDirection')}
+                value={String(ascending)}
+                onValueChange={(value) => setAscending(value === 'true')}
+              >
+                <option value="false">{t('resourceDescending')}</option>
+                <option value="true">{t('resourceAscending')}</option>
+              </MdSelect>
             )}
             {facets.map(
               (facet) =>
@@ -154,7 +148,7 @@ export function ResourceWorkspace({
                   <details className="resource-filter-options" key={facet}>
                     <summary>{t(facet)}</summary>
                     {[...options[facet]].map((value) => (
-                      <Checkbox
+                      <MdCheckbox
                         key={value}
                         label={
                           facet === 'resourcePromotion'
@@ -164,15 +158,14 @@ export function ResourceWorkspace({
                             : value
                         }
                         checked={selected[facet].includes(value)}
-                        onChange={(_, data) =>
+                        onChange={(checked) =>
                           setFilters({
                             revision: filterRevision,
                             values: {
                               ...selected,
-                              [facet]:
-                                data.checked === true
-                                  ? [...selected[facet], value]
-                                  : selected[facet].filter((entry) => entry !== value),
+                              [facet]: checked
+                                ? [...selected[facet], value]
+                                : selected[facet].filter((entry) => entry !== value),
                             },
                           })
                         }
@@ -183,13 +176,9 @@ export function ResourceWorkspace({
             )}
           </div>
           {facets.some((facet) => selected[facet].length > 0) && (
-            <Button
-              size="small"
-              appearance="subtle"
-              onClick={() => setFilters({ revision: filterRevision, values: emptyFilters })}
-            >
+            <MdButton variant="text" onClick={() => setFilters({ revision: filterRevision, values: emptyFilters })}>
               {t('resourceClearFilters')}
-            </Button>
+            </MdButton>
           )}
         </details>
       )}

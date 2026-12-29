@@ -1,6 +1,6 @@
-import { Button } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DeleteRegular, MusicNote2Regular } from '@fluentui/react-icons'
+import { RefreshCw, Trash2 } from 'lucide-react'
 import type { MusicRecognitionCacheItem, MusicRecognitionCachePage } from '@/shared/api/generated'
+import { CoverArtwork, EmptyIllustration, MdButton, MdIconButton } from '@/shared/material'
 import { MusicFeedback, type TranslateMusic } from './DetailControls'
 import { MusicDialog } from './MusicDialog'
 
@@ -46,22 +46,22 @@ export function RecognitionCacheView({
             })}
         </p>
         <div className="recognition-actions">
-          <Button
-            size="small"
-            icon={<ArrowClockwiseRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={!available || loading || acting}
             onClick={refresh}
           >
             {t('musicRecognitionCacheRefresh')}
-          </Button>
-          <Button
-            size="small"
-            icon={<DeleteRegular />}
+          </MdButton>
+          <MdButton
+            variant="outlined"
+            icon={<Trash2 size={16} />}
             disabled={!available || loading || acting || !page?.count}
             onClick={clear}
           >
             {t('musicRecognitionCacheClear')}
-          </Button>
+          </MdButton>
         </div>
       </div>
       <MusicFeedback loading={loading} error={error} disabled={loading || acting} retry={refresh} t={t} />
@@ -72,9 +72,9 @@ export function RecognitionCacheView({
             const name = item.title || item.key
             return (
               <li key={item.key} className="recognition-row recognition-cache-row">
-                <span className="recognition-cover" aria-hidden="true">
-                  {item.cover_url ? <img src={item.cover_url} alt="" loading="lazy" /> : <MusicNote2Regular />}
-                </span>
+                <div style={{ width: 48, flexShrink: 0 }}>
+                  <CoverArtwork src={item.cover_url} title={cacheTitle(item)} />
+                </div>
                 <div>
                   <strong>{cacheTitle(item)}</strong>
                   <p className="recognition-muted">
@@ -92,10 +92,9 @@ export function RecognitionCacheView({
                     )}
                   </p>
                 </div>
-                <Button
-                  size="small"
-                  appearance="subtle"
-                  icon={<DeleteRegular />}
+                <MdIconButton
+                  variant="standard"
+                  icon={<Trash2 size={16} />}
                   disabled={acting || loading}
                   aria-label={t('musicRecognitionCacheDelete', { title: name })}
                   onClick={() => remove(item.key)}
@@ -105,11 +104,7 @@ export function RecognitionCacheView({
           })}
         </ul>
       )}
-      {page && !page.data.length && (
-        <div className="recognition-empty">
-          <strong>{t('musicRecognitionCacheEmpty')}</strong>
-        </div>
-      )}
+      {page && !page.data.length && <EmptyIllustration kind="music" title={t('musicRecognitionCacheEmpty')} />}
     </MusicDialog>
   )
 }

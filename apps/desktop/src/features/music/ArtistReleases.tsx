@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Select } from '@fluentui/react-components'
-import { ChevronRightRegular, RecordRegular } from '@fluentui/react-icons'
+import { ChevronRight } from 'lucide-react'
 import type { MusicAlbum, MusicAlbumType, MusicArtistAlbumPage } from '@/shared/api/generated'
+import { CoverArtwork, EmptyIllustration, MdButton, MdCheckbox, MdSelect } from '@/shared/material'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 
 const releaseTypes: MusicAlbumType[] = [
@@ -50,31 +50,32 @@ export function ArtistReleases({
     <section className="music-detail-section" aria-label={title} aria-busy={busy}>
       <div className="music-detail-heading-row">
         <h3>{title}</h3>
-        <Field className="music-release-type" orientation="horizontal" label={t('musicAlbumType')}>
-          <Select
+        <div className="music-release-type">
+          <MdSelect
+            label={t('musicAlbumType')}
             value={type}
             disabled={pending}
-            onChange={(_, data) => load(1, data.value === 'all' ? null : (data.value as MusicAlbumType))}
+            onValueChange={(value) => load(1, value === 'all' ? null : (value as MusicAlbumType))}
           >
             {releaseTypes.map((value) => (
               <option key={value} value={value}>
                 {t(`musicType_${value}`)}
               </option>
             ))}
-          </Select>
-        </Field>
+          </MdSelect>
+        </div>
       </div>
       <MusicFeedback loading={busy} error={error} retry={retry} disabled={pending} t={t} />
       {result && <p className="music-detail-muted">{t('musicCatalogResults', { count: result.total })}</p>}
       {selected.size > 0 && (
         <div className="music-selection">
           <span>{t('musicArtistSelected', { count: selected.size })}</span>
-          <Button size="small" appearance="subtle" disabled={pending} onClick={clear}>
+          <MdButton variant="text" disabled={pending} onClick={clear}>
             {t('clear')}
-          </Button>
-          <Button size="small" appearance="primary" disabled={busy || pending} onClick={subscribe}>
+          </MdButton>
+          <MdButton variant="filled" disabled={busy || pending} onClick={subscribe}>
             {t('musicArtistSubscribeSelected')}
-          </Button>
+          </MdButton>
           <small>{t('musicArtistSubscribeHint')}</small>
         </div>
       )}
@@ -82,30 +83,32 @@ export function ArtistReleases({
         <ul className="music-detail-list">
           {result.albums.map((album) => (
             <li key={album.id} className="music-artist-release">
-              <Checkbox
+              <MdCheckbox
                 aria-label={t('musicArtistSelectAlbum', { title: album.title })}
                 checked={selected.has(album.id)}
                 disabled={pending || busy || (!selected.has(album.id) && selected.size >= 50)}
-                onChange={(_, data) => toggle(album, data.checked === true)}
+                onChange={(checked) => toggle(album, checked)}
               />
-              <Button
+              <button
+                type="button"
                 className="music-artist-release-button"
-                appearance="subtle"
                 disabled={pending}
                 onClick={() => open(album)}
               >
-                <RecordRegular className="music-detail-row-icon" aria-hidden />
+                <div style={{ width: 40, flexShrink: 0 }}>
+                  <CoverArtwork title={album.title} />
+                </div>
                 <span className="music-detail-row-copy">
                   <strong>{album.title}</strong>
                   {album.release_date && <small>{album.release_date}</small>}
                 </span>
-                <ChevronRightRegular aria-hidden />
-              </Button>
+                <ChevronRight size={16} aria-hidden />
+              </button>
             </li>
           ))}
         </ul>
       ) : (
-        !busy && !error && <p className="music-detail-muted">{t('musicCatalogEmpty')}</p>
+        !busy && !error && <EmptyIllustration kind="music" title={t('musicCatalogEmpty')} />
       )}
       {result && (
         <MusicPagination

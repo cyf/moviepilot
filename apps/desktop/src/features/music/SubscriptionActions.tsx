@@ -1,14 +1,6 @@
-import { Button, MessageBar, MessageBarBody, Spinner, Tooltip } from '@fluentui/react-components'
-import {
-  ArrowClockwiseRegular,
-  DeleteRegular,
-  DismissRegular,
-  HistoryRegular,
-  PauseRegular,
-  PlayRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { History, Pause, Play, RefreshCw, Settings, Trash2, X } from 'lucide-react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdIconButton, MdSpinner } from '@/shared/material'
 import { MusicFeedback, type TranslateMusic } from './DetailControls'
 import './music-subscriptions.css'
 
@@ -48,25 +40,21 @@ export function SubscriptionToolbar({
       <div className="subscription-batch-toolbar">
         <h2>{t(title)}</h2>
         <div className="music-subscription-actions">
-          <Button
-            appearance="primary"
-            icon={busy ? <Spinner size="extra-tiny" /> : <PlayRegular />}
+          <MdButton
+            variant="filled"
+            icon={busy ? <MdSpinner /> : <Play size={16} />}
             disabled={disabled || !canRun}
             onClick={onRun}
           >
             {t(runLabel)}
-          </Button>
-          <Button icon={<ArrowClockwiseRegular />} disabled={disabled} onClick={onRefresh}>
+          </MdButton>
+          <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={disabled} onClick={onRefresh}>
             {t(refreshLabel)}
-          </Button>
+          </MdButton>
         </div>
       </div>
       <MusicFeedback loading={loading} error={error} retry={onRefresh} disabled={disabled} t={t} />
-      {mutationError && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{mutationError}</MessageBarBody>
-        </MessageBar>
-      )}
+      {mutationError && <MdBanner tone="error">{mutationError}</MdBanner>}
       {saved && <p role="status">{saved}</p>}
       {runNotice && <p role="status">{runNotice}</p>}
     </div>
@@ -93,32 +81,31 @@ export function SubscriptionRowActions({
   action: (action: SubscriptionAction) => void
 }) {
   const tools = [
-    { key: 'toggle', icon: enabled ? <PauseRegular /> : <PlayRegular />, disabled },
-    { key: 'edit', icon: <SettingsRegular />, disabled },
-    { key: 'history', icon: <HistoryRegular />, disabled: historyDisabled },
-    { key: 'remove', icon: <DeleteRegular />, disabled },
+    { key: 'toggle', icon: enabled ? <Pause size={16} /> : <Play size={16} />, disabled },
+    { key: 'edit', icon: <Settings size={16} />, disabled },
+    { key: 'history', icon: <History size={16} />, disabled: historyDisabled },
+    { key: 'remove', icon: <Trash2 size={16} />, disabled },
   ] as const
   return (
     <div className="music-subscription-actions">
-      <Button
-        size="small"
-        icon={activeJob ? <DismissRegular /> : <PlayRegular />}
+      <MdButton
+        variant="tonal"
+        icon={activeJob ? <X size={16} /> : <Play size={16} />}
         disabled={disabled || (!activeJob && searchDisabled)}
         onClick={() => action(activeJob ? 'cancel' : 'search')}
       >
         {activeJob ? labels.cancel : labels.search}
-      </Button>
+      </MdButton>
       {tools.map(({ key, icon, disabled }) => (
-        <Tooltip key={key} content={labels[key]} relationship="description">
-          <Button
-            size="small"
-            appearance="subtle"
-            icon={icon}
-            disabled={disabled}
-            aria-label={labels[key]}
-            onClick={() => action(key)}
-          />
-        </Tooltip>
+        <MdIconButton
+          key={key}
+          variant="standard"
+          icon={icon}
+          title={labels[key]}
+          disabled={disabled}
+          aria-label={labels[key]}
+          onClick={() => action(key)}
+        />
       ))}
     </div>
   )

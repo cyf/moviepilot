@@ -1,22 +1,5 @@
-import {
-  Avatar,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  Select,
-  Spinner,
-} from '@fluentui/react-components'
-import { DismissRegular, SearchRegular, StarFilled } from '@fluentui/react-icons'
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { Search, Star } from 'lucide-react'
+import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import type {
   BrowseSource,
   EpisodeGroupDetails,
@@ -27,6 +10,19 @@ import type {
   ServerMediaAvailability,
 } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import {
+  AvatarArtwork,
+  BackdropHero,
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCheckbox,
+  MdDialog,
+  MdSelect,
+  MdSpinner,
+  PosterArtwork,
+} from '@/shared/material'
 import { DetailPages } from './CatalogDetails'
 import { EpisodeOrderPicker, type TranslateEpisodes } from './EpisodeOrder'
 import { MediaGrid } from './MediaGrid'
@@ -72,28 +68,19 @@ function DetailError({
   label?: string
 }) {
   return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>
-        {title && <strong>{title} </strong>}
-        {text}
-      </MessageBarBody>
-      {retry && (
-        <MessageBarActions>
-          <Button size="small" onClick={retry}>
+    <MdBanner
+      tone="error"
+      title={title}
+      actions={
+        retry ? (
+          <MdButton variant="text" onClick={retry}>
             {label}
-          </Button>
-        </MessageBarActions>
-      )}
-    </MessageBar>
-  )
-}
-
-function DetailsPoster({ poster }: { poster: string }) {
-  const [failed, fail] = useState(false)
-  return failed ? null : (
-    <div className="media-detail-poster">
-      <img src={poster} alt="" onError={() => fail(true)} />
-    </div>
+          </MdButton>
+        ) : undefined
+      }
+    >
+      {text}
+    </MdBanner>
   )
 }
 
@@ -126,22 +113,24 @@ function Seasons({
           t={t}
         />
         {season.options.length > 0 && (
-          <Field label={t('seasonChoice')}>
-            <Select value={season.selected ?? ''} onChange={(_, { value }) => season.choose(Number(value))}>
-              {season.options.map((option) => (
-                <option key={option.id} value={option.season}>
-                  {t(season.order ? 'episodeOrderSeason' : 'seasonNumber', { season: option.season })}
-                  {option.title && ` · ${option.title}`}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect
+            label={t('seasonChoice')}
+            value={season.selected ?? ''}
+            onValueChange={(value) => season.choose(Number(value))}
+          >
+            {season.options.map((option) => (
+              <option key={option.id} value={option.season}>
+                {t(season.order ? 'episodeOrderSeason' : 'seasonNumber', { season: option.season })}
+                {option.title && ` · ${option.title}`}
+              </option>
+            ))}
+          </MdSelect>
         )}
       </div>
       {season.search && (
-        <Button icon={<SearchRegular />} disabled={searching} onClick={season.search}>
+        <MdButton variant="tonal" icon={<Search size={16} />} disabled={searching} onClick={season.search}>
           {t('findSeasonReleases')}
-        </Button>
+        </MdButton>
       )}
       {season.next && (
         <p className="media-detail-secondary">
@@ -153,16 +142,16 @@ function Seasons({
         </p>
       )}
       {!season.options.length && !loading && season.ready && <p>{t('noSeasons')}</p>}
-      {season.loading && <Spinner size="tiny" label={t('loading')} />}
+      {season.loading && <MdSpinner aria-label={t('loading')} />}
       {season.error && <DetailError text={season.error} retry={season.retry} label={t('browseRetry')} />}
       {season.loaded && (
         <div className="media-detail-episode-summary">
           <span className="media-detail-secondary">{t('seasonEpisodeCount', { count: season.count })}</span>
           {season.canLimit && (
-            <Checkbox
+            <MdCheckbox
               label={t('episodeLimit')}
               checked={season.limit}
-              onChange={(_, { checked }) => season.changeLimit(checked === true)}
+              onChange={(checked) => season.changeLimit(checked)}
             />
           )}
         </div>
@@ -267,11 +256,9 @@ export function MediaDetail({
   t: TranslateEpisodes
 }) {
   const scroll = useRef<HTMLDivElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
   const titleKey = [media.provider, media.kind, media.id].join(':')
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0
-    closeButton.current?.focus({ preventScroll: true })
   }, [titleKey, nested])
 
   const grid = (items: Media[], onSelect = select) => (
@@ -279,234 +266,227 @@ export function MediaDetail({
   )
 
   return (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, { open }) => {
-        if (!open) close()
-      }}
+      onClose={close}
+      title={media.title}
+      size="lg"
+      closeLabel={t('close')}
+      className="media-detail-dialog"
+      actions={
+        !nested ? (
+          <>
+            {identity && (
+              <MdButton variant="tonal" disabled={!subscribe} onClick={subscribe ?? undefined}>
+                {t(season?.selected != null ? 'subscribeSeason' : 'subscribe')}
+              </MdButton>
+            )}
+            {searchImdb && (
+              <MdButton variant="outlined" disabled={searching} onClick={searchImdb}>
+                {t('findReleasesByImdb')}
+              </MdButton>
+            )}
+            <MdButton variant="filled" icon={<Search size={16} />} disabled={searching} onClick={search}>
+              {t('findReleases')}
+            </MdButton>
+          </>
+        ) : undefined
+      }
     >
-      <DialogSurface className="media-detail-dialog" backdrop={{ className: 'media-detail-backdrop' }}>
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                ref={closeButton}
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                onClick={close}
-              />
-            }
-          >
-            {media.title}
-          </DialogTitle>
-          <DialogContent ref={scroll} className="media-detail-scroll">
-            {nested ? (
-              <div ref={contentHost} className="media-detail-nested" />
-            ) : (
-              <>
-                <div className="media-detail-intro">
-                  {media.poster && <DetailsPoster key={media.poster} poster={media.poster} />}
-                  <div className="media-detail-overview">
-                    <div className="media-detail-summary">
-                      <span>{t(media.kind === 'tv' ? 'tv' : 'movies')}</span>
-                      {media.year && <span>{media.year}</span>}
-                      {media.rating > 0 && (
-                        <span>
-                          <StarFilled /> {media.rating.toFixed(1)}
-                        </span>
-                      )}
-                    </div>
-                    {tagline && <p className="media-detail-tagline">{tagline}</p>}
-                    <h3>{t('overviewLabel')}</h3>
-                    <p>{media.overview || t('noOverview')}</p>
-                    {facts.length > 0 && (
-                      <dl className="media-detail-facts">
-                        {facts.map(({ label, value }) => (
-                          <div key={label}>
-                            <dt>{t(label)}</dt>
-                            <dd>{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    {identity && collection && (
-                      <Button size="small" appearance="subtle" onClick={() => showCollection(collection.id)}>
-                        {t('openCollection', { name: collection.name })}
-                      </Button>
-                    )}
+      <div ref={scroll} className="media-detail-scroll">
+        {nested ? (
+          <div ref={contentHost} className="media-detail-nested" />
+        ) : (
+          <>
+            <BackdropHero
+              src={media.backdrop}
+              title={media.title}
+              subtitle={tagline}
+              overview={media.overview || t('noOverview')}
+              poster={
+                <PosterArtwork src={media.poster} title={media.title} kind={media.kind === 'tv' ? 'tv' : 'movie'} />
+              }
+              badges={
+                <>
+                  <MdBadge tone="secondary">{t(media.kind === 'tv' ? 'tv' : 'movies')}</MdBadge>
+                  {media.year ? <MdBadge tone="neutral">{media.year}</MdBadge> : null}
+                  {media.rating > 0 ? (
+                    <MdBadge tone="primary" icon={<Star size={12} />}>
+                      {media.rating.toFixed(1)}
+                    </MdBadge>
+                  ) : null}
+                </>
+              }
+              actions={
+                identity && collection ? (
+                  <MdButton variant="tonal" onClick={() => showCollection(collection.id)}>
+                    {t('openCollection', { name: collection.name })}
+                  </MdButton>
+                ) : undefined
+              }
+            />
+            {facts.length > 0 && (
+              <dl className="media-detail-facts">
+                {facts.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>{t(label)}</dt>
+                    <dd>{value}</dd>
                   </div>
+                ))}
+              </dl>
+            )}
+            {details.loading && <MdSpinner aria-label={t('loading')} />}
+            {details.error && (
+              <DetailError
+                text={details.error}
+                title={t('detailsUnavailable')}
+                retry={details.retry}
+                label={t('loadDetails')}
+              />
+            )}
+            {appError && <DetailError text={appError} />}
+            {match && (
+              <section className="media-detail-group">
+                <MdButton variant="tonal" disabled={match.loading} onClick={match.find}>
+                  {t('findTmdbMatch')}
+                </MdButton>
+                {match.loading && <MdSpinner aria-label={t('loading')} />}
+                {match.error && <DetailError text={match.error} />}
+                {match.items?.length === 0 && <EmptyIllustration kind="media" title={t('noResults')} />}
+                {!!match.items?.length && grid(match.items, match.select)}
+              </section>
+            )}
+            {!identity && !match && <p className="media-detail-secondary">{t('metadataIdentityHint')}</p>}
+            {season && (
+              <Seasons
+                media={media}
+                revision={revision}
+                season={season}
+                loading={details.loading}
+                searching={searching}
+                t={t}
+              />
+            )}
+            {!!cast.length && (
+              <section className="media-detail-group">
+                <h3>{t('cast')}</h3>
+                <ul className="media-detail-cast">
+                  {cast.map((actor) => {
+                    const body: ReactNode = (
+                      <>
+                        <AvatarArtwork src={actor.thumbnail} name={actor.name} size="md" />
+                        <span>
+                          <strong>{actor.name}</strong>
+                          {actor.role && <small>{actor.role}</small>}
+                        </span>
+                      </>
+                    )
+                    return (
+                      <li key={`${actor.id}:${actor.order}`}>
+                        {identity && actor.id ? (
+                          <button
+                            type="button"
+                            className="media-detail-cast-btn"
+                            onClick={() => showPerson(Number(actor.id))}
+                          >
+                            {body}
+                          </button>
+                        ) : (
+                          <div className="media-detail-cast-item">{body}</div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+            {identity && (
+              <section className="media-detail-group">
+                <div className="media-detail-row">
+                  <h3>{t('serverAvailability')}</h3>
+                  <MdButton variant="tonal" disabled={availability.loading} onClick={availability.load}>
+                    {t(availability.loading ? 'serverAvailabilityLoading' : 'checkServerAvailability')}
+                  </MdButton>
                 </div>
-                {details.loading && <Spinner size="tiny" label={t('loading')} />}
-                {details.error && (
+                {availability.error && <DetailError text={availability.error} />}
+                {availability.items?.length === 0 && <p role="status">{t('serverAvailabilityUnavailable')}</p>}
+                {!!availability.items?.length && (
+                  <ul className="media-detail-servers" aria-live="polite">
+                    {availability.items.map((item) => (
+                      <li key={item.server_id}>
+                        <strong>{item.server_name || item.server_kind}</strong>
+                        <MdBadge tone={!item.current ? 'neutral' : item.exists ? 'success' : 'warning'}>
+                          {t(
+                            !item.current
+                              ? 'serverAvailabilityUnavailable'
+                              : item.exists
+                                ? 'serverAvailabilityExists'
+                                : 'serverAvailabilityMissing',
+                          )}
+                        </MdBadge>
+                        {!!item.episodes.length && (
+                          <small>
+                            {t('serverAvailabilityEpisodes', {
+                              episodes: item.episodes
+                                .map(({ season, episodes }) => `S${season}: ${episodes.join(', ')}`)
+                                .join(' · '),
+                            })}
+                          </small>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+            {related && (
+              <section className="media-detail-group" aria-label={t('showRelated')}>
+                <div className="media-detail-row">
+                  {identity && (
+                    <div style={{ minWidth: 200 }}>
+                      <MdSelect
+                        aria-label={t('showRelated')}
+                        value={related.source}
+                        onValueChange={(value) =>
+                          related.changeSource(value === 'similar' ? 'similar' : 'recommendations')
+                        }
+                      >
+                        <option value="recommendations">{t('browse_recommendations')}</option>
+                        <option value="similar">{t('browse_similar')}</option>
+                      </MdSelect>
+                    </div>
+                  )}
+                  {!related.shown && (
+                    <MdButton variant="tonal" onClick={() => related.load()}>
+                      {t('showRelated')}
+                    </MdButton>
+                  )}
+                </div>
+                {related.loading && <MdSpinner aria-label={t('loading')} />}
+                {related.error && (
                   <DetailError
-                    text={details.error}
-                    title={t('detailsUnavailable')}
-                    retry={details.retry}
-                    label={t('loadDetails')}
+                    text={related.error}
+                    retry={() => related.load(related.result?.page ?? 1)}
+                    label={t('browseRetry')}
                   />
                 )}
-                {appError && <DetailError text={appError} />}
-                {match && (
-                  <section className="media-detail-group">
-                    <Button disabled={match.loading} onClick={match.find}>
-                      {t('findTmdbMatch')}
-                    </Button>
-                    {match.loading && <Spinner size="tiny" label={t('loading')} />}
-                    {match.error && <DetailError text={match.error} />}
-                    {match.items?.length === 0 && <p>{t('noResults')}</p>}
-                    {!!match.items?.length && grid(match.items, match.select)}
-                  </section>
-                )}
-                {!identity && !match && <p className="media-detail-secondary">{t('metadataIdentityHint')}</p>}
-                {season && (
-                  <Seasons
-                    media={media}
-                    revision={revision}
-                    season={season}
-                    loading={details.loading}
-                    searching={searching}
+                {!!related.result?.items.length && grid(related.result.items)}
+                {related.result?.items.length === 0 && <EmptyIllustration kind="media" title={t('noRelated')} />}
+                {related.result && (
+                  <DetailPages
+                    page={related.result.page}
+                    pages={related.result.total_pages}
+                    loading={related.loading}
+                    change={related.load}
                     t={t}
                   />
                 )}
-                {!!cast.length && (
-                  <section className="media-detail-group">
-                    <h3>{t('cast')}</h3>
-                    <ul className="media-detail-cast">
-                      {cast.map((actor) => {
-                        const body: ReactNode = (
-                          <>
-                            <Avatar
-                              name={actor.name}
-                              size={40}
-                              image={actor.thumbnail ? { src: actor.thumbnail } : undefined}
-                              aria-hidden
-                            />
-                            <span>
-                              <strong>{actor.name}</strong>
-                              {actor.role && <small>{actor.role}</small>}
-                            </span>
-                          </>
-                        )
-                        return (
-                          <li key={`${actor.id}:${actor.order}`}>
-                            {identity && actor.id ? (
-                              <Button appearance="subtle" onClick={() => showPerson(Number(actor.id))}>
-                                {body}
-                              </Button>
-                            ) : (
-                              <div>{body}</div>
-                            )}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </section>
-                )}
-                {identity && (
-                  <section className="media-detail-group">
-                    <div className="media-detail-row">
-                      <h3>{t('serverAvailability')}</h3>
-                      <Button size="small" disabled={availability.loading} onClick={availability.load}>
-                        {t(availability.loading ? 'serverAvailabilityLoading' : 'checkServerAvailability')}
-                      </Button>
-                    </div>
-                    {availability.error && <DetailError text={availability.error} />}
-                    {availability.items?.length === 0 && <p role="status">{t('serverAvailabilityUnavailable')}</p>}
-                    {!!availability.items?.length && (
-                      <ul className="media-detail-servers" aria-live="polite">
-                        {availability.items.map((item) => (
-                          <li key={item.server_id}>
-                            <strong>{item.server_name || item.server_kind}</strong>
-                            <span>
-                              {t(
-                                !item.current
-                                  ? 'serverAvailabilityUnavailable'
-                                  : item.exists
-                                    ? 'serverAvailabilityExists'
-                                    : 'serverAvailabilityMissing',
-                              )}
-                            </span>
-                            {!!item.episodes.length && (
-                              <small>
-                                {t('serverAvailabilityEpisodes', {
-                                  episodes: item.episodes
-                                    .map(({ season, episodes }) => `S${season}: ${episodes.join(', ')}`)
-                                    .join(' · '),
-                                })}
-                              </small>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                )}
-                {related && (
-                  <section className="media-detail-group" aria-label={t('showRelated')}>
-                    <div className="media-detail-row">
-                      {identity && (
-                        <Select
-                          aria-label={t('showRelated')}
-                          value={related.source}
-                          onChange={(_, { value }) =>
-                            related.changeSource(value === 'similar' ? 'similar' : 'recommendations')
-                          }
-                        >
-                          <option value="recommendations">{t('browse_recommendations')}</option>
-                          <option value="similar">{t('browse_similar')}</option>
-                        </Select>
-                      )}
-                      {!related.shown && (
-                        <Button size="small" onClick={() => related.load()}>
-                          {t('showRelated')}
-                        </Button>
-                      )}
-                    </div>
-                    {related.loading && <Spinner size="tiny" label={t('loading')} />}
-                    {related.error && (
-                      <DetailError
-                        text={related.error}
-                        retry={() => related.load(related.result?.page ?? 1)}
-                        label={t('browseRetry')}
-                      />
-                    )}
-                    {!!related.result?.items.length && grid(related.result.items)}
-                    {related.result?.items.length === 0 && <p>{t('noRelated')}</p>}
-                    {related.result && (
-                      <DetailPages
-                        page={related.result.page}
-                        pages={related.result.total_pages}
-                        loading={related.loading}
-                        change={related.load}
-                        t={t}
-                      />
-                    )}
-                  </section>
-                )}
-                {comments && <div className="media-detail-group" ref={comments} />}
-              </>
+              </section>
             )}
-          </DialogContent>
-          {!nested && (
-            <DialogActions fluid>
-              {identity && (
-                <Button disabled={!subscribe} onClick={subscribe ?? undefined}>
-                  {t(season?.selected != null ? 'subscribeSeason' : 'subscribe')}
-                </Button>
-              )}
-              {searchImdb && (
-                <Button disabled={searching} onClick={searchImdb}>
-                  {t('findReleasesByImdb')}
-                </Button>
-              )}
-              <Button appearance="primary" icon={<SearchRegular />} disabled={searching} onClick={search}>
-                {t('findReleases')}
-              </Button>
-            </DialogActions>
-          )}
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+            {comments && <div className="media-detail-group" ref={comments} />}
+          </>
+        )}
+      </div>
+    </MdDialog>
   )
 }

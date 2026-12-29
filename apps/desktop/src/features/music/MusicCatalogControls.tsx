@@ -1,8 +1,7 @@
-import { Button, Input, Select, Spinner } from '@fluentui/react-components'
-import { HistoryRegular, MusicNote2Regular, SearchRegular } from '@fluentui/react-icons'
-import { createElement, Fragment } from 'react'
-import './music-controls.css'
+import { History, Music, Search } from 'lucide-react'
 import { component, controlled, desktopStrings } from '@/shared/controller'
+import { MdButton, MdIconButton, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
+import './music-controls.css'
 
 const MusicCatalogControls = component<
   { mode: 'albums' | 'recordings'; onModeChange?: (value: 'albums' | 'recordings') => void } & {
@@ -25,80 +24,65 @@ const MusicCatalogControls = component<
 
   const { t } = desktopStrings()
 
-  const renderContent = () =>
-    createElement(
-      'div',
-      { className: 'music-catalog-controls' },
-      createElement(
-        Select,
-        {
-          className: 'music-catalog-mode',
-          'aria-label': t('musicCatalogMode'),
-          value: mode.value,
-          onChange: (_, { value }) => {
+  return () => (
+    <div className="shell-component">
+      <div className="music-catalog-controls">
+        <MdSelect
+          containerClassName="music-catalog-mode"
+          aria-label={t('musicCatalogMode')}
+          value={mode.value}
+          onValueChange={(value) => {
             mode.value = value === 'recordings' ? 'recordings' : 'albums'
-          },
-        },
-        createElement('option', { value: 'albums' }, t('musicAlbumsArtists')),
-        createElement('option', { value: 'recordings' }, t('musicRecordings')),
-      ),
-      mode.value === 'albums' &&
-        createElement(
-          Fragment,
-          null,
-          createElement(
-            'div',
-            { className: 'music-search-actions' },
-            createElement(
-              'form',
-              {
-                onSubmit: (event) => {
-                  event.preventDefault()
-                  props.onSearch?.()
-                },
-              },
-              createElement(Input, {
-                value: query.value,
-                'aria-label': t('musicSearch'),
-                placeholder: t('musicSearch'),
-                maxLength: 200,
-                onChange: (_, { value }) => {
+          }}
+        >
+          <option value="albums">{t('musicAlbumsArtists')}</option>
+          <option value="recordings">{t('musicRecordings')}</option>
+        </MdSelect>
+        {mode.value === 'albums' && (
+          <div className="music-search-actions">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                props.onSearch?.()
+              }}
+            >
+              <MdTextField
+                value={query.value}
+                aria-label={t('musicSearch')}
+                placeholder={t('musicSearch')}
+                maxLength={200}
+                onValueChange={(value) => {
                   query.value = value
-                },
-              }),
-              createElement(Button, {
-                type: 'submit',
-                appearance: 'subtle',
-                icon: props.busy ? createElement(Spinner, { size: 'extra-tiny' }) : createElement(SearchRegular),
-                disabled: props.busy || !props.desktop,
-                'aria-label': t('searchAction'),
-              }),
-            ),
-            createElement(
-              Button,
-              {
-                appearance: 'subtle',
-                icon: createElement(MusicNote2Regular),
-                disabled: props.busy || !props.desktop,
-                onClick: () => props.onExplore?.(),
-              },
-              t('musicExplore'),
-            ),
-            createElement(
-              Button,
-              {
-                appearance: 'subtle',
-                icon: createElement(HistoryRegular),
-                disabled: !props.desktop,
-                onClick: () => props.onHistory?.(),
-              },
-              t('musicAcquisitionHistory'),
-            ),
-          ),
-        ),
-    )
-  return () => {
-    return <div className={'shell-component'}>{renderContent()}</div>
-  }
+                }}
+              />
+              <MdIconButton
+                type="submit"
+                variant="tonal"
+                icon={props.busy ? <MdSpinner /> : <Search size={18} />}
+                disabled={props.busy || !props.desktop}
+                aria-label={t('searchAction')}
+              />
+            </form>
+            <MdButton
+              variant="text"
+              icon={<Music size={16} />}
+              disabled={props.busy || !props.desktop}
+              onClick={() => props.onExplore?.()}
+            >
+              {t('musicExplore')}
+            </MdButton>
+            <MdButton
+              variant="text"
+              icon={<History size={16} />}
+              disabled={!props.desktop}
+              onClick={() => props.onHistory?.()}
+            >
+              {t('musicAcquisitionHistory')}
+            </MdButton>
+          </div>
+        )}
+      </div>
+    </div>
+  )
 })
 export default MusicCatalogControls

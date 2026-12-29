@@ -1,14 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  MessageBar,
-  MessageBarBody,
-  Radio,
-  RadioGroup,
-  Select,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DeleteRegular, SaveRegular } from '@fluentui/react-icons'
+import { RefreshCw, Save, Trash2 } from 'lucide-react'
 import type {
   CommandResults,
   MusicAlbumDetails,
@@ -18,6 +8,7 @@ import type {
   MusicRecognitionReview,
   MusicTrack,
 } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCheckbox, MdField, MdRadio, MdSelect } from '@/shared/material'
 import { MusicFeedback, type TranslateMusic } from './DetailControls'
 import { MusicDialog } from './MusicDialog'
 import { PlanApproval } from './PlanApproval'
@@ -113,21 +104,17 @@ export function RecognitionView(props: RecognitionViewProps) {
     <MusicDialog title={t('musicRecognition')} closeLabel={t('close')} close={props.close}>
       <div className="recognition-heading">
         <p className="recognition-muted recognition-file-path">{observed.path}</p>
-        <Button
-          size="small"
-          icon={<ArrowClockwiseRegular />}
+        <MdButton
+          variant="tonal"
+          icon={<RefreshCw size={16} />}
           disabled={props.stateBusy || props.mutating}
           onClick={props.reload}
         >
           {t('musicRecognitionReload')}
-        </Button>
+        </MdButton>
       </div>
       <MusicFeedback loading={props.stateBusy} error={props.stateError} retry={props.retryState} t={t} />
-      {props.notice && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{props.notice}</MessageBarBody>
-        </MessageBar>
-      )}
+      {props.notice && <MdBanner tone="success">{props.notice}</MdBanner>}
       <section className="recognition-section" aria-label={summaryLabel}>
         <h3>{summaryLabel}</h3>
         <dl className="recognition-facts">
@@ -140,40 +127,30 @@ export function RecognitionView(props: RecognitionViewProps) {
         </dl>
         {observed.evidence.cue && <div ref={props.cueHost} />}
         {props.cueTracks.length > 1 && (
-          <Field label={cueLabel} className="recognition-cue-select">
-            <Select
-              value={props.selectedCueTrack ?? ''}
-              onChange={(_, data) => props.setCueTrack(Number(data.value))}
-              disabled={!enabled}
-            >
-              {props.cueTracks.map(({ number, title }) => (
-                <option key={number} value={number}>
-                  {trackNumber(number)} · {title}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect
+            label={cueLabel}
+            containerClassName="recognition-cue-select"
+            value={props.selectedCueTrack != null ? String(props.selectedCueTrack) : ''}
+            onValueChange={(value) => props.setCueTrack(Number(value))}
+            disabled={!enabled}
+          >
+            {props.cueTracks.map(({ number, title }) => (
+              <option key={number} value={number}>
+                {trackNumber(number)} · {title}
+              </option>
+            ))}
+          </MdSelect>
         )}
         {props.cueTracks.length > 0 && props.selectedCueTrack != null && (
-          <MessageBar>
-            <MessageBarBody>
-              {t('musicCueExactTrack', { number: trackNumber(props.selectedCueTrack) })}. {t('musicCueExactTrackHint')}
-            </MessageBarBody>
-          </MessageBar>
+          <MdBanner tone="info">
+            {t('musicCueExactTrack', { number: trackNumber(props.selectedCueTrack) })}. {t('musicCueExactTrackHint')}
+          </MdBanner>
         )}
-        {props.cueWarning && (
-          <MessageBar intent="warning">
-            <MessageBarBody>{props.cueWarning}</MessageBarBody>
-          </MessageBar>
-        )}
+        {props.cueWarning && <MdBanner tone="warning">{props.cueWarning}</MdBanner>}
       </section>
       <section className="recognition-section" aria-label={currentLabel}>
         <h3>{currentLabel}</h3>
-        {state?.binding_stale && (
-          <MessageBar intent="warning">
-            <MessageBarBody>{t('musicRecognitionStale')}</MessageBarBody>
-          </MessageBar>
-        )}
+        {state?.binding_stale && <MdBanner tone="warning">{t('musicRecognitionStale')}</MdBanner>}
         {binding ? (
           <>
             <RecognitionIdentity candidate={binding.candidate} t={t} />
@@ -211,14 +188,14 @@ export function RecognitionView(props: RecognitionViewProps) {
                   <RecognitionIdentity candidate={binding.candidate} compact t={t} />
                   {stale && <p className="recognition-muted">{t('musicRecognitionStale')}</p>}
                 </div>
-                <Button
-                  size="small"
-                  icon={<DeleteRegular />}
+                <MdButton
+                  variant="outlined"
+                  icon={<Trash2 size={16} />}
                   disabled={props.mutating}
                   onClick={() => props.removeCue(binding)}
                 >
                   {t('musicCueTrackRemove')}
-                </Button>
+                </MdButton>
               </article>
             ))}
           </div>
@@ -243,41 +220,33 @@ export function RecognitionView(props: RecognitionViewProps) {
       {album && (
         <section className="recognition-section" aria-label={t('musicRecognitionAlbum')}>
           <h3>{album.album.title}</h3>
-          {!album.tracks_complete && (
-            <MessageBar intent="warning">
-              <MessageBarBody>{t('musicRecognitionTrackListPartial')}</MessageBarBody>
-            </MessageBar>
-          )}
+          {!album.tracks_complete && <MdBanner tone="warning">{t('musicRecognitionTrackListPartial')}</MdBanner>}
           <fieldset className="recognition-fieldset" disabled={!enabled}>
             <div ref={props.editionsHost} />
           </fieldset>
-          <Field label={t('musicRecognitionTrack')}>
-            <RadioGroup value={props.selectedTrackId} disabled={!enabled || props.albumBusy}>
+          <MdField label={t('musicRecognitionTrack')}>
+            <div className="mp-radio-group" role="radiogroup">
               {props.discs.map(({ number, tracks }) => (
                 <section key={number} aria-label={t('musicDiscTracks', { number })}>
                   <h4>{t('musicDisc', { number })}</h4>
                   {tracks.map((track) => (
-                    <Radio
+                    <MdRadio
                       className="recognition-track-option"
                       key={track.id}
+                      name="recognition-track"
                       value={track.id}
-                      input={{
-                        'aria-label': t('musicRecognitionChooseTrack', {
-                          disc: track.disc_number,
-                          number: track.number,
-                          title: track.title,
-                        }),
-                      }}
-                      onChange={() => props.chooseTrack(track)}
+                      checked={props.selectedTrackId === track.id}
+                      disabled={!enabled || props.albumBusy}
+                      onSelect={() => props.chooseTrack(track)}
                       label={
                         <span>
                           <strong>
                             {track.number} · {track.title}
                           </strong>
-                          <span className="recognition-muted">{track.artist_name || t('musicUnknown')}</span>
+                          <span className="recognition-muted"> {track.artist_name || t('musicUnknown')}</span>
                           {props.candidates.results?.fingerprint_recording_id &&
                             track.recording_id === props.candidates.results.fingerprint_recording_id && (
-                              <span className="recognition-muted">{t('musicRecognitionFingerprintMatch')}</span>
+                              <span className="recognition-muted"> · {t('musicRecognitionFingerprintMatch')}</span>
                             )}
                         </span>
                       }
@@ -285,20 +254,16 @@ export function RecognitionView(props: RecognitionViewProps) {
                   ))}
                 </section>
               ))}
-            </RadioGroup>
-          </Field>
+            </div>
+          </MdField>
           {!album.tracks.length && <p className="recognition-muted">{t('musicRecognitionNoTracks')}</p>}
         </section>
       )}
       {props.showPreview && (
         <div className="recognition-actions">
-          <Button
-            appearance="primary"
-            disabled={!enabled || props.albumBusy || props.reviewBusy}
-            onClick={props.preview}
-          >
+          <MdButton variant="filled" disabled={!enabled || props.albumBusy || props.reviewBusy} onClick={props.preview}>
             {t('musicRecognitionPreview')}
-          </Button>
+          </MdButton>
         </div>
       )}
       <MusicFeedback
@@ -322,28 +287,28 @@ export function RecognitionView(props: RecognitionViewProps) {
           ]
             .filter(Boolean)
             .map((warning) => (
-              <MessageBar key={String(warning)} intent="warning">
-                <MessageBarBody>{warning}</MessageBarBody>
-              </MessageBar>
+              <MdBanner key={String(warning)} tone="warning">
+                {warning}
+              </MdBanner>
             ))}
           <div className="recognition-approval">
-            <Checkbox
+            <MdCheckbox
               checked={props.approved}
               disabled={reviewLocked}
-              onChange={(_, data) => props.setApproved(data.checked === true)}
+              onChange={props.setApproved}
               label={t('musicRecognitionConfirm')}
             />
             {review.requires_correction && (
-              <Checkbox
+              <MdCheckbox
                 checked={props.correction}
                 disabled={reviewLocked}
-                onChange={(_, data) => props.setCorrection(data.checked === true)}
+                onChange={props.setCorrection}
                 label={t('musicRecognitionCorrection')}
               />
             )}
-            <Button appearance="primary" icon={<SaveRegular />} disabled={!props.canSave} onClick={props.save}>
+            <MdButton variant="filled" icon={<Save size={16} />} disabled={!props.canSave} onClick={props.save}>
               {t('musicRecognitionSave')}
-            </Button>
+            </MdButton>
           </div>
         </section>
       )}

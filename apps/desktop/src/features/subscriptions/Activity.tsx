@@ -1,10 +1,10 @@
-import { Badge, Button, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowDownloadRegular, ArrowSyncRegular } from '@fluentui/react-icons'
+import { Download, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, errorMessage } from '@/shared/api/client'
 import type { Job, SubscriptionActivityPage } from '@/shared/api/generated'
 import { localizedError, messageText, stateKeys } from '@/shared/i18n'
+import { EmptyIllustration, MdBadge, MdBanner, MdButton } from '@/shared/material'
 import { SubscriptionDialog, SubscriptionLoading } from './SubscriptionDialog'
 
 export type TranslateActivity = (
@@ -30,9 +30,9 @@ function SearchActivity({ job, date, t }: { job: Job; date: (value: string) => s
     <>
       <div className="activity-heading">
         <strong>{search ? t(`subscriptionSearch_${search.trigger}`) : t('subscriptionActivity')}</strong>
-        <Badge className="badge" appearance="tint" color={job.state === 'completed' ? 'success' : 'informative'}>
+        <MdBadge className="badge" tone={job.state === 'completed' ? 'success' : 'primary'}>
           {state ? t(state) : job.state}
-        </Badge>
+        </MdBadge>
       </div>
       {search?.started_at ? (
         <p>
@@ -57,9 +57,9 @@ function SearchActivity({ job, date, t }: { job: Job; date: (value: string) => s
                 <li key={source.site_id ?? 'prowlarr'}>
                   <div className="activity-heading">
                     <strong>{source.name}</strong>
-                    <Badge appearance="tint" color={source.state === 'failed' ? 'danger' : 'informative'}>
+                    <MdBadge tone={source.state === 'failed' ? 'error' : 'primary'}>
                       {t(`subscriptionSearchSource_${source.state}`)}
-                    </Badge>
+                    </MdBadge>
                   </div>
                   {source.candidates != null && <p>{t('subscriptionSearchCandidates', source.candidates)}</p>}
                   {error && <p>{error}</p>}
@@ -212,9 +212,10 @@ export function Activity({
   return (
     <SubscriptionDialog title={`${t('subscriptionActivity')} · ${title}`} closeLabel={t('close')} close={close}>
       <div className="subscription-dialog-actions">
-        <Button
+        <MdButton
           type="button"
-          icon={<ArrowSyncRegular />}
+          variant="tonal"
+          icon={<RefreshCw size={16} />}
           disabled={loading}
           onClick={() => {
             setExportError(null)
@@ -223,11 +224,17 @@ export function Activity({
           }}
         >
           {t('refresh')}
-        </Button>
+        </MdButton>
         {!history && !!activity?.searches.length && (
-          <Button type="button" icon={<ArrowDownloadRegular />} disabled={exporting} onClick={() => void downloadLog()}>
+          <MdButton
+            type="button"
+            variant="outlined"
+            icon={<Download size={16} />}
+            disabled={exporting}
+            onClick={() => void downloadLog()}
+          >
             {t('subscriptionDownloadLog')}
-          </Button>
+          </MdButton>
         )}
       </div>
       {!history && (
@@ -242,11 +249,7 @@ export function Activity({
           }}
         >
           <summary>{t('subscriptionSearchLog')}</summary>
-          {logError != null && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{errorMessage(logError)}</MessageBarBody>
-            </MessageBar>
-          )}
+          {logError != null && <MdBanner tone="error">{errorMessage(logError)}</MdBanner>}
           {logOpen && log === undefined && !logError && <SubscriptionLoading label={t('loading')} />}
           {log === '' && <p>{t('subscriptionSearchLogEmpty')}</p>}
           {log && (
@@ -256,13 +259,11 @@ export function Activity({
           )}
         </details>
       )}
-      {error != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error != null && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
       {loading && <SubscriptionLoading label={t('loading')} />}
-      {!loading && activity && !activity.completion && !entries.length && <p>{t('subscriptionActivityEmpty')}</p>}
+      {!loading && activity && !activity.completion && !entries.length && (
+        <EmptyIllustration kind="subscriptions" title={t('subscriptionActivityEmpty')} />
+      )}
       {activity && (
         <ol className="activity-list">
           {activity.completion && (
@@ -288,8 +289,9 @@ export function Activity({
       )}
       {activity?.next_cursor && (
         <div className="subscription-dialog-actions">
-          <Button
+          <MdButton
             type="button"
+            variant="outlined"
             disabled={loading}
             onClick={() => {
               setExportError(null)
@@ -297,7 +299,7 @@ export function Activity({
             }}
           >
             {t('subscriptionActivityMore')}
-          </Button>
+          </MdButton>
         </div>
       )}
     </SubscriptionDialog>

@@ -1,6 +1,6 @@
-import { Badge, Button, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowClockwiseRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import type { MusicLibraryGroup, MusicLibraryGroupPage } from '@/shared/api/generated'
+import { CoverArtwork, MdBadge, MdBanner, MdButton, MdCard } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 import './music-status.css'
@@ -34,58 +34,61 @@ export function LibraryGroupView({
     <section className="music-status-section" aria-label={title} aria-busy={busy}>
       <div className="music-status-header">
         <h3>{title}</h3>
-        <Button
-          size="small"
-          icon={<ArrowClockwiseRegular />}
+        <MdButton
+          variant="tonal"
+          icon={<RefreshCw size={16} />}
           disabled={busy || !available}
           onClick={() => load(page?.page ?? 1)}
         >
           {t('musicLibraryGroupsRefresh')}
-        </Button>
+        </MdButton>
       </div>
       <MusicFeedback loading={busy} error={error} disabled={busy} retry={retry} t={t} />
-      {stale && (
-        <MessageBar intent="warning" role="status">
-          <MessageBarBody>{t('musicLibraryGroupStale')}</MessageBarBody>
-        </MessageBar>
-      )}
-      <div>
+      {stale && <MdBanner tone="warning">{t('musicLibraryGroupStale')}</MdBanner>}
+      <div className="subscription-list">
         {page?.items.map((group) => (
-          <article className="music-status-row" key={group.id} data-group-id={group.id} data-group-basis={group.basis}>
-            <div className="music-status-header">
-              <div>
-                <h4>{group.title || t('musicLibraryGroupUnknown')}</h4>
-                <p className="helper">{group.artists.join(' · ') || t('musicUnknown')}</p>
+          <MdCard variant="outlined" padding="md" className="music-status-row" key={group.id}>
+            <article data-group-id={group.id} data-group-basis={group.basis}>
+              <div className="music-status-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{ width: 48, flexShrink: 0 }}>
+                    <CoverArtwork title={group.title || t('musicLibraryGroupUnknown')} />
+                  </div>
+                  <div>
+                    <h4>{group.title || t('musicLibraryGroupUnknown')}</h4>
+                    <p className="helper">{group.artists.join(' · ') || t('musicUnknown')}</p>
+                  </div>
+                </div>
+                <MdBadge tone="neutral">
+                  {t(group.basis === 'tags' ? 'musicLibraryGroupTagsBasis' : 'musicLibraryGroupDirectoryBasis')}
+                </MdBadge>
               </div>
-              <Badge appearance="tint" color="subtle">
-                {t(group.basis === 'tags' ? 'musicLibraryGroupTagsBasis' : 'musicLibraryGroupDirectoryBasis')}
-              </Badge>
-            </div>
-            <p className="helper">
-              {t('musicLibraryGroupFiles', {
-                total: group.total,
-                readable: group.readable,
-                directories: group.directories,
-              })}
-            </p>
-            {group.directory && group.directories === 1 && <p className="helper">{displayPath(group.directory)}</p>}
-            {group.blocked > 0 && (
-              <p className="music-status-warning">{t('musicLibraryGroupBlocked', { count: group.blocked })}</p>
-            )}
-            {group.truncated && <p className="music-status-warning">{t('musicLibraryGroupTruncated')}</p>}
-            {group.file_ids.length ? (
-              <div className="music-status-actions">
-                <Button size="small" disabled={stale} onClick={() => select(group)}>
-                  {t('musicLibraryGroupSelect', { count: group.file_ids.length })}
-                </Button>
-                <Button size="small" disabled={stale} onClick={() => identify(group)}>
-                  {t('musicLibraryGroupIdentify')}
-                </Button>
-              </div>
-            ) : (
-              <p className="helper">{t('musicLibraryGroupNoFiles')}</p>
-            )}
-          </article>
+              <p className="helper">
+                {t('musicLibraryGroupFiles', {
+                  total: group.total,
+                  readable: group.readable,
+                  directories: group.directories,
+                })}
+              </p>
+              {group.directory && group.directories === 1 && <p className="helper">{displayPath(group.directory)}</p>}
+              {group.blocked > 0 && (
+                <p className="music-status-warning">{t('musicLibraryGroupBlocked', { count: group.blocked })}</p>
+              )}
+              {group.truncated && <p className="music-status-warning">{t('musicLibraryGroupTruncated')}</p>}
+              {group.file_ids.length ? (
+                <div className="music-status-actions">
+                  <MdButton variant="tonal" disabled={stale} onClick={() => select(group)}>
+                    {t('musicLibraryGroupSelect', { count: group.file_ids.length })}
+                  </MdButton>
+                  <MdButton variant="outlined" disabled={stale} onClick={() => identify(group)}>
+                    {t('musicLibraryGroupIdentify')}
+                  </MdButton>
+                </div>
+              ) : (
+                <p className="helper">{t('musicLibraryGroupNoFiles')}</p>
+              )}
+            </article>
+          </MdCard>
         ))}
       </div>
       {page && (

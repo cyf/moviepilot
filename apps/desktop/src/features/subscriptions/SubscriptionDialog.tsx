@@ -1,6 +1,6 @@
-import { Button, Spinner } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import { X } from 'lucide-react'
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+import { MdIconButton, MdSpinner } from '@/shared/material'
 import './subscription-dialog.css'
 
 export function SubscriptionDialog({
@@ -30,11 +30,10 @@ export function SubscriptionDialog({
         if (!event.currentTarget.open) close()
       }}
     >
-      <Button
+      <MdIconButton
         className="modal-close"
-        type="button"
-        appearance="subtle"
-        icon={<DismissRegular />}
+        variant="standard"
+        icon={<X size={18} />}
         aria-label={closeLabel}
         onClick={() => dialog.current?.close()}
       />
@@ -47,7 +46,8 @@ export function SubscriptionDialog({
 export function SubscriptionLoading({ label }: { label: string }) {
   return (
     <div role="status" className="subscription-dialog-loading">
-      <Spinner size="tiny" label={label} labelPosition="after" />
+      <MdSpinner aria-label={label} />
+      <span>{label}</span>
     </div>
   )
 }

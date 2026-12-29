@@ -1,8 +1,8 @@
-import { Button, MessageBar, MessageBarBody, Select, Spinner } from '@fluentui/react-components'
 import { useEffect, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { BrowseRequest, Media } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdBanner, MdButton, MdCard, MdSelect, MdSpinner } from '@/shared/material'
 import { emptyCatalogFilters } from './catalog-filters'
 import { MediaGrid } from './MediaGrid'
 
@@ -63,44 +63,51 @@ export function Recommendations({
   const current = result?.key === requestKey ? result.result : undefined
   const heading = t('browse_recommendations')
   return (
-    <section className="panel recommendations fluent-recommendations" aria-label={heading}>
+    <MdCard variant="outlined" padding="md" className="recommendations fluent-recommendations" aria-label={heading}>
       <div className="section-heading">
         <h2>{heading}</h2>
-        <Select
-          value={source}
-          aria-label={heading}
-          onChange={(_, data) => {
-            if (Object.hasOwn(sources, data.value)) {
-              setSource(data.value as Source)
-              setAttempt((value) => value + 1)
-            }
-          }}
-        >
-          {Object.entries(sources).map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </Select>
+        <div style={{ minWidth: 180 }}>
+          <MdSelect
+            value={source}
+            aria-label={heading}
+            onValueChange={(value) => {
+              if (Object.hasOwn(sources, value)) {
+                setSource(value as Source)
+                setAttempt((prev) => prev + 1)
+              }
+            }}
+          >
+            {Object.entries(sources).map(([value, label]) => (
+              <option key={value} value={value}>
+                {t(label)}
+              </option>
+            ))}
+          </MdSelect>
+        </div>
       </div>
       <div className="recommendation-status">
         {!current ? (
-          <Spinner size="small" label={t('loading')} labelPosition="after" />
+          <div className="recommendation-loading" role="status">
+            <MdSpinner aria-label={t('loading')} />
+            <span>{t('loading')}</span>
+          </div>
         ) : 'error' in current ? (
-          <>
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{errorMessage(current.error)}</MessageBarBody>
-            </MessageBar>
-            <Button appearance="subtle" onClick={() => setAttempt((value) => value + 1)}>
-              {t('browseRetry')}
-            </Button>
-          </>
+          <MdBanner
+            tone="error"
+            actions={
+              <MdButton variant="text" onClick={() => setAttempt((value) => value + 1)}>
+                {t('browseRetry')}
+              </MdButton>
+            }
+          >
+            {errorMessage(current.error)}
+          </MdBanner>
         ) : current.items.length ? (
           <MediaGrid items={current.items} movies={t('movies')} television={t('tv')} select={select} />
         ) : (
-          <p role="status">{t('noResults')}</p>
+          <EmptyIllustration kind="media" title={t('noResults')} />
         )}
       </div>
-    </section>
+    </MdCard>
   )
 }

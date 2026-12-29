@@ -1,7 +1,7 @@
-import { ToggleButton } from '@fluentui/react-components'
-import { CheckmarkRegular } from '@fluentui/react-icons'
+import { Check } from 'lucide-react'
 import type { MusicRelease, MusicReleasePage } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdButton } from '@/shared/material'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 
 export function Editions({
@@ -72,10 +72,10 @@ export function Editions({
             ].filter(Boolean)
             return (
               <li key={edition.id}>
-                <ToggleButton
+                <MdButton
                   className="music-edition-row"
-                  appearance="subtle"
-                  checked={active}
+                  variant={active ? 'tonal' : 'outlined'}
+                  aria-pressed={active}
                   aria-label={t('musicSelectEdition', { name: description })}
                   onClick={() => select(edition)}
                 >
@@ -84,14 +84,14 @@ export function Editions({
                     {!!details.length && <small>{details.join(' · ')}</small>}
                     <small className="music-detail-id">{edition.id}</small>
                   </span>
-                  {active && <CheckmarkRegular className="music-edition-check" aria-hidden />}
-                </ToggleButton>
+                  {active && <Check size={16} className="music-edition-check" aria-hidden />}
+                </MdButton>
               </li>
             )
           })}
         </ul>
       ) : (
-        !busy && !error && <p className="music-detail-muted">{t('musicNoEditions')}</p>
+        !busy && !error && <EmptyIllustration kind="music" title={t('musicNoEditions')} />
       )}
       {result && (
         <MusicPagination page={result.page} pages={result.pages} label={title} disabled={busy} change={load} t={t} />

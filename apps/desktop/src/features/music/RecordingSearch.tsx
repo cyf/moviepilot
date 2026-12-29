@@ -1,6 +1,6 @@
-import { Button, Input, useRestoreFocusTarget } from '@fluentui/react-components'
-import { ChevronRightRegular, HistoryRegular, MusicNote2Regular, SearchRegular } from '@fluentui/react-icons'
+import { ChevronRight, History, Search } from 'lucide-react'
 import type { MusicRecording, MusicRecordingPage } from '@/shared/api/generated'
+import { CoverArtwork, EmptyIllustration, MdButton, MdIconButton, MdTextField } from '@/shared/material'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 import './music-controls.css'
 
@@ -34,7 +34,6 @@ export function RecordingSearch({
   t: TranslateMusic
 }) {
   const title = t('musicRecordings')
-  const restoreFocus = useRestoreFocusTarget()
   return (
     <section className="music-recording-search" aria-label={title} aria-busy={busy}>
       <div className="music-search-actions">
@@ -44,25 +43,25 @@ export function RecordingSearch({
             search()
           }}
         >
-          <Input
+          <MdTextField
             value={query}
             aria-label={t('musicRecordingSearch')}
             placeholder={t('musicRecordingSearch')}
             maxLength={200}
             required
-            onChange={(_, { value }) => edit(value)}
+            onValueChange={edit}
           />
-          <Button
+          <MdIconButton
             type="submit"
-            appearance="subtle"
-            icon={<SearchRegular />}
+            variant="tonal"
+            icon={<Search size={18} />}
             aria-label={t('searchAction')}
             disabled={busy || !desktop || !query.trim()}
           />
         </form>
-        <Button appearance="subtle" icon={<HistoryRegular />} disabled={!desktop} onClick={history}>
+        <MdButton variant="text" icon={<History size={16} />} disabled={!desktop} onClick={history}>
           {t('recordingAcquisitionHistory')}
-        </Button>
+        </MdButton>
       </div>
       <MusicFeedback loading={busy} error={error} retry={retry} t={t} />
       {result && (
@@ -81,14 +80,15 @@ export function RecordingSearch({
               .join(' · ')
             return (
               <li key={recording.id}>
-                <Button
-                  {...restoreFocus}
+                <button
+                  type="button"
                   className="recording-result music-recording-row-button"
-                  appearance="subtle"
                   aria-label={t('musicRecordingOpen', { name })}
                   onClick={() => open(recording)}
                 >
-                  <MusicNote2Regular className="music-detail-row-icon" aria-hidden />
+                  <div style={{ width: 40, flexShrink: 0 }}>
+                    <CoverArtwork title={recording.title} />
+                  </div>
                   <span className="music-detail-row-copy">
                     <strong>{recording.title}</strong>
                     <small>{[artist, recording.disambiguation].filter(Boolean).join(' · ')}</small>
@@ -101,8 +101,8 @@ export function RecordingSearch({
                     )}
                     {recording.first_release_date && <small>{recording.first_release_date}</small>}
                   </span>
-                  <ChevronRightRegular aria-hidden />
-                </Button>
+                  <ChevronRight size={16} aria-hidden />
+                </button>
               </li>
             )
           })}
@@ -111,7 +111,7 @@ export function RecordingSearch({
         !busy &&
         !error &&
         (result ? (
-          <h3 className="music-recording-empty">{t('musicRecordingEmpty')}</h3>
+          <EmptyIllustration kind="music" title={t('musicRecordingEmpty')} />
         ) : (
           <p className="music-detail-muted">{t(desktop ? 'musicRecordingStartHint' : 'previewNotice')}</p>
         ))

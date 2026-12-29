@@ -1,7 +1,7 @@
-import { Checkbox, Field, Input, Select } from '@fluentui/react-components'
 import type { KeyboardEvent } from 'react'
 import type { MusicExploreRequest } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import './music-controls.css'
 
 const modes = ['chart', 'fresh', 'catalog', 'douban', 'douban_chart'] as const
@@ -42,15 +42,18 @@ export function ExploreFilters({
     onSelect: (option: Value) => void,
   ) {
     return (
-      <Field className="music-filter" label={t(label)}>
-        <Select value={value} onChange={(_, data) => onSelect(data.value as Value)}>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {t(optionLabel(option))}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdSelect
+        containerClassName="music-filter"
+        label={t(label)}
+        value={value}
+        onValueChange={(next) => onSelect(next as Value)}
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {t(optionLabel(option))}
+          </option>
+        ))}
+      </MdSelect>
     )
   }
 
@@ -90,22 +93,22 @@ export function ExploreFilters({
       )}
       {filters.mode === 'fresh' && (
         <>
-          <Field className="music-filter music-filter-days" label={t('musicExploreDays')}>
-            <Input
-              type="number"
-              min={1}
-              max={90}
-              defaultValue={String(filters.days)}
-              onKeyDown={commitOnEnter}
-              onBlur={({ currentTarget }) => {
-                if (!currentTarget.value || !currentTarget.validity.valid) {
-                  currentTarget.value = String(filters.days)
-                  return
-                }
-                if (currentTarget.valueAsNumber !== filters.days) onChange({ days: currentTarget.valueAsNumber })
-              }}
-            />
-          </Field>
+          <MdTextField
+            containerClassName="music-filter music-filter-days"
+            label={t('musicExploreDays')}
+            type="number"
+            min={1}
+            max={90}
+            defaultValue={String(filters.days)}
+            onKeyDown={commitOnEnter}
+            onBlur={({ currentTarget }) => {
+              if (!currentTarget.value || !currentTarget.validity.valid) {
+                currentTarget.value = String(filters.days)
+                return
+              }
+              if (currentTarget.valueAsNumber !== filters.days) onChange({ days: currentTarget.valueAsNumber })
+            }}
+          />
           {select(
             'musicExploreFreshSort',
             filters.sort,
@@ -113,31 +116,31 @@ export function ExploreFilters({
             (sort) => `musicExploreFreshSort_${sort}`,
             (sort) => onChange({ sort }),
           )}
-          <Checkbox
+          <MdCheckbox
             label={t('musicExplorePast')}
             checked={filters.past}
-            onChange={(_, data) => onChange({ past: data.checked === true })}
+            onChange={(checked) => onChange({ past: checked })}
           />
-          <Checkbox
+          <MdCheckbox
             label={t('musicExploreFuture')}
             checked={filters.future}
-            onChange={(_, data) => onChange({ future: data.checked === true })}
+            onChange={(checked) => onChange({ future: checked })}
           />
         </>
       )}
       {filters.mode === 'douban' && (
         <>
-          <Field className="music-filter" label={t('musicExploreTags')}>
-            <Input
-              defaultValue={filters.tags}
-              maxLength={120}
-              placeholder={t('musicExploreTagsPlaceholder')}
-              onKeyDown={commitOnEnter}
-              onBlur={({ currentTarget }) => {
-                if (currentTarget.value !== filters.tags) onChange({ tags: currentTarget.value })
-              }}
-            />
-          </Field>
+          <MdTextField
+            containerClassName="music-filter"
+            label={t('musicExploreTags')}
+            defaultValue={filters.tags}
+            maxLength={120}
+            placeholder={t('musicExploreTagsPlaceholder')}
+            onKeyDown={commitOnEnter}
+            onBlur={({ currentTarget }) => {
+              if (currentTarget.value !== filters.tags) onChange({ tags: currentTarget.value })
+            }}
+          />
           {select(
             'musicExploreDoubanSort',
             filters.douban_sort,
@@ -148,10 +151,10 @@ export function ExploreFilters({
         </>
       )}
       {filters.mode !== 'catalog' && filters.mode !== 'douban_chart' && (
-        <Checkbox
+        <MdCheckbox
           label={t('musicExploreWithCover')}
           checked={filters.with_cover}
-          onChange={(_, data) => onChange({ with_cover: data.checked === true })}
+          onChange={(checked) => onChange({ with_cover: checked })}
         />
       )}
     </div>

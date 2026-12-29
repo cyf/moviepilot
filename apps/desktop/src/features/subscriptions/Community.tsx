@@ -1,9 +1,9 @@
-import { Button, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { ArrowSyncRegular, SearchRegular } from '@fluentui/react-icons'
+import { RefreshCw, Search as SearchIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { CommunitySubscription, CommunitySubscriptionFilters, Subscription } from '@/shared/api/generated'
+import { EmptyIllustration, MdBanner, MdButton, MdCard, MdSelect, MdTextField, PosterArtwork } from '@/shared/material'
 import { SubscriptionLoading } from './SubscriptionDialog'
 import './subscription-community.css'
 
@@ -182,162 +182,171 @@ export function Community({
           search()
         }}
       >
-        <Field label={t('subscriptionCommunityQuery')}>
-          <Input
-            value={query}
-            type="search"
-            maxLength={100}
-            disabled={loading}
-            onChange={(_, { value }) => setQuery(value)}
-          />
-        </Field>
-        <Field label={t('subscriptionCommunityGenre')}>
-          <Select value={genre} disabled={loading} onChange={(_, { value }) => setGenre(value)}>
-            <option value="">{t('allGenres')}</option>
-            {genres.map(([id, en, zh]) => (
-              <option value={id} key={id}>
-                {locale.startsWith('zh') ? zh : en}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('subscriptionCommunityMinRating')} required>
-          <Input
-            type="number"
-            value={minRating}
-            min={0}
-            max={maxRating || 10}
-            step={0.1}
-            disabled={loading}
-            onChange={(_, { value }) => setMinRating(value)}
-          />
-        </Field>
-        <Field label={t('subscriptionCommunityMaxRating')} required>
-          <Input
-            type="number"
-            value={maxRating}
-            min={minRating || 0}
-            max={10}
-            step={0.1}
-            disabled={loading}
-            onChange={(_, { value }) => setMaxRating(value)}
-          />
-        </Field>
-        <Field label={t('resourceSortBy')}>
-          <Select value={sort} disabled={loading} onChange={(_, { value }) => setSort(value)}>
-            <option value="time">{t('subscriptionCommunitySortTime')}</option>
-            <option value="count">{t('subscriptionCommunitySortCount')}</option>
-            <option value="rating">{t('subscriptionCommunitySortRating')}</option>
-          </Select>
-        </Field>
+        <MdTextField
+          label={t('subscriptionCommunityQuery')}
+          value={query}
+          type="search"
+          maxLength={100}
+          disabled={loading}
+          onValueChange={setQuery}
+        />
+        <MdSelect label={t('subscriptionCommunityGenre')} value={genre} disabled={loading} onValueChange={setGenre}>
+          <option value="">{t('allGenres')}</option>
+          {genres.map(([id, en, zh]) => (
+            <option value={id} key={id}>
+              {locale.startsWith('zh') ? zh : en}
+            </option>
+          ))}
+        </MdSelect>
+        <MdTextField
+          label={t('subscriptionCommunityMinRating')}
+          required
+          type="number"
+          value={minRating}
+          min={0}
+          max={maxRating || 10}
+          step={0.1}
+          disabled={loading}
+          onValueChange={setMinRating}
+        />
+        <MdTextField
+          label={t('subscriptionCommunityMaxRating')}
+          required
+          type="number"
+          value={maxRating}
+          min={minRating || 0}
+          max={10}
+          step={0.1}
+          disabled={loading}
+          onValueChange={setMaxRating}
+        />
+        <MdSelect label={t('resourceSortBy')} value={sort} disabled={loading} onValueChange={setSort}>
+          <option value="time">{t('subscriptionCommunitySortTime')}</option>
+          <option value="count">{t('subscriptionCommunitySortCount')}</option>
+          <option value="rating">{t('subscriptionCommunitySortRating')}</option>
+        </MdSelect>
         <div className="subscription-dialog-actions">
-          <Button type="submit" icon={<SearchRegular />} disabled={loading || !desktop}>
+          <MdButton type="submit" variant="filled" icon={<SearchIcon size={16} />} disabled={loading || !desktop}>
             {t('searchAction')}
-          </Button>
-          <Button
+          </MdButton>
+          <MdButton
             type="button"
-            icon={<ArrowSyncRegular />}
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={loading || refreshingFollowed || !desktop}
             onClick={() => void refreshFollowed()}
           >
             {t(refreshingFollowed ? 'loading' : 'subscriptionRefreshFollowed')}
-          </Button>
+          </MdButton>
         </div>
       </form>
       {followedCount !== undefined && (
         <p role="status">{t('subscriptionFollowedRefreshResult', { count: followedCount })}</p>
       )}
       {loading && <SubscriptionLoading label={t('loading')} />}
-      {failure != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(failure)}</MessageBarBody>
-        </MessageBar>
+      {failure != null && <MdBanner tone="error">{errorMessage(failure)}</MdBanner>}
+      {loaded && !items.length && !loading && failure == null && (
+        <EmptyIllustration kind="subscriptions" title={t('noResults')} />
       )}
-      {loaded && !items.length && !loading && failure == null && <p>{t('noResults')}</p>}
       {!!items.length && (
         <div className="subscription-list">
           {items.map((item) => {
             const { template, author_id } = item
+            const poster = (template as { media?: { poster?: string | null } } | null | undefined)?.media?.poster
             return (
-              <article key={item.id} className="subscription-record">
-                <div className="subscription-copy">
-                  <h3>{item.title}</h3>
-                  {item.name && item.name !== item.title && <p>{item.name}</p>}
-                  <p>
-                    {item.author && `${t('subscriptionCommunityAuthor', { author: item.author })} · `}
-                    {t('subscriptionCommunityUses', { count: item.uses })}
-                  </p>
-                  {item.comment && <p>{item.comment}</p>}
-                </div>
-                <div className="subscription-row-buttons">
-                  {template && (
-                    <Button
-                      type="button"
-                      disabled={loading}
-                      onClick={() =>
-                        void run(
-                          () => api({ type: 'community_subscription_draft', args: { template } }),
-                          (draft) => review(draft, item.id),
-                        )
-                      }
-                    >
-                      {t('subscriptionCommunityReview')}
-                    </Button>
-                  )}
-                  {author_id && !item.owned && (
-                    <Button
-                      type="button"
-                      disabled={loading}
-                      onClick={() =>
-                        void run(
-                          () =>
-                            api({ type: 'follow_community_author', args: { author_id, following: !item.following } }),
-                          () =>
-                            setItems((current) =>
-                              current.map((share) =>
-                                share.author_id === author_id ? { ...share, following: !item.following } : share,
-                              ),
-                            ),
-                        )
-                      }
-                    >
-                      {t(item.following ? 'subscriptionUnfollowAuthor' : 'subscriptionFollowAuthor')}
-                    </Button>
-                  )}
-                  {item.owned && (
-                    <Button
-                      type="button"
-                      disabled={loading}
-                      onClick={() => {
-                        if (window.confirm(t('subscriptionWithdrawConfirm', { title: item.title }))) {
+              <MdCard variant="outlined" padding="md" key={item.id} className="subscription-record">
+                <article className="subscription-identity">
+                  <div style={{ width: 56, flexShrink: 0 }}>
+                    <PosterArtwork src={poster} title={item.title} />
+                  </div>
+                  <div className="subscription-copy">
+                    <h3>{item.title}</h3>
+                    {item.name && item.name !== item.title && <p>{item.name}</p>}
+                    <p>
+                      {item.author && `${t('subscriptionCommunityAuthor', { author: item.author })} · `}
+                      {t('subscriptionCommunityUses', { count: item.uses })}
+                    </p>
+                    {item.comment && <p>{item.comment}</p>}
+                  </div>
+                  <div className="subscription-row-buttons">
+                    {template && (
+                      <MdButton
+                        type="button"
+                        variant="tonal"
+                        disabled={loading}
+                        onClick={() =>
                           void run(
-                            () => api({ type: 'withdraw_community_subscription', args: { id: item.id } }),
-                            () => setItems((current) => current.filter(({ id }) => id !== item.id)),
+                            () => api({ type: 'community_subscription_draft', args: { template } }),
+                            (draft) => review(draft, item.id),
                           )
                         }
-                      }}
-                    >
-                      {t('subscriptionWithdraw')}
-                    </Button>
-                  )}
-                </div>
-              </article>
+                      >
+                        {t('subscriptionCommunityReview')}
+                      </MdButton>
+                    )}
+                    {author_id && !item.owned && (
+                      <MdButton
+                        type="button"
+                        variant="outlined"
+                        disabled={loading}
+                        onClick={() =>
+                          void run(
+                            () =>
+                              api({ type: 'follow_community_author', args: { author_id, following: !item.following } }),
+                            () =>
+                              setItems((current) =>
+                                current.map((share) =>
+                                  share.author_id === author_id ? { ...share, following: !item.following } : share,
+                                ),
+                              ),
+                          )
+                        }
+                      >
+                        {t(item.following ? 'subscriptionUnfollowAuthor' : 'subscriptionFollowAuthor')}
+                      </MdButton>
+                    )}
+                    {item.owned && (
+                      <MdButton
+                        type="button"
+                        variant="text"
+                        disabled={loading}
+                        onClick={() => {
+                          if (window.confirm(t('subscriptionWithdrawConfirm', { title: item.title }))) {
+                            void run(
+                              () => api({ type: 'withdraw_community_subscription', args: { id: item.id } }),
+                              () => setItems((current) => current.filter(({ id }) => id !== item.id)),
+                            )
+                          }
+                        }}
+                      >
+                        {t('subscriptionWithdraw')}
+                      </MdButton>
+                    )}
+                  </div>
+                </article>
+              </MdCard>
             )
           })}
         </div>
       )}
       {loaded && (page > 1 || items.length === 30) && (
         <div className="community-paging">
-          <Button type="button" disabled={loading || page <= 1} onClick={() => void load(page - 1)}>
-            {t('previousPage')}
-          </Button>
-          <Button
+          <MdButton
             type="button"
+            variant="outlined"
+            disabled={loading || page <= 1}
+            onClick={() => void load(page - 1)}
+          >
+            {t('previousPage')}
+          </MdButton>
+          <MdButton
+            type="button"
+            variant="outlined"
             disabled={loading || page >= 500 || items.length < 30}
             onClick={() => void load(page + 1)}
           >
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </div>
       )}
       {!!shareable.length && (
@@ -350,62 +359,57 @@ export function Community({
               void publish()
             }}
           >
-            <Field label={t('subscriptionCommunityQuery')} required>
-              <Select
-                value={publishDraft.id}
-                disabled={publishing}
-                onChange={(_, { value }) => {
-                  const title = shareable.find(({ id }) => id === value)?.media.title.slice(0, 200) ?? ''
-                  setPublishDraft({ ...publishDraft, id: value, title })
-                  setPublished(false)
-                }}
-              >
-                <option value="" disabled>
-                  {t('subscriptionPublishChoose')}
+            <MdSelect
+              label={t('subscriptionCommunityQuery')}
+              required
+              value={publishDraft.id}
+              disabled={publishing}
+              onValueChange={(value) => {
+                const title = shareable.find(({ id }) => id === value)?.media.title.slice(0, 200) ?? ''
+                setPublishDraft({ ...publishDraft, id: value, title })
+                setPublished(false)
+              }}
+            >
+              <option value="" disabled>
+                {t('subscriptionPublishChoose')}
+              </option>
+              {shareable.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.media.title}
+                  {item.season == null ? '' : ` · S${item.season}`}
                 </option>
-                {shareable.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.media.title}
-                    {item.season == null ? '' : ` · S${item.season}`}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={t('subscriptionPublishTitle')} required>
-              <Input
-                value={publishDraft.title}
-                maxLength={200}
-                disabled={publishing}
-                onChange={(_, { value }) => setPublishDraft({ ...publishDraft, title: value })}
-              />
-            </Field>
-            <Field label={t('subscriptionPublishAuthor')} required>
-              <Input
-                value={publishDraft.author}
-                maxLength={100}
-                disabled={publishing}
-                onChange={(_, { value }) => setPublishDraft({ ...publishDraft, author: value })}
-              />
-            </Field>
-            <Field label={t('subscriptionPublishComment')}>
-              <Input
-                value={publishDraft.comment}
-                maxLength={1000}
-                disabled={publishing}
-                onChange={(_, { value }) => setPublishDraft({ ...publishDraft, comment: value })}
-              />
-            </Field>
+              ))}
+            </MdSelect>
+            <MdTextField
+              label={t('subscriptionPublishTitle')}
+              required
+              value={publishDraft.title}
+              maxLength={200}
+              disabled={publishing}
+              onValueChange={(value) => setPublishDraft({ ...publishDraft, title: value })}
+            />
+            <MdTextField
+              label={t('subscriptionPublishAuthor')}
+              required
+              value={publishDraft.author}
+              maxLength={100}
+              disabled={publishing}
+              onValueChange={(value) => setPublishDraft({ ...publishDraft, author: value })}
+            />
+            <MdTextField
+              label={t('subscriptionPublishComment')}
+              value={publishDraft.comment}
+              maxLength={1000}
+              disabled={publishing}
+              onValueChange={(value) => setPublishDraft({ ...publishDraft, comment: value })}
+            />
             <p className="community-publish-note">{t('subscriptionPublishNotice')}</p>
-            <Button type="submit" disabled={publishing || !desktop}>
+            <MdButton type="submit" variant="filled" disabled={publishing || !desktop}>
               {t(publishing ? 'loading' : 'subscriptionPublish')}
-            </Button>
+            </MdButton>
           </form>
           {published && <p role="status">{t('subscriptionPublished')}</p>}
-          {publishError != null && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{errorMessage(publishError)}</MessageBarBody>
-            </MessageBar>
-          )}
+          {publishError != null && <MdBanner tone="error">{errorMessage(publishError)}</MdBanner>}
         </details>
       )}
     </details>

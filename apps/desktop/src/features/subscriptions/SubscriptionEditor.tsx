@@ -1,20 +1,3 @@
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
 import { useId } from 'react'
 import { CategoryPicker } from '@/features/classification/CategoryPicker'
 import { DestinationDirectory, DownloaderTarget } from '@/features/downloads/DestinationFields'
@@ -24,6 +7,7 @@ import { Words } from '@/features/recognition/Words'
 import { ImdbOption } from '@/features/search/ImdbOption'
 import type { DownloaderConnections, ReleaseSource, Subscription } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdDialog, MdSelect, MdTextField } from '@/shared/material'
 import { EpisodeScope } from './EpisodeScope'
 import { ScheduleFields } from './ScheduleFields'
 import { SourceFields } from './SourceFields'
@@ -48,15 +32,13 @@ function ResolutionPicker({
   change: (value: number) => void
 }) {
   return (
-    <Field label={label}>
-      <Select value={value} onChange={(_, { value }) => change(Number(value))}>
-        {resolutions.map((resolution) => (
-          <option key={resolution} value={resolution}>
-            {resolution ? `${resolution}p` : fallback}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <MdSelect label={label} value={String(value)} onValueChange={(next) => change(Number(next))}>
+      {resolutions.map((resolution) => (
+        <option key={resolution} value={resolution}>
+          {resolution ? `${resolution}p` : fallback}
+        </option>
+      ))}
+    </MdSelect>
   )
 }
 
@@ -97,9 +79,7 @@ function EditorFields({
     <fieldset className="subscription-editor-sections" disabled={saving}>
       <section className="subscription-editor-section">
         <h3>{t('subscriptionEditorMatch')}</h3>
-        <Field label={t('query')}>
-          <Input required value={draft.query} onChange={(_, { value }) => set({ query: value })} />
-        </Field>
+        <MdTextField label={t('query')} required value={draft.query} onValueChange={(value) => set({ query: value })} />
         {tv && <EpisodeScope subscription={draft} disabled={saving} change={update} setReady={setReady} t={t} />}
         {draft.source !== 'rss' && (
           <ImdbOption
@@ -129,30 +109,28 @@ function EditorFields({
       <section className="subscription-editor-section">
         <h3>{t('subscriptionEditorSources')}</h3>
         <div className="subscription-editor-columns">
-          <Field label={t('subscriptionSource')}>
-            <Select
-              value={draft.source}
-              onChange={(_, { value }) => {
-                const source = sources.find((option) => option === value)
-                if (source) set({ source })
-              }}
-            >
-              {sources.map((source) => (
-                <option value={source} key={source}>
-                  {t(`source_${source}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t('minSeeders')}>
-            <Input
-              required
-              min={0}
-              type="number"
-              value={String(draft.min_seeders)}
-              onChange={(_, { value }) => set({ min_seeders: Number(value) })}
-            />
-          </Field>
+          <MdSelect
+            label={t('subscriptionSource')}
+            value={draft.source}
+            onValueChange={(value) => {
+              const source = sources.find((option) => option === value)
+              if (source) set({ source })
+            }}
+          >
+            {sources.map((source) => (
+              <option value={source} key={source}>
+                {t(`source_${source}`)}
+              </option>
+            ))}
+          </MdSelect>
+          <MdTextField
+            label={t('minSeeders')}
+            required
+            min={0}
+            type="number"
+            value={String(draft.min_seeders)}
+            onValueChange={(value) => set({ min_seeders: Number(value) })}
+          />
         </div>
         <ScheduleFields
           value={draft.interval_minutes}
@@ -192,11 +170,11 @@ function EditorFields({
           <legend>{t('releaseSources')}</legend>
           <div>
             {releaseSources.map((source) => (
-              <Checkbox
+              <MdCheckbox
                 key={source}
                 label={t(`releaseSource_${source}`)}
                 checked={quality.sources.includes(source)}
-                onChange={(_, { checked }) =>
+                onChange={(checked) =>
                   setQuality({
                     sources: checked
                       ? [...quality.sources, source]
@@ -209,22 +187,19 @@ function EditorFields({
           <small>{t('releaseSourcesHint')}</small>
         </fieldset>
         <div>
-          <Checkbox
+          <MdCheckbox
             label={t('allowUpgrades')}
             checked={quality.allow_upgrades}
-            onChange={(_, { checked }) =>
-              setQuality(
-                checked === true ? { allow_upgrades: true } : { allow_upgrades: false, full_season_upgrades: false },
-              )
+            onChange={(checked) =>
+              setQuality(checked ? { allow_upgrades: true } : { allow_upgrades: false, full_season_upgrades: false })
             }
           />
           {tv && quality.allow_upgrades && (
             <>
-              <Checkbox
+              <MdCheckbox
                 label={t('fullSeasonUpgrades')}
                 checked={!!quality.full_season_upgrades}
-                aria-describedby={upgradesHint}
-                onChange={(_, { checked }) => setQuality({ full_season_upgrades: checked === true })}
+                onChange={(checked) => setQuality({ full_season_upgrades: checked })}
               />
               <p id={upgradesHint} className="subscription-editor-hint">
                 {t('fullSeasonUpgradesHint')}
@@ -265,28 +240,27 @@ function EditorFields({
           change={(value) => set({ download_directory: value })}
           t={t}
         />
-        <Field label={t('subscriptionCompletionPolicy')} hint={t('subscriptionCompletionHint')}>
-          <Select
-            value={draft.completion_policy}
-            onChange={(_, { value }) => {
-              const policy = completionPolicies.find((option) => option === value)
-              if (policy) set({ completion_policy: policy })
-            }}
-          >
-            {completionPolicies.map((policy) => (
-              <option value={policy} key={policy}>
-                {t(`subscriptionCompletion_${policy}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <MdSelect
+          label={t('subscriptionCompletionPolicy')}
+          hint={t('subscriptionCompletionHint')}
+          value={draft.completion_policy}
+          onValueChange={(value) => {
+            const policy = completionPolicies.find((option) => option === value)
+            if (policy) set({ completion_policy: policy })
+          }}
+        >
+          {completionPolicies.map((policy) => (
+            <option value={policy} key={policy}>
+              {t(`subscriptionCompletion_${policy}`)}
+            </option>
+          ))}
+        </MdSelect>
         {tv && draft.season != null && draft.season > 0 && (
           <div>
-            <Checkbox
+            <MdCheckbox
               label={t('followNewSeasons')}
               checked={!!draft.follow_new_seasons}
-              aria-describedby={followHint}
-              onChange={(_, { checked }) => set({ follow_new_seasons: checked === true })}
+              onChange={(checked) => set({ follow_new_seasons: checked })}
             />
             <p id={followHint} className="subscription-editor-hint">
               {t('followNewSeasonsHint')}
@@ -314,63 +288,52 @@ export function SubscriptionEditor({
   close: () => void
 } & Omit<Parameters<typeof EditorFields>[0], 'draft'>) {
   const formId = useId()
-  const restore = useRestoreFocusSource()
   const { t, saving } = fields
   return (
-    <Dialog
+    <MdDialog
       open={!!draft}
-      onOpenChange={(_, { open }) => {
-        if (!open && !saving) close()
+      onClose={() => {
+        if (!saving) close()
       }}
-    >
-      <DialogSurface
-        {...restore}
-        className="subscription-editor-dialog"
-        backdrop={{ className: 'subscription-editor-backdrop' }}
-      >
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                disabledFocusable={saving}
-                onClick={close}
-              />
-            }
+      title={`${t('subscribe')} · ${draft?.media.title ?? ''}`}
+      size="lg"
+      closeLabel={t('close')}
+      className="subscription-editor-dialog"
+      actions={
+        <div className="subscription-editor-actions">
+          {failure && <MdBanner tone="error">{failure}</MdBanner>}
+          <MdButton variant="outlined" disabled={saving} onClick={close}>
+            {t('cancel')}
+          </MdButton>
+          <MdButton
+            variant="filled"
+            type="button"
+            disabled={saving || !ready}
+            onClick={() => {
+              const form = document.getElementById(formId) as HTMLFormElement | null
+              if (form && !form.reportValidity()) return
+              if (ready && !saving) submit()
+            }}
           >
-            {t('subscribe')} · {draft?.media.title}
-          </DialogTitle>
-          <DialogContent className="subscription-editor-content">
-            {draft && (
-              <form
-                id={formId}
-                aria-label={t('subscribe')}
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  if (ready && !saving) submit()
-                }}
-              >
-                <EditorFields {...fields} draft={draft} />
-              </form>
-            )}
-          </DialogContent>
-          <DialogActions fluid className="subscription-editor-actions">
-            {failure && (
-              <MessageBar intent="error" role="alert">
-                <MessageBarBody>{failure}</MessageBarBody>
-              </MessageBar>
-            )}
-            <Button disabledFocusable={saving} onClick={close}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" form={formId} appearance="primary" disabled={saving || !ready}>
-              {t(saving ? 'working' : 'addSubscription')}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+            {t(saving ? 'working' : 'addSubscription')}
+          </MdButton>
+        </div>
+      }
+    >
+      <div className="subscription-editor-content">
+        {draft && (
+          <form
+            id={formId}
+            aria-label={t('subscribe')}
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (ready && !saving) submit()
+            }}
+          >
+            <EditorFields {...fields} draft={draft} />
+          </form>
+        )}
+      </div>
+    </MdDialog>
   )
 }

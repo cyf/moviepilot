@@ -1,4 +1,3 @@
-import { Button } from '@fluentui/react-components'
 import { ArrowRight, Film, LoaderCircle, Monitor, Search } from 'lucide-react'
 import CatalogAdvancedFilters from '@/features/discovery/CatalogAdvancedFilters'
 import CollectionBrowser from '@/features/discovery/CollectionBrowser'
@@ -17,6 +16,7 @@ import type {
 } from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { fieldValue, forwardEvent, joinClasses, optionValue, selectValues } from '@/shared/form-controls'
+import { EmptyIllustration, MdButton } from '@/shared/material'
 import { catalogLabel, catalogSorts, providerCharts } from './catalog-filters'
 import './discovery.css'
 
@@ -709,18 +709,18 @@ const DiscoveryPanel = component<
               />
             ) : !renderedBusy && !renderedError ? (
               <div className="discovery-empty">
-                <span className="discovery-empty-icon" aria-hidden="true">
-                  <Film size={24} />
-                </span>
-                <div>
-                  {renderedConfigured && <h2>{t('noResults')}</h2>}
-                  <p>{renderedConfigured ? t('tryQuery') : t('noMediaBody', { provider: props.providerName })}</p>
-                </div>
-                {!renderedConfigured && (
-                  <Button appearance="primary" onClick={() => props.onSettings?.()}>
-                    {t('openSettings')}
-                  </Button>
-                )}
+                <EmptyIllustration
+                  kind="media"
+                  title={renderedConfigured ? t('noResults') : undefined}
+                  description={renderedConfigured ? t('tryQuery') : t('noMediaBody', { provider: props.providerName })}
+                  action={
+                    !renderedConfigured ? (
+                      <MdButton variant="filled" onClick={() => props.onSettings?.()}>
+                        {t('openSettings')}
+                      </MdButton>
+                    ) : undefined
+                  }
+                />
               </div>
             ) : null}
             {renderedResult && renderedResult.total_pages > 1 ? (

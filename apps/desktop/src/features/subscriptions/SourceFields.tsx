@@ -1,8 +1,8 @@
-import { Button, Checkbox, MessageBar, MessageBarActions, MessageBarBody, Spinner } from '@fluentui/react-components'
 import { useEffect, useId, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { RssFeed, Site, SubscriptionSource, SubscriptionSourcePolicy } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdSpinner } from '@/shared/material'
 import './editor-fields.css'
 
 type Translate = (key: TranslationKey, named?: Record<string, string>) => string
@@ -47,14 +47,14 @@ function SourceGroup({
   return (
     <fieldset className="source-group" aria-describedby={invalid ? errorId : undefined}>
       <legend>{t(title)}</legend>
-      <Checkbox label={t(all)} checked={selected === null} onChange={(_, { checked }) => change(checked ? null : [])} />
+      <MdCheckbox label={t(all)} checked={selected === null} onChange={(checked) => change(checked ? null : [])} />
       {selected !== null && (
         <div className="source-options">
           {[
             ...options,
             ...unavailable.map((id) => ({ id, name: t('subscriptionSourceUnavailable', { id }), enabled: false })),
           ].map(({ id, name, enabled }) => (
-            <Checkbox
+            <MdCheckbox
               key={id}
               label={
                 enabled ? (
@@ -66,9 +66,7 @@ function SourceGroup({
                 )
               }
               checked={selected.includes(id)}
-              onChange={(_, { checked }) =>
-                change(checked ? [...selected, id] : selected.filter((value) => value !== id))
-              }
+              onChange={(checked) => change(checked ? [...selected, id] : selected.filter((value) => value !== id))}
             />
           ))}
           {!options.length && !unavailable.length && !loading && !failed && <small>{t(empty)}</small>}
@@ -125,21 +123,18 @@ export function SourceFields({
     <fieldset className="subscription-sources">
       <legend>{t('subscriptionSources')}</legend>
       {loading && (
-        <div role="status">
-          <Spinner size="tiny" label={t('subscriptionSourcesLoading')} labelPosition="after" />
+        <div role="status" className="subscription-dialog-loading">
+          <MdSpinner aria-label={t('subscriptionSourcesLoading')} />
+          <span>{t('subscriptionSourcesLoading')}</span>
         </div>
       )}
       {shownErrors.length > 0 && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>
-            {shownErrors.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </MessageBarBody>
-          <MessageBarActions>
-            <Button
+        <MdBanner
+          tone="error"
+          actions={
+            <MdButton
               type="button"
-              size="small"
+              variant="text"
               disabled={loading}
               onClick={() => {
                 setLoading(true)
@@ -147,9 +142,13 @@ export function SourceFields({
               }}
             >
               {t('browseRetry')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          {shownErrors.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
+        </MdBanner>
       )}
       {showSites && (
         <SourceGroup
@@ -165,15 +164,15 @@ export function SourceFields({
           empty="subscriptionSitesEmpty"
           t={t}
         >
-          <Checkbox
+          <MdCheckbox
             label={t('subscriptionProwlarr')}
             checked={policy.include_prowlarr}
-            onChange={(_, { checked }) => change({ ...policy, include_prowlarr: checked === true })}
+            onChange={(checked) => change({ ...policy, include_prowlarr: checked })}
           />
-          <Checkbox
+          <MdCheckbox
             label={t('subscriptionPartial')}
             checked={policy.allow_partial}
-            onChange={(_, { checked }) => change({ ...policy, allow_partial: checked === true })}
+            onChange={(checked) => change({ ...policy, allow_partial: checked })}
           />
         </SourceGroup>
       )}
@@ -193,9 +192,9 @@ export function SourceFields({
         />
       )}
       {(invalidSites || invalidFeeds) && (
-        <MessageBar id={errorId} intent="error" role="alert">
-          <MessageBarBody>{t('errorSubscriptionSources')}</MessageBarBody>
-        </MessageBar>
+        <div id={errorId}>
+          <MdBanner tone="error">{t('errorSubscriptionSources')}</MdBanner>
+        </div>
       )}
     </fieldset>
   )

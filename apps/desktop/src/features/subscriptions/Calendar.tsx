@@ -1,12 +1,4 @@
-import { Badge, Button, Checkbox, Field, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import {
-  ArrowSyncRegular,
-  ChevronLeftRegular,
-  ChevronRightRegular,
-  DismissRegular,
-  SearchRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { ChevronLeft, ChevronRight, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, desktop, errorMessage } from '@/shared/api/client'
@@ -18,6 +10,17 @@ import type {
   SubscriptionCalendarPage,
   SubscriptionCalendarRequest,
 } from '@/shared/api/generated'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdCheckbox,
+  MdIconButton,
+  MdSelect,
+  PosterArtwork,
+} from '@/shared/material'
 import { SubscriptionLoading } from './SubscriptionDialog'
 import './subscription-calendar.css'
 import './subscription-rows.css'
@@ -45,80 +48,78 @@ function CalendarEvent({
 }) {
   const { media, availability } = event
   return (
-    <article className="calendar-event subscription-record">
-      <div className="subscription-identity">
-        {media.poster && <img src={media.poster} alt="" width={56} height={84} loading="lazy" />}
-        <div className="subscription-copy">
-          <p>
-            {dateLabel(event.date)}
-            {event.runtime_minutes ? ` · ${t('calendarRuntime', { count: event.runtime_minutes })}` : ''}
-          </p>
-          <h3>
-            <Button className="calendar-title" type="button" appearance="transparent" onClick={() => details(media)}>
-              {media.title}
-            </Button>
-          </h3>
-          <p>
-            {event.season === null
-              ? t('movies')
-              : t(media.episode_group ? 'episodeOrderSeason' : 'seasonNumber', { season: event.season })}
-            {!event.enabled && ` · ${t('disabled')}`}
-          </p>
-          {media.episode_group && <p>{t('episodeOrderGroup', { group: media.episode_group })}</p>}
-          {!!event.episodes.length && (
-            <ul className="calendar-episodes">
-              {event.episodes.map((episode) => (
-                <li key={`${episode.season}:${episode.episode}`}>
-                  E{String(episode.episode).padStart(2, '0')}
-                  {episode.title && ` · ${episode.title}`}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="calendar-availability">
-            <Badge appearance="tint" color={availability === 'available' ? 'success' : 'informative'}>
-              {t(`calendarLibrary_${availability}`)}
-            </Badge>
-            {availability !== 'unknown' && (
-              <p>
-                {t('calendarAcquired', { count: event.acquired })} ·{' '}
-                {t('calendarAvailable', { count: event.available })}
-              </p>
+    <MdCard variant="outlined" padding="md" className="calendar-event subscription-record">
+      <article>
+        <div className="subscription-identity">
+          <div style={{ width: 64, flexShrink: 0 }}>
+            <PosterArtwork
+              src={media.poster ?? media.backdrop}
+              title={media.title}
+              kind={media.kind === 'tv' ? 'tv' : 'movie'}
+            />
+          </div>
+          <div className="subscription-copy">
+            <p>
+              {dateLabel(event.date)}
+              {event.runtime_minutes ? ` · ${t('calendarRuntime', { count: event.runtime_minutes })}` : ''}
+            </p>
+            <h3>
+              <MdButton className="calendar-title" type="button" variant="text" onClick={() => details(media)}>
+                {media.title}
+              </MdButton>
+            </h3>
+            <p>
+              {event.season === null
+                ? t('movies')
+                : t(media.episode_group ? 'episodeOrderSeason' : 'seasonNumber', { season: event.season })}
+              {!event.enabled && ` · ${t('disabled')}`}
+            </p>
+            {media.episode_group && <p>{t('episodeOrderGroup', { group: media.episode_group })}</p>}
+            {!!event.episodes.length && (
+              <ul className="calendar-episodes">
+                {event.episodes.map((episode) => (
+                  <li key={`${episode.season}:${episode.episode}`}>
+                    E{String(episode.episode).padStart(2, '0')}
+                    {episode.title && ` · ${episode.title}`}
+                  </li>
+                ))}
+              </ul>
             )}
-            {!!event.upgrades && <p>{t('calendarUpgrades', { count: event.upgrades })}</p>}
-            {event.needs_review && (
-              <Badge appearance="tint" color="warning">
-                {t('calendarReview')}
-              </Badge>
-            )}
-            {event.stale && (
-              <Badge appearance="tint" color="warning">
-                {t('calendarStale')}
-              </Badge>
+            <div className="calendar-availability">
+              <MdBadge tone={availability === 'available' ? 'success' : 'primary'}>
+                {t(`calendarLibrary_${availability}`)}
+              </MdBadge>
+              {availability !== 'unknown' && (
+                <p>
+                  {t('calendarAcquired', { count: event.acquired })} ·{' '}
+                  {t('calendarAvailable', { count: event.available })}
+                </p>
+              )}
+              {!!event.upgrades && <p>{t('calendarUpgrades', { count: event.upgrades })}</p>}
+              {event.needs_review && <MdBadge tone="warning">{t('calendarReview')}</MdBadge>}
+              {event.stale && <MdBadge tone="warning">{t('calendarStale')}</MdBadge>}
+            </div>
+            {event.snapshot_at && (
+              <p>{t('calendarSnapshot', { date: new Date(event.snapshot_at).toLocaleString(locale) })}</p>
             )}
           </div>
-          {event.snapshot_at && (
-            <p>{t('calendarSnapshot', { date: new Date(event.snapshot_at).toLocaleString(locale) })}</p>
-          )}
         </div>
-      </div>
-      <div className="subscription-row-buttons">
-        <Button type="button" size="small" onClick={() => details(media)}>
-          {t('calendarDetails')}
-        </Button>
-        <Button type="button" size="small" icon={<SearchRegular />} onClick={() => search(media)}>
-          {t('calendarSearch')}
-        </Button>
-        <Button
-          type="button"
-          size="small"
-          appearance="subtle"
-          icon={<SettingsRegular />}
-          aria-label={t('calendarEdit')}
-          onClick={() => edit(event.subscription_id)}
-        />
-      </div>
-    </article>
+        <div className="subscription-row-buttons">
+          <MdButton type="button" variant="outlined" onClick={() => details(media)}>
+            {t('calendarDetails')}
+          </MdButton>
+          <MdButton type="button" variant="tonal" icon={<Search size={16} />} onClick={() => search(media)}>
+            {t('calendarSearch')}
+          </MdButton>
+          <MdIconButton
+            variant="standard"
+            icon={<Settings size={16} />}
+            aria-label={t('calendarEdit')}
+            onClick={() => edit(event.subscription_id)}
+          />
+        </div>
+      </article>
+    </MdCard>
   )
 }
 
@@ -275,127 +276,122 @@ export function Calendar({
   const issue = actionIssue ?? queryIssue
   return (
     <section className="subscription-calendar" aria-label={t('subscriptionCalendar')}>
-      {!desktop && (
-        <MessageBar intent="info">
-          <MessageBarBody>{t('calendarPreview')}</MessageBarBody>
-        </MessageBar>
-      )}
+      {!desktop && <MdBanner tone="info">{t('calendarPreview')}</MdBanner>}
       <div className="calendar-controls">
-        <Field label={t('calendarTitle')}>
-          <Select
-            value={subscription}
-            onChange={(_, { value }) => {
-              setSubscription(value)
-              setPage(1)
-            }}
-          >
-            <option value="">{t('calendarAllTitles')}</option>
-            {subscriptions.map((sub) => {
-              const group = sub.media.episode_group
-              const label = [
-                sub.media.title,
-                group && t('episodeOrderGroup', { group }),
-                sub.season === null ? null : t(group ? 'episodeOrderSeason' : 'seasonNumber', { season: sub.season }),
-              ]
-                .filter(Boolean)
-                .join(' · ')
-              return (
-                <option key={sub.id} value={sub.id}>
-                  {label}
-                </option>
-              )
-            })}
-          </Select>
-        </Field>
-        <Field label={t('calendarKind')}>
-          <Select
-            value={kind}
-            onChange={(_, { value }) => {
-              setKind(value)
-              setPage(1)
-            }}
-          >
-            <option value="">{t('calendarAllKinds')}</option>
-            <option value="movie">{t('movies')}</option>
-            <option value="tv">{t('tv')}</option>
-          </Select>
-        </Field>
-        <Checkbox
+        <MdSelect
+          label={t('calendarTitle')}
+          value={subscription}
+          onValueChange={(value) => {
+            setSubscription(value)
+            setPage(1)
+          }}
+        >
+          <option value="">{t('calendarAllTitles')}</option>
+          {subscriptions.map((sub) => {
+            const group = sub.media.episode_group
+            const label = [
+              sub.media.title,
+              group && t('episodeOrderGroup', { group }),
+              sub.season === null ? null : t(group ? 'episodeOrderSeason' : 'seasonNumber', { season: sub.season }),
+            ]
+              .filter(Boolean)
+              .join(' · ')
+            return (
+              <option key={sub.id} value={sub.id}>
+                {label}
+              </option>
+            )
+          })}
+        </MdSelect>
+        <MdSelect
+          label={t('calendarKind')}
+          value={kind}
+          onValueChange={(value) => {
+            setKind(value)
+            setPage(1)
+          }}
+        >
+          <option value="">{t('calendarAllKinds')}</option>
+          <option value="movie">{t('movies')}</option>
+          <option value="tv">{t('tv')}</option>
+        </MdSelect>
+        <MdCheckbox
           label={t('calendarPaused')}
           checked={includePaused}
-          onChange={(_, { checked }) => {
-            setIncludePaused(checked === true)
+          onChange={(checked) => {
+            setIncludePaused(checked)
             setPage(1)
           }}
         />
         <div className="subscription-dialog-actions">
-          <Button type="button" disabled={!desktop || loading} onClick={() => setReload((value) => value + 1)}>
-            {t('calendarReload')}
-          </Button>
-          <Button
+          <MdButton
             type="button"
-            appearance="primary"
-            icon={<ArrowSyncRegular />}
+            variant="outlined"
+            disabled={!desktop || loading}
+            onClick={() => setReload((value) => value + 1)}
+          >
+            {t('calendarReload')}
+          </MdButton>
+          <MdButton
+            type="button"
+            variant="filled"
+            icon={<RefreshCw size={16} />}
             disabled={!desktop || busy || !!activeJob || !subscriptions.length}
             onClick={() => void changeRefresh(false)}
           >
             {t(activeJob ? 'calendarRefreshing' : 'calendarRefresh')}
-          </Button>
+          </MdButton>
           {activeJob && (
-            <Button type="button" icon={<DismissRegular />} disabled={busy} onClick={() => void changeRefresh(true)}>
+            <MdButton
+              type="button"
+              variant="outlined"
+              icon={<X size={16} />}
+              disabled={busy}
+              onClick={() => void changeRefresh(true)}
+            >
               {t('calendarCancel')}
-            </Button>
+            </MdButton>
           )}
         </div>
       </div>
       {desktop && <p className="calendar-summary">{t('calendarHint')}</p>}
-      {issue != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(issue)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {issue != null && <MdBanner tone="error">{errorMessage(issue)}</MdBanner>}
       <div className="calendar-toolbar">
         <div className="calendar-month-controls">
-          <Button
-            type="button"
-            appearance="subtle"
-            icon={<ChevronLeftRegular />}
+          <MdIconButton
+            icon={<ChevronLeft size={18} />}
             aria-label={t('calendarPrevious')}
             disabled={month === '1870-01'}
             onClick={() => navigate(-1)}
           />
           <h2>{monthLabel(month)}</h2>
-          <Button
-            type="button"
-            appearance="subtle"
-            icon={<ChevronRightRegular />}
+          <MdIconButton
+            icon={<ChevronRight size={18} />}
             aria-label={t('calendarNext')}
             disabled={month === '2200-12'}
             onClick={() => navigate(1)}
           />
-          <Button type="button" size="small" onClick={() => selectDay(today())}>
+          <MdButton type="button" variant="tonal" onClick={() => selectDay(today())}>
             {t('calendarToday')}
-          </Button>
+          </MdButton>
         </div>
         <fieldset className="calendar-view" aria-label={t('subscriptionCalendar')}>
-          <Button
+          <MdButton
             type="button"
-            size="small"
-            appearance={view === 'month' ? 'primary' : 'secondary'}
+            variant={view === 'month' ? 'filled' : 'outlined'}
             aria-pressed={view === 'month'}
             onClick={() => setView('month')}
           >
             {t('calendarMonth')}
-          </Button>
-          <Button
+          </MdButton>
+          <MdButton
             type="button"
-            size="small"
-            appearance={view === 'agenda' ? 'primary' : 'secondary'}
+            variant={view === 'agenda' ? 'filled' : 'outlined'}
             aria-pressed={view === 'agenda'}
             onClick={() => setView('agenda')}
           >
             {t('calendarAgenda')}
-          </Button>
+          </MdButton>
         </fieldset>
       </div>
       {loading && <SubscriptionLoading label={t('calendarLoading')} />}
@@ -412,10 +408,9 @@ export function Calendar({
             const currentDate = cell.date === (results?.summary.today ?? today())
             const inMonth = cell.date.startsWith(month)
             return (
-              <Button
+              <button
                 key={cell.date}
                 type="button"
-                appearance="subtle"
                 className="calendar-day"
                 data-outside={!inMonth || undefined}
                 data-selected={selected || undefined}
@@ -434,7 +429,7 @@ export function Calendar({
                     {title}
                   </span>
                 ))}
-              </Button>
+              </button>
             )
           })}
         </fieldset>
@@ -448,16 +443,16 @@ export function Calendar({
               })}
             </h2>
             {day && (
-              <Button
+              <MdButton
                 type="button"
-                appearance="subtle"
+                variant="text"
                 onClick={() => {
                   setDay(null)
                   setPage(1)
                 }}
               >
                 {t('calendarAllDates')}
-              </Button>
+              </MdButton>
             )}
           </div>
           {agenda.refresh_needed && <p className="calendar-summary">{t('calendarNeeded')}</p>}
@@ -497,17 +492,15 @@ export function Calendar({
           )}
           {!agenda.items.length && !loading && (
             <div className="subscription-list-empty">
-              <h3>{t('calendarNoReleases')}</h3>
+              <EmptyIllustration kind="subscriptions" title={t('calendarNoReleases')} />
             </div>
           )}
           <div className="calendar-toolbar">
             <span className="calendar-summary">{t('calendarCount', { count: agenda.total })}</span>
             {agenda.pages > 1 && (
               <div className="calendar-month-controls">
-                <Button
-                  type="button"
-                  appearance="subtle"
-                  icon={<ChevronLeftRegular />}
+                <MdIconButton
+                  icon={<ChevronLeft size={18} />}
                   disabled={loading || agenda.page <= 1}
                   aria-label={t('calendarPreviousPage')}
                   onClick={() => setPage(agenda.page - 1)}
@@ -515,10 +508,8 @@ export function Calendar({
                 <span className="calendar-summary">
                   {t('calendarPage', { page: agenda.page, pages: agenda.pages })}
                 </span>
-                <Button
-                  type="button"
-                  appearance="subtle"
-                  icon={<ChevronRightRegular />}
+                <MdIconButton
+                  icon={<ChevronRight size={18} />}
                   disabled={loading || agenda.page >= agenda.pages}
                   aria-label={t('calendarNextPage')}
                   onClick={() => setPage(agenda.page + 1)}

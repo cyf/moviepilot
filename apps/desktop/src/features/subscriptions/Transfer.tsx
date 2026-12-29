@@ -1,5 +1,4 @@
-import { Badge, Button, Field, MessageBar, MessageBarBody, Textarea } from '@fluentui/react-components'
-import { ArrowDownloadRegular, DocumentRegular, FolderOpenRegular } from '@fluentui/react-icons'
+import { Download, FileText, FolderOpen } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, desktop, errorMessage } from '@/shared/api/client'
@@ -9,6 +8,7 @@ import type {
   SubscriptionImportResult,
 } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdTextarea } from '@/shared/material'
 import './subscription-transfer.css'
 
 function PreviewEntry({ entry, t }: { entry: SubscriptionImportEntry; t: TranslateEpisodes }) {
@@ -64,9 +64,9 @@ function PreviewEntry({ entry, t }: { entry: SubscriptionImportEntry; t: Transla
     <details className="share-entry">
       <summary>
         {title}
-        <Badge appearance="tint" color={duplicate ? 'informative' : 'brand'}>
+        <MdBadge tone={duplicate ? 'neutral' : 'primary'}>
           {t(duplicate ? 'subscriptionShareDuplicate' : 'subscriptionShareNew')}
-        </Badge>
+        </MdBadge>
       </summary>
       <dl>
         {options.map(([label, value]) => (
@@ -134,31 +134,26 @@ export function Transfer({ count, refresh, t }: { count: number; refresh: () => 
   return (
     <details className="subscription-transfer">
       <summary>{t('subscriptionTransfer')}</summary>
-      {error != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error != null && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
       <section className="transfer-part" aria-label={t('subscriptionExport')}>
         <div className="subscription-dialog-actions">
-          <Button
+          <MdButton
             type="button"
-            icon={<ArrowDownloadRegular />}
+            variant="tonal"
+            icon={<Download size={16} />}
             disabled={busy || !desktop || !count}
             onClick={() => void run(() => api({ type: 'export_subscriptions' }), setExported)}
           >
             {t('subscriptionExport')}
-          </Button>
+          </MdButton>
           {exported && (
-            <Button type="button" onClick={download}>
+            <MdButton type="button" variant="outlined" onClick={download}>
               {t('subscriptionDownloadShare')}
-            </Button>
+            </MdButton>
           )}
         </div>
         {exported && (
-          <Field label={t('subscriptionExportData')}>
-            <Textarea value={exported} readOnly rows={7} spellCheck={false} />
-          </Field>
+          <MdTextarea label={t('subscriptionExportData')} value={exported} readOnly rows={7} spellCheck={false} />
         )}
       </section>
       <form
@@ -176,14 +171,15 @@ export function Transfer({ count, refresh, t }: { count: number; refresh: () => 
       >
         <h3>{t('subscriptionImport')}</h3>
         <div className="subscription-dialog-actions">
-          <Button
+          <MdButton
             type="button"
-            icon={<FolderOpenRegular />}
+            variant="tonal"
+            icon={<FolderOpen size={16} />}
             disabled={busy || !desktop}
             onClick={() => filePicker.current?.click()}
           >
             {t('subscriptionChooseShare')}
-          </Button>
+          </MdButton>
           <input
             ref={filePicker}
             type="file"
@@ -202,18 +198,22 @@ export function Transfer({ count, refresh, t }: { count: number; refresh: () => 
             }}
           />
         </div>
-        <Field label={t('subscriptionImportData')}>
-          <Textarea
-            value={payload}
-            disabled={busy || !desktop}
-            rows={7}
-            spellCheck={false}
-            onChange={(_, { value }) => updatePayload(value)}
-          />
-        </Field>
-        <Button type="submit" icon={<DocumentRegular />} disabled={busy || !desktop || !payload.trim()}>
+        <MdTextarea
+          label={t('subscriptionImportData')}
+          value={payload}
+          disabled={busy || !desktop}
+          rows={7}
+          spellCheck={false}
+          onValueChange={updatePayload}
+        />
+        <MdButton
+          type="submit"
+          variant="tonal"
+          icon={<FileText size={16} />}
+          disabled={busy || !desktop || !payload.trim()}
+        >
           {t('subscriptionReviewImport')}
-        </Button>
+        </MdButton>
       </form>
       {preview && (
         <section className="transfer-part" aria-label={t('subscriptionImportReview')}>
@@ -225,9 +225,9 @@ export function Transfer({ count, refresh, t }: { count: number; refresh: () => 
               <PreviewEntry key={`${entry.subscription.id}:${index}`} entry={entry} t={t} />
             ))}
           </div>
-          <Button
+          <MdButton
             type="button"
-            appearance="primary"
+            variant="filled"
             disabled={busy || !preview.new_count}
             onClick={() => {
               void run(
@@ -241,15 +241,13 @@ export function Transfer({ count, refresh, t }: { count: number; refresh: () => 
             }}
           >
             {t('subscriptionConfirmImport')}
-          </Button>
+          </MdButton>
         </section>
       )}
       {result && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>
-            {t('subscriptionImportDone', { count: result.imported, duplicates: result.skipped })}
-          </MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          {t('subscriptionImportDone', { count: result.imported, duplicates: result.skipped })}
+        </MdBanner>
       )}
     </details>
   )

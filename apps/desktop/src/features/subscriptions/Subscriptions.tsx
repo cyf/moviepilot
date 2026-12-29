@@ -1,4 +1,3 @@
-import { Button, Checkbox, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
 import { useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type {
@@ -12,6 +11,7 @@ import type {
   SubscriptionSearchBatch,
 } from '@/shared/api/generated'
 import { messageText, stateKeys, type TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import { Acquisitions } from './Acquisitions'
 import { Activity, type TranslateActivity } from './Activity'
 import { Calendar } from './Calendar'
@@ -429,49 +429,43 @@ export function Subscriptions({
           if (visibleBatch) setDismissed((current) => new Set([...current, visibleBatch.id]))
         }}
       />
-      {error != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error != null && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
       {view === 'titles' && (
         <section id="subscription-panel-titles" role="tabpanel" aria-labelledby="subscription-tab-titles">
           {completionNotice !== undefined && (
-            <MessageBar intent="success" role="status">
-              <MessageBarBody>{t('subscriptionReconcileDone', { count: completionNotice })}</MessageBarBody>
-            </MessageBar>
+            <MdBanner tone="success">{t('subscriptionReconcileDone', { count: completionNotice })}</MdBanner>
           )}
           {subscriptions.length > 0 && (
             <div className="subscription-commands subscription-filters">
-              <Input
+              <MdTextField
                 aria-label={t('subscriptionTitleSearch')}
                 placeholder={t('subscriptionTitleSearch')}
                 value={titleQuery}
                 disabled={!!draftOrder}
-                onChange={(_, data) => {
-                  setTitleQuery(data.value)
+                onValueChange={(value) => {
+                  setTitleQuery(value)
                   setSelectedIds(new Set())
                 }}
               />
-              <Select
+              <MdSelect
                 aria-label={t('calendarKind')}
                 value={mediaKind}
                 disabled={!!draftOrder}
-                onChange={(_, data) => {
-                  setMediaKind(data.value)
+                onValueChange={(value) => {
+                  setMediaKind(value)
                   setSelectedIds(new Set())
                 }}
               >
                 <option value="">{t('calendarAllKinds')}</option>
                 <option value="movie">{t('movies')}</option>
                 <option value="tv">{t('tv')}</option>
-              </Select>
-              <Select
+              </MdSelect>
+              <MdSelect
                 aria-label={t('subscriptionStatusFilter')}
                 value={status}
                 disabled={!!draftOrder}
-                onChange={(_, data) => {
-                  setStatus(data.value)
+                onValueChange={(value) => {
+                  setStatus(value)
                   setSelectedIds(new Set())
                 }}
               >
@@ -480,25 +474,26 @@ export function Subscriptions({
                     {t(label)}
                   </option>
                 ))}
-              </Select>
-              <Select
+              </MdSelect>
+              <MdSelect
                 aria-label={t('browseSort')}
                 value={draftOrder ? 'custom' : currentOrder}
                 disabled={!!draftOrder}
-                onChange={(_, data) => setOrder(data.value)}
+                onValueChange={(value) => setOrder(value)}
               >
                 {Object.entries(subscriptionOrder).map(([value, label]) => (
                   <option key={value} value={value}>
                     {t(label)}
                   </option>
                 ))}
-              </Select>
+              </MdSelect>
               {draftOrder ? (
                 <>
-                  <Button appearance="primary" disabled={selectionBusy} onClick={saveOrder}>
+                  <MdButton variant="filled" disabled={selectionBusy} onClick={saveOrder}>
                     {t('subscriptionSaveOrder')}
-                  </Button>
-                  <Button
+                  </MdButton>
+                  <MdButton
+                    variant="outlined"
                     disabled={selectionBusy}
                     onClick={() => {
                       setDraftOrder(null)
@@ -506,54 +501,56 @@ export function Subscriptions({
                     }}
                   >
                     {t('cancel')}
-                  </Button>
+                  </MdButton>
                 </>
               ) : (
-                <Button
+                <MdButton
+                  variant="tonal"
                   disabled={
                     selectionBusy || visible.length < 2 || subscriptions.length > 10_000 || !!(keyword || status)
                   }
                   onClick={() => void editOrder()}
                 >
                   {t('subscriptionEditOrder')}
-                </Button>
+                </MdButton>
               )}
             </div>
           )}
           {selecting && visible.length > 0 && (
             <div className="subscription-commands subscription-selection">
               {visible.length <= batchSelectionLimit ? (
-                <Checkbox
+                <MdCheckbox
                   aria-label={t('subscriptionSelectAll')}
                   label={t('subscriptionSelected', { count: selected.length })}
-                  checked={selected.length === 0 ? false : selected.length === visible.length ? true : 'mixed'}
+                  checked={selected.length === visible.length}
+                  indeterminate={selected.length > 0 && selected.length < visible.length}
                   disabled={selectionBusy}
-                  onChange={(_, data) => setSelectedIds(new Set(data.checked ? visible.map((sub) => sub.id) : []))}
+                  onChange={(checked) => setSelectedIds(new Set(checked ? visible.map((sub) => sub.id) : []))}
                 />
               ) : (
                 <span>{t('subscriptionSelected', { count: selected.length })}</span>
               )}
-              <Button
-                size="small"
+              <MdButton
+                variant="tonal"
                 disabled={selectionBusy || !selected.some((sub) => !sub.enabled)}
                 onClick={() => applySelection('resume')}
               >
                 {t('resume')}
-              </Button>
-              <Button
-                size="small"
+              </MdButton>
+              <MdButton
+                variant="tonal"
                 disabled={selectionBusy || !selected.some((sub) => sub.enabled)}
                 onClick={() => applySelection('pause')}
               >
                 {t('pause')}
-              </Button>
-              <Button
-                size="small"
+              </MdButton>
+              <MdButton
+                variant="outlined"
                 disabled={selectionBusy || !selected.length}
                 onClick={() => applySelection('remove')}
               >
                 {t('remove')}
-              </Button>
+              </MdButton>
             </div>
           )}
           <SubscriptionRows

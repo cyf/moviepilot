@@ -1,5 +1,5 @@
-import { Button, Checkbox, Field, Input, Spinner } from '@fluentui/react-components'
-import { ArrowDownloadRegular, SearchRegular } from '@fluentui/react-icons'
+import { Download, Search } from 'lucide-react'
+import { MdButton, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import type { TranslateMusic } from './DetailControls'
 import './music-acquisition.css'
 
@@ -20,21 +20,23 @@ export function AcquireSearch({
 }) {
   return (
     <div className="music-acquire-search-row">
-      <Field
-        className="music-acquire-query"
+      <MdTextField
+        containerClassName="music-acquire-query"
         label={t(recording ? 'recordingAcquisitionQuery' : 'musicAcquisitionQuery')}
         hint={t(recording ? 'recordingAcquisitionQueryHint' : 'musicAcquisitionQueryHint')}
-      >
-        <Input value={query} maxLength={200} disabled={disabled} onChange={(_, data) => edit(data.value)} />
-      </Field>
-      <Button
+        value={query}
+        maxLength={200}
+        disabled={disabled}
+        onValueChange={edit}
+      />
+      <MdButton
         type="submit"
-        appearance="primary"
-        icon={busy ? <Spinner size="extra-tiny" /> : <SearchRegular />}
+        variant="filled"
+        icon={busy ? <MdSpinner /> : <Search size={16} />}
         disabled={busy || disabled}
       >
         {t(recording ? 'recordingAcquisitionSearch' : 'musicAcquisitionSearch')}
-      </Button>
+      </MdButton>
     </div>
   )
 }
@@ -61,21 +63,21 @@ export function AcquireReview({
   return (
     <div className="music-acquire-review-actions">
       {needsConsent && (
-        <Checkbox
+        <MdCheckbox
           label={t(recording ? 'recordingAcquisitionCandidateConsent' : 'musicResourceCandidateConsent')}
           checked={consent}
           disabled={busy}
-          onChange={(_, data) => consentChanged(data.checked === true)}
+          onChange={consentChanged}
         />
       )}
-      <Button
-        appearance="primary"
-        icon={busy ? <Spinner size="extra-tiny" /> : <ArrowDownloadRegular />}
+      <MdButton
+        variant="filled"
+        icon={busy ? <MdSpinner /> : <Download size={16} />}
         disabled={!canSubmit}
         onClick={submit}
       >
         {t(recording ? 'recordingAcquisitionSubmit' : 'musicAcquisitionSubmit')}
-      </Button>
+      </MdButton>
     </div>
   )
 }

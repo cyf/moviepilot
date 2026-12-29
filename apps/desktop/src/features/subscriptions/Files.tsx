@@ -1,9 +1,9 @@
-import { Button, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowSyncRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { api, errorMessage } from '@/shared/api/client'
 import type { Subscription, SubscriptionFiles } from '@/shared/api/generated'
+import { EmptyIllustration, MdBanner, MdButton } from '@/shared/material'
 import { SubscriptionDialog, SubscriptionLoading } from './SubscriptionDialog'
 
 export function Files({
@@ -39,18 +39,21 @@ export function Files({
       {!current && <SubscriptionLoading label={t('loading')} />}
       {current?.error != null && (
         <>
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{errorMessage(current.error)}</MessageBarBody>
-          </MessageBar>
+          <MdBanner tone="error">{errorMessage(current.error)}</MdBanner>
           <div className="subscription-dialog-actions">
-            <Button type="button" icon={<ArrowSyncRegular />} onClick={() => setAttempt((value) => value + 1)}>
+            <MdButton
+              type="button"
+              variant="tonal"
+              icon={<RefreshCw size={16} />}
+              onClick={() => setAttempt((value) => value + 1)}
+            >
               {t('torrentFilesReload')}
-            </Button>
+            </MdButton>
           </div>
         </>
       )}
       {current?.data && !current.data.episodes.length && (
-        <p className="subscription-file-source">{t('subscriptionFilesEmpty')}</p>
+        <EmptyIllustration kind="library" title={t('subscriptionFilesEmpty')} />
       )}
       {current?.data?.episodes.map(({ season, episode, files }) => (
         <section key={`${season}:${episode}`} className="episode-files">

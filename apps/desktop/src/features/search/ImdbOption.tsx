@@ -1,4 +1,4 @@
-import { Checkbox, Field } from '@fluentui/react-components'
+import { MdCheckbox, MdField } from '@/shared/material'
 
 export function ImdbOption({
   value,
@@ -12,8 +12,8 @@ export function ImdbOption({
   change: (value: boolean) => void
 }) {
   return (
-    <Field className="full-width" hint={hint}>
-      <Checkbox label={label} checked={value} onChange={(_, { checked }) => change(checked === true)} />
-    </Field>
+    <MdField className="full-width" hint={hint}>
+      <MdCheckbox label={label} checked={value} onChange={(checked) => change(checked)} />
+    </MdField>
   )
 }

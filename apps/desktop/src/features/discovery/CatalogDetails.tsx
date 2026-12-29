@@ -1,16 +1,4 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  Select,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowLeftRegular } from '@fluentui/react-icons'
+import { ArrowLeft } from 'lucide-react'
 import type {
   CollectionDetails,
   DoubanCommentPage,
@@ -19,20 +7,33 @@ import type {
   PersonDetails,
   WorkflowSubscriptionResult,
 } from '@/shared/api/generated'
+import {
+  AvatarArtwork,
+  EmptyIllustration,
+  MdBanner,
+  MdButton,
+  MdChip,
+  MdChipSet,
+  MdSelect,
+  MdSpinner,
+  PosterArtwork,
+} from '@/shared/material'
 import type { TranslateEpisodes } from './EpisodeOrder'
 import { MediaGrid } from './MediaGrid'
 import './catalog-details.css'
 
 export function DetailFailure({ error, retry, t }: { error: string; retry: () => void; t: TranslateEpisodes }) {
   return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{error}</MessageBarBody>
-      <MessageBarActions>
-        <Button size="small" onClick={retry}>
+    <MdBanner
+      tone="error"
+      actions={
+        <MdButton variant="text" onClick={retry}>
           {t('browseRetry')}
-        </Button>
-      </MessageBarActions>
-    </MessageBar>
+        </MdButton>
+      }
+    >
+      {error}
+    </MdBanner>
   )
 }
 
@@ -52,13 +53,13 @@ export function DetailPages({
   if (pages < 2) return null
   return (
     <div className="catalog-detail-pagination">
-      <Button size="small" disabled={loading || page <= 1} onClick={() => change(page - 1)}>
+      <MdButton variant="outlined" disabled={loading || page <= 1} onClick={() => change(page - 1)}>
         {t('previousPage')}
-      </Button>
+      </MdButton>
       <span>{t('browsePage', { page, pages })}</span>
-      <Button size="small" disabled={loading || page >= pages} onClick={() => change(page + 1)}>
+      <MdButton variant="outlined" disabled={loading || page >= pages} onClick={() => change(page + 1)}>
         {t('nextPage')}
-      </Button>
+      </MdButton>
     </div>
   )
 }
@@ -100,29 +101,27 @@ export function CollectionDetail({
 }) {
   return (
     <section className="catalog-detail" aria-label={t('collectionDetails')}>
-      <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={back}>
+      <MdButton variant="text" icon={<ArrowLeft size={16} />} onClick={back}>
         {backLabel}
-      </Button>
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      </MdButton>
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {error && <DetailFailure error={error} retry={retry} t={t} />}
       {details && (
         <>
           <div className="catalog-detail-summary">
-            {details.collection.poster && <img src={details.collection.poster} alt="" />}
+            <div style={{ width: 120, flexShrink: 0 }}>
+              <PosterArtwork src={details.collection.poster} title={details.collection.name} kind="collection" />
+            </div>
             <div>
               <h2>{details.collection.name}</h2>
               <small>{t('collectionMovieCount', { count: details.movies.length })}</small>
               <p>{details.collection.overview || t('noOverview')}</p>
               {details.movies.length > 0 && !subscriptionResult && (
-                <Button disabled={subscribing} onClick={subscribe}>
+                <MdButton variant="tonal" disabled={subscribing} onClick={subscribe}>
                   {t('collectionSubscribePaused')}
-                </Button>
+                </MdButton>
               )}
-              {subscriptionError && (
-                <MessageBar intent="error" role="alert">
-                  <MessageBarBody>{subscriptionError}</MessageBarBody>
-                </MessageBar>
-              )}
+              {subscriptionError && <MdBanner tone="error">{subscriptionError}</MdBanner>}
               {subscriptionResult && (
                 <p role="status">
                   {t('collectionSubscriptionResult', {
@@ -136,7 +135,7 @@ export function CollectionDetail({
           {movies.length ? (
             <MediaGrid items={movies} movies={t('movies')} television={t('tv')} select={select} />
           ) : (
-            <p>{t('collectionEmpty')}</p>
+            <EmptyIllustration kind="media" title={t('collectionEmpty')} />
           )}
           <DetailPages page={page} pages={pages} change={changePage} t={t} />
         </>
@@ -180,14 +179,14 @@ export function PersonDetail({
 }) {
   return (
     <div className="catalog-detail">
-      <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={back}>
+      <MdButton variant="text" icon={<ArrowLeft size={16} />} onClick={back}>
         {backLabel}
-      </Button>
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      </MdButton>
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {error && <DetailFailure error={error} retry={retry} t={t} />}
       {person && (
         <div className="catalog-detail-summary">
-          {person.profile && <img src={person.profile} alt="" />}
+          <AvatarArtwork src={person.profile} name={person.name} size="xl" />
           <div>
             <h2>{person.name}</h2>
             <dl>
@@ -207,17 +206,21 @@ export function PersonDetail({
       )}
       <div className="catalog-detail-heading">
         <h3>{t('filmography')}</h3>
-        <Select value={kind} aria-label={t('filmography')} onChange={(_, { value }) => changeKind(value)}>
-          <option value="movie">{t('movies')}</option>
-          <option value="tv">{t('tv')}</option>
-        </Select>
+        <div style={{ minWidth: 160 }}>
+          <MdSelect value={kind} aria-label={t('filmography')} onValueChange={changeKind}>
+            <option value="movie">{t('movies')}</option>
+            <option value="tv">{t('tv')}</option>
+          </MdSelect>
+        </div>
       </div>
-      {loadingCredits && <Spinner size="tiny" label={t('loading')} />}
+      {loadingCredits && <MdSpinner aria-label={t('loading')} />}
       {creditsError && <DetailFailure error={creditsError} retry={retryCredits} t={t} />}
       {!!credits?.items.length && (
         <MediaGrid items={credits.items} movies={t('movies')} television={t('tv')} select={select} />
       )}
-      {!loadingCredits && !creditsError && !credits?.items.length && <p>{t('noResults')}</p>}
+      {!loadingCredits && !creditsError && !credits?.items.length && (
+        <EmptyIllustration kind="media" title={t('noResults')} />
+      )}
       {credits && (
         <DetailPages
           page={credits.page}
@@ -255,60 +258,50 @@ export function Discussion({
   t: TranslateEpisodes
 }) {
   return (
-    <Accordion
-      role="region"
+    <details
+      className="catalog-discussion-details"
       aria-label={t('doubanComments')}
-      collapsible
-      openItems={open ? ['comments'] : []}
-      onToggle={(_, { openItems }) => toggle(openItems.includes('comments'))}
+      open={open}
+      onToggle={(event) => {
+        if (event.currentTarget === event.target) toggle(event.currentTarget.open)
+      }}
     >
-      <AccordionItem value="comments">
-        <AccordionHeader as="h3">{t('doubanComments')}</AccordionHeader>
-        <AccordionPanel aria-hidden={!open} inert={!open}>
-          <div className="catalog-discussion">
-            <div className="catalog-discussion-actions">
-              <Button
-                appearance={reviews ? 'subtle' : 'secondary'}
-                aria-pressed={!reviews}
-                onClick={() => changeReviews(false)}
-              >
-                {t('doubanShortComments')}
-              </Button>
-              <Button
-                appearance={reviews ? 'secondary' : 'subtle'}
-                aria-pressed={reviews}
-                onClick={() => changeReviews(true)}
-              >
-                {t('doubanReviews')}
-              </Button>
-            </div>
-            {loading && <Spinner size="tiny" label={t('loading')} />}
-            {error && <DetailFailure error={error} retry={() => load(page)} t={t} />}
-            {!!results?.items.length && (
-              <ul className="catalog-discussion-list">
-                {results.items.map((item, index) => (
-                  <li key={index}>
-                    {item.title && <strong>{item.title}</strong>}
-                    {item.author && <small>{item.author}</small>}
-                    <p>{item.text}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {results?.items.length === 0 && <p role="status">{t('noResults')}</p>}
-            {!loading && (page > 1 || results?.has_more) && (
-              <div className="catalog-discussion-actions">
-                <Button size="small" disabled={page === 1} onClick={() => load(page - 1)}>
-                  {t('previousPage')}
-                </Button>
-                <Button size="small" disabled={!results?.has_more} onClick={() => load(page + 1)}>
-                  {t('nextPage')}
-                </Button>
-              </div>
-            )}
+      <summary>{t('doubanComments')}</summary>
+      <div className="catalog-discussion">
+        <MdChipSet className="catalog-discussion-actions" aria-label={t('doubanComments')}>
+          <MdChip
+            variant="filter"
+            label={t('doubanShortComments')}
+            selected={!reviews}
+            onClick={() => changeReviews(false)}
+          />
+          <MdChip variant="filter" label={t('doubanReviews')} selected={reviews} onClick={() => changeReviews(true)} />
+        </MdChipSet>
+        {loading && <MdSpinner aria-label={t('loading')} />}
+        {error && <DetailFailure error={error} retry={() => load(page)} t={t} />}
+        {!!results?.items.length && (
+          <ul className="catalog-discussion-list">
+            {results.items.map((item, index) => (
+              <li key={index}>
+                {item.title && <strong>{item.title}</strong>}
+                {item.author && <small>{item.author}</small>}
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {results?.items.length === 0 && <p role="status">{t('noResults')}</p>}
+        {!loading && (page > 1 || results?.has_more) && (
+          <div className="catalog-discussion-actions">
+            <MdButton variant="outlined" disabled={page === 1} onClick={() => load(page - 1)}>
+              {t('previousPage')}
+            </MdButton>
+            <MdButton variant="outlined" disabled={!results?.has_more} onClick={() => load(page + 1)}>
+              {t('nextPage')}
+            </MdButton>
           </div>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+        )}
+      </div>
+    </details>
   )
 }

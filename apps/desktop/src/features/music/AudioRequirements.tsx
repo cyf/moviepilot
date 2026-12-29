@@ -1,6 +1,6 @@
-import { Checkbox, Field, Input } from '@fluentui/react-components'
 import type { MusicAudioPolicy } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdCheckbox, MdTextField } from '@/shared/material'
 import type { TranslateMusic } from './DetailControls'
 import './audio-requirements.css'
 
@@ -78,14 +78,14 @@ export function AudioRequirements({
         <legend>{t('musicResourceQualities')}</legend>
         <div>
           {qualities.map((value) => (
-            <Checkbox
+            <MdCheckbox
               key={value}
               label={t(`musicResourceQuality_${value}`)}
               checked={policy.qualities.includes(value)}
-              onChange={(_, { checked }) =>
+              onChange={(checked) =>
                 update({
                   qualities: qualities.filter((quality) =>
-                    quality === value ? checked === true : policy.qualities.includes(quality),
+                    quality === value ? checked : policy.qualities.includes(quality),
                   ),
                 })
               }
@@ -95,29 +95,30 @@ export function AudioRequirements({
         <p>{t('musicResourceQualityHint')}</p>
       </fieldset>
       <div className="audio-requirement-grid">
-        <Field className="audio-codec" label={t('musicResourceFormat')} hint={t('musicResourceFormatHint')}>
-          <Input
-            value={policy.format_pattern ?? ''}
-            maxLength={200}
-            onChange={(_, { value }) => update({ format_pattern: value || null })}
-          />
-        </Field>
+        <MdTextField
+          containerClassName="audio-codec"
+          label={t('musicResourceFormat')}
+          hint={t('musicResourceFormatHint')}
+          value={policy.format_pattern ?? ''}
+          maxLength={200}
+          onValueChange={(value) => update({ format_pattern: value || null })}
+        />
         {minimums.map(({ key, label, scale, max, step }) => {
           const minimum = policy[key]
           return (
-            <Field key={key} label={t(label)}>
-              <Input
-                type="number"
-                min={1}
-                max={max}
-                step={step}
-                value={minimum == null ? '' : String(minimum / scale)}
-                onChange={(event) => {
-                  const value = event.currentTarget.valueAsNumber
-                  update({ [key]: Number.isFinite(value) ? Math.round(value * scale) : null })
-                }}
-              />
-            </Field>
+            <MdTextField
+              key={key}
+              label={t(label)}
+              type="number"
+              min={1}
+              max={max}
+              step={step}
+              value={minimum == null ? '' : String(minimum / scale)}
+              onChange={(event) => {
+                const value = event.currentTarget.valueAsNumber
+                update({ [key]: Number.isFinite(value) ? Math.round(value * scale) : null })
+              }}
+            />
           )
         })}
       </div>

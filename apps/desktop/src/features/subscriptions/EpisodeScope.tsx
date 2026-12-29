@@ -1,8 +1,8 @@
-import { Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
 import { useLayoutEffect } from 'react'
 import { EpisodeOrder, type TranslateEpisodes } from '@/features/discovery/EpisodeOrder'
 import { useEpisodeOrder } from '@/features/discovery/use-episode-order'
 import type { Subscription } from '@/shared/api/generated'
+import { MdBanner, MdSelect, MdTextField } from '@/shared/material'
 import './editor-fields.css'
 
 const airedSeasons = Array.from({ length: 100 }, (_, index) => index)
@@ -72,103 +72,100 @@ export function EpisodeScope({
         t={t}
       />
       <fieldset className="episode-scope-fields form-grid" disabled={disabled} data-locked={locked || undefined}>
-        <Field label={t('season')} hint={selectedGroup ? undefined : t('seasonIdentityHint')}>
-          <Select
-            value={season == null ? '' : String(season)}
-            disabled={disabled || locked || (!!selectedGroup && !order.ready)}
-            onChange={(_, { value }) => {
-              const next = value === '' ? null : Number(value)
-              change((current) => {
-                if (next === null) {
-                  return {
-                    ...current,
-                    season: null,
-                    episode_policy: 'manual',
-                    quality: { ...current.quality, full_season_upgrades: false },
-                  }
-                }
-                if (!selectedGroup) return { ...current, season: next }
+        <MdSelect
+          label={t('season')}
+          hint={selectedGroup ? undefined : t('seasonIdentityHint')}
+          value={season == null ? '' : String(season)}
+          disabled={disabled || locked || (!!selectedGroup && !order.ready)}
+          onValueChange={(value) => {
+            const next = value === '' ? null : Number(value)
+            change((current) => {
+              if (next === null) {
                 return {
                   ...current,
-                  season: next,
-                  start_episode: 1,
-                  end_episode:
-                    current.episode_policy === 'metadata'
-                      ? null
-                      : availableSeasons.find((item) => item.season === next)?.episodes.length || null,
+                  season: null,
+                  episode_policy: 'manual',
+                  quality: { ...current.quality, full_season_upgrades: false },
                 }
-              })
-            }}
-          >
-            {selectedGroup ? (
-              <>
-                {!selectedSeason && (
-                  <option value={season ?? ''}>
-                    {season == null ? t('seasonChoice') : t('episodeOrderSeason', { season })}
-                  </option>
-                )}
-                {availableSeasons.map((item) => (
-                  <option key={item.id} value={item.season}>
-                    {t('episodeOrderSeason', { season: item.season })} · {item.title}
-                  </option>
-                ))}
-              </>
-            ) : (
-              <>
-                <option value="">{t('allSeasons')}</option>
-                {airedSeasons.map((season) => (
-                  <option key={season} value={season}>
-                    {t('seasonNumber', { season })}
-                  </option>
-                ))}
-              </>
-            )}
-          </Select>
-        </Field>
-        <Field label={t('startEpisode')} required>
-          <Input
-            type="number"
-            min={1}
-            max={999}
-            value={start_episode ? String(start_episode) : ''}
-            onChange={(_, { value }) => change((current) => ({ ...current, start_episode: Number(value) }))}
-          />
-        </Field>
-        {season !== null && (
-          <Field label={t('episodePolicy')} hint={t('episodePolicyHint')}>
-            <Select
-              value={episode_policy}
-              onChange={(_, { value }) =>
-                change((current) => ({
-                  ...current,
-                  episode_policy: value === 'metadata' ? 'metadata' : 'manual',
-                  end_episode: value === 'metadata' ? null : current.end_episode,
-                }))
               }
-            >
-              <option value="manual">{t('episodePolicy_manual')}</option>
-              <option value="metadata">{t('episodePolicy_metadata')}</option>
-            </Select>
-          </Field>
-        )}
-        <Field label={t('endEpisode')}>
-          <Input
-            type="number"
-            disabled={disabled || trackedByMetadata}
-            min={start_episode}
-            max={999}
-            value={end_episode == null ? '' : String(end_episode)}
-            onChange={(_, { value }) =>
-              change((current) => ({ ...current, end_episode: value === '' ? null : Number(value) }))
+              if (!selectedGroup) return { ...current, season: next }
+              return {
+                ...current,
+                season: next,
+                start_episode: 1,
+                end_episode:
+                  current.episode_policy === 'metadata'
+                    ? null
+                    : availableSeasons.find((item) => item.season === next)?.episodes.length || null,
+              }
+            })
+          }}
+        >
+          {selectedGroup ? (
+            <>
+              {!selectedSeason && (
+                <option value={season ?? ''}>
+                  {season == null ? t('seasonChoice') : t('episodeOrderSeason', { season })}
+                </option>
+              )}
+              {availableSeasons.map((item) => (
+                <option key={item.id} value={item.season}>
+                  {t('episodeOrderSeason', { season: item.season })} · {item.title}
+                </option>
+              ))}
+            </>
+          ) : (
+            <>
+              <option value="">{t('allSeasons')}</option>
+              {airedSeasons.map((season) => (
+                <option key={season} value={season}>
+                  {t('seasonNumber', { season })}
+                </option>
+              ))}
+            </>
+          )}
+        </MdSelect>
+        <MdTextField
+          label={t('startEpisode')}
+          required
+          type="number"
+          min={1}
+          max={999}
+          value={start_episode ? String(start_episode) : ''}
+          onValueChange={(value) => change((current) => ({ ...current, start_episode: Number(value) }))}
+        />
+        {season !== null && (
+          <MdSelect
+            label={t('episodePolicy')}
+            hint={t('episodePolicyHint')}
+            value={episode_policy}
+            onValueChange={(value) =>
+              change((current) => ({
+                ...current,
+                episode_policy: value === 'metadata' ? 'metadata' : 'manual',
+                end_episode: value === 'metadata' ? null : current.end_episode,
+              }))
             }
-          />
-        </Field>
+          >
+            <option value="manual">{t('episodePolicy_manual')}</option>
+            <option value="metadata">{t('episodePolicy_metadata')}</option>
+          </MdSelect>
+        )}
+        <MdTextField
+          label={t('endEpisode')}
+          type="number"
+          disabled={disabled || trackedByMetadata}
+          min={start_episode}
+          max={999}
+          value={end_episode == null ? '' : String(end_episode)}
+          onValueChange={(value) =>
+            change((current) => ({ ...current, end_episode: value === '' ? null : Number(value) }))
+          }
+        />
         <p className="helper full-width">{t('episodeRangeHint')}</p>
       </fieldset>
       {selectedGroup && order.ready && !selectedSeason && (locked || !firstSeason) && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{t('episodeOrderNoSeason')}</MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="error">{t('episodeOrderNoSeason')}</MdBanner>
       )}
     </section>
   )

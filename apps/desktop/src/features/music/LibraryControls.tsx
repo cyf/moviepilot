@@ -1,12 +1,6 @@
-import { Button, Checkbox, Field, Input } from '@fluentui/react-components'
-import {
-  ArchiveRegular,
-  ArrowClockwiseRegular,
-  FolderSearchRegular,
-  StopRegular,
-  TagRegular,
-} from '@fluentui/react-icons'
+import { Archive, FolderSearch, RefreshCw, Square, Tag } from 'lucide-react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdButton, MdCheckbox, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './music-controls.css'
 
@@ -53,20 +47,20 @@ export function LibraryControls({
   return (
     <div className="music-library-controls">
       <div className="music-library-toolbar">
-        <Button
-          appearance="subtle"
-          icon={<ArrowClockwiseRegular />}
+        <MdButton
+          variant="text"
+          icon={<RefreshCw size={16} />}
           onClick={refresh}
           disabled={disabled || loading || working}
         >
           {t('musicLibraryRefresh')}
-        </Button>
-        <Button appearance="subtle" icon={<TagRegular />} onClick={tags} disabled={disabled}>
+        </MdButton>
+        <MdButton variant="text" icon={<Tag size={16} />} onClick={tags} disabled={disabled}>
           {t('musicTagging')}
-        </Button>
-        <Button appearance="subtle" icon={<ArchiveRegular />} onClick={cache} disabled={disabled}>
+        </MdButton>
+        <MdButton variant="text" icon={<Archive size={16} />} onClick={cache} disabled={disabled}>
           {t('musicRecognitionCache')}
-        </Button>
+        </MdButton>
       </div>
       <form
         className="music-library-scan"
@@ -76,22 +70,27 @@ export function LibraryControls({
         }}
       >
         <div className="music-library-directory-row">
-          <Field label={t('musicLibraryRoot')} className="music-library-path">
-            <Input
-              value={displayPath(directory)}
-              maxLength={4096}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(_, { value }) => setDirectory(value)}
-            />
-          </Field>
-          <Button appearance="primary" type="submit" icon={<FolderSearchRegular />} disabled={directoryBusy}>
+          <MdTextField
+            label={t('musicLibraryRoot')}
+            containerClassName="music-library-path"
+            value={displayPath(directory)}
+            maxLength={4096}
+            autoComplete="off"
+            spellCheck={false}
+            onValueChange={setDirectory}
+          />
+          <MdButton variant="filled" type="submit" icon={<FolderSearch size={16} />} disabled={directoryBusy}>
             {t('musicLibraryScan')}
-          </Button>
+          </MdButton>
           {scanning && (
-            <Button icon={<StopRegular />} onClick={cancel} disabled={working || cancelRequested}>
+            <MdButton
+              variant="outlined"
+              icon={<Square size={16} />}
+              onClick={cancel}
+              disabled={working || cancelRequested}
+            >
               {t('musicLibraryCancel')}
-            </Button>
+            </MdButton>
           )}
         </div>
         {savedDirectory && (
@@ -99,12 +98,11 @@ export function LibraryControls({
         )}
       </form>
       <section className="music-library-watch" aria-label={t('musicLibraryWatch')}>
-        <Checkbox
+        <MdCheckbox
           label={t('musicLibraryWatch')}
-          aria-describedby={savedDirectory ? undefined : 'music-library-watch-hint'}
           checked={watching}
           disabled={directoryBusy || !savedDirectory}
-          onChange={(_, { checked }) => setWatching(checked === true)}
+          onChange={(checked) => setWatching(checked)}
         />
         {savedDirectory ? null : (
           <p id="music-library-watch-hint" className="music-library-path-note">
@@ -113,18 +111,18 @@ export function LibraryControls({
         )}
         {watching && (
           <div className="music-library-watch-options">
-            <Checkbox
+            <MdCheckbox
               label={t('musicLibraryWatchRecognition')}
               checked={recognize}
               disabled={directoryBusy}
-              onChange={(_, { checked }) => setWatching(true, checked === true)}
+              onChange={(checked) => setWatching(true, checked)}
             />
             {recognize && (
-              <Checkbox
+              <MdCheckbox
                 label={t('musicLibraryWatchOrganization')}
                 checked={organize}
                 disabled={directoryBusy}
-                onChange={(_, { checked }) => setWatching(true, undefined, checked === true)}
+                onChange={(checked) => setWatching(true, undefined, checked)}
               />
             )}
           </div>

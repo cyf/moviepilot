@@ -1,16 +1,6 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Spinner,
-  Textarea,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, SaveRegular } from '@fluentui/react-icons'
+import { RefreshCw, Save } from 'lucide-react'
 import type { MusicProcessingPolicy, MusicTagPolicy } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdSpinner, MdTextarea, MdTextField } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import type { TranslateMusic } from './DetailControls'
 import './processing-settings.css'
@@ -63,108 +53,93 @@ export function ProcessingSettingsView({
           </p>
         )}
       </div>
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {policy && (
         <>
           <div className="processing-settings-row">
-            <Checkbox
+            <MdCheckbox
               checked={policy.enabled}
-              onChange={(_, data) => update({ enabled: data.checked === true })}
+              onChange={(checked) => update({ enabled: checked })}
               label={t('musicProcessingEnabled')}
             />
           </div>
           <div className="processing-settings-row">
-            <Field label={t('musicProcessingRoots')} hint={t('musicProcessingRootsHint')}>
-              <Textarea
-                value={roots}
-                rows={3}
-                maxLength={32768}
-                spellCheck={false}
-                resize="vertical"
-                onChange={(_, data) => setRoots(data.value)}
-              />
-            </Field>
-            <Field label={t('musicProcessingDestination')} hint={t('musicProcessingDestinationHint')}>
-              <Input
-                value={displayPath(policy.destination_root)}
-                maxLength={4096}
-                spellCheck={false}
-                onChange={(_, data) => update({ destination_root: data.value })}
-              />
-            </Field>
+            <MdTextarea
+              label={t('musicProcessingRoots')}
+              hint={t('musicProcessingRootsHint')}
+              value={roots}
+              rows={3}
+              maxLength={32768}
+              spellCheck={false}
+              onValueChange={setRoots}
+            />
+            <MdTextField
+              label={t('musicProcessingDestination')}
+              hint={t('musicProcessingDestinationHint')}
+              value={displayPath(policy.destination_root)}
+              maxLength={4096}
+              spellCheck={false}
+              onValueChange={(value) => update({ destination_root: value })}
+            />
           </div>
           <div className="processing-settings-row">
-            <Field label={t('musicProcessingTemplate')} hint={t('musicProcessingTemplateHint')}>
-              <Textarea
-                value={policy.template}
-                rows={2}
-                maxLength={4096}
-                spellCheck={false}
-                resize="vertical"
-                onChange={(_, data) => update({ template: data.value })}
-              />
-            </Field>
-            <Field label={t('musicProcessingTagPolicy')}>
-              <Select
-                value={policy.tag_policy}
-                onChange={(_, data) => update({ tag_policy: data.value as MusicTagPolicy })}
-              >
-                {tagPolicies.map((policy) => (
-                  <option key={policy} value={policy}>
-                    {t(`musicProcessingTag_${policy}`)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <MdTextarea
+              label={t('musicProcessingTemplate')}
+              hint={t('musicProcessingTemplateHint')}
+              value={policy.template}
+              rows={2}
+              maxLength={4096}
+              spellCheck={false}
+              onValueChange={(value) => update({ template: value })}
+            />
+            <MdSelect
+              label={t('musicProcessingTagPolicy')}
+              value={policy.tag_policy}
+              onValueChange={(value) => update({ tag_policy: value as MusicTagPolicy })}
+            >
+              {tagPolicies.map((policy) => (
+                <option key={policy} value={policy}>
+                  {t(`musicProcessingTag_${policy}`)}
+                </option>
+              ))}
+            </MdSelect>
             <div className="processing-settings-toggles">
-              <Checkbox
+              <MdCheckbox
                 label={t('musicProcessingCompanions')}
                 checked={policy.include_companions}
-                onChange={(_, data) => update({ include_companions: data.checked === true })}
+                onChange={(checked) => update({ include_companions: checked })}
               />
-              <Checkbox
+              <MdCheckbox
                 label={t('musicProcessingRefreshServers')}
                 checked={policy.refresh_media_servers}
-                onChange={(_, data) => update({ refresh_media_servers: data.checked === true })}
+                onChange={(checked) => update({ refresh_media_servers: checked })}
               />
             </div>
           </div>
           {enabling && (
             <div className="processing-settings-row">
               <p>{t('musicProcessingAuthorization')}</p>
-              <Checkbox
-                label={t('musicProcessingApproveEnable')}
-                checked={approved}
-                onChange={(_, data) => setApproved(data.checked === true)}
-              />
+              <MdCheckbox label={t('musicProcessingApproveEnable')} checked={approved} onChange={setApproved} />
             </div>
           )}
         </>
       )}
       <div className="processing-settings-actions">
         {policy && (
-          <Button
-            appearance="primary"
-            icon={saving ? <Spinner size="tiny" /> : <SaveRegular />}
+          <MdButton
+            variant="filled"
+            icon={saving ? <MdSpinner /> : <Save size={16} />}
             disabled={!canSave}
             onClick={save}
           >
             {t('musicProcessingSave')}
-          </Button>
+          </MdButton>
         )}
-        <Button icon={<ArrowClockwiseRegular />} disabled={saving || loading} onClick={reload}>
+        <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={saving || loading} onClick={reload}>
           {t('musicProcessingReloadPolicy')}
-        </Button>
+        </MdButton>
       </div>
-      {notice && (
-        <MessageBar intent="success" role="status">
-          <MessageBarBody>{notice}</MessageBarBody>
-        </MessageBar>
-      )}
+      {notice && <MdBanner tone="success">{notice}</MdBanner>}
     </section>
   )
 }

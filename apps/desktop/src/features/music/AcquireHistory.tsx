@@ -1,5 +1,4 @@
-import { Badge, Button, ProgressBar } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, FolderOpenRegular } from '@fluentui/react-icons'
+import { FolderOpen, RefreshCw } from 'lucide-react'
 import type {
   DownloadTaskState,
   MusicAcquisition,
@@ -8,6 +7,7 @@ import type {
   MusicResourceMatchReason,
 } from '@/shared/api/generated'
 import { localizedError } from '@/shared/i18n'
+import { CoverArtwork, EmptyIllustration, MdBadge, MdButton, MdCard, MdProgressBar } from '@/shared/material'
 import { AppliedAudioRequirements } from './AudioRequirements'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 import './music-acquisition.css'
@@ -62,18 +62,18 @@ export function AcquireHistory<T extends Entry>({
     <section className={recording ? 'recording-acquisition-history' : 'acquisition-history'} aria-label={title}>
       <header className="music-acquire-history-heading">
         <h3>{title}</h3>
-        <div>
-          <Button
-            size="small"
-            icon={<ArrowClockwiseRegular />}
+        <div style={{ display: 'flex', gap: 8 }}>
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={loading || checking || submitting}
             onClick={() => load(history?.page ?? 1)}
           >
             {t(recording ? 'recordingAcquisitionRefresh' : 'musicAcquisitionRefresh')}
-          </Button>
-          <Button size="small" disabled={checking || submitting} onClick={check}>
+          </MdButton>
+          <MdButton variant="outlined" disabled={checking || submitting} onClick={check}>
             {t(recording ? 'recordingAcquisitionCheck' : 'musicAcquisitionCheck')}
-          </Button>
+          </MdButton>
         </div>
       </header>
       <MusicFeedback loading={loading || checking} error={error} retry={retry} t={t} />
@@ -94,140 +94,149 @@ export function AcquireHistory<T extends Entry>({
             ]
           : []
         return (
-          <article
-            className={recording ? 'recording-history-row music-acquire-history-row' : 'music-acquire-history-row'}
-            data-acquisition-id={entry.id}
-            key={entry.id}
-          >
-            <header className="music-acquire-history-heading">
-              <h4>{task.release_title}</h4>
-              <Badge
-                appearance="tint"
-                color={task.state === 'completed' ? 'success' : needsReview(task.state) ? 'warning' : 'informative'}
-              >
-                {t(`downloadTask_${task.state}`)}
-              </Badge>
-            </header>
-            <Button
-              size="small"
-              appearance="subtle"
-              className="music-acquire-target-link"
-              disabled={submitting || (!recording && targetBusy)}
-              aria-label={t(recording ? 'recordingAcquisitionReopen' : 'musicAcquisitionOpenTarget', {
-                title: targetTitle,
-              })}
-              onClick={() => adopt(entry)}
+          <MdCard variant="outlined" padding="md" key={entry.id}>
+            <article
+              className={recording ? 'recording-history-row music-acquire-history-row' : 'music-acquire-history-row'}
+              data-acquisition-id={entry.id}
             >
-              {[artist, targetTitle, track?.id ?? album?.release.id].filter(Boolean).join(' · ')}
-            </Button>
-            <div className="music-acquire-history-progress">
-              <ProgressBar value={percent} max={100} aria-label={progressLabel} />
-              <span className="music-acquire-meta">{progressLabel}</span>
-            </div>
-            <p className="music-acquire-meta">
-              {[date(task.created_at), task.requested_directory].filter(Boolean).join(' · ')}
-            </p>
-            {review && snapshot && (
-              <details className="music-acquire-history-snapshot" aria-label={snapshotTitle}>
-                <summary>{snapshotTitle}</summary>
-                <div>
-                  <strong>{snapshot.release.title}</strong>
-                  {album && <p>{snapshot.release.indexer}</p>}
-                  <p>
-                    {t('musicResourceSearchId')}: {review.search_id}
-                  </p>
-                  <p>
-                    {t('musicResourceMatchingVersion')}: {review.matching_version}
-                  </p>
-                  {album && <p>{t(`musicResourceMatch_${snapshot.matching.status}`)}</p>}
-                  <p>{t(review.allow_candidate ? 'musicResourceCandidateAllowed' : 'musicResourceMatchedReviewed')}</p>
-                  <p>{t('musicResourceReviewedAt', { date: date(review.reviewed_at) })}</p>
-                  {reasons.length > 0 && (
-                    <ul className="music-acquire-reasons">
-                      {[...new Set(reasons)].map((reason) => (
-                        <li key={reason}>{reason}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {album && (
-                    <>
-                      <p>
-                        {t(
-                          snapshot.policy_evaluation.accepted
-                            ? 'musicResourcePolicyAccepted'
-                            : 'musicResourcePolicyRejected',
-                        )}
-                      </p>
-                      <dl className="music-acquire-audio-facts">
-                        <div>
-                          <dt>{t('musicAcquisitionCodecs')}</dt>
-                          <dd>{snapshot.audio.codecs.join(' · ') || unknown}</dd>
-                        </div>
-                        <div>
-                          <dt>{t('musicResourceListedQuality')}</dt>
-                          <dd>
-                            {snapshot.audio.quality == null
-                              ? unknown
-                              : t(`musicResourceQuality_${snapshot.audio.quality}`)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t('musicResourceListedBitrate')}</dt>
-                          <dd>
-                            {snapshot.audio.bitrate_bps == null ? unknown : `${snapshot.audio.bitrate_bps / 1000} kbps`}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t('musicAcquisitionSampleRate')}</dt>
-                          <dd>
-                            {snapshot.audio.sample_rate_hz == null ? unknown : `${snapshot.audio.sample_rate_hz} Hz`}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t('musicAcquisitionBitDepth')}</dt>
-                          <dd>{snapshot.audio.bit_depth ?? unknown}</dd>
-                        </div>
-                      </dl>
-                    </>
-                  )}
-                  <AppliedAudioRequirements policy={review.policy} locale={locale} t={t} />
-                  <p className="music-acquire-meta">
-                    {t(recording ? 'recordingAcquisitionIdentityHint' : 'musicAcquisitionListingFacts')}
-                  </p>
+              <header className="music-acquire-history-heading">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ width: 40, flexShrink: 0 }}>
+                    <CoverArtwork title={targetTitle || task.release_title} />
+                  </div>
+                  <h4>{task.release_title}</h4>
                 </div>
-              </details>
-            )}
-            {task.error_code && (
-              <p className="music-acquire-error">{localizedError(task.error_code, t('actionFailed'))}</p>
-            )}
-            {needsReview(task.state) && <p className="music-acquire-meta">{t('musicAcquisitionReviewNeeded')}</p>}
-            {task.state === 'completed' && (
-              <Button
-                size="small"
-                icon={<FolderOpenRegular />}
-                className="music-acquire-open-source"
-                disabled={sourceBusy || (!!recording && submitting)}
-                onClick={() => openSource(task.id)}
+                <MdBadge
+                  tone={task.state === 'completed' ? 'success' : needsReview(task.state) ? 'warning' : 'primary'}
+                >
+                  {t(`downloadTask_${task.state}`)}
+                </MdBadge>
+              </header>
+              <MdButton
+                variant="text"
+                className="music-acquire-target-link"
+                disabled={submitting || (!recording && targetBusy)}
+                aria-label={t(recording ? 'recordingAcquisitionReopen' : 'musicAcquisitionOpenTarget', {
+                  title: targetTitle,
+                })}
+                onClick={() => adopt(entry)}
               >
-                {t('musicAcquisitionOpenSource')}
-              </Button>
-            )}
-            {sourceError?.id === task.id && (
-              <MusicFeedback
-                loading={false}
-                error={sourceError.message}
-                retry={() => openSource(task.id)}
-                disabled={sourceBusy}
-                t={t}
-              />
-            )}
-          </article>
+                {[artist, targetTitle, track?.id ?? album?.release.id].filter(Boolean).join(' · ')}
+              </MdButton>
+              <div className="music-acquire-history-progress">
+                <MdProgressBar value={percent} max={100} aria-label={progressLabel} />
+                <span className="music-acquire-meta">{progressLabel}</span>
+              </div>
+              <p className="music-acquire-meta">
+                {[date(task.created_at), task.requested_directory].filter(Boolean).join(' · ')}
+              </p>
+              {review && snapshot && (
+                <details className="music-acquire-history-snapshot" aria-label={snapshotTitle}>
+                  <summary>{snapshotTitle}</summary>
+                  <div>
+                    <strong>{snapshot.release.title}</strong>
+                    {album && <p>{snapshot.release.indexer}</p>}
+                    <p>
+                      {t('musicResourceSearchId')}: {review.search_id}
+                    </p>
+                    <p>
+                      {t('musicResourceMatchingVersion')}: {review.matching_version}
+                    </p>
+                    {album && <p>{t(`musicResourceMatch_${snapshot.matching.status}`)}</p>}
+                    <p>
+                      {t(review.allow_candidate ? 'musicResourceCandidateAllowed' : 'musicResourceMatchedReviewed')}
+                    </p>
+                    <p>{t('musicResourceReviewedAt', { date: date(review.reviewed_at) })}</p>
+                    {reasons.length > 0 && (
+                      <ul className="music-acquire-reasons">
+                        {[...new Set(reasons)].map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {album && (
+                      <>
+                        <p>
+                          {t(
+                            snapshot.policy_evaluation.accepted
+                              ? 'musicResourcePolicyAccepted'
+                              : 'musicResourcePolicyRejected',
+                          )}
+                        </p>
+                        <dl className="music-acquire-audio-facts">
+                          <div>
+                            <dt>{t('musicAcquisitionCodecs')}</dt>
+                            <dd>{snapshot.audio.codecs.join(' · ') || unknown}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('musicResourceListedQuality')}</dt>
+                            <dd>
+                              {snapshot.audio.quality == null
+                                ? unknown
+                                : t(`musicResourceQuality_${snapshot.audio.quality}`)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t('musicResourceListedBitrate')}</dt>
+                            <dd>
+                              {snapshot.audio.bitrate_bps == null
+                                ? unknown
+                                : `${snapshot.audio.bitrate_bps / 1000} kbps`}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t('musicAcquisitionSampleRate')}</dt>
+                            <dd>
+                              {snapshot.audio.sample_rate_hz == null ? unknown : `${snapshot.audio.sample_rate_hz} Hz`}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t('musicAcquisitionBitDepth')}</dt>
+                            <dd>{snapshot.audio.bit_depth ?? unknown}</dd>
+                          </div>
+                        </dl>
+                      </>
+                    )}
+                    <AppliedAudioRequirements policy={review.policy} locale={locale} t={t} />
+                    <p className="music-acquire-meta">
+                      {t(recording ? 'recordingAcquisitionIdentityHint' : 'musicAcquisitionListingFacts')}
+                    </p>
+                  </div>
+                </details>
+              )}
+              {task.error_code && (
+                <p className="music-acquire-error">{localizedError(task.error_code, t('actionFailed'))}</p>
+              )}
+              {needsReview(task.state) && <p className="music-acquire-meta">{t('musicAcquisitionReviewNeeded')}</p>}
+              {task.state === 'completed' && (
+                <MdButton
+                  variant="tonal"
+                  icon={<FolderOpen size={16} />}
+                  className="music-acquire-open-source"
+                  disabled={sourceBusy || (!!recording && submitting)}
+                  onClick={() => openSource(task.id)}
+                >
+                  {t('musicAcquisitionOpenSource')}
+                </MdButton>
+              )}
+              {sourceError?.id === task.id && (
+                <MusicFeedback
+                  loading={false}
+                  error={sourceError.message}
+                  retry={() => openSource(task.id)}
+                  disabled={sourceBusy}
+                  t={t}
+                />
+              )}
+            </article>
+          </MdCard>
         )
       })}
       {!loading && !history?.items.length && !error && (
-        <p className="music-acquire-meta">
-          {t(recording ? 'recordingAcquisitionEmpty' : 'musicAcquisitionEmptyHistory')}
-        </p>
+        <EmptyIllustration
+          kind="music"
+          title={t(recording ? 'recordingAcquisitionEmpty' : 'musicAcquisitionEmptyHistory')}
+        />
       )}
       {history && (
         <MusicPagination

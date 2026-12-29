@@ -1,36 +1,66 @@
-.fluent-media-grid { gap: 20px 16px; }
-.fluent-media-grid .media-card.fui-Button {
+.fluent-media-grid {
   display: grid;
-  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 20px 16px;
+}
+
+.fluent-media-grid .media-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  justify-content: stretch;
-  text-align: start;
-  padding: 0 0 5px;
-  border: 0;
-  gap: 3px;
-  border-radius: var(--borderRadiusLarge);
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
 }
-.fluent-media-grid .poster {
-  border-radius: var(--borderRadiusLarge);
-  background: var(--colorNeutralBackground3);
-  color: var(--colorNeutralForeground3);
+
+.fluent-media-grid .media-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mp-elevation-2);
 }
-.fluent-media-grid .poster > svg { width: 36px; height: 36px; }
-.fluent-media-grid .poster > img { transition: none; }
-.fluent-media-grid .media-card:hover .poster > img { transform: none; filter: brightness(1.08); }
-.fluent-media-grid .media-card .media-rating {
-  position: absolute;
-  inset: 8px 8px auto auto;
-  font-variant-numeric: tabular-nums;
+
+.fluent-media-grid .media-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  min-width: 0;
 }
+
 .fluent-media-grid .media-card strong {
-  margin-top: 5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
 }
-.fluent-media-grid .media-description { color: var(--colorNeutralForeground2); font-size: 12px; }
-.fluent-recommendations { margin-bottom: 20px; }
-.fluent-recommendations .recommendation-status { display: grid; gap: 8px; padding: 16px 24px; }
-.fluent-recommendations .recommendation-status > button, .fluent-recommendations .recommendation-status > .fui-Spinner { justify-self: start; }
+
+.fluent-media-grid .media-description {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.fluent-recommendations {
+  margin-bottom: 20px;
+}
+
+.fluent-recommendations .recommendation-status {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.fluent-recommendations .recommendation-status > button,
+.fluent-recommendations .recommendation-status > md-text-button,
+.fluent-recommendations .recommendation-status > md-circular-progress {
+  justify-self: start;
+}
+
+.recommendation-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.875rem;
+}

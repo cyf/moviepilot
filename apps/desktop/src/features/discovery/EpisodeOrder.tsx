@@ -1,8 +1,8 @@
-import { Button, Field, MessageBar, MessageBarBody, Select, Spinner } from '@fluentui/react-components'
 import { useLayoutEffect } from 'react'
 import { errorMessage } from '@/shared/api/client'
 import type { EpisodeGroupDetails, Media } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdSelect, MdSpinner } from '@/shared/material'
 import { useEpisodeOrder } from './use-episode-order'
 import './episode-order.css'
 
@@ -61,28 +61,29 @@ export function EpisodeOrder({
   }
   return (
     <section className="episode-order" aria-label={t('episodeOrder')} data-locked={locked || undefined}>
-      <Field label={t('episodeOrder')} hint={t(locked ? 'episodeOrderLocked' : 'episodeOrderNumbering')}>
-        <Select
-          value={selected ?? ''}
-          disabled={!editable}
-          onChange={(_, { value }) => {
-            if (editable) choose(value || null)
-          }}
-        >
-          <option value="">{t('episodeOrderAired')}</option>
-          {selected && !groups.some((group) => group.id === selected) && (
-            <option value={selected}>{t('episodeOrderUnavailable', { group: selected })}</option>
-          )}
-          {groups.map((group) => (
-            <option key={group.id} value={group.id}>
-              {group.name} · {t('episodeOrderSummary', { seasons: group.season_count, episodes: group.episode_count })}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdSelect
+        label={t('episodeOrder')}
+        hint={t(locked ? 'episodeOrderLocked' : 'episodeOrderNumbering')}
+        value={selected ?? ''}
+        disabled={!editable}
+        onValueChange={(value) => {
+          if (editable) choose(value || null)
+        }}
+      >
+        <option value="">{t('episodeOrderAired')}</option>
+        {selected && !groups.some((group) => group.id === selected) && (
+          <option value={selected}>{t('episodeOrderUnavailable', { group: selected })}</option>
+        )}
+        {groups.map((group) => (
+          <option key={group.id} value={group.id}>
+            {group.name} · {t('episodeOrderSummary', { seasons: group.season_count, episodes: group.episode_count })}
+          </option>
+        ))}
+      </MdSelect>
       {busy && (
-        <div role="status">
-          <Spinner size="tiny" label={t('episodeOrderLoading')} labelPosition="after" />
+        <div role="status" className="recommendation-loading">
+          <MdSpinner aria-label={t('episodeOrderLoading')} />
+          <span>{t('episodeOrderLoading')}</span>
         </div>
       )}
       {details && (
@@ -92,14 +93,14 @@ export function EpisodeOrder({
         </small>
       )}
       {[...errors].map((error) => (
-        <MessageBar key={error} intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner key={error} tone="error">
+          {error}
+        </MdBanner>
       ))}
       {errors.size > 0 && (
-        <Button appearance="secondary" size="small" type="button" disabled={disabled || busy} onClick={order.retry}>
+        <MdButton variant="tonal" type="button" disabled={disabled || busy} onClick={order.retry}>
           {t('episodeOrderRetry')}
-        </Button>
+        </MdButton>
       )}
     </section>
   )

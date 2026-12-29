@@ -1,5 +1,4 @@
-import { Badge, Button, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { ArrowCounterclockwiseRegular, ArrowSyncRegular, DeleteRegular } from '@fluentui/react-icons'
+import { RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type {
@@ -8,6 +7,17 @@ import type {
   SubscriptionHistoryPage,
   SubscriptionHistoryRequest,
 } from '@/shared/api/generated'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdIconButton,
+  MdSelect,
+  MdTextField,
+  PosterArtwork,
+} from '@/shared/material'
 import { Activity, type TranslateActivity } from './Activity'
 import { SubscriptionLoading } from './SubscriptionDialog'
 import './subscription-rows.css'
@@ -106,48 +116,40 @@ export function CompletionHistory({
           if (!mutating.current) void load({ page: 1, query: query.trim(), media_kind: kind || null })
         }}
       >
-        <Field label={t('subscriptionHistorySearch')}>
-          <Input value={query} maxLength={160} onChange={(_, data) => setQuery(data.value)} />
-        </Field>
-        <Field label={t('calendarKind')}>
-          <Select value={kind} onChange={(_, data) => setKind(data.value)}>
-            <option value="">{t('calendarAllKinds')}</option>
-            <option value="movie">{t('movies')}</option>
-            <option value="tv">{t('tv')}</option>
-          </Select>
-        </Field>
-        <Button type="submit" icon={<ArrowSyncRegular />} disabled={busy}>
+        <MdTextField label={t('subscriptionHistorySearch')} value={query} maxLength={160} onValueChange={setQuery} />
+        <MdSelect label={t('calendarKind')} value={kind} onValueChange={setKind}>
+          <option value="">{t('calendarAllKinds')}</option>
+          <option value="movie">{t('movies')}</option>
+          <option value="tv">{t('tv')}</option>
+        </MdSelect>
+        <MdButton type="submit" variant="tonal" icon={<RefreshCw size={16} />} disabled={busy}>
           {t('subscriptionHistoryReload')}
-        </Button>
+        </MdButton>
       </form>
-      {error != null && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error != null && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
       {loading && <SubscriptionLoading label={t('loading')} />}
       {result && (
         <>
           <div className="completion-pagination">
             <span>{t('subscriptionHistoryCount', { count: result.total })}</span>
             <div className="subscription-dialog-actions">
-              <Button
+              <MdButton
                 type="button"
-                size="small"
+                variant="outlined"
                 disabled={loading || busy || result.page <= 1}
                 onClick={() => void load({ ...applied.current, page: result.page - 1 })}
               >
                 {t('subscriptionHistoryPrevious')}
-              </Button>
+              </MdButton>
               <span>{t('subscriptionHistoryPage', { page: result.page, pages: result.pages })}</span>
-              <Button
+              <MdButton
                 type="button"
-                size="small"
+                variant="outlined"
                 disabled={loading || busy || result.page >= result.pages}
                 onClick={() => void load({ ...applied.current, page: result.page + 1 })}
               >
                 {t('subscriptionHistoryNext')}
-              </Button>
+              </MdButton>
             </div>
           </div>
           {result.items.length ? (
@@ -163,67 +165,72 @@ export function CompletionHistory({
                   .filter(Boolean)
                   .join(' · ')
                 return (
-                  <article className="subscription-record" key={record.id}>
-                    <div className="subscription-copy">
-                      <div className="subscription-heading">
-                        <h2>
-                          <Button type="button" appearance="transparent" onClick={() => details(media)}>
-                            {media.title}
-                          </Button>
-                        </h2>
-                        <Badge appearance="tint" color="success">
-                          {t(`subscriptionBasis_${record.basis}`)}
-                        </Badge>
+                  <MdCard variant="outlined" padding="md" className="subscription-record" key={record.id}>
+                    <article className="subscription-identity">
+                      <div style={{ width: 64, flexShrink: 0 }}>
+                        <PosterArtwork
+                          src={media.poster ?? media.backdrop}
+                          title={media.title}
+                          kind={media.kind === 'tv' ? 'tv' : 'movie'}
+                        />
                       </div>
-                      <p>{identity}</p>
-                      {media.kind === 'tv' && (
-                        <p>{group ? t('episodeOrderGroup', { group }) : t('episodeOrderAired')}</p>
-                      )}
-                      <p>
-                        {t('subscriptionTotal', { count: record.progress.total ?? 0 })}
-                        {' · '}
-                        {t('subscriptionAcquired', { count: record.progress.acquired })}
-                        {' · '}
-                        {t('subscriptionAvailable', { count: record.progress.available })}
-                      </p>
-                      <time dateTime={record.completed_at}>{date(record.completed_at)}</time>
-                      <p>{t(`subscriptionCompletion_${completion_policy}`)}</p>
-                      {record.restored_at && (
+                      <div className="subscription-copy">
+                        <div className="subscription-heading">
+                          <h2>
+                            <MdButton type="button" variant="text" onClick={() => details(media)}>
+                              {media.title}
+                            </MdButton>
+                          </h2>
+                          <MdBadge tone="success">{t(`subscriptionBasis_${record.basis}`)}</MdBadge>
+                        </div>
+                        <p>{identity}</p>
+                        {media.kind === 'tv' && (
+                          <p>{group ? t('episodeOrderGroup', { group }) : t('episodeOrderAired')}</p>
+                        )}
                         <p>
-                          {t('subscriptionHistoryRestored')} · {date(record.restored_at)}
+                          {t('subscriptionTotal', { count: record.progress.total ?? 0 })}
+                          {' · '}
+                          {t('subscriptionAcquired', { count: record.progress.acquired })}
+                          {' · '}
+                          {t('subscriptionAvailable', { count: record.progress.available })}
                         </p>
-                      )}
-                    </div>
-                    <div className="subscription-row-buttons">
-                      <Button type="button" appearance="subtle" size="small" onClick={() => setActivityFor(record)}>
-                        {t('subscriptionActivity')}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="small"
-                        icon={<ArrowCounterclockwiseRegular />}
-                        disabled={busy || loading || !!record.restored_at}
-                        onClick={() => void mutate(record, true)}
-                      >
-                        {t('subscriptionHistoryRestore')}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="small"
-                        appearance="subtle"
-                        icon={<DeleteRegular />}
-                        aria-label={t('subscriptionHistoryDelete')}
-                        disabled={busy || loading}
-                        onClick={() => void mutate(record, false)}
-                      />
-                    </div>
-                  </article>
+                        <time dateTime={record.completed_at}>{date(record.completed_at)}</time>
+                        <p>{t(`subscriptionCompletion_${completion_policy}`)}</p>
+                        {record.restored_at && (
+                          <p>
+                            {t('subscriptionHistoryRestored')} · {date(record.restored_at)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="subscription-row-buttons">
+                        <MdButton type="button" variant="text" onClick={() => setActivityFor(record)}>
+                          {t('subscriptionActivity')}
+                        </MdButton>
+                        <MdButton
+                          type="button"
+                          variant="tonal"
+                          icon={<RotateCcw size={16} />}
+                          disabled={busy || loading || !!record.restored_at}
+                          onClick={() => void mutate(record, true)}
+                        >
+                          {t('subscriptionHistoryRestore')}
+                        </MdButton>
+                        <MdIconButton
+                          variant="standard"
+                          icon={<Trash2 size={16} />}
+                          aria-label={t('subscriptionHistoryDelete')}
+                          disabled={busy || loading}
+                          onClick={() => void mutate(record, false)}
+                        />
+                      </div>
+                    </article>
+                  </MdCard>
                 )
               })}
             </div>
           ) : (
             <div className="subscription-list-empty">
-              <h2>{t('subscriptionHistoryEmpty')}</h2>
+              <EmptyIllustration kind="subscriptions" title={t('subscriptionHistoryEmpty')} />
             </div>
           )}
         </>

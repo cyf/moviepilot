@@ -1,6 +1,6 @@
-import { Button, MessageBar, MessageBarActions, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, PlayRegular, StopRegular } from '@fluentui/react-icons'
+import { Play, RefreshCw, Square } from 'lucide-react'
 import type { MusicBatchRecognitionPage, MusicBatchRecognitionRun } from '@/shared/api/generated'
+import { EmptyIllustration, MdBanner, MdButton, MdSpinner } from '@/shared/material'
 import { MusicFeedback, MusicPagination, type TranslateMusic } from './DetailControls'
 import { MusicDialog } from './MusicDialog'
 import { RecognitionIdentity } from './RecognitionIdentity'
@@ -52,27 +52,27 @@ export function BatchRecognitionView(props: BatchViewProps) {
               <p className="recognition-muted">{t('musicBatchSelectionRequired')}</p>
             )}
           </div>
-          <Button
-            appearance="primary"
-            icon={props.starting ? <Spinner size="tiny" /> : <PlayRegular />}
+          <MdButton
+            variant="filled"
+            icon={props.starting ? <MdSpinner /> : <Play size={16} />}
             disabled={mutating || running || selection.length > 100}
             onClick={() => props.start(selection)}
           >
             {t('musicBatchStart')}
-          </Button>
+          </MdButton>
         </section>
       )}
       {props.startError && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>
-            {props.startError} {t('musicBatchStartFailed')}
-          </MessageBarBody>
-          <MessageBarActions>
-            <Button size="small" disabled={props.historyBusy} onClick={props.refresh}>
+        <MdBanner
+          tone="error"
+          actions={
+            <MdButton variant="text" disabled={props.historyBusy} onClick={props.refresh}>
               {t('musicBatchRefresh')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          {props.startError} {t('musicBatchStartFailed')}
+        </MdBanner>
       )}
       <MusicFeedback loading={props.runBusy && !run} error={props.runError} retry={props.retryRun} t={t} />
       {run && (
@@ -85,32 +85,32 @@ export function BatchRecognitionView(props: BatchViewProps) {
               </p>
             </div>
             <div className="recognition-actions">
-              <Button
-                size="small"
-                icon={<ArrowClockwiseRegular />}
+              <MdButton
+                variant="tonal"
+                icon={<RefreshCw size={16} />}
                 disabled={props.runBusy || mutating}
                 onClick={() => props.open(run.id)}
               >
                 {t('musicBatchReload')}
-              </Button>
+              </MdButton>
               {running ? (
-                <Button
-                  size="small"
-                  icon={<StopRegular />}
+                <MdButton
+                  variant="outlined"
+                  icon={<Square size={16} />}
                   disabled={mutating || props.cancelling}
                   onClick={props.cancel}
                 >
                   {t('musicBatchCancel')}
-                </Button>
+                </MdButton>
               ) : (
-                <Button
-                  size="small"
-                  icon={<PlayRegular />}
+                <MdButton
+                  variant="tonal"
+                  icon={<Play size={16} />}
                   disabled={mutating || !run.files.length}
                   onClick={() => props.start(run.files.map((file) => file.file_id))}
                 >
                   {t('musicBatchRetry')}
-                </Button>
+                </MdButton>
               )}
             </div>
           </div>
@@ -174,15 +174,14 @@ export function BatchRecognitionView(props: BatchViewProps) {
                     <strong>{file.path}</strong>
                     <p className="recognition-muted">{t(`musicBatchFile_${file.status}`)}</p>
                   </div>
-                  <Button
-                    size="small"
-                    disabled={running || mutating}
-                    disabledFocusable={props.manualBusy}
+                  <MdButton
+                    variant="tonal"
+                    disabled={running || mutating || props.manualBusy}
                     aria-label={t('musicBatchReviewFile', { path: file.path })}
                     onClick={() => props.review(file.file_id)}
                   >
                     {t('musicBatchManual')}
-                  </Button>
+                  </MdButton>
                   {file.binding && (
                     <details>
                       <summary>{t('musicRecognitionCurrent')}</summary>
@@ -206,14 +205,14 @@ export function BatchRecognitionView(props: BatchViewProps) {
       <section className="recognition-section" aria-label={historyTitle}>
         <div className="recognition-heading">
           <h3>{historyTitle}</h3>
-          <Button
-            size="small"
-            icon={<ArrowClockwiseRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={props.historyBusy || mutating}
             onClick={props.refresh}
           >
             {t('musicBatchRefresh')}
-          </Button>
+          </MdButton>
         </div>
         <MusicFeedback
           loading={props.historyBusy && !history}
@@ -225,15 +224,15 @@ export function BatchRecognitionView(props: BatchViewProps) {
           {history?.items.map((item) => (
             <li className="recognition-row" key={item.id} data-history-id={item.id}>
               <div>
-                <Button
-                  appearance="transparent"
+                <MdButton
+                  variant="text"
                   className="recognition-run-link"
                   aria-label={t('musicBatchOpenRun', { id: item.id })}
                   disabled={mutating}
                   onClick={() => props.open(item.id)}
                 >
                   {item.selected?.release.title || item.id}
-                </Button>
+                </MdButton>
                 <p className="recognition-muted">
                   {t('musicBatchCreated', { date: date(item.job.created_at) })} ·{' '}
                   {t('musicBatchSelected', { count: item.files.length })}
@@ -244,7 +243,7 @@ export function BatchRecognitionView(props: BatchViewProps) {
           ))}
         </ul>
         {!props.historyBusy && !history?.items.length && !props.historyError && (
-          <p className="recognition-muted">{t('musicBatchEmpty')}</p>
+          <EmptyIllustration kind="music" title={t('musicBatchEmpty')} />
         )}
         {history && (
           <MusicPagination

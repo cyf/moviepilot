@@ -1,6 +1,6 @@
-import { Badge, Button, ProgressBar, Tab, TabList } from '@fluentui/react-components'
-import { AddRegular, ArrowClockwiseRegular, CheckmarkRegular, DismissRegular, PlayRegular } from '@fluentui/react-icons'
+import { Check, Play, Plus, RefreshCw, X } from 'lucide-react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdButton, MdIconButton, MdProgressBar, MdTab, MdTabs } from '@/shared/material'
 import './subscription-toolbar.css'
 
 const views = {
@@ -10,6 +10,8 @@ const views = {
   history: 'acquisitionHistory',
   completed: 'subscriptionCompletionHistory',
 } as const satisfies Record<string, TranslationKey>
+
+const viewKeys = Object.keys(views) as SubscriptionView[]
 
 export type SubscriptionView = keyof typeof views
 export type SearchBatchView = {
@@ -58,46 +60,44 @@ export function SubscriptionToolbar({
 }) {
   return (
     <div className="subscription-toolbar">
-      <TabList
+      <MdTabs
         aria-label={t('subscriptions')}
-        selectedValue={view}
-        onTabSelect={(_, { value }) => {
-          if (typeof value === 'string' && Object.hasOwn(views, value)) changeView(value as SubscriptionView)
+        activeIndex={Math.max(0, viewKeys.indexOf(view))}
+        onChange={(index) => {
+          const next = viewKeys[index]
+          if (next) changeView(next)
         }}
       >
         {Object.entries(views).map(([id, label]) => (
-          <Tab key={id} id={`subscription-tab-${id}`} value={id} aria-controls={`subscription-panel-${id}`}>
+          <MdTab key={id} active={view === id}>
             {t(label)}
-            {id === 'history' && uncertain > 0 && (
-              <Badge appearance="tint" color="warning" size="small">
-                {uncertain}
-              </Badge>
-            )}
-          </Tab>
+            {id === 'history' && uncertain > 0 ? <MdBadge tone="warning">{uncertain}</MdBadge> : null}
+          </MdTab>
         ))}
-      </TabList>
+      </MdTabs>
       {view === 'titles' && (
         <div className="subscription-commands">
-          <Button appearance="primary" icon={<AddRegular />} onClick={browse}>
+          <MdButton variant="filled" icon={<Plus size={16} />} onClick={browse}>
             {t('addSubscription')}
-          </Button>
-          <Button icon={<PlayRegular />} disabled={busy || !count} onClick={run}>
+          </MdButton>
+          <MdButton variant="tonal" icon={<Play size={16} />} disabled={busy || !count} onClick={run}>
             {t('runNow')}
-          </Button>
-          <Button
+          </MdButton>
+          <MdButton
+            variant="tonal"
             className="refresh-resources"
-            icon={<ArrowClockwiseRegular />}
+            icon={<RefreshCw size={16} />}
             disabled={busy || refreshing}
             onClick={refresh}
           >
             {t('subscriptionRefreshResources')}
-          </Button>
-          <Button icon={<CheckmarkRegular />} disabled={busy || !count} onClick={reconcile}>
+          </MdButton>
+          <MdButton variant="tonal" icon={<Check size={16} />} disabled={busy || !count} onClick={reconcile}>
             {t('subscriptionReconcile')}
-          </Button>
-          <Button disabled={busy || !count} onClick={toggleSelecting}>
+          </MdButton>
+          <MdButton variant="outlined" disabled={busy || !count} onClick={toggleSelecting}>
             {t(selecting ? 'cancel' : 'subscriptionSelect')}
-          </Button>
+          </MdButton>
         </div>
       )}
       {view === 'titles' && batch && (
@@ -107,16 +107,16 @@ export function SubscriptionToolbar({
               <strong>{batch.title}</strong>
               <span>{batch.label}</span>
             </div>
-            <ProgressBar value={batch.progress} max={100} aria-label={batch.label} />
+            <MdProgressBar value={batch.progress} max={100} aria-label={batch.label} />
             {batch.detail && <p className="helper">{batch.detail}</p>}
           </div>
           {batch.canCancel && (
-            <Button size="small" icon={<DismissRegular />} onClick={cancelBatch}>
+            <MdButton variant="outlined" icon={<X size={16} />} onClick={cancelBatch}>
               {t('subscriptionSearchBatchCancel')}
-            </Button>
+            </MdButton>
           )}
           {!batch.canCancel && batch.canDismiss && (
-            <Button appearance="subtle" icon={<DismissRegular />} aria-label={t('close')} onClick={dismissBatch} />
+            <MdIconButton icon={<X size={16} />} aria-label={t('close')} onClick={dismissBatch} />
           )}
         </div>
       )}

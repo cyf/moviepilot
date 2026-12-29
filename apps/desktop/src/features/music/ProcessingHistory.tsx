@@ -1,6 +1,6 @@
-import { Badge, Button, MessageBar, MessageBarActions, MessageBarBody } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, PlayRegular } from '@fluentui/react-icons'
+import { Play, RefreshCw } from 'lucide-react'
 import type { MusicProcessingPage, MusicProcessingSettings, MusicProcessingTask } from '@/shared/api/generated'
+import { EmptyIllustration, MdBadge, MdBanner, MdButton, MdCard } from '@/shared/material'
 import { MusicPagination, type TranslateMusic } from './DetailControls'
 import './processing-settings.css'
 
@@ -44,64 +44,58 @@ export function ProcessingHistory({
       <div className="recognition-heading">
         <h2>{title}</h2>
         <div className="recognition-actions">
-          <Button size="small" icon={<ArrowClockwiseRegular />} disabled={busy || loading} onClick={refresh}>
+          <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={busy || loading} onClick={refresh}>
             {t('musicProcessingReload')}
-          </Button>
-          <Button
-            appearance="primary"
-            size="small"
-            icon={<PlayRegular />}
-            disabled={busy || !enabled || !history}
-            onClick={run}
-          >
+          </MdButton>
+          <MdButton variant="filled" icon={<Play size={16} />} disabled={busy || !enabled || !history} onClick={run}>
             {t('musicProcessingRun')}
-          </Button>
+          </MdButton>
         </div>
       </div>
       {settings && !settings.policy.enabled && (
-        <MessageBar>
-          <MessageBarBody>{t('musicProcessingDisabled')}</MessageBarBody>
-          <MessageBarActions>
-            <Button size="small" onClick={openSettings}>
+        <MdBanner
+          tone="info"
+          actions={
+            <MdButton variant="text" onClick={openSettings}>
               {t('musicProcessingSettings')}
-            </Button>
-          </MessageBarActions>
-        </MessageBar>
+            </MdButton>
+          }
+        >
+          {t('musicProcessingDisabled')}
+        </MdBanner>
       )}
       {errors.map((error) => (
-        <MessageBar key={error} intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
+        <MdBanner key={error} tone="error">
+          {error}
+        </MdBanner>
       ))}
-      {accepted && (
-        <MessageBar role="status">
-          <MessageBarBody>{t('musicProcessingRunAccepted')}</MessageBarBody>
-        </MessageBar>
-      )}
+      {accepted && <MdBanner tone="success">{t('musicProcessingRunAccepted')}</MdBanner>}
       {!!history?.items.length && (
-        <div>
+        <div style={{ display: 'grid', gap: 10 }}>
           {history.items.map((task) => (
-            <article key={task.task_id} className="recognition-row music-processing-row">
-              <div>
-                <h3>{task.title}</h3>
-                <p className="helper">
-                  {t(`musicProcessingPhase_${task.phase}`)} · {date(task.updated_at)}
-                </p>
-                {task.error_code && <p className="helper">{taskError(task.error_code)}</p>}
-              </div>
-              <div className="recognition-actions">
-                <Badge appearance="tint" color={task.state === 'review' ? 'warning' : 'subtle'}>
-                  {t(`musicProcessingState_${task.state}`)}
-                </Badge>
-                <Button size="small" disabled={busy} onClick={() => inspect(task)}>
-                  {t('musicProcessingInspect')}
-                </Button>
-              </div>
-            </article>
+            <MdCard variant="outlined" padding="sm" key={task.task_id}>
+              <article className="recognition-row music-processing-row">
+                <div>
+                  <h3>{task.title}</h3>
+                  <p className="helper">
+                    {t(`musicProcessingPhase_${task.phase}`)} · {date(task.updated_at)}
+                  </p>
+                  {task.error_code && <p className="helper">{taskError(task.error_code)}</p>}
+                </div>
+                <div className="recognition-actions">
+                  <MdBadge tone={task.state === 'review' ? 'warning' : 'neutral'}>
+                    {t(`musicProcessingState_${task.state}`)}
+                  </MdBadge>
+                  <MdButton variant="tonal" disabled={busy} onClick={() => inspect(task)}>
+                    {t('musicProcessingInspect')}
+                  </MdButton>
+                </div>
+              </article>
+            </MdCard>
           ))}
         </div>
       )}
-      {history && !history.items.length && <p className="helper">{t('musicProcessingEmpty')}</p>}
+      {history && !history.items.length && <EmptyIllustration kind="music" title={t('musicProcessingEmpty')} />}
       {history && (
         <MusicPagination
           page={history.page}

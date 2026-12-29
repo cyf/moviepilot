@@ -1,14 +1,5 @@
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  useRestoreFocusSource,
-} from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
+import { MdDialog } from '@/shared/material'
 import './recognition.css'
 
 export function MusicDialog({
@@ -22,29 +13,16 @@ export function MusicDialog({
   close: () => void
   children: ReactNode
 }) {
-  const restoreFocus = useRestoreFocusSource()
   return (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, data) => {
-        if (!data.open && data.type !== 'backdropClick') close()
-      }}
+      onClose={close}
+      title={title}
+      size="lg"
+      closeLabel={closeLabel}
+      className="music-identification-surface"
     >
-      <DialogSurface
-        {...restoreFocus}
-        aria-label={title}
-        className="music-identification-surface"
-        backdrop={{ className: 'music-identification-backdrop' }}
-      >
-        <DialogBody>
-          <DialogTitle
-            action={<Button appearance="subtle" icon={<DismissRegular />} aria-label={closeLabel} onClick={close} />}
-          >
-            {title}
-          </DialogTitle>
-          <DialogContent className="music-identification-content">{children}</DialogContent>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      <div className="music-identification-content">{children}</div>
+    </MdDialog>
   )
 }
