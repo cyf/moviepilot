@@ -245,6 +245,61 @@ fn group_reviewable(file: &MusicLibraryFile) -> bool {
         })
 }
 
+fn has_conflicting_evidence(file: &MusicLibraryFile) -> bool {
+    if file.evidence.identity.release_ids.len() > 1
+        || file
+            .evidence
+            .identity
+            .release_ids
+            .iter()
+            .any(|id| uuid::Uuid::parse_str(id).is_err())
+        || file.evidence.identity.release_group_ids.len() > 1
+        || file
+            .evidence
+            .identity
+            .release_group_ids
+            .iter()
+            .any(|id| uuid::Uuid::parse_str(id).is_err())
+        || tag_values(file, AudioTagKey::Album).len() > 1
+        || tag_values(file, AudioTagKey::Title).len() > 1
+        || tag_values(file, AudioTagKey::Version).len() > 1
+        || file.evidence.disc.numbers.len() > 1
+        || file.evidence.disc.totals.len() > 1
+        || file.evidence.track.numbers.len() > 1
+        || file.evidence.track.totals.len() > 1
+    {
+        return true;
+    }
+    file.evidence.warnings.iter().any(|warning| {
+        matches!(
+            warning.code,
+            AudioWarningCode::ConflictingTags
+                | AudioWarningCode::InvalidId
+                | AudioWarningCode::InvalidNumber
+        ) && matches!(
+            warning.field,
+            None | Some(
+                AudioTagKey::ReleaseId
+                    | AudioTagKey::ReleaseGroupId
+                    | AudioTagKey::Album
+                    | AudioTagKey::AlbumArtists
+                    | AudioTagKey::Title
+                    | AudioTagKey::Version
+                    | AudioTagKey::DiscNumber
+                    | AudioTagKey::DiscTotal
+                    | AudioTagKey::TrackNumber
+                    | AudioTagKey::TrackTotal
+            )
+        )
+    })
+}
+
+fn split_cue_key(file: &MusicLibraryFile) -> Option<String> {
+    let cue = split_cue(&file.evidence)?;
+    let encoded = serde_json::to_vec(cue).ok()?;
+    Some(hex::encode(Sha256::digest(encoded)))
+}
+
 struct GroupAccumulator {
     basis: MusicLibraryGroupBasis,
     title: Option<String>,
@@ -256,6 +311,11 @@ struct GroupAccumulator {
     readable: u32,
     blocked: u32,
     truncated: bool,
+    has_edition: bool,
+    is_image: bool,
+    disc_totals: std::collections::HashSet<u32>,
+    track_positions: std::collections::HashSet<(String, u32, u32)>,
+    duplicate_position: bool,
 }
 
 impl GroupAccumulator {
@@ -264,6 +324,8 @@ impl GroupAccumulator {
         title: Option<String>,
         artists: Vec<String>,
         directory: String,
+        has_edition: bool,
+        is_image: bool,
     ) -> Self {
         Self {
             basis,
@@ -276,6 +338,11 @@ impl GroupAccumulator {
             readable: 0,
             blocked: 0,
             truncated: false,
+            has_edition,
+            is_image,
+            disc_totals: std::collections::HashSet::new(),
+            track_positions: std::collections::HashSet::new(),
+            duplicate_position: false,
         }
     }
 }
@@ -698,49 +765,37 @@ struct MusicGroupCandidate {
     edition: Option<String>,
     release_group: Option<String>,
     tag_key: Option<String>,
+    conflicting: bool,
 }
 
-fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGroup> {
+fn groups(files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGroup> {
+    groups_inner(files, watched, &HashSet::new())
+}
+
+fn groups_inner(
+    mut files: Vec<MusicLibraryFile>,
+    watched: bool,
+    extra_cue_directories: &HashSet<String>,
+) -> Vec<MusicLibraryGroup> {
     files.sort_by(|a, b| a.id.cmp(&b.id));
 
-    let mut album_credits = HashMap::<String, Vec<Vec<String>>>::new();
-    if watched {
-        for file in &files {
-            if file.availability != LibraryAvailability::Present {
-                continue;
-            }
-            let albums = tag_values(file, AudioTagKey::Album);
-            let artists = tag_values(file, AudioTagKey::AlbumArtists);
-            if let [album] = albums.as_slice() {
-                if !artists.is_empty() {
-                    let credits = album_credits.entry(group_value(album)).or_default();
-                    if !credits.iter().any(|credit| {
-                        credit
-                            .iter()
-                            .map(|name| group_value(name))
-                            .eq(artists.iter().map(|name| group_value(name)))
-                    }) {
-                        credits.push(artists);
-                    }
-                }
-            }
-        }
-    }
-    let cue_directories = files
+    let mut cue_directories = files
         .iter()
         .filter(|file| {
-            Path::new(&file.path)
-                .extension()
-                .is_some_and(|extension| extension.eq_ignore_ascii_case("cue"))
-                && (!watched || split_cue(&file.evidence).is_none())
-                || file
-                    .evidence
-                    .warnings
-                    .iter()
-                    .any(|warning| blocks_automatic_music(&file.evidence, warning.code))
+            file.availability == LibraryAvailability::Present
+                && (Path::new(&file.path)
+                    .extension()
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("cue"))
+                    && (!watched || split_cue(&file.evidence).is_none())
+                    || file
+                        .evidence
+                        .warnings
+                        .iter()
+                        .any(|warning| blocks_automatic_music(&file.evidence, warning.code)))
         })
         .map(|file| path_key(Path::new(&group_directory(file))))
         .collect::<std::collections::HashSet<_>>();
+    cue_directories.extend(extra_cue_directories.iter().cloned());
     let candidates = files
         .into_iter()
         .filter(|file| {
@@ -752,18 +807,10 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
         .map(|file| {
             let directory = group_directory(&file);
             let directory_key = path_key(Path::new(&directory));
+            let conflicting = has_conflicting_evidence(&file);
             let albums = tag_values(&file, AudioTagKey::Album);
             let album = (albums.len() == 1).then(|| albums[0].clone());
             let mut artists = tag_values(&file, AudioTagKey::AlbumArtists);
-            if artists.is_empty() {
-                if let Some([credit]) = album
-                    .as_ref()
-                    .and_then(|album| album_credits.get(&group_value(album)))
-                    .map(Vec::as_slice)
-                {
-                    artists.clone_from(credit);
-                }
-            }
             if artists.is_empty() {
                 artists = tag_values(&file, AudioTagKey::Artists);
             }
@@ -776,23 +823,40 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
                 keys.dedup();
                 keys
             };
-            let tag_group = album
-                .as_ref()
+            let cue_scope = if watched { split_cue_key(&file) } else { None };
+            let with_cue_scope = |key: String| match &cue_scope {
+                Some(cue) => format!("{key}|cue:{cue}"),
+                None => key,
+            };
+            let tag_group = (!conflicting)
+                .then_some(())
+                .and(album.as_ref())
                 .zip((!artist_keys.is_empty()).then_some(()))
-                .map(|(album, _)| format!("tags:{}|{}", group_value(album), artist_keys.join("|")));
-            let explicit_edition = match file.evidence.identity.release_ids.as_slice() {
-                [id] => uuid::Uuid::parse_str(id)
-                    .ok()
-                    .map(|id| format!("release:{id}")),
-                _ => None,
-            };
-            let explicit_album = match file.evidence.identity.release_group_ids.as_slice() {
-                [id] if watched => uuid::Uuid::parse_str(id)
-                    .ok()
-                    .map(|id| format!("release-group:{id}")),
-                _ => None,
-            };
-            let image = watched
+                .map(|(album, _)| {
+                    with_cue_scope(format!(
+                        "tags:{}|{}",
+                        group_value(album),
+                        artist_keys.join("|")
+                    ))
+                });
+            let explicit_edition = (!conflicting).then_some(()).and_then(|()| {
+                match file.evidence.identity.release_ids.as_slice() {
+                    [id] => uuid::Uuid::parse_str(id)
+                        .ok()
+                        .map(|id| with_cue_scope(format!("release:{id}"))),
+                    _ => None,
+                }
+            });
+            let explicit_album = (!conflicting).then_some(()).and_then(|()| {
+                match file.evidence.identity.release_group_ids.as_slice() {
+                    [id] if watched => uuid::Uuid::parse_str(id)
+                        .ok()
+                        .map(|id| with_cue_scope(format!("release-group:{id}"))),
+                    _ => None,
+                }
+            });
+            let image = !conflicting
+                && watched
                 && file
                     .evidence
                     .cue
@@ -809,6 +873,7 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
                 edition: explicit_edition,
                 release_group: explicit_album,
                 tag_key: tag_group,
+                conflicting,
             }
         })
         .collect::<Vec<_>>();
@@ -851,40 +916,54 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
         edition,
         release_group,
         tag_key,
+        conflicting,
     } in &candidates
     {
         let image = image_key.is_some();
-        let (key, basis) = image_key
-            .as_deref()
-            .or(preferred_music_identity(
-                edition.as_deref(),
-                release_group.as_deref(),
-                &editions_by_album,
-            ))
-            .or_else(|| {
-                tag_key
-                    .as_deref()
-                    .and_then(|key| unique_group_key(identities_by_tags.get(key)).or(Some(key)))
-            })
-            .map(str::to_owned)
-            .map_or_else(
-                || {
-                    (
-                        format!(
-                            "directory:{directory_key}|{}",
-                            album.as_deref().map(group_value).unwrap_or_default()
-                        ),
-                        MusicLibraryGroupBasis::Directory,
-                    )
-                },
-                |key| (key, MusicLibraryGroupBasis::Tags),
-            );
+        let (key, basis) = if *conflicting {
+            (
+                format!(
+                    "directory:{directory_key}|conflict|{}",
+                    album.as_deref().map(group_value).unwrap_or_default()
+                ),
+                MusicLibraryGroupBasis::Directory,
+            )
+        } else {
+            image_key
+                .as_deref()
+                .or(preferred_music_identity(
+                    edition.as_deref(),
+                    release_group.as_deref(),
+                    &editions_by_album,
+                ))
+                .or_else(|| {
+                    tag_key
+                        .as_deref()
+                        .and_then(|key| unique_group_key(identities_by_tags.get(key)).or(Some(key)))
+                })
+                .map(str::to_owned)
+                .map_or_else(
+                    || {
+                        (
+                            format!(
+                                "directory:{directory_key}|{}",
+                                album.as_deref().map(group_value).unwrap_or_default()
+                            ),
+                            MusicLibraryGroupBasis::Directory,
+                        )
+                    },
+                    |key| (key, MusicLibraryGroupBasis::Tags),
+                )
+        };
+        let has_edition = edition.is_some() || key.starts_with("release:");
         let group = groups.entry(key).or_insert_with(|| {
             GroupAccumulator::new(
                 basis,
                 album.clone(),
                 artists.iter().take(16).cloned().collect(),
                 directory.clone(),
+                has_edition,
+                image,
             )
         });
         if group.title.is_none() {
@@ -909,9 +988,24 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
         ) {
             group.readable += 1;
         }
-        if (group_reviewable(file) && !cue_directories.contains(directory_key))
-            || (image && file.evidence.properties.is_some())
+        if !*conflicting
+            && ((group_reviewable(file) && !cue_directories.contains(directory_key))
+                || (image && file.evidence.properties.is_some()))
         {
+            if let [total] = file.evidence.disc.totals.as_slice() {
+                group.disc_totals.insert(*total);
+            }
+            if !group.is_image {
+                if let [track] = file.evidence.track.numbers.as_slice() {
+                    let disc = file.evidence.disc.numbers.first().copied().unwrap_or(1);
+                    if !group
+                        .track_positions
+                        .insert((directory_key.clone(), disc, *track))
+                    {
+                        group.duplicate_position = true;
+                    }
+                }
+            }
             if group.file_ids.len() < 100 {
                 group.file_ids.push(file.id.clone());
             } else {
@@ -923,18 +1017,29 @@ fn groups(mut files: Vec<MusicLibraryFile>, watched: bool) -> Vec<MusicLibraryGr
     }
     let mut items = groups
         .into_iter()
-        .map(|(key, group)| MusicLibraryGroup {
-            id: hex::encode(Sha256::digest(key.as_bytes())),
-            title: group.title,
-            artists: group.artists,
-            directory: group.directory,
-            directories: group.directories.len() as u32,
-            basis: group.basis,
-            file_ids: group.file_ids,
-            total: group.total,
-            readable: group.readable,
-            blocked: group.blocked,
-            truncated: group.truncated,
+        .map(|(key, group)| {
+            let cross_track_conflict = watched
+                && group.basis == MusicLibraryGroupBasis::Tags
+                && ((!group.has_edition && group.disc_totals.len() > 1)
+                    || group.duplicate_position);
+            let (basis, file_ids, blocked) = if cross_track_conflict {
+                (MusicLibraryGroupBasis::Directory, Vec::new(), group.total)
+            } else {
+                (group.basis, group.file_ids, group.blocked)
+            };
+            MusicLibraryGroup {
+                id: hex::encode(Sha256::digest(key.as_bytes())),
+                title: group.title,
+                artists: group.artists,
+                directory: group.directory,
+                directories: group.directories.len() as u32,
+                basis,
+                file_ids,
+                total: group.total,
+                readable: group.readable,
+                blocked,
+                truncated: group.truncated,
+            }
         })
         .collect::<Vec<_>>();
     items.sort_by_key(|item| {
@@ -966,7 +1071,7 @@ impl Engine {
         self.save_music_library_watch_options(enabled, recognize, None)
     }
 
-    pub(crate) fn save_music_library_watch_options(
+    pub fn save_music_library_watch_options(
         &self,
         enabled: bool,
         recognize: Option<bool>,
@@ -1295,6 +1400,15 @@ impl Engine {
         })
     }
 
+    /// Reconcile one watched album candidate group if watching and watched
+    /// recognition are enabled. Returns true when work was started or is active.
+    pub async fn reconcile_watched_music(self: &Arc<Self>) -> Result<bool> {
+        let Some(root) = self.music_library_watch_root()? else {
+            return Ok(false);
+        };
+        self.recognize_watched_group(&root).await
+    }
+
     async fn recognize_watched_group(self: &Arc<Self>, root: &Path) -> Result<bool> {
         let state = state_db(&self.db)?;
         if !state.watching
@@ -1342,13 +1456,31 @@ impl Engine {
             [id] => uuid::Uuid::parse_str(id).ok(),
             _ => None,
         };
+        let mut extra_cue_directories = HashSet::new();
         let mut by_directory = Vec::new();
         let mut release_directories = HashMap::<_, HashSet<_>>::new();
         for file in files {
+            if file.availability != LibraryAvailability::Present {
+                continue;
+            }
             let path = Path::new(&file.path);
             if path.starts_with(root) {
+                if (path
+                    .extension()
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("cue"))
+                    && split_cue(&file.evidence).is_none())
+                    || file
+                        .evidence
+                        .warnings
+                        .iter()
+                        .any(|warning| blocks_automatic_music(&file.evidence, warning.code))
+                {
+                    extra_cue_directories.insert(path_key(Path::new(&group_directory(&file))));
+                }
                 let directory = super::recognition::album_directory(path, root)?;
-                let release = edition(&file);
+                let release = (!has_conflicting_evidence(&file))
+                    .then(|| edition(&file))
+                    .flatten();
                 if let Some(release) = release {
                     release_directories
                         .entry(release)
@@ -1370,7 +1502,7 @@ impl Engine {
         for ((directory, release), group) in albums
             .into_iter()
             .flat_map(|(scope, files)| {
-                groups(files, true)
+                groups_inner(files, true, &extra_cue_directories)
                     .into_iter()
                     .map(move |group| (scope.clone(), group))
             })
@@ -1416,6 +1548,13 @@ impl Engine {
             let policy = self.music_processing_policy()?;
             self.db.write(|tx| {
                 let mut snapshot = state_tx(tx)?;
+                if !snapshot.watching
+                    || !snapshot.recognize_watched
+                    || snapshot.report.as_ref().map(|report| &report.revision)
+                        != state.report.as_ref().map(|report| &report.revision)
+                {
+                    return Ok(());
+                }
                 snapshot.watched_recognition_job = Some(run.job.id.clone());
                 if snapshot.organize_watched
                     && policy.policy.enabled
