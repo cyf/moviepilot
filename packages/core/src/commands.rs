@@ -1,4 +1,8 @@
 use crate::callbacks::{CallbackConfig, CallbackReceiptPage, CallbackStatus, CallbackToken};
+use crate::diagnostics::{
+    DiagnosticModuleInfo, DiagnosticModuleResult, DiagnosticsServiceStatus, NetworkTargetInfo,
+    NetworkTestResult, ScheduledJobTriggerResult, SystemLogExport, SystemLogsPage,
+};
 use crate::downloads::connections::{
     DownloadDestination, DownloaderConfig, DownloaderConnections, DownloaderInstance,
 };
@@ -1570,6 +1574,29 @@ pub enum CommandRequest {
         #[ts(type = "unknown")]
         params: serde_json::Value,
     },
+    SystemLogs {
+        file: Option<String>,
+        level: Option<String>,
+        query: Option<String>,
+        limit: Option<u32>,
+    },
+    ExportSystemLogs {
+        file: Option<String>,
+        level: Option<String>,
+        query: Option<String>,
+    },
+    NetworkTargets,
+    RunNetworkTest {
+        target_id: String,
+    },
+    DiagnosticModules,
+    TestDiagnosticModule {
+        id: String,
+    },
+    DiagnosticsServiceStatus,
+    RunScheduledJob {
+        id: String,
+    },
 }
 
 // Type-only result map; every field corresponds to a CommandRequest variant.
@@ -2024,6 +2051,14 @@ pub struct CommandResults {
     pub uninstall_plugin: (),
     #[ts(type = "unknown")]
     pub invoke_plugin: serde_json::Value,
+    pub system_logs: SystemLogsPage,
+    pub export_system_logs: SystemLogExport,
+    pub network_targets: Vec<NetworkTargetInfo>,
+    pub run_network_test: NetworkTestResult,
+    pub diagnostic_modules: Vec<DiagnosticModuleInfo>,
+    pub test_diagnostic_module: DiagnosticModuleResult,
+    pub diagnostics_service_status: DiagnosticsServiceStatus,
+    pub run_scheduled_job: ScheduledJobTriggerResult,
 }
 
 fn json<T: Serialize>(value: T) -> Result<serde_json::Value> {
@@ -3758,6 +3793,50 @@ impl Engine {
             InvokePlugin { id, method, params } => {
                 json(self.invoke_plugin(&id, &method, params).await?)
             }
+            SystemLogs {
+                file,
+                level,
+                query,
+                limit,
+            } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        engine.system_logs(
+                            file.as_deref(),
+                            level.as_deref(),
+                            query.as_deref(),
+                            limit,
+                        )
+                    }
+                })
+                .await?,
+            ),
+            ExportSystemLogs { file, level, query } => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || {
+                        engine.export_system_logs(
+                            file.as_deref(),
+                            level.as_deref(),
+                            query.as_deref(),
+                        )
+                    }
+                })
+                .await?,
+            ),
+            NetworkTargets => json(self.network_targets()?),
+            RunNetworkTest { target_id } => json(self.run_network_test(&target_id).await?),
+            DiagnosticModules => json(self.diagnostic_modules()?),
+            TestDiagnosticModule { id } => json(self.test_diagnostic_module(&id).await?),
+            DiagnosticsServiceStatus => json(
+                blocking({
+                    let engine = Arc::clone(self);
+                    move || engine.diagnostics_service_status()
+                })
+                .await?,
+            ),
+            RunScheduledJob { id } => json(self.run_scheduled_job(&id).await?),
         }
     }
 }

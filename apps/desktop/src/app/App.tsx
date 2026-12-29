@@ -11,6 +11,7 @@ import AssistantPanel from '@/features/assistant/AssistantPanel'
 import ModelSettings from '@/features/assistant/ModelSettings'
 import DatabaseBackupPanel from '@/features/backups/DatabaseBackupPanel'
 import ClassificationPanel from '@/features/classification/ClassificationPanel'
+import { DiagnosticsPanel } from '@/features/diagnostics/DiagnosticsPanel'
 import DiscoveryPanel from '@/features/discovery/DiscoveryPanel'
 import MediaDetailPanel from '@/features/discovery/MediaDetailPanel'
 import BatchRemovalDialog from '@/features/downloads/BatchRemovalDialog'
@@ -447,6 +448,7 @@ const App = component<{
     sites: 'sitesSubtitle',
     downloads: 'downloadsSubtitle',
     intake: 'intakeHint',
+    diagnostics: 'diagnosticsSubtitle',
   }
   const dashboard = observableState<Dashboard>({ subscriptions: 0, library_items: 0, active_jobs: 0, recent_jobs: [] })
   const overviewRevision = observableState(0)
@@ -574,7 +576,8 @@ const App = component<{
   let communityShareId: number | null = null
   const subscriptionScopeReady = observableState(true)
   const notificationRevision = observableState(0),
-    pluginRevision = observableState(0)
+    pluginRevision = observableState(0),
+    diagnosticsRevision = observableState(0)
   const agentRevision = observableState(0)
   const subscriptionProgress = observableState<SubscriptionProgress[]>([])
   const acquisitions = observableState<SubscriptionAcquisition[]>([]),
@@ -941,6 +944,9 @@ const App = component<{
         break
       case 'plugins':
         pluginRevision.value++
+        break
+      case 'diagnostics':
+        diagnosticsRevision.value++
         break
       case 'assistant':
         agentRevision.value++
@@ -1704,6 +1710,7 @@ const App = component<{
     const renderedWorkflowRevision = workflowRevision.value
     const renderedAgentRevision = agentRevision.value
     const renderedPluginRevision = pluginRevision.value
+    const renderedDiagnosticsRevision = diagnosticsRevision.value
     const renderedNotificationView = notificationView.value
     const renderedMessagingOpened = messagingOpened.value
     const renderedNotificationRevision = notificationRevision.value
@@ -2168,6 +2175,8 @@ const App = component<{
                   />
                 ) : renderedPage === 'plugins' ? (
                   <PluginsPanel revision={renderedPluginRevision} />
+                ) : renderedPage === 'diagnostics' ? (
+                  <DiagnosticsPanel revision={renderedDiagnosticsRevision} />
                 ) : renderedPage === 'notifications' ? (
                   <div className="shell-component">
                     {createElement(Notifications, {

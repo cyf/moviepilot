@@ -2,6 +2,11 @@ use moviepilot_core::callbacks::{
     CallbackConfig, CallbackReceipt, CallbackReceiptPage, CallbackReceiptState, CallbackStatus,
     CallbackToken, MediaServerCallback,
 };
+use moviepilot_core::diagnostics::{
+    DiagnosticModuleInfo, DiagnosticModuleResult, DiagnosticsServiceStatus, NetworkTargetInfo,
+    NetworkTestResult, ScheduledJobStatus, ScheduledJobTriggerResult, SystemLogEntry,
+    SystemLogExport, SystemLogFile, SystemLogsPage,
+};
 use moviepilot_core::downloads::connections::{
     DownloadDestination, DownloaderConfig, DownloaderConnections, DownloaderInstance,
 };
@@ -709,6 +714,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         moviepilot_core::dashboard::SystemActivity::decl(&config),
         moviepilot_core::dashboard::SystemProcess::decl(&config),
         DownloaderStatistics::decl(&config),
+        SystemLogFile::decl(&config),
+        SystemLogEntry::decl(&config),
+        SystemLogsPage::decl(&config),
+        SystemLogExport::decl(&config),
+        NetworkTargetInfo::decl(&config),
+        NetworkTestResult::decl(&config),
+        DiagnosticModuleInfo::decl(&config),
+        DiagnosticModuleResult::decl(&config),
+        ScheduledJobStatus::decl(&config),
+        DiagnosticsServiceStatus::decl(&config),
+        ScheduledJobTriggerResult::decl(&config),
         AppError::decl(&config),
         CommandRequest::decl(&config),
         CommandResults::decl(&config),

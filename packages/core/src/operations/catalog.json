@@ -2406,6 +2406,32 @@
     "has_args": true
   },
   {
+    "name": "diagnostic_modules",
+    "description": "Diagnostic modules.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": false
+  },
+  {
+    "name": "diagnostics_service_status",
+    "description": "Diagnostics service status.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": false
+  },
+  {
     "name": "discard_cookiecloud_preview",
     "description": "Discard cookiecloud preview.",
     "input_schema": {
@@ -3426,6 +3452,50 @@
     "read_only": true,
     "mcp_exposed": true,
     "has_args": false
+  },
+  {
+    "name": "export_system_logs",
+    "description": "Export system logs.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": true
   },
   {
     "name": "export_workflows",
@@ -5827,6 +5897,19 @@
     "read_only": true,
     "mcp_exposed": true,
     "has_args": true
+  },
+  {
+    "name": "network_targets",
+    "description": "Network targets.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": false
   },
   {
     "name": "nfo_import_history",
@@ -10752,6 +10835,23 @@
     "has_args": false
   },
   {
+    "name": "run_network_test",
+    "description": "Run network test.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string"
+        }
+      },
+      "required": ["target_id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "run_postprocessing",
     "description": "Run postprocessing.",
     "input_schema": {
@@ -10776,6 +10876,23 @@
     "read_only": false,
     "mcp_exposed": true,
     "has_args": false
+  },
+  {
+    "name": "run_scheduled_job",
+    "description": "Run scheduled job.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
   },
   {
     "name": "run_subscriptions",
@@ -22300,6 +22417,60 @@
     "has_args": false
   },
   {
+    "name": "system_logs",
+    "description": "System logs.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "system_processes",
     "description": "System processes.",
     "input_schema": {
@@ -22366,6 +22537,23 @@
         }
       },
       "required": ["provider"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "test_diagnostic_module",
+    "description": "Test diagnostic module.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
       "additionalProperties": false
     },
     "read_only": false,

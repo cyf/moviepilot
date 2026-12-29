@@ -24,6 +24,7 @@ export type Page =
   | 'assistant'
   | 'plugins'
   | 'notifications'
+  | 'diagnostics'
   | SettingsPage
 
 export function isSettingsPage(page: Page): page is SettingsPage {
@@ -51,7 +52,7 @@ export function rememberSidebarCollapsed(collapsed: boolean) {
 }
 
 export const manageGroups = [
-  { label: 'manageGeneral', pages: ['settingsAppearance', 'settingsSystem'] },
+  { label: 'manageGeneral', pages: ['settingsAppearance', 'settingsSystem', 'diagnostics'] },
   { label: 'manageServices', pages: ['settingsConnections', 'settingsDownloaders', 'sites', 'plugins'] },
   { label: 'manageRules', pages: ['settingsOrganization', 'settingsAutomation', 'notifications'] },
 ] as const

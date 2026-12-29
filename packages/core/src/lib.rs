@@ -10,6 +10,7 @@ pub mod commands;
 pub mod control;
 pub mod dashboard;
 pub mod db;
+pub mod diagnostics;
 pub mod downloads;
 pub mod episode_groups;
 pub mod error;
