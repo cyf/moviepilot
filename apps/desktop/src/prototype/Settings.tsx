@@ -1,7 +1,7 @@
-import { Button, Dropdown, Field, Input, Option, Switch, Tab, TabList } from '@fluentui/react-components'
-import { CheckmarkRegular } from '@fluentui/react-icons'
+import { Check } from 'lucide-react'
 import { HuePicker } from '@/features/settings/HuePicker'
 import type { Appearance, Locale, Theme } from '@/shared/appearance'
+import { MdButton, MdCard, MdSelect, MdSwitch, MdTextField } from '@/shared/material'
 import { type Label, useLabels } from './messages'
 
 export const settingsGroups = [
@@ -44,55 +44,48 @@ export function Settings({
   save,
 }: Props) {
   const { t } = useLabels()
-  const themeName = t(modes.find((item) => item.value === appearance.theme)?.label ?? 'systemMode')
   return (
     <>
       <div className="page-heading">
         <h1 tabIndex={-1}>{t('settings')}</h1>
       </div>
       <div className="settings-layout">
-        <TabList
-          className="settings-tabs"
-          aria-label={t('settings')}
-          vertical
-          selectedValue={group}
-          onTabSelect={(_, data) => setGroup(data.value as SettingsGroup)}
-        >
+        <div className="settings-tabs" role="tablist" aria-label={t('settings')}>
           {settingsGroups.map((id) => (
-            <Tab key={id} value={id}>
+            <MdButton
+              key={id}
+              variant={group === id ? 'tonal' : 'text'}
+              className="settings-tab-btn"
+              aria-selected={group === id}
+              onClick={() => setGroup(id)}
+            >
               {t(id)}
-            </Tab>
+            </MdButton>
           ))}
-        </TabList>
-        <section className="surface settings-panel" aria-label={t(group)}>
+        </div>
+        <MdCard variant="outlined" padding="lg" className="surface settings-panel" aria-label={t(group)}>
           {group === 'appearance' && (
             <>
               <div className="settings-fields">
-                <Field label={t('theme')}>
-                  <Dropdown
-                    value={themeName}
-                    selectedOptions={[appearance.theme]}
-                    onOptionSelect={(_, data) => {
-                      setAppearance({ ...appearance, theme: data.optionValue as Theme })
-                    }}
-                  >
-                    {modes.map((mode) => (
-                      <Option key={mode.value} value={mode.value}>
-                        {t(mode.label)}
-                      </Option>
-                    ))}
-                  </Dropdown>
-                </Field>
-                <Field label={t('language')}>
-                  <Dropdown
-                    value={appearance.language === 'en' ? 'English' : '简体中文'}
-                    selectedOptions={[appearance.language]}
-                    onOptionSelect={(_, data) => setAppearance({ ...appearance, language: data.optionValue as Locale })}
-                  >
-                    <Option value="en">English</Option>
-                    <Option value="zh-Hans">简体中文</Option>
-                  </Dropdown>
-                </Field>
+                <MdSelect
+                  label={t('theme')}
+                  value={appearance.theme}
+                  onValueChange={(value) => setAppearance({ ...appearance, theme: value as Theme })}
+                >
+                  {modes.map((mode) => (
+                    <option key={mode.value} value={mode.value}>
+                      {t(mode.label)}
+                    </option>
+                  ))}
+                </MdSelect>
+                <MdSelect
+                  label={t('language')}
+                  value={appearance.language}
+                  onValueChange={(value) => setAppearance({ ...appearance, language: value as Locale })}
+                >
+                  <option value="en">English</option>
+                  <option value="zh-Hans">简体中文</option>
+                </MdSelect>
               </div>
               <HuePicker
                 label={t('themeColorLabel')}
@@ -104,40 +97,41 @@ export function Settings({
             </>
           )}
           {group === 'servicesConnections' && (
-            <Field label="Prowlarr">
-              <Input
-                type="url"
-                value={draft.prowlarr}
-                onChange={(_, data) => setDraft({ ...draft, prowlarr: data.value })}
-              />
-            </Field>
+            <MdTextField
+              label="Prowlarr"
+              type="url"
+              value={draft.prowlarr}
+              onValueChange={(value) => setDraft({ ...draft, prowlarr: value })}
+            />
           )}
           {group === 'storageOrganization' && (
-            <Field label={t('libraryPath')}>
-              <Input value={draft.library} onChange={(_, data) => setDraft({ ...draft, library: data.value })} />
-            </Field>
+            <MdTextField
+              label={t('libraryPath')}
+              value={draft.library}
+              onValueChange={(value) => setDraft({ ...draft, library: value })}
+            />
           )}
           {group === 'automationRules' && (
-            <Switch
+            <MdSwitch
               label={t('autoOrganization')}
               checked={draft.autoOrganize}
-              onChange={(_, data) => setDraft({ ...draft, autoOrganize: data.checked })}
+              onChange={(checked) => setDraft({ ...draft, autoOrganize: checked })}
             />
           )}
           {group === 'systemBackups' && (
-            <Switch
+            <MdSwitch
               label={t('memoryCache')}
               checked={draft.memoryCache}
-              onChange={(_, data) => setDraft({ ...draft, memoryCache: data.checked })}
+              onChange={(checked) => setDraft({ ...draft, memoryCache: checked })}
             />
           )}
           <div className="settings-actions">
-            <Button appearance="primary" icon={<CheckmarkRegular />} onClick={save}>
+            <MdButton variant="filled" icon={<Check size={16} />} onClick={save}>
               {t('saveAppearance')}
-            </Button>
+            </MdButton>
             {saved && <span role="status">{t('saved')}</span>}
           </div>
-        </section>
+        </MdCard>
       </div>
     </>
   )

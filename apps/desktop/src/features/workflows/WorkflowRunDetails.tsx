@@ -1,8 +1,8 @@
-import { Badge, Button, Field, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { WorkflowNodeRun, WorkflowResolution, WorkflowReview, WorkflowRun } from '@/shared/api/generated'
 import { localizedError } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdIconButton, MdSelect } from '@/shared/material'
 import type { Translate } from './WorkflowList'
 
 const resolutions = {
@@ -113,14 +113,10 @@ export function WorkflowRunDetails({
     <div className="workflow-editor-form">
       <header className="workflow-editor-title">
         <h2>{run.definition.name}</h2>
-        <Button appearance="subtle" icon={<DismissRegular />} aria-label={t('close')} onClick={close} />
+        <MdIconButton icon={<X size={18} />} aria-label={t('close')} onClick={close} />
       </header>
       <div className="workflow-editor-content workflow-run-details">
-        {error && (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{error}</MessageBarBody>
-          </MessageBar>
-        )}
+        {error && <MdBanner tone="error">{error}</MdBanner>}
         <p className="workflow-muted">
           {t(`workflowState_${run.state}`)} · {t('workflowTriggeredBy')} · {trigger}
         </p>
@@ -140,13 +136,13 @@ export function WorkflowRunDetails({
               <li key={node.node_id}>
                 <div className="workflow-controls workflow-history-node-title">
                   <strong>{title}</strong>
-                  <Badge
+                  <MdBadge
                     className="badge"
-                    appearance="tint"
-                    color={node.state === 'failed' ? 'danger' : node.state === 'interrupted' ? 'warning' : 'subtle'}
+                    variant="tonal"
+                    tone={node.state === 'failed' ? 'error' : node.state === 'interrupted' ? 'warning' : 'neutral'}
                   >
                     {t(`nodeState_${node.state}`)}
-                  </Badge>
+                  </MdBadge>
                 </div>
                 <p className="workflow-muted">
                   {t('workflowAttemptCount', { count: node.attempts })} · {date(node.started_at)}
@@ -167,21 +163,21 @@ export function WorkflowRunDetails({
                   t={t}
                 />
                 {reviewable && needsReview && (
-                  <Field className="workflow-review-choice" label={t('workflowReviewChoice')}>
-                    <Select
-                      value={decisions[node.node_id] ?? ''}
-                      onChange={(_, data) => change(node.node_id, data.value as WorkflowResolution)}
-                    >
-                      <option value="" disabled>
-                        {t('workflowChoose')}
+                  <MdSelect
+                    containerClassName="workflow-review-choice"
+                    label={t('workflowReviewChoice')}
+                    value={decisions[node.node_id] ?? ''}
+                    onValueChange={(value) => change(node.node_id, value as WorkflowResolution)}
+                  >
+                    <option value="" disabled>
+                      {t('workflowChoose')}
+                    </option>
+                    {Object.entries(resolutions).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {t(label)}
                       </option>
-                      {Object.entries(resolutions).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {t(label)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
+                    ))}
+                  </MdSelect>
                 )}
               </li>
             )
@@ -193,18 +189,18 @@ export function WorkflowRunDetails({
       {(reviewable || running) && (
         <footer className="workflow-controls workflow-editor-footer workflow-run-footer">
           {running && (
-            <Button disabled={working('stop')} onClick={stop}>
+            <MdButton variant="outlined" disabled={working('stop')} onClick={stop}>
               {t('workflowStop')}
-            </Button>
+            </MdButton>
           )}
           {reviewable && (
             <>
-              <Button disabled={working('abandon')} onClick={abandon}>
+              <MdButton variant="text" disabled={working('abandon')} onClick={abandon}>
                 {t('workflowCloseRun')}
-              </Button>
-              <Button appearance="primary" disabled={!reviewed || working('resume')} onClick={resume}>
+              </MdButton>
+              <MdButton variant="filled" disabled={!reviewed || working('resume')} onClick={resume}>
                 {t('workflowResume')}
-              </Button>
+              </MdButton>
             </>
           )}
         </footer>

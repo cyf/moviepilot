@@ -1,14 +1,7 @@
-import { Button, Tab, TabList } from '@fluentui/react-components'
-import {
-  CheckmarkCircleRegular,
-  DeleteRegular,
-  ErrorCircleRegular,
-  InfoRegular,
-  MailInboxRegular,
-  WarningRegular,
-} from '@fluentui/react-icons'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Trash2 } from 'lucide-react'
 import type { Notification } from '@/shared/api/generated'
 import { messageText, type TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdButton, MdCard, MdTab, MdTabs } from '@/shared/material'
 
 export type InboxView = 'notifications' | 'telegram'
 type Translate = (key: TranslationKey) => string
@@ -23,29 +16,22 @@ export function NotificationTabs({
   t: Translate
 }) {
   return (
-    <TabList
-      selectedValue={view}
-      selectTabOnFocus
+    <MdTabs
+      activeIndex={view === 'telegram' ? 1 : 0}
       aria-label={t('messagingViews')}
-      onTabSelect={(_, { value }) => {
-        if (value === 'notifications' || value === 'telegram') change(value)
-      }}
+      onChange={(index) => change(index === 1 ? 'telegram' : 'notifications')}
     >
-      <Tab id="notifications-tab" value="notifications" aria-controls="notifications-panel">
-        {t('messagingNotificationsTab')}
-      </Tab>
-      <Tab id="telegram-tab" value="telegram" aria-controls="telegram-panel">
-        {t('messagingTitle')}
-      </Tab>
-    </TabList>
+      <MdTab active={view === 'notifications'}>{t('messagingNotificationsTab')}</MdTab>
+      <MdTab active={view === 'telegram'}>{t('messagingTitle')}</MdTab>
+    </MdTabs>
   )
 }
 
 const statuses = {
-  info: InfoRegular,
-  success: CheckmarkCircleRegular,
-  warning: WarningRegular,
-  error: ErrorCircleRegular,
+  info: Info,
+  success: CheckCircle2,
+  warning: AlertTriangle,
+  error: AlertCircle,
 } as const
 
 export function Inbox({
@@ -64,12 +50,12 @@ export function Inbox({
   t: Translate
 }) {
   return (
-    <div className="inbox-surface">
+    <MdCard variant="outlined" padding="none" className="inbox-surface">
       {items.length > 0 ? (
         <>
           <ul className="inbox-list" aria-label={t('messagingNotificationsTab')}>
             {items.map((item) => {
-              const Icon = statuses[item.level as keyof typeof statuses] ?? InfoRegular
+              const Icon = statuses[item.level as keyof typeof statuses] ?? Info
               return (
                 <li key={item.id} className="inbox-row">
                   <span
@@ -79,7 +65,7 @@ export function Inbox({
                     aria-label={status(item.level)}
                     title={status(item.level)}
                   >
-                    <Icon aria-hidden="true" />
+                    <Icon size={18} aria-hidden="true" />
                   </span>
                   <p>{messageText(item.message, item.localized_message)}</p>
                   <time dateTime={item.created_at}>{date(item.created_at)}</time>
@@ -88,17 +74,14 @@ export function Inbox({
             })}
           </ul>
           <div className="inbox-footer">
-            <Button appearance="subtle" icon={<DeleteRegular />} disabled={clearing} onClick={clear}>
+            <MdButton variant="text" icon={<Trash2 size={16} />} disabled={clearing} onClick={clear}>
               {t('notificationClearInbox')}
-            </Button>
+            </MdButton>
           </div>
         </>
       ) : (
-        <div className="inbox-empty">
-          <MailInboxRegular aria-hidden="true" />
-          <p>{t('noNotifications')}</p>
-        </div>
+        <EmptyIllustration kind="notifications" title={t('noNotifications')} />
       )}
-    </div>
+    </MdCard>
   )
 }

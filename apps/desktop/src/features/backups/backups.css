@@ -28,7 +28,7 @@
 
 .backup-policy,
 .backup-records {
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-block-start: 16px;
 }
 
@@ -38,7 +38,7 @@
 
 .backup-secondary {
   font-size: 13px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
 }
 
@@ -72,7 +72,7 @@
   align-items: center;
   gap: 8px 12px;
   padding-block: 12px 2px;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
@@ -92,21 +92,24 @@
   margin: 0;
 }
 
-.backup-recovery,
-.profile-transfer {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+.backup-accordion-summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  list-style: none;
 }
 
 .backup-recovery-steps,
 .profile-transfer-content {
-  padding-block: 4px 14px;
+  padding-block: 12px 4px;
 }
 
 .backup-recovery-steps pre {
   padding: 10px 12px;
   margin: 0;
-  background: var(--colorNeutralBackground2);
-  border-radius: var(--borderRadiusMedium);
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-corner-medium);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -116,17 +119,12 @@
 }
 
 .profile-transfer-group {
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-top: 12px;
 }
 
-.profile-transfer-group > .fui-Button,
-.profile-transfer-content .fui-Spinner {
-  justify-self: start;
-}
-
-.profile-transfer .fui-Textarea__textarea {
-  font-family: var(--fontFamilyMonospace);
+.profile-transfer-textarea {
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 
@@ -160,17 +158,7 @@
 
 .profile-entry-list > li {
   padding: 8px 0;
-  border-top: 1px solid var(--colorNeutralStroke2);
-}
-
-.backup-delete-dialog.fui-DialogSurface {
-  width: min(520px, calc(100% - 32px));
-  overflow-wrap: anywhere;
-}
-
-:is(.backup-panel, .backup-delete-dialog) .fui-Button:disabled {
-  opacity: 1;
-  cursor: default;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 @media (max-width: 600px) {

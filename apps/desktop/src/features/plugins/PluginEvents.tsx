@@ -1,15 +1,7 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Badge,
-  Button,
-  Select,
-} from '@fluentui/react-components'
-import { ArrowSyncRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import type { PluginEventDelivery, PluginEventPage, PluginEventResolution } from '@/shared/api/generated'
+import { EmptyIllustration, MdBadge, MdButton, MdCard, MdSelect } from '@/shared/material'
 import { PluginConfirmation, PluginError, type Translate } from './PluginDialog'
 
 export function PluginEvents({
@@ -74,44 +66,40 @@ export function PluginEvents({
       <header className="plugin-row-heading section-heading">
         <h2>{t('pluginEventHistory')}</h2>
         <div className="plugin-inline">
-          <Select
-            size="small"
-            value={filter}
-            aria-label={t('pluginEventAll')}
-            onChange={(_, { value }) => changeFilter(value)}
-          >
+          <MdSelect value={filter} aria-label={t('pluginEventAll')} onValueChange={changeFilter}>
             <option value="">{t('pluginEventAll')}</option>
             {choices.map(([id, name]) => (
               <option key={id} value={id}>
                 {name}
               </option>
             ))}
-          </Select>
-          <Button size="small" appearance="primary" disabled={busy || !desktop} onClick={processQueued}>
+          </MdSelect>
+          <MdButton variant="filled" disabled={busy || !desktop} onClick={processQueued}>
             {t('pluginEventProcessQueued')}
-          </Button>
-          <Button size="small" icon={<ArrowSyncRegular />} disabled={busy || !desktop} onClick={reload}>
+          </MdButton>
+          <MdButton variant="tonal" icon={<RefreshCw size={15} />} disabled={busy || !desktop} onClick={reload}>
             {t('pluginEventReload')}
-          </Button>
+          </MdButton>
         </div>
       </header>
       {processed && <p role="status">{t('pluginEventProcessed')}</p>}
       {error && <PluginError text={error} />}
       {history.items.length ? (
-        <Accordion className="plugin-list" collapsible multiple>
+        <div className="plugin-events-list">
           {history.items.map((delivery) => (
-            <AccordionItem key={delivery.id} className="plugin-event-row" value={delivery.id}>
+            <MdCard key={delivery.id} variant="outlined" padding="md" className="plugin-event-row">
               <div className="plugin-row-heading">
                 <h3>
                   {delivery.plugin_name} · {t(`pluginEvent_${delivery.event.kind}`)}
                 </h3>
-                <Badge
-                  className="badge"
-                  appearance="outline"
-                  color={delivery.state === 'review' ? 'warning' : 'informative'}
+                <MdBadge
+                  variant="tonal"
+                  tone={
+                    delivery.state === 'review' ? 'warning' : delivery.state === 'succeeded' ? 'success' : 'primary'
+                  }
                 >
                   {t(`pluginDelivery_${delivery.state}`)}
-                </Badge>
+                </MdBadge>
               </div>
               <p>
                 {delivery.event.title} · <code>{delivery.method}</code>
@@ -124,71 +112,77 @@ export function PluginEvents({
                 <div className="plugin-inline">
                   {delivery.state === 'review' && (
                     <>
-                      <Button
-                        size="small"
+                      <MdButton
+                        variant="tonal"
                         disabled={busy}
                         onClick={() => setConfirmation({ delivery, resolution: 'retry' })}
                       >
                         {t('pluginEventRetry')}
-                      </Button>
-                      <Button
-                        size="small"
+                      </MdButton>
+                      <MdButton
+                        variant="outlined"
                         disabled={busy}
                         onClick={() => setConfirmation({ delivery, resolution: 'acknowledge' })}
                       >
                         {t('pluginEventAcknowledge')}
-                      </Button>
+                      </MdButton>
                     </>
                   )}
-                  <Button
-                    size="small"
+                  <MdButton
+                    variant="text"
                     disabled={busy}
                     onClick={() => setConfirmation({ delivery, resolution: 'skip' })}
                   >
                     {t('pluginEventSkip')}
-                  </Button>
+                  </MdButton>
                 </div>
               )}
-              <AccordionHeader as="h4" size="small">
-                {t('pluginEventDetails')}
-              </AccordionHeader>
-              <AccordionPanel className="plugin-event-payload">
-                <h4>{t('pluginEventPayload')}</h4>
-                <pre className="plugin-code">
-                  {JSON.stringify({ delivery_id: delivery.id, event: delivery.event, data: delivery.data }, null, 2)}
-                </pre>
-                {delivery.attempts.map((attempt, index) => (
-                  <div key={index}>
-                    <strong>{t('pluginEventAttempt', { number: index + 1 })}</strong>
-                    <p className="plugin-secondary">
-                      {date(attempt.started_at)} ·{' '}
-                      {attempt.finished_at ? date(attempt.finished_at) : t('pluginDelivery_running')}
-                    </p>
-                    {attempt.error_code && <p>{errorText(attempt.error_code)}</p>}
-                  </div>
-                ))}
-                {delivery.state === 'succeeded' && (
-                  <>
-                    <h4>{t('pluginResult')}</h4>
-                    <pre className="plugin-code">{JSON.stringify(delivery.result, null, 2)}</pre>
-                  </>
-                )}
-              </AccordionPanel>
-            </AccordionItem>
+              <details className="plugin-event-details">
+                <summary>{t('pluginEventDetails')}</summary>
+                <div className="plugin-event-payload">
+                  <h4>{t('pluginEventPayload')}</h4>
+                  <pre className="plugin-code">
+                    {JSON.stringify({ delivery_id: delivery.id, event: delivery.event, data: delivery.data }, null, 2)}
+                  </pre>
+                  {delivery.attempts.map((attempt, index) => (
+                    <div key={index}>
+                      <strong>{t('pluginEventAttempt', { number: index + 1 })}</strong>
+                      <p className="plugin-secondary">
+                        {date(attempt.started_at)} ·{' '}
+                        {attempt.finished_at ? date(attempt.finished_at) : t('pluginDelivery_running')}
+                      </p>
+                      {attempt.error_code && <p>{errorText(attempt.error_code)}</p>}
+                    </div>
+                  ))}
+                  {delivery.state === 'succeeded' && (
+                    <>
+                      <h4>{t('pluginResult')}</h4>
+                      <pre className="plugin-code">{JSON.stringify(delivery.result, null, 2)}</pre>
+                    </>
+                  )}
+                </div>
+              </details>
+            </MdCard>
           ))}
-        </Accordion>
+        </div>
       ) : (
-        <p className="plugin-secondary">{t('pluginEventEmpty')}</p>
+        <MdCard variant="outlined" padding="md">
+          <EmptyIllustration kind="plugins" title={t('pluginEventEmpty')} />
+        </MdCard>
       )}
       {history.pages > 1 && (
         <div className="plugin-inline">
-          <Button size="small" disabled={busy || history.page <= 1} onClick={() => go(history.page - 1)}>
+          <MdButton variant="outlined" disabled={busy || history.page <= 1} onClick={() => go(history.page - 1)}>
             {t('previousPage')}
-          </Button>
+          </MdButton>
           <span className="plugin-secondary">{t('libraryPage', { page: history.page, pages: history.pages })}</span>
-          <Button size="small" disabled={busy || history.page >= history.pages} onClick={() => go(history.page + 1)}>
+          <MdButton
+            variant="outlined"
+            disabled={busy || history.page >= history.pages}
+            onClick={() => go(history.page + 1)}
+          >
             {t('nextPage')}
-          </Button>
+          </MdButton>
         </div>
       )}
       <PluginConfirmation

@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Input, Select } from '@fluentui/react-components'
 import { DownloaderTarget } from '@/features/downloads/DestinationFields'
 import type { DownloaderConnections, NexusAccountTemplate, SiteConfig, SiteKind } from '@/shared/api/generated'
+import { MdButton, MdCheckbox, MdField, MdSelect, MdTextField } from '@/shared/material'
 import { SiteDialog, SiteError, type SiteTranslate } from './SiteDialog'
 
 const urlExamples: Partial<Record<SiteKind, string>> = {
@@ -69,87 +69,90 @@ export function SiteEditor({
       t={t}
       actions={
         <>
-          <Button type="button" disabled={busy} onClick={close}>
+          <MdButton type="button" variant="text" disabled={busy} onClick={close}>
             {t('cancel')}
-          </Button>
-          <Button type="submit" appearance="primary" disabled={busy}>
+          </MdButton>
+          <MdButton type="submit" variant="filled" disabled={busy}>
             {t(busy ? 'saving' : 'save')}
-          </Button>
+          </MdButton>
         </>
       }
     >
       {error && <SiteError>{error}</SiteError>}
       <fieldset className="site-editor-fields" disabled={busy}>
         <div className="site-field-grid">
-          <Field label={t('siteName')}>
-            <Input value={draft.name} maxLength={160} required onChange={(_, { value }) => change({ name: value })} />
-          </Field>
-          <Field label={t('siteType')}>
-            <Select value={draft.kind} onChange={(_, { value }) => change({ kind: value as SiteKind })}>
-              {Object.entries(names).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-        <Field label={t(apiUrl ? 'siteApiUrl' : 'serviceUrl')} hint={hint}>
-          <Input
-            type="url"
-            value={draft.url}
-            placeholder={urlExamples[draft.kind] ?? 'https://tracker.example'}
+          <MdTextField
+            label={t('siteName')}
+            value={draft.name}
+            maxLength={160}
             required
-            maxLength={2048}
-            onChange={(_, { value }) => change({ url: value })}
+            onValueChange={(value) => change({ name: value })}
           />
-        </Field>
-        <Field
+          <MdSelect
+            label={t('siteType')}
+            value={draft.kind}
+            onValueChange={(value) => change({ kind: value as SiteKind })}
+          >
+            {Object.entries(names).map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </MdSelect>
+        </div>
+        <MdTextField
+          label={t(apiUrl ? 'siteApiUrl' : 'serviceUrl')}
+          hint={hint}
+          type="url"
+          value={draft.url}
+          placeholder={urlExamples[draft.kind] ?? 'https://tracker.example'}
+          required
+          maxLength={2048}
+          onValueChange={(value) => change({ url: value })}
+        />
+        <MdTextField
+          key={draft.kind}
           label={t(apiKey ? 'apiKey' : 'siteCookie')}
           hint={savedCredential ? t('siteCredentialEditHint') : undefined}
-        >
-          <Input
-            key={draft.kind}
-            type="password"
-            autoComplete="new-password"
-            value={credential}
-            disabled={clearCredential}
-            placeholder={savedCredential ? '••••••••' : ''}
-            maxLength={16384}
-            onChange={(_, { value }) => changeCredential(value)}
-          />
-        </Field>
+          type="password"
+          autoComplete="new-password"
+          value={credential}
+          disabled={clearCredential}
+          placeholder={savedCredential ? '••••••••' : ''}
+          maxLength={16384}
+          onValueChange={changeCredential}
+        />
         {draft.id && (
-          <Checkbox
+          <MdCheckbox
             checked={clearCredential}
             label={t('siteClearCredential')}
-            onChange={(_, { checked }) => changeClear(checked === true)}
+            onChange={(checked) => changeClear(checked)}
           />
         )}
         {draft.kind === 'nexus_php' && (
           <div className="site-field-grid">
-            <Field label={t('siteImdbSearchArea')} hint={t('siteImdbSearchAreaHint')}>
-              <Input
-                type="number"
-                value={String(draft.imdb_search_area ?? '')}
-                min={0}
-                max={100}
-                onChange={(_, { value }) => change({ imdb_search_area: value === '' ? null : Number(value) })}
-              />
-            </Field>
-            <Field label={t('siteAccountTemplate')} hint={t('siteAccountTemplateHint')}>
-              <Select
-                value={draft.account_template}
-                onChange={(_, { value }) => change({ account_template: value as NexusAccountTemplate })}
-              >
-                <option value="auto">{t('siteAccountAuto')}</option>
-                <option value="standard">{t('siteAccountStandard')}</option>
-                <option value="pterclub">PterClub</option>
-                <option value="keepfrds">keepfrds</option>
-                <option value="sjtu">{t('siteAccountSjtu')}</option>
-                <option value="file_list">FileList</option>
-              </Select>
-            </Field>
+            <MdTextField
+              label={t('siteImdbSearchArea')}
+              hint={t('siteImdbSearchAreaHint')}
+              type="number"
+              value={String(draft.imdb_search_area ?? '')}
+              min={0}
+              max={100}
+              onValueChange={(value) => change({ imdb_search_area: value === '' ? null : Number(value) })}
+            />
+            <MdSelect
+              label={t('siteAccountTemplate')}
+              hint={t('siteAccountTemplateHint')}
+              value={draft.account_template}
+              onValueChange={(value) => change({ account_template: value as NexusAccountTemplate })}
+            >
+              <option value="auto">{t('siteAccountAuto')}</option>
+              <option value="standard">{t('siteAccountStandard')}</option>
+              <option value="pterclub">PterClub</option>
+              <option value="keepfrds">keepfrds</option>
+              <option value="sjtu">{t('siteAccountSjtu')}</option>
+              <option value="file_list">FileList</option>
+            </MdSelect>
           </div>
         )}
         <DownloaderTarget
@@ -162,64 +165,61 @@ export function SiteEditor({
           t={t}
         />
         <div className="site-field-grid">
-          <Field label={t('sitePriority')} hint={t('sitePriorityHint')}>
-            <Input
-              type="number"
-              required
-              min={0}
-              max={1000}
-              value={numberText(draft.priority)}
-              onChange={(_, { value }) => change({ priority: number(value) })}
-            />
-          </Field>
-          <Field label={t('siteTimeout')}>
-            <Input
-              type="number"
-              required
-              min={3}
-              max={60}
-              value={numberText(draft.timeout_seconds)}
-              onChange={(_, { value }) => change({ timeout_seconds: number(value) })}
-            />
-          </Field>
-          <Field label={t('sitePages')}>
-            <Input
-              type="number"
-              required
-              min={1}
-              max={5}
-              disabled={pagesDisabled}
-              value={numberText(draft.max_pages)}
-              onChange={(_, { value }) => change({ max_pages: number(value) })}
-            />
-          </Field>
-          <Field label={t('siteUserAgent')}>
-            <Input
-              value={draft.user_agent}
-              maxLength={512}
-              onChange={(_, { value }) => change({ user_agent: value })}
-            />
-          </Field>
+          <MdTextField
+            label={t('sitePriority')}
+            hint={t('sitePriorityHint')}
+            type="number"
+            required
+            min={0}
+            max={1000}
+            value={numberText(draft.priority)}
+            onValueChange={(value) => change({ priority: number(value) })}
+          />
+          <MdTextField
+            label={t('siteTimeout')}
+            type="number"
+            required
+            min={3}
+            max={60}
+            value={numberText(draft.timeout_seconds)}
+            onValueChange={(value) => change({ timeout_seconds: number(value) })}
+          />
+          <MdTextField
+            label={t('sitePages')}
+            type="number"
+            required
+            min={1}
+            max={5}
+            disabled={pagesDisabled}
+            value={numberText(draft.max_pages)}
+            onValueChange={(value) => change({ max_pages: number(value) })}
+          />
+          <MdTextField
+            label={t('siteUserAgent')}
+            value={draft.user_agent}
+            maxLength={512}
+            onValueChange={(value) => change({ user_agent: value })}
+          />
         </div>
-        <Field hint={t('siteRatioWarningHint')}>
-          <Checkbox
+        <MdField hint={t('siteRatioWarningHint')}>
+          <MdCheckbox
             checked={draft.warn_low_ratio}
             label={t('siteRatioWarning')}
-            onChange={(_, { checked }) => change({ warn_low_ratio: checked === true })}
+            onChange={(checked) => change({ warn_low_ratio: checked })}
           />
-        </Field>
-        <Field hint={t(messagesDisabled ? 'errorSiteMessagesUnsupported' : 'siteCollectMessagesHint')}>
-          <Checkbox
+        </MdField>
+        <MdField hint={t(messagesDisabled ? 'errorSiteMessagesUnsupported' : 'siteCollectMessagesHint')}>
+          <MdCheckbox
             checked={draft.collect_messages}
             disabled={messagesDisabled}
             label={t('siteCollectMessages')}
-            onChange={(_, { checked }) => change({ collect_messages: checked === true })}
+            onChange={(checked) => change({ collect_messages: checked })}
           />
-        </Field>
-        <Checkbox
+        </MdField>
+        <MdCheckbox
           checked={draft.enabled}
           label={t('siteEnabled')}
-          onChange={(_, { checked }) => change({ enabled: checked === true })}
+          onChange={(checked) => change({ enabled: checked })}
         />
       </fieldset>
     </SiteDialog>

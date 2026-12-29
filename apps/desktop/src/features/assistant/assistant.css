@@ -29,7 +29,7 @@
 .assistant-conversation,
 .assistant-empty,
 .assistant-create {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 14px 0;
 }
 
@@ -48,17 +48,30 @@
   overflow-wrap: anywhere;
 }
 
-.assistant-session.fui-Button {
+.assistant-session {
+  display: flex;
   justify-content: flex-start;
   text-align: start;
+  width: 100%;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
 
+.assistant-session:hover:not(:disabled) {
+  background: var(--md-sys-color-surface-container-high);
+}
+
 .assistant-session[aria-current='true'] {
-  background: var(--colorNeutralBackground1Selected);
-  box-shadow: inset 2px 0 0 var(--colorBrandForeground1);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: inset 3px 0 0 var(--md-sys-color-primary);
 }
 
 .assistant-session small {
@@ -126,16 +139,22 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
-.assistant-message.user {
-  background: var(--colorNeutralBackground2);
-  border-radius: var(--borderRadiusMedium);
+.assistant-message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.assistant-read-aloud.fui-Button {
+.assistant-message.user {
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+.assistant-read-aloud {
   justify-self: start;
 }
 
@@ -144,7 +163,7 @@
 }
 
 .assistant-muted {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
 }
 
@@ -157,7 +176,7 @@
 
 .assistant-tool-call {
   padding: 6px 0 0 10px;
-  border-inline-start: 2px solid var(--colorNeutralStroke2);
+  border-inline-start: 2px solid var(--md-sys-color-outline-variant);
 }
 
 .assistant-tool-call pre {
@@ -167,8 +186,8 @@
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: var(--colorNeutralBackground2);
-  border-radius: var(--borderRadiusMedium);
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .assistant-tool-call .assistant-toolbar {
@@ -176,8 +195,8 @@
 }
 
 .assistant-composer {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
-  padding-block-start: 12px;
+  display: grid;
+  gap: 10px;
 }
 
 .assistant-composer textarea {

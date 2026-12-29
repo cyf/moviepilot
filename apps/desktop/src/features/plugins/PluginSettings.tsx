@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Input, Select, Spinner } from '@fluentui/react-components'
 import { useState } from 'react'
 import type { PluginConfiguration, PluginInfo, PluginText } from '@/shared/api/generated'
+import { MdButton, MdCheckbox, MdSelect, MdSpinner, MdTextField } from '@/shared/material'
 import { PluginDialog, PluginError, type Translate } from './PluginDialog'
 
 export function PluginSettings({
@@ -60,28 +60,30 @@ export function PluginSettings({
       actions={
         confirming ? (
           <>
-            <Button onClick={cancelReset}>{t('cancel')}</Button>
-            <Button
-              appearance="primary"
+            <MdButton variant="text" onClick={cancelReset}>
+              {t('cancel')}
+            </MdButton>
+            <MdButton
+              variant="filled"
               onClick={() => {
                 cancelReset()
                 reset()
               }}
             >
               {t('pluginSettingsReset')}
-            </Button>
+            </MdButton>
           </>
         ) : (
           <>
-            <Button disabled={busy} onClick={close}>
+            <MdButton variant="text" disabled={busy} onClick={close}>
               {t('cancel')}
-            </Button>
-            <Button disabled={disabled} onClick={() => setConfirming(true)}>
+            </MdButton>
+            <MdButton variant="outlined" disabled={disabled} onClick={() => setConfirming(true)}>
               {t('pluginSettingsReset')}
-            </Button>
-            <Button appearance="primary" type="submit" disabled={disabled}>
+            </MdButton>
+            <MdButton variant="filled" type="submit" disabled={disabled}>
               {t(saving ? 'saving' : 'save')}
-            </Button>
+            </MdButton>
           </>
         )
       }
@@ -91,7 +93,7 @@ export function PluginSettings({
       ) : (
         <>
           {plugin && <h3>{plugin.manifest?.name ?? plugin.id}</h3>}
-          {(loading || resetting) && <Spinner size="tiny" label={t('loading')} />}
+          {(loading || resetting) && <MdSpinner aria-label={t('loading')} />}
           {invalid && <p>{t('pluginSettingsIncomplete', { fields: invalid })}</p>}
           {configuration && (
             <fieldset className="fluent-plugin-fields" disabled={disabled}>
@@ -104,10 +106,10 @@ export function PluginSettings({
                 if (kind === 'boolean')
                   return (
                     <div key={key}>
-                      <Checkbox
+                      <MdCheckbox
                         label={label}
                         checked={value === true}
-                        onChange={(_, { checked }) => changeValue(key, checked === true)}
+                        onChange={(checked) => changeValue(key, checked)}
                       />
                       {description && <p className="plugin-secondary">{description}</p>}
                     </div>
@@ -115,64 +117,70 @@ export function PluginSettings({
                 if (kind === 'secret')
                   return (
                     <div key={key} className="fluent-plugin-fields">
-                      <Field
+                      <MdTextField
                         label={label}
                         hint={description ?? t(hasSecret ? 'pluginSecretKeep' : 'pluginSecretMissing')}
-                      >
-                        <Input
-                          type="password"
-                          value={secrets[key] ?? ''}
-                          autoComplete="new-password"
-                          maxLength={1024}
-                          disabled={cleared[key]}
-                          required={field.required && !hasSecret}
-                          placeholder={hasSecret ? '••••••••' : ''}
-                          onChange={(_, { value }) => changeSecret(key, value)}
-                        />
-                      </Field>
+                        type="password"
+                        value={secrets[key] ?? ''}
+                        autoComplete="new-password"
+                        maxLength={1024}
+                        disabled={cleared[key]}
+                        required={field.required && !hasSecret}
+                        placeholder={hasSecret ? '••••••••' : ''}
+                        onValueChange={(val) => changeSecret(key, val)}
+                      />
                       {!!hasSecret && !field.required && (
-                        <Checkbox
+                        <MdCheckbox
                           label={t('pluginSecretClear', { field: label })}
                           checked={!!cleared[key]}
-                          onChange={(_, { checked }) => clearSecret(key, checked === true)}
+                          onChange={(checked) => clearSecret(key, checked)}
                         />
                       )}
                     </div>
                   )
+                if (kind === 'select')
+                  return (
+                    <MdSelect
+                      key={key}
+                      label={label}
+                      hint={description}
+                      value={String(value ?? '')}
+                      required={field.required}
+                      onValueChange={(val) => changeValue(key, val || null)}
+                    >
+                      <option value="">{t('pluginSettingsChoose')}</option>
+                      {field.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {text(option.label)}
+                        </option>
+                      ))}
+                    </MdSelect>
+                  )
+                if (kind === 'integer')
+                  return (
+                    <MdTextField
+                      key={key}
+                      label={label}
+                      hint={description}
+                      type="number"
+                      value={String(value ?? '')}
+                      min={field.min ?? undefined}
+                      max={field.max ?? undefined}
+                      step={1}
+                      required={field.required}
+                      onValueChange={(val) => changeValue(key, val === '' ? null : Number(val))}
+                    />
+                  )
                 return (
-                  <Field key={key} label={label} hint={description}>
-                    {kind === 'select' ? (
-                      <Select
-                        value={String(value ?? '')}
-                        required={field.required}
-                        onChange={(_, { value }) => changeValue(key, value || null)}
-                      >
-                        <option value="">{t('pluginSettingsChoose')}</option>
-                        {field.options.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {text(option.label)}
-                          </option>
-                        ))}
-                      </Select>
-                    ) : kind === 'integer' ? (
-                      <Input
-                        type="number"
-                        value={String(value ?? '')}
-                        min={field.min ?? undefined}
-                        max={field.max ?? undefined}
-                        step={1}
-                        required={field.required}
-                        onChange={(_, { value }) => changeValue(key, value === '' ? null : Number(value))}
-                      />
-                    ) : (
-                      <Input
-                        value={String(value ?? '')}
-                        maxLength={4096}
-                        required={field.required}
-                        onChange={(_, { value }) => changeValue(key, value)}
-                      />
-                    )}
-                  </Field>
+                  <MdTextField
+                    key={key}
+                    label={label}
+                    hint={description}
+                    value={String(value ?? '')}
+                    maxLength={4096}
+                    required={field.required}
+                    onValueChange={(val) => changeValue(key, val)}
+                  />
                 )
               })}
             </fieldset>
@@ -181,9 +189,9 @@ export function PluginSettings({
             <PluginError
               text={error}
               action={
-                <Button size="small" disabled={loading || busy} onClick={reload}>
+                <MdButton variant="tonal" disabled={loading || busy} onClick={reload}>
                   {t('pluginSettingsReload')}
-                </Button>
+                </MdButton>
               }
             />
           )}

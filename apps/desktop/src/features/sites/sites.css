@@ -6,10 +6,16 @@
   gap: 8px;
 }
 
-.site-connections, .site-stats-overview, .cookiecloud-view {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-large);
+.site-connections {
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  padding: clamp(14px, 2vw, 22px);
+}
+.site-stats-overview, .cookiecloud-view {
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
   padding: clamp(14px, 2vw, 22px);
 }
 .fluent-site-actions {
@@ -17,11 +23,10 @@
   margin-block-end: 16px;
 }
 .site-connections h2, .site-stats-heading h2 { font-size: 18px; }
-.site-connections .fui-MessageBar { margin-block-end: 14px; }
 
 .fluent-site-list {
   display: grid;
-  border-block-start: 1px solid var(--border);
+  gap: 12px;
 }
 
 .fluent-site-list .site-card {
@@ -29,13 +34,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 24px;
   min-width: 0;
-  padding-block: 18px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-
-.fluent-site-list .site-card:last-child { padding-block-end: 0; }
-.site-card + .site-card { border-block-start: 1px solid var(--border); }
 .site-card .record-main, .site-health {
   display: grid;
   gap: 6px;
@@ -58,13 +59,8 @@
   .fluent-site-list .site-card { grid-template-columns: minmax(0, 1fr); }
 }
 
-.fluent-site-dialog.fui-DialogSurface {
-  width: min(740px, calc(100% - 32px));
-  max-width: none;
-  z-index: 51;
-}
-
-.site-dialog-content.fui-DialogContent,
+.site-dialog-form,
+.site-dialog-content,
 .site-editor-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -103,9 +99,16 @@
 }
 
 .site-secondary {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 13px;
   text-wrap: pretty;
+}
+
+.site-stats-schedule summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
 }
 
 .site-row-feedback {
@@ -160,7 +163,7 @@
 }
 
 .aggregate-grid dt {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 13px;
 }
 
@@ -229,14 +232,10 @@
   align-items: start;
   gap: 8px 16px;
   padding-block: 10px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
 .cookiecloud-entry > div:last-child {
   text-align: end;
-}
-
-.cookiecloud-entry .fui-Checkbox {
-  margin-inline-start: -7px;
 }

@@ -1,8 +1,8 @@
-import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { AddRegular, ArrowClockwiseRegular, SettingsRegular } from '@fluentui/react-icons'
+import { Plus, RefreshCw, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AgentSessionPage, ModelProvider } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import './assistant.css'
 
 export type TranslateAssistant = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -23,18 +23,22 @@ export function ProviderField({
   t: TranslateAssistant
 }) {
   return (
-    <Field label={t('assistantProvider')}>
-      <Select value={value} required={required} disabled={disabled} onChange={(_, data) => setValue(data.value)}>
-        <option value="" disabled>
-          {t('assistantChooseProvider')}
+    <MdSelect
+      label={t('assistantProvider')}
+      value={value}
+      required={required}
+      disabled={disabled}
+      onValueChange={setValue}
+    >
+      <option value="" disabled>
+        {t('assistantChooseProvider')}
+      </option>
+      {providers.map(({ config }) => (
+        <option key={config.id} value={config.id}>
+          {config.name} · {config.model}
         </option>
-        {providers.map(({ config }) => (
-          <option key={config.id} value={config.id}>
-            {config.name} · {config.model}
-          </option>
-        ))}
-      </Select>
-    </Field>
+      ))}
+    </MdSelect>
   )
 }
 
@@ -81,14 +85,13 @@ export function CreateConversation({
       <fieldset disabled={busy}>
         <div className="assistant-form-fields">
           <ProviderField providers={providers} value={provider} setValue={setProvider} required t={t} />
-          <Field label={t('assistantChatTitle')}>
-            <Input
-              value={title}
-              maxLength={120}
-              placeholder={t('assistantDefaultTitle')}
-              onChange={(_, data) => setTitle(data.value)}
-            />
-          </Field>
+          <MdTextField
+            label={t('assistantChatTitle')}
+            value={title}
+            maxLength={120}
+            placeholder={t('assistantDefaultTitle')}
+            onValueChange={setTitle}
+          />
         </div>
         <p className="assistant-muted">{t('assistantPrivacy')}</p>
         {!providers.length && <p className="assistant-muted">{t('assistantNoModels')}</p>}
@@ -96,25 +99,23 @@ export function CreateConversation({
           <summary>{t('assistantAllowedTools')}</summary>
           <div className="assistant-tool-picker">
             <p className="assistant-muted">{t('assistantToolsHint')}</p>
-            <Field label={t('mcpFindTools')}>
-              <Input type="search" value={query} onChange={(_, data) => setQuery(data.value)} />
-            </Field>
+            <MdTextField label={t('mcpFindTools')} type="search" value={query} onValueChange={setQuery} />
             <p className="assistant-muted">{t('mcpToolCount', { selected: selectedCount, total })}</p>
             <div className="assistant-tool-policy">
               {tools.map(({ id, label, readOnly, selected }) => (
-                <Checkbox
+                <MdCheckbox
                   key={id}
                   label={`${label} · ${t(readOnly ? 'mcpReadOnly' : 'mcpAction')}`}
                   checked={selected}
-                  onChange={(_, data) => changeTool(id, data.checked === true)}
+                  onChange={(checked) => changeTool(id, checked)}
                 />
               ))}
             </div>
           </div>
         </details>
-        <Button appearance="primary" type="submit" disabled={!provider}>
+        <MdButton variant="filled" type="submit" disabled={!provider}>
           {t('assistantCreate')}
-        </Button>
+        </MdButton>
       </fieldset>
     </form>
   )
@@ -152,42 +153,34 @@ export function AssistantView({
   return (
     <section className="assistant-panel" aria-label={t('assistant')}>
       <div className="assistant-toolbar">
-        <Button
-          appearance="primary"
-          icon={<AddRegular />}
+        <MdButton
+          variant="filled"
+          icon={<Plus size={16} />}
           aria-expanded={!!createForm}
           disabled={!available || busy}
           onClick={toggleCreate}
         >
           {t('assistantNewChat')}
-        </Button>
-        <Button icon={<ArrowClockwiseRegular />} disabled={!available || busy} onClick={reload}>
+        </MdButton>
+        <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={!available || busy} onClick={reload}>
           {t('refresh')}
-        </Button>
-        <Button appearance="subtle" icon={<SettingsRegular />} onClick={settings}>
+        </MdButton>
+        <MdButton variant="text" icon={<Settings size={16} />} onClick={settings}>
           {t('assistantConfigureModels')}
-        </Button>
+        </MdButton>
       </div>
-      {!available && (
-        <MessageBar>
-          <MessageBarBody>{t('assistantDesktop')}</MessageBarBody>
-        </MessageBar>
-      )}
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {!available && <MdBanner tone="info">{t('assistantDesktop')}</MdBanner>}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {createForm}
       <div className="assistant-layout">
         <aside className="assistant-sessions" aria-label={t('assistantConversations')}>
           <h2>{t('assistantConversations')}</h2>
           {!listing.items.length && <p className="assistant-muted">{t('assistantNoChats')}</p>}
           {listing.items.map((chat) => (
-            <Button
+            <button
               key={chat.id}
+              type="button"
               className="assistant-session"
-              appearance="subtle"
               aria-current={chat.id === selected ? 'true' : undefined}
               disabled={busy}
               onClick={() => open(chat.id)}
@@ -198,31 +191,34 @@ export function AssistantView({
                   {t(`assistantState_${chat.state}`)} · {chat.message_count}
                 </small>
               </span>
-            </Button>
+            </button>
           ))}
           {listing.pages > 1 && (
             <nav className="assistant-toolbar" aria-label={t('assistantConversations')}>
-              <Button size="small" disabled={busy || listing.page <= 1} onClick={() => changePage(listing.page - 1)}>
+              <MdButton
+                variant="outlined"
+                disabled={busy || listing.page <= 1}
+                onClick={() => changePage(listing.page - 1)}
+              >
                 {t('assistantPrevious')}
-              </Button>
+              </MdButton>
               <span>
                 {listing.page} / {listing.pages}
               </span>
-              <Button
-                size="small"
+              <MdButton
+                variant="outlined"
                 disabled={busy || listing.page >= listing.pages}
                 onClick={() => changePage(listing.page + 1)}
               >
                 {t('assistantNext')}
-              </Button>
+              </MdButton>
             </nav>
           )}
         </aside>
         {conversation ?? (
-          <div className="assistant-empty">
-            <h2>{t('assistantWelcome')}</h2>
-            <p className="assistant-muted">{t('assistantWelcomeHint')}</p>
-          </div>
+          <MdCard variant="outlined" padding="lg" className="assistant-empty">
+            <EmptyIllustration kind="media" title={t('assistantWelcome')} description={t('assistantWelcomeHint')} />
+          </MdCard>
         )}
       </div>
     </section>

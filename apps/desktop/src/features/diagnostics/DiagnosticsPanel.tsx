@@ -1,24 +1,4 @@
-import {
-  Badge,
-  Button,
-  Dropdown,
-  MessageBar,
-  MessageBarBody,
-  Option,
-  SearchBox,
-  Spinner,
-  Tab,
-  TabList,
-} from '@fluentui/react-components'
-import {
-  ArrowClockwiseRegular,
-  ArrowDownloadRegular,
-  GlobeRegular,
-  PlayRegular,
-  PulseRegular,
-  ServerRegular,
-  TextDescriptionRegular,
-} from '@fluentui/react-icons'
+import { Activity, Download, FileText, Globe, Play, RefreshCw, Search, Server } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type {
@@ -32,35 +12,49 @@ import type {
 } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import {
+  EmptyIllustration,
+  MdBadge,
+  type MdBadgeTone,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdSelect,
+  MdSpinner,
+  MdTab,
+  MdTabs,
+  MdTextField,
+} from '@/shared/material'
 import './diagnostics.css'
 
 type DiagnosticsTab = 'logs' | 'nettest' | 'modules' | 'service'
+const DIAGNOSTICS_TABS: readonly DiagnosticsTab[] = ['logs', 'nettest', 'modules', 'service']
 
 const LOG_LEVELS = ['ALL', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'] as const
 
-function levelBadgeColor(level: string): 'danger' | 'warning' | 'informative' | 'subtle' {
+function levelBadgeTone(level: string): MdBadgeTone {
   switch (level.toUpperCase()) {
     case 'ERROR':
-      return 'danger'
+      return 'error'
     case 'WARN':
       return 'warning'
     case 'INFO':
-      return 'informative'
+      return 'primary'
     default:
-      return 'subtle'
+      return 'neutral'
   }
 }
 
-function schedulerBadgeColor(status: string): 'brand' | 'success' | 'danger' | 'subtle' {
+function schedulerBadgeTone(status: string): MdBadgeTone {
   switch (status) {
     case 'running':
-      return 'brand'
+      return 'primary'
     case 'idle':
       return 'success'
     case 'failed':
-      return 'danger'
+      return 'error'
     default:
-      return 'subtle'
+      return 'neutral'
   }
 }
 
@@ -282,86 +276,87 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
 
   return (
     <section className="diagnostics-panel" aria-label={t('diagnostics')}>
-      <TabList
+      <MdTabs
         className="diagnostics-tabs"
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as DiagnosticsTab)}
+        activeIndex={Math.max(0, DIAGNOSTICS_TABS.indexOf(tab))}
+        onChange={(index) => {
+          const next = DIAGNOSTICS_TABS[index]
+          if (next) setTab(next)
+        }}
       >
-        <Tab value="logs" icon={<TextDescriptionRegular />}>
+        <MdTab active={tab === 'logs'} icon={<FileText size={16} />}>
           {t('diagnosticsTabLogs')}
-        </Tab>
-        <Tab value="nettest" icon={<GlobeRegular />}>
+        </MdTab>
+        <MdTab active={tab === 'nettest'} icon={<Globe size={16} />}>
           {t('diagnosticsTabNetTest')}
-        </Tab>
-        <Tab value="modules" icon={<PulseRegular />}>
+        </MdTab>
+        <MdTab active={tab === 'modules'} icon={<Activity size={16} />}>
           {t('diagnosticsTabModules')}
-        </Tab>
-        <Tab value="service" icon={<ServerRegular />}>
+        </MdTab>
+        <MdTab active={tab === 'service'} icon={<Server size={16} />}>
           {t('diagnosticsTabService')}
-        </Tab>
-      </TabList>
+        </MdTab>
+      </MdTabs>
 
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
 
       {tab === 'logs' && (
         <div className="diagnostics-section" data-testid="diagnostics-logs">
           <div className="diagnostics-toolbar">
             <div className="diagnostics-filters">
-              <Dropdown
-                className="diagnostics-select"
+              <MdSelect
+                containerClassName="diagnostics-select"
                 aria-label={t('diagnosticsLogFile')}
-                value={logFile || t('diagnosticsLogFile')}
-                selectedOptions={logFile ? [logFile] : []}
+                value={logFile}
                 disabled={!logs?.files.length}
-                onOptionSelect={(_, data) => setLogFile(data.optionValue ?? '')}
+                onValueChange={(value) => setLogFile(value)}
               >
+                {!logs?.files.length ? <option value="">{t('diagnosticsLogFile')}</option> : null}
                 {(logs?.files ?? []).map((file) => (
-                  <Option key={file.name} value={file.name}>
+                  <option key={file.name} value={file.name}>
                     {file.name}
-                  </Option>
+                  </option>
                 ))}
-              </Dropdown>
-              <Dropdown
-                className="diagnostics-select"
+              </MdSelect>
+              <MdSelect
+                containerClassName="diagnostics-select"
                 aria-label={t('diagnosticsLogLevel')}
-                value={logLevel === 'ALL' ? t('diagnosticsLogLevelAll') : logLevel}
-                selectedOptions={[logLevel]}
-                onOptionSelect={(_, data) => setLogLevel(data.optionValue ?? 'ALL')}
+                value={logLevel}
+                onValueChange={(value) => setLogLevel(value || 'ALL')}
               >
                 {LOG_LEVELS.map((level) => (
-                  <Option key={level} value={level}>
+                  <option key={level} value={level}>
                     {level === 'ALL' ? t('diagnosticsLogLevelAll') : level}
-                  </Option>
+                  </option>
                 ))}
-              </Dropdown>
-              <SearchBox
-                className="diagnostics-search"
+              </MdSelect>
+              <MdTextField
+                containerClassName="diagnostics-search"
+                type="search"
                 aria-label={t('diagnosticsLogSearch')}
                 placeholder={t('diagnosticsLogSearch')}
+                leadingIcon={<Search size={16} />}
                 value={logQuery}
-                onChange={(_, data) => setLogQuery(data.value)}
+                onValueChange={setLogQuery}
               />
             </div>
             <div className="diagnostics-filters">
-              <Button
-                icon={logsLoading ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />}
+              <MdButton
+                variant="tonal"
+                icon={logsLoading ? <MdSpinner /> : <RefreshCw size={16} />}
                 disabled={logsLoading}
                 onClick={() => void loadLogs()}
               >
                 {t('refresh')}
-              </Button>
-              <Button
-                appearance="primary"
-                icon={exporting ? <Spinner size="tiny" /> : <ArrowDownloadRegular />}
+              </MdButton>
+              <MdButton
+                variant="filled"
+                icon={exporting ? <MdSpinner /> : <Download size={16} />}
                 disabled={exporting || !logs?.files.length}
                 onClick={() => void handleExportLogs()}
               >
                 {t('diagnosticsLogExport')}
-              </Button>
+              </MdButton>
             </div>
           </div>
 
@@ -375,16 +370,20 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
           )}
 
           {!logsLoading && (!logs || logs.files.length === 0) ? (
-            <div className="diagnostics-empty">{t('diagnosticsLogNoFiles')}</div>
+            <MdCard variant="outlined" padding="md">
+              <EmptyIllustration kind="search" title={t('diagnosticsLogNoFiles')} />
+            </MdCard>
           ) : !logsLoading && logs && logs.entries.length === 0 ? (
-            <div className="diagnostics-empty">{t('diagnosticsLogEmpty')}</div>
+            <MdCard variant="outlined" padding="md">
+              <EmptyIllustration kind="search" title={t('diagnosticsLogEmpty')} />
+            </MdCard>
           ) : (
             <div className="diagnostics-log-list" role="log" aria-live="polite">
               {(logs?.entries ?? []).map((entry) => (
                 <div key={`${entry.line}-${entry.timestamp}`} className="diagnostics-log-row">
-                  <Badge appearance="filled" color={levelBadgeColor(entry.level)} size="small">
+                  <MdBadge variant="filled" tone={levelBadgeTone(entry.level)}>
                     {entry.level}
-                  </Badge>
+                  </MdBadge>
                   <span className="diagnostics-log-ts">{entry.timestamp || `#${entry.line}`}</span>
                   <span className="diagnostics-log-msg">
                     {entry.target ? <span className="diagnostics-log-target">{entry.target}:</span> : null}
@@ -401,52 +400,54 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
         <div className="diagnostics-section" data-testid="diagnostics-nettest">
           <div className="diagnostics-toolbar">
             <span className="diagnostics-meta">{t('diagnosticsNetTestTargets', { count: targets.length })}</span>
-            <Button
-              appearance="primary"
-              icon={<PlayRegular />}
+            <MdButton
+              variant="filled"
+              icon={<Play size={16} />}
               disabled={netLoading || targets.length === 0}
               onClick={() => void probeAllTargets()}
             >
               {t('diagnosticsNetTestRunAll')}
-            </Button>
+            </MdButton>
           </div>
           {!netLoading && targets.length === 0 ? (
-            <div className="diagnostics-empty">{t('diagnosticsNetTestEmpty')}</div>
+            <MdCard variant="outlined" padding="md">
+              <EmptyIllustration kind="sites" title={t('diagnosticsNetTestEmpty')} />
+            </MdCard>
           ) : (
             <div className="diagnostics-grid">
               {targets.map((target) => {
                 const result = netResults[target.id]
                 const busy = !!netProbing[target.id]
                 return (
-                  <div key={target.id} className="diagnostics-card">
+                  <MdCard key={target.id} variant="outlined" padding="md" className="diagnostics-card">
                     <div className="diagnostics-card-header">
                       <div className="diagnostics-card-title">
                         <strong>{target.name}</strong>
                         <span className="diagnostics-card-sub">{target.address}</span>
                       </div>
-                      <Badge appearance="filled" color={result ? (result.ok ? 'success' : 'danger') : 'subtle'}>
+                      <MdBadge variant="tonal" tone={result ? (result.ok ? 'success' : 'error') : 'neutral'}>
                         {result
                           ? result.ok
                             ? t('diagnosticsNetTestOk')
                             : t('diagnosticsNetTestFail')
                           : t('diagnosticsNetTestPending')}
-                      </Badge>
+                      </MdBadge>
                     </div>
                     {result?.error && <div className="diagnostics-card-sub">{result.error}</div>}
                     <div className="diagnostics-card-footer">
                       <span className="diagnostics-meta">
                         {result?.latency_ms != null ? t('diagnosticsNetTestLatency', { ms: result.latency_ms }) : ''}
                       </span>
-                      <Button
-                        size="small"
+                      <MdButton
+                        variant="tonal"
                         disabled={busy}
-                        icon={busy ? <Spinner size="tiny" /> : <PlayRegular />}
+                        icon={busy ? <MdSpinner /> : <Play size={14} />}
                         onClick={() => void probeTarget(target.id)}
                       >
                         {t('diagnosticsNetTestRun')}
-                      </Button>
+                      </MdButton>
                     </div>
-                  </div>
+                  </MdCard>
                 )
               })}
             </div>
@@ -458,14 +459,14 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
         <div className="diagnostics-section" data-testid="diagnostics-modules">
           <div className="diagnostics-toolbar">
             <span className="diagnostics-meta">{t('diagnosticsModuleCount', { count: modules.length })}</span>
-            <Button
-              appearance="primary"
-              icon={<PulseRegular />}
+            <MdButton
+              variant="filled"
+              icon={<Activity size={16} />}
               disabled={modulesLoading || !modules.some((m) => m.active && m.can_test)}
               onClick={() => void checkActiveModules()}
             >
               {t('diagnosticsModuleTestAll')}
-            </Button>
+            </MdButton>
           </div>
           {groupedModules.map(([category, items]) => (
             <div key={category} className="diagnostics-group">
@@ -477,15 +478,15 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                   const result = moduleResults[item.id]
                   const busy = !!moduleTesting[item.id]
                   return (
-                    <div key={item.id} className="diagnostics-card">
+                    <MdCard key={item.id} variant="outlined" padding="md" className="diagnostics-card">
                       <div className="diagnostics-card-header">
                         <div className="diagnostics-card-title">
                           <strong>{item.name}</strong>
                           <span className="diagnostics-card-sub">{item.subtype}</span>
                         </div>
-                        <Badge
-                          appearance="filled"
-                          color={result ? (result.ok ? 'success' : 'danger') : item.active ? 'informative' : 'subtle'}
+                        <MdBadge
+                          variant="tonal"
+                          tone={result ? (result.ok ? 'success' : 'error') : item.active ? 'primary' : 'neutral'}
                         >
                           {result
                             ? result.ok
@@ -494,7 +495,7 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                             : item.active
                               ? t('diagnosticsModuleActive')
                               : t('diagnosticsModuleInactive')}
-                        </Badge>
+                        </MdBadge>
                       </div>
                       {result?.message && <div className="diagnostics-card-sub">{result.message}</div>}
                       <div className="diagnostics-card-footer">
@@ -502,21 +503,21 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                           {result ? t('diagnosticsNetTestLatency', { ms: result.latency_ms }) : ''}
                         </span>
                         {item.can_test ? (
-                          <Button
-                            size="small"
+                          <MdButton
+                            variant="tonal"
                             disabled={busy}
-                            icon={busy ? <Spinner size="tiny" /> : <PlayRegular />}
+                            icon={busy ? <MdSpinner /> : <Play size={14} />}
                             onClick={() => void checkModule(item.id)}
                           >
                             {t('diagnosticsModuleTest')}
-                          </Button>
+                          </MdButton>
                         ) : (
-                          <Badge appearance="outline" size="small">
+                          <MdBadge variant="outlined" tone="neutral">
                             {t('diagnosticsModuleNoCheck')}
-                          </Badge>
+                          </MdBadge>
                         )}
                       </div>
-                    </div>
+                    </MdCard>
                   )
                 })}
               </div>
@@ -527,65 +528,63 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
 
       {tab === 'service' && (
         <div className="diagnostics-section" data-testid="diagnostics-service">
-          {triggeredNotice && (
-            <MessageBar intent="success" role="status">
-              <MessageBarBody>{triggeredNotice}</MessageBarBody>
-            </MessageBar>
-          )}
+          {triggeredNotice && <MdBanner tone="success">{triggeredNotice}</MdBanner>}
           {serviceStatus && (
             <>
               <div className="diagnostics-summary-grid">
-                <div className="diagnostics-stat">
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeHost')}</span>
                   <span className="diagnostics-stat-value">{serviceStatus.system.hostname || '—'}</span>
-                </div>
-                <div className="diagnostics-stat">
+                </MdCard>
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeOs')}</span>
                   <span className="diagnostics-stat-value">{serviceStatus.system.operating_system}</span>
-                </div>
-                <div className="diagnostics-stat">
+                </MdCard>
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeVersion')}</span>
                   <span className="diagnostics-stat-value">{serviceStatus.system.version}</span>
-                </div>
-                <div className="diagnostics-stat">
+                </MdCard>
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeUptime')}</span>
                   <span className="diagnostics-stat-value">{formatUptime(serviceStatus.system.runtime_seconds)}</span>
-                </div>
-                <div className="diagnostics-stat">
+                </MdCard>
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeMemory')}</span>
                   <span className="diagnostics-stat-value">
                     {formatMemory(serviceStatus.system.daemon_memory, language)}
                   </span>
-                </div>
-                <div className="diagnostics-stat">
+                </MdCard>
+                <MdCard variant="filled" padding="sm" className="diagnostics-stat">
                   <span className="diagnostics-stat-label">{t('diagnosticsRuntimeActiveJobs')}</span>
                   <span className="diagnostics-stat-value">{serviceStatus.active_jobs}</span>
-                </div>
+                </MdCard>
               </div>
 
               <div className="diagnostics-group">
                 <h3 className="diagnostics-group-title">{t('diagnosticsSchedulerTitle')}</h3>
                 {serviceStatus.scheduler_jobs.length === 0 ? (
-                  <div className="diagnostics-empty">{t('diagnosticsSchedulerEmpty')}</div>
+                  <MdCard variant="outlined" padding="md">
+                    <EmptyIllustration kind="workflows" title={t('diagnosticsSchedulerEmpty')} />
+                  </MdCard>
                 ) : (
                   <div className="diagnostics-list">
                     {serviceStatus.scheduler_jobs.map((job) => {
                       const busy = !!triggeringJob[job.id]
                       return (
-                        <div key={job.id} className="diagnostics-row">
+                        <MdCard key={job.id} variant="outlined" padding="sm" className="diagnostics-row">
                           <div className="diagnostics-row-main">
                             <div className="diagnostics-row-title">
                               <strong>{job.name}</strong>
-                              <Badge appearance="outline" size="small">
+                              <MdBadge variant="outlined" tone="neutral">
                                 {t(
                                   job.kind === 'workflow'
                                     ? 'diagnosticsSchedulerKindWorkflow'
                                     : 'diagnosticsSchedulerKindService',
                                 )}
-                              </Badge>
-                              <Badge appearance="filled" color={schedulerBadgeColor(job.status)} size="small">
+                              </MdBadge>
+                              <MdBadge variant="tonal" tone={schedulerBadgeTone(job.status)}>
                                 {t(`diagnosticsSchedulerStatus_${job.status}` as TranslationKey)}
-                              </Badge>
+                              </MdBadge>
                             </div>
                             <div className="diagnostics-row-meta">
                               <span>
@@ -597,16 +596,16 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                             </div>
                           </div>
                           {job.can_trigger && (
-                            <Button
-                              size="small"
+                            <MdButton
+                              variant="tonal"
                               disabled={busy}
-                              icon={busy ? <Spinner size="tiny" /> : <PlayRegular />}
+                              icon={busy ? <MdSpinner /> : <Play size={14} />}
                               onClick={() => void triggerJob(job)}
                             >
                               {t('diagnosticsSchedulerTrigger')}
-                            </Button>
+                            </MdButton>
                           )}
-                        </div>
+                        </MdCard>
                       )
                     })}
                   </div>
@@ -618,29 +617,29 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                   <h3 className="diagnostics-group-title">{t('diagnosticsRecentJobs')}</h3>
                   <div className="diagnostics-list">
                     {serviceStatus.recent_jobs.map((job) => (
-                      <div key={job.id} className="diagnostics-row">
+                      <MdCard key={job.id} variant="outlined" padding="sm" className="diagnostics-row">
                         <div className="diagnostics-row-main">
                           <div className="diagnostics-row-title">
                             <strong>{job.title}</strong>
-                            <Badge appearance="outline" size="small">
+                            <MdBadge variant="outlined" tone="neutral">
                               {KNOWN_JOB_STATES.has(job.state)
                                 ? t(`diagnosticsJobState_${job.state}` as TranslationKey)
                                 : job.state}
-                            </Badge>
+                            </MdBadge>
                           </div>
                           <div className="diagnostics-row-meta">
                             <span>{formatDate(job.created_at)}</span>
                             {job.detail && <span>{job.detail}</span>}
                           </div>
                         </div>
-                      </div>
+                      </MdCard>
                     ))}
                   </div>
                 </div>
               )}
             </>
           )}
-          {serviceLoading && !serviceStatus && <Spinner size="small" label={t('loading')} />}
+          {serviceLoading && !serviceStatus && <MdSpinner aria-label={t('loading')} />}
         </div>
       )}
     </section>

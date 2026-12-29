@@ -1,8 +1,8 @@
-import { Button, Spinner } from '@fluentui/react-components'
-import { DeleteRegular, PauseRegular, PlayRegular, SettingsRegular } from '@fluentui/react-icons'
+import { Pause, Play, Settings, Trash2 } from 'lucide-react'
 import { createElement, Fragment } from 'react'
 import type { Site } from '@/shared/api/generated'
 import { component, desktopStrings } from '@/shared/controller'
+import { MdButton, MdIconButton, MdSpinner } from '@/shared/material'
 
 const SiteActions = component<
   { site: Site; busy: string; loginAvailable: boolean; signingIn: boolean } & { onLogin?: (...args: []) => unknown } & {
@@ -20,46 +20,48 @@ const SiteActions = component<
       Fragment,
       null,
       props.loginAvailable &&
-        createElement(Button, { size: 'small', disabled, onClick: () => props.onLogin?.() }, t('siteOpenLogin')),
+        createElement(
+          MdButton,
+          { variant: 'outlined', disabled, onClick: () => props.onLogin?.() },
+          t('siteOpenLogin'),
+        ),
       props.loginAvailable &&
         props.signingIn &&
-        createElement(Button, { size: 'small', disabled, onClick: () => props.onSaveLogin?.() }, t('siteSaveLogin')),
-      createElement(Button, { size: 'small', disabled, onClick: () => props.onStatistics?.() }, t('siteStats')),
+        createElement(
+          MdButton,
+          { variant: 'tonal', disabled, onClick: () => props.onSaveLogin?.() },
+          t('siteSaveLogin'),
+        ),
+      createElement(MdButton, { variant: 'tonal', disabled, onClick: () => props.onStatistics?.() }, t('siteStats')),
       createElement(
-        Button,
+        MdButton,
         {
-          size: 'small',
+          variant: 'outlined',
           disabled,
-          icon: props.busy === config.id ? createElement(Spinner, { size: 'extra-tiny' }) : undefined,
+          icon: props.busy === config.id ? createElement(MdSpinner) : undefined,
           onClick: () => props.onTest?.(),
         },
         t('test'),
       ),
-      createElement(Button, {
-        size: 'small',
-        appearance: 'subtle',
+      createElement(MdIconButton, {
         disabled,
         'aria-label': t('siteEdit', { name: config.name }),
         title: t('siteEdit', { name: config.name }),
-        icon: createElement(SettingsRegular),
+        icon: createElement(Settings, { size: 16 }),
         onClick: () => props.onEdit?.(),
       }),
-      createElement(Button, {
-        size: 'small',
-        appearance: 'subtle',
+      createElement(MdIconButton, {
         disabled,
         'aria-label': t(config.enabled ? 'pause' : 'resume'),
         title: t(config.enabled ? 'pause' : 'resume'),
-        icon: createElement(config.enabled ? PauseRegular : PlayRegular),
+        icon: createElement(config.enabled ? Pause : Play, { size: 16 }),
         onClick: () => props.onToggle?.(),
       }),
-      createElement(Button, {
-        size: 'small',
-        appearance: 'subtle',
+      createElement(MdIconButton, {
         disabled,
         'aria-label': t('siteRemove', { name: config.name }),
         title: t('siteRemove', { name: config.name }),
-        icon: createElement(DeleteRegular),
+        icon: createElement(Trash2, { size: 16 }),
         onClick: () => props.onRemove?.(),
       }),
     )

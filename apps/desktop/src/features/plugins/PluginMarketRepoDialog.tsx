@@ -1,8 +1,8 @@
-import { Button, Field, Input } from '@fluentui/react-components'
-import { AddRegular, ArrowResetRegular, DeleteRegular } from '@fluentui/react-icons'
+import { Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { PluginMarketplaceSettingsState } from '@/shared/api/generated'
+import { MdButton, MdField, MdTextField } from '@/shared/material'
 import { PluginDialog, PluginError, type Translate } from './PluginDialog'
 
 export default function PluginMarketRepoDialog({
@@ -83,38 +83,45 @@ export default function PluginMarketRepoDialog({
       t={t}
       actions={
         <>
-          <Button
+          <MdButton
             type="button"
-            icon={<ArrowResetRegular />}
+            variant="outlined"
+            icon={<RotateCcw size={15} />}
             disabled={busy || !settings?.default_repos.length}
             onClick={resetDefaults}
           >
             {t('pluginMarketResetDefaults')}
-          </Button>
-          <Button type="button" disabled={busy} onClick={onClose}>
+          </MdButton>
+          <MdButton type="button" variant="text" disabled={busy} onClick={onClose}>
             {t('cancel')}
-          </Button>
-          <Button type="submit" appearance="primary" disabled={busy}>
+          </MdButton>
+          <MdButton type="submit" variant="filled" disabled={busy}>
             {t('save')}
-          </Button>
+          </MdButton>
         </>
       }
     >
       <div className="plugin-dialog-form">
         {error && <PluginError text={error} />}
-        <Field label={t('pluginMarketRepoUrl')}>
+        <MdField label={t('pluginMarketRepoUrl')}>
           <div className="plugin-market-repo-add">
-            <Input
+            <MdTextField
               value={newRepo}
               placeholder={t('pluginMarketRepoPlaceholder')}
               disabled={busy}
-              onChange={(_, { value }) => setNewRepo(value)}
+              onValueChange={setNewRepo}
             />
-            <Button type="button" icon={<AddRegular />} disabled={busy || !newRepo.trim()} onClick={addRepo}>
+            <MdButton
+              type="button"
+              variant="tonal"
+              icon={<Plus size={16} />}
+              disabled={busy || !newRepo.trim()}
+              onClick={addRepo}
+            >
               {t('pluginMarketRepoAdd')}
-            </Button>
+            </MdButton>
           </div>
-        </Field>
+        </MdField>
         {!repos.length ? (
           <p className="plugin-secondary">{t('pluginMarketNoRepos')}</p>
         ) : (
@@ -122,29 +129,27 @@ export default function PluginMarketRepoDialog({
             {repos.map((repo) => (
               <div key={repo} className="plugin-market-repo-row">
                 <span className="plugin-market-repo-url">{repo}</span>
-                <Button
+                <MdButton
                   type="button"
-                  size="small"
-                  appearance="subtle"
-                  icon={<DeleteRegular />}
+                  variant="text"
+                  icon={<Trash2 size={15} />}
                   aria-label={`${t('pluginMarketRepoRemove')} ${repo}`}
                   disabled={busy}
                   onClick={() => removeRepo(repo)}
                 >
                   {t('pluginMarketRepoRemove')}
-                </Button>
+                </MdButton>
               </div>
             ))}
           </div>
         )}
-        <Field label={t('pluginMarketGithubProxy')}>
-          <Input
-            value={githubProxy}
-            placeholder={t('pluginMarketGithubProxyPlaceholder')}
-            disabled={busy}
-            onChange={(_, { value }) => setGithubProxy(value)}
-          />
-        </Field>
+        <MdTextField
+          label={t('pluginMarketGithubProxy')}
+          value={githubProxy}
+          placeholder={t('pluginMarketGithubProxyPlaceholder')}
+          disabled={busy}
+          onValueChange={setGithubProxy}
+        />
       </div>
     </PluginDialog>
   )

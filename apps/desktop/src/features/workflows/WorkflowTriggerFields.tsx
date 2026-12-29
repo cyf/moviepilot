@@ -1,6 +1,6 @@
-import { Checkbox, Field, Input, Select } from '@fluentui/react-components'
 import type { Workflow, WorkflowTrigger } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import type { Translate } from './WorkflowList'
 
 const kinds = {
@@ -41,74 +41,73 @@ export function WorkflowTriggerFields({
 }) {
   return (
     <div className="workflow-trigger-fields">
-      <Field label={t('workflowName')} required>
-        <Input value={name} maxLength={120} onChange={(_, data) => change({ name: data.value })} />
-      </Field>
-      <Field label={t('workflowTrigger')}>
-        <Select
-          value={trigger.kind === 'filtered_event' ? 'event' : trigger.kind}
-          onChange={(_, data) => setKind(data.value as TriggerKind)}
-        >
-          {Object.entries(kinds).map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <MdTextField
+        label={t('workflowName')}
+        required
+        value={name}
+        maxLength={120}
+        onValueChange={(value) => change({ name: value })}
+      />
+      <MdSelect
+        label={t('workflowTrigger')}
+        value={trigger.kind === 'filtered_event' ? 'event' : trigger.kind}
+        onValueChange={(value) => setKind(value as TriggerKind)}
+      >
+        {Object.entries(kinds).map(([value, label]) => (
+          <option key={value} value={value}>
+            {t(label)}
+          </option>
+        ))}
+      </MdSelect>
       {trigger.kind === 'interval' && (
-        <Field label={t('workflowMinutes')} required>
-          <Input
-            type="number"
-            min={1}
-            max={10080}
-            value={Number.isNaN(trigger.minutes) ? '' : String(trigger.minutes)}
-            onChange={(event) => setTrigger({ ...trigger, minutes: event.currentTarget.valueAsNumber })}
-          />
-        </Field>
-      )}
-      {trigger.kind === 'cron' && (
-        <Field label={t('workflowCronExpression')} hint={t('workflowCronHint')} required>
-          <Input
-            value={trigger.expression}
-            placeholder="0 3 * * *"
-            onChange={(_, data) => setTrigger({ ...trigger, expression: data.value })}
-          />
-        </Field>
-      )}
-      {(trigger.kind === 'event' || trigger.kind === 'filtered_event') && (
-        <Field label={t('workflowEvent')} hint={t('workflowEventHint')}>
-          <Select
-            value={trigger.event}
-            disabled={trigger.kind === 'filtered_event'}
-            onChange={(_, data) => setTrigger({ ...trigger, event: data.value as (typeof events)[number] })}
-          >
-            {events.map((event) => (
-              <option key={event} value={event}>
-                {t(`event_${event}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      )}
-      {trigger.kind === 'webhook' && <p className="workflow-trigger-hint">{t('workflowWebhookHint')}</p>}
-      <Field label={t('workflowConcurrentActions')}>
-        <Input
+        <MdTextField
+          label={t('workflowMinutes')}
+          required
           type="number"
           min={1}
-          max={64}
-          value={maxWorkers === undefined || Number.isNaN(maxWorkers) ? '' : String(maxWorkers)}
-          placeholder="4"
-          onChange={(event, data) =>
-            change({ max_workers: data.value === '' ? undefined : event.currentTarget.valueAsNumber })
-          }
+          max={10080}
+          value={Number.isNaN(trigger.minutes) ? '' : String(trigger.minutes)}
+          onChange={(event) => setTrigger({ ...trigger, minutes: event.currentTarget.valueAsNumber })}
         />
-      </Field>
-      <Checkbox
-        label={t('workflowEnabled')}
-        checked={enabled}
-        onChange={(_, data) => change({ enabled: data.checked === true })}
+      )}
+      {trigger.kind === 'cron' && (
+        <MdTextField
+          label={t('workflowCronExpression')}
+          hint={t('workflowCronHint')}
+          required
+          value={trigger.expression}
+          placeholder="0 3 * * *"
+          onValueChange={(value) => setTrigger({ ...trigger, expression: value })}
+        />
+      )}
+      {(trigger.kind === 'event' || trigger.kind === 'filtered_event') && (
+        <MdSelect
+          label={t('workflowEvent')}
+          hint={t('workflowEventHint')}
+          value={trigger.event}
+          disabled={trigger.kind === 'filtered_event'}
+          onValueChange={(value) => setTrigger({ ...trigger, event: value as (typeof events)[number] })}
+        >
+          {events.map((event) => (
+            <option key={event} value={event}>
+              {t(`event_${event}`)}
+            </option>
+          ))}
+        </MdSelect>
+      )}
+      {trigger.kind === 'webhook' && <p className="workflow-trigger-hint">{t('workflowWebhookHint')}</p>}
+      <MdTextField
+        label={t('workflowConcurrentActions')}
+        type="number"
+        min={1}
+        max={64}
+        value={maxWorkers === undefined || Number.isNaN(maxWorkers) ? '' : String(maxWorkers)}
+        placeholder="4"
+        onChange={(event) =>
+          change({ max_workers: event.currentTarget.value === '' ? undefined : event.currentTarget.valueAsNumber })
+        }
       />
+      <MdCheckbox label={t('workflowEnabled')} checked={enabled} onChange={(checked) => change({ enabled: checked })} />
     </div>
   )
 }

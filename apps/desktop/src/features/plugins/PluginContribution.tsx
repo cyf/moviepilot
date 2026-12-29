@@ -1,6 +1,6 @@
-import { Button, Field, Radio, RadioGroup, Spinner } from '@fluentui/react-components'
 import type { CSSProperties } from 'react'
 import type { PluginDashboardMeta } from '@/shared/api/generated'
+import { MdButton, MdField, MdRadio, MdSpinner } from '@/shared/material'
 import { PluginDialog, PluginError, type Translate } from './PluginDialog'
 
 export function PluginContribution({
@@ -57,32 +57,35 @@ export function PluginContribution({
       t={t}
       actions={
         <>
-          <Button disabled={busy} onClick={close}>
+          <MdButton variant="text" disabled={busy} onClick={close}>
             {t('close')}
-          </Button>
+          </MdButton>
           {isForm && (
-            <Button type="submit" appearance="primary" disabled={loading || busy || !ready}>
+            <MdButton type="submit" variant="filled" disabled={loading || busy || !ready}>
               {t(saving ? 'saving' : 'save')}
-            </Button>
+            </MdButton>
           )}
         </>
       }
     >
       {name && <h3>{name}</h3>}
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {dashboards.length > 1 && (
-        <Field label={t('pluginDashboardKeys')}>
-          <RadioGroup
-            layout="horizontal"
-            disabled={loading || busy}
-            value={dashboardKey}
-            onChange={(_, { value }) => choose(value)}
-          >
+        <MdField label={t('pluginDashboardKeys')}>
+          <div className="mp-radio-group" data-orientation="horizontal" role="radiogroup">
             {dashboards.map((item) => (
-              <Radio key={item.key} value={item.key} label={item.name} />
+              <MdRadio
+                key={item.key}
+                name="plugin-dashboard-key"
+                value={item.key}
+                label={item.name}
+                checked={dashboardKey === item.key}
+                disabled={loading || busy}
+                onSelect={choose}
+              />
             ))}
-          </RadioGroup>
-        </Field>
+          </div>
+        </MdField>
       )}
       {!!unsupported.length && <p role="status">{t('pluginUiUnsupported', { elements: unsupported.join(', ') })}</p>}
       <div ref={host} />
@@ -90,9 +93,9 @@ export function PluginContribution({
         <PluginError
           text={error}
           action={
-            <Button size="small" disabled={loading || busy} onClick={reload}>
+            <MdButton variant="tonal" disabled={loading || busy} onClick={reload}>
               {t('pluginSettingsReload')}
-            </Button>
+            </MdButton>
           }
         />
       )}

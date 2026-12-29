@@ -1,20 +1,3 @@
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  type InputProps,
-  Select,
-  Switch,
-  Textarea,
-} from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
 import { useId, useState } from 'react'
 import type {
   FeishuRecipientType,
@@ -24,6 +7,17 @@ import type {
   NotificationCredential,
 } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import {
+  MdBanner,
+  MdButton,
+  MdCheckbox,
+  MdDialog,
+  MdSelect,
+  MdSwitch,
+  MdTextarea,
+  MdTextField,
+  type MdTextFieldProps,
+} from '@/shared/material'
 
 export type Translate = (key: TranslationKey, values?: Record<string, string | number>) => string
 
@@ -196,15 +190,15 @@ export function ChannelEditor({
   function textSecret(
     key: keyof typeof emptyCredentials | 'callbackToken' | 'callbackKey' | 'slackAppToken',
     maxLength: number,
-    props: InputProps = {},
-  ): InputProps {
+    props: Partial<MdTextFieldProps> = {},
+  ): Partial<MdTextFieldProps> {
     return {
       type: 'password',
       autoComplete: 'new-password',
       value: secrets[key],
       maxLength,
       disabled: clear,
-      onChange: (_, data) => setSecrets((current) => ({ ...current, [key]: data.value })),
+      onValueChange: (value) => setSecrets((current) => ({ ...current, [key]: value })),
       ...props,
     }
   }
@@ -238,238 +232,205 @@ export function ChannelEditor({
   }
 
   return (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, { open }) => {
-        if (!open && !saving) close()
+      onClose={() => {
+        if (!saving) close()
       }}
+      title={title}
+      closeLabel={t('close')}
+      className="channel-dialog"
     >
-      <DialogSurface className="channel-dialog">
-        <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                type="button"
-                appearance="subtle"
-                icon={<DismissRegular />}
-                aria-label={t('close')}
-                disabled={saving}
-                onClick={close}
-              />
-            }
-          >
-            {title}
-          </DialogTitle>
-          <DialogContent>
-            <form
-              id={formId}
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (!saving) submit()
-              }}
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!saving) submit()
+        }}
+      >
+        <fieldset className="channel-fields" disabled={saving}>
+          <div className="channel-fields-pair">
+            <MdTextField
+              label={t('notificationName')}
+              required
+              maxLength={160}
+              value={draft.name}
+              onValueChange={(value) => update('name', value)}
+            />
+            <MdSelect
+              label={t('notificationKind')}
+              value={kind}
+              onValueChange={(value) => changeKind(value as NotificationChannelKind)}
             >
-              <fieldset className="channel-fields" disabled={saving}>
-                <div className="channel-fields-pair">
-                  <Field label={t('notificationName')}>
-                    <Input
-                      required
-                      maxLength={160}
-                      value={draft.name}
-                      onChange={(_, data) => update('name', data.value)}
-                    />
-                  </Field>
-                  <Field label={t('notificationKind')}>
-                    <Select value={kind} onChange={(_, data) => changeKind(data.value as NotificationChannelKind)}>
-                      {(Object.keys(channelKinds) as NotificationChannelKind[]).map((kind) => (
-                        <option key={kind} value={kind}>
-                          {channelName(kind, t)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                </div>
-                <p className="channel-hint">{t(provider.hint)}</p>
-                {usesApi && (
-                  <Field label={t('notificationApi')}>
-                    <Input
-                      type="url"
-                      required
-                      maxLength={2048}
-                      value={draft.endpoint}
-                      onChange={(_, data) => update('endpoint', data.value)}
-                    />
-                  </Field>
-                )}
-                {kind === 'feishu' && (
-                  <Field label={t('notificationFeishuRecipientType')}>
-                    <Select
-                      value={draft.feishu_recipient_type}
-                      onChange={(_, data) => update('feishu_recipient_type', data.value as FeishuRecipientType)}
-                    >
-                      {(Object.keys(recipientTypes) as FeishuRecipientType[]).map((type) => (
-                        <option key={type} value={type}>
-                          {t(recipientTypes[type])}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                )}
-                {(usesApi || kind === 'synology_chat' || kind === 'web_push') && (
-                  <Field label={t(provider.target ?? 'notificationTarget')}>
-                    <Input
-                      maxLength={160}
-                      required={kind !== 'synology_chat' && kind !== 'wechat'}
-                      value={draft.target}
-                      onChange={(_, data) => update('target', data.value)}
-                    />
-                  </Field>
-                )}
-                {usesWebhook && (
-                  <Field label={t('notificationWebhookUrl')}>
-                    <Input
-                      {...textSecret('webhook_url', 8192, { required: replacing, placeholder: savedPlaceholder })}
-                    />
-                  </Field>
-                )}
-                {kind === 'web_push' && (
-                  <Field label={t('notificationWebPushSubscription')}>
-                    <Textarea
-                      rows={4}
-                      autoComplete="off"
-                      disabled={clear}
-                      required={replacing}
-                      placeholder={savedPlaceholder}
-                      maxLength={8192}
-                      value={secrets.webhook_url}
-                      onChange={(_, data) => setSecrets((current) => ({ ...current, webhook_url: data.value }))}
-                    />
-                  </Field>
-                )}
-                {usesToken && (
-                  <Field label={t(provider.token ?? 'notificationToken')}>
-                    <Input {...textSecret('token', 4096, { required: replacing, placeholder: savedPlaceholder })} />
-                  </Field>
-                )}
-                {kind === 'ding_talk' && (
-                  <Field label={t('notificationSigningSecret')}>
-                    <Input {...textSecret('signing_secret', 4096)} />
-                  </Field>
-                )}
-                {usesAppId && (
-                  <Field label={t('notificationAppId')}>
-                    <Input
-                      {...textSecret('app_id', 160, {
-                        type: 'text',
-                        autoComplete: 'off',
-                        required: replacing && kind !== 'wechat_claw_bot',
-                        placeholder: savedPlaceholder,
-                      })}
-                    />
-                  </Field>
-                )}
-                {usesAppId && kind !== 'wechat_claw_bot' && (
-                  <Field label={t('notificationAppSecret')}>
-                    <Input
-                      {...textSecret('app_secret', 4096, { required: replacing, placeholder: savedPlaceholder })}
-                    />
-                  </Field>
-                )}
-                {kind === 'wechat' && (
-                  <>
-                    <Field label={t('notificationWechatCallbackToken')}>
-                      <Input {...textSecret('callbackToken', 128, { required: !clear && !!secrets.callbackKey })} />
-                    </Field>
-                    <Field label={t('notificationWechatAesKey')}>
-                      <Input {...textSecret('callbackKey', 43, { required: !clear && !!secrets.callbackToken })} />
-                    </Field>
-                  </>
-                )}
-                {kind === 'slack' && (
-                  <Field label={t('notificationSlackAppToken')}>
-                    <Input {...textSecret('slackAppToken', 512)} />
-                  </Field>
-                )}
-                {kind === 'discord' && (
-                  <Checkbox
-                    label={t('notificationDiscordReceive')}
-                    disabled={clear}
-                    checked={secrets.discordReceive}
-                    onChange={(_, data) =>
-                      setSecrets((current) => ({ ...current, discordReceive: data.checked === true }))
-                    }
-                  />
-                )}
-                {kind === 'wechat_claw_bot' && (
-                  <Checkbox
-                    label={t('notificationClawbotReceive')}
-                    disabled={clear}
-                    checked={secrets.clawbotReceive}
-                    onChange={(_, data) =>
-                      setSecrets((current) => ({ ...current, clawbotReceive: data.checked === true }))
-                    }
-                  />
-                )}
-                {!!draft.id && (
-                  <Checkbox
-                    label={t('notificationClear')}
-                    checked={clear}
-                    onChange={(_, data) => setClear(data.checked === true)}
-                  />
-                )}
-                {['ding_talk', 'feishu', 'synology_chat', 'qq', 'wechat', 'wechat_claw_bot'].includes(kind) && (
-                  <p className="channel-hint">{t('notificationCredentialSetHint')}</p>
-                )}
-                <fieldset className="channel-levels">
-                  <legend>{t('notificationLevels')}</legend>
-                  <div>
-                    {levels.map((level) => (
-                      <Checkbox
-                        key={level}
-                        label={t(levelKeys[level])}
-                        checked={draft.levels.includes(level)}
-                        onChange={(_, data) =>
-                          update(
-                            'levels',
-                            data.checked ? [...draft.levels, level] : draft.levels.filter((value) => value !== level),
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
-                </fieldset>
-                <Field label={t('notificationTimeout')}>
-                  <Input
-                    type="number"
-                    min={3}
-                    max={60}
-                    required
-                    value={timeout}
-                    onChange={(_, data) => setTimeout(data.value)}
-                  />
-                </Field>
-                <Switch
-                  label={t('notificationEnable')}
-                  checked={draft.enabled}
-                  onChange={(_, data) => update('enabled', data.checked)}
+              {(Object.keys(channelKinds) as NotificationChannelKind[]).map((kind) => (
+                <option key={kind} value={kind}>
+                  {channelName(kind, t)}
+                </option>
+              ))}
+            </MdSelect>
+          </div>
+          <p className="channel-hint">{t(provider.hint)}</p>
+          {usesApi && (
+            <MdTextField
+              label={t('notificationApi')}
+              type="url"
+              required
+              maxLength={2048}
+              value={draft.endpoint}
+              onValueChange={(value) => update('endpoint', value)}
+            />
+          )}
+          {kind === 'feishu' && (
+            <MdSelect
+              label={t('notificationFeishuRecipientType')}
+              value={draft.feishu_recipient_type}
+              onValueChange={(value) => update('feishu_recipient_type', value as FeishuRecipientType)}
+            >
+              {(Object.keys(recipientTypes) as FeishuRecipientType[]).map((type) => (
+                <option key={type} value={type}>
+                  {t(recipientTypes[type])}
+                </option>
+              ))}
+            </MdSelect>
+          )}
+          {(usesApi || kind === 'synology_chat' || kind === 'web_push') && (
+            <MdTextField
+              label={t(provider.target ?? 'notificationTarget')}
+              maxLength={160}
+              required={kind !== 'synology_chat' && kind !== 'wechat'}
+              value={draft.target}
+              onValueChange={(value) => update('target', value)}
+            />
+          )}
+          {usesWebhook && (
+            <MdTextField
+              label={t('notificationWebhookUrl')}
+              {...textSecret('webhook_url', 8192, { required: replacing, placeholder: savedPlaceholder })}
+            />
+          )}
+          {kind === 'web_push' && (
+            <MdTextarea
+              label={t('notificationWebPushSubscription')}
+              rows={4}
+              autoComplete="off"
+              disabled={clear}
+              required={replacing}
+              placeholder={savedPlaceholder}
+              maxLength={8192}
+              value={secrets.webhook_url}
+              onValueChange={(value) => setSecrets((current) => ({ ...current, webhook_url: value }))}
+            />
+          )}
+          {usesToken && (
+            <MdTextField
+              label={t(provider.token ?? 'notificationToken')}
+              {...textSecret('token', 4096, { required: replacing, placeholder: savedPlaceholder })}
+            />
+          )}
+          {kind === 'ding_talk' && (
+            <MdTextField label={t('notificationSigningSecret')} {...textSecret('signing_secret', 4096)} />
+          )}
+          {usesAppId && (
+            <MdTextField
+              label={t('notificationAppId')}
+              {...textSecret('app_id', 160, {
+                type: 'text',
+                autoComplete: 'off',
+                required: replacing && kind !== 'wechat_claw_bot',
+                placeholder: savedPlaceholder,
+              })}
+            />
+          )}
+          {usesAppId && kind !== 'wechat_claw_bot' && (
+            <MdTextField
+              label={t('notificationAppSecret')}
+              {...textSecret('app_secret', 4096, { required: replacing, placeholder: savedPlaceholder })}
+            />
+          )}
+          {kind === 'wechat' && (
+            <>
+              <MdTextField
+                label={t('notificationWechatCallbackToken')}
+                {...textSecret('callbackToken', 128, { required: !clear && !!secrets.callbackKey })}
+              />
+              <MdTextField
+                label={t('notificationWechatAesKey')}
+                {...textSecret('callbackKey', 43, { required: !clear && !!secrets.callbackToken })}
+              />
+            </>
+          )}
+          {kind === 'slack' && (
+            <MdTextField label={t('notificationSlackAppToken')} {...textSecret('slackAppToken', 512)} />
+          )}
+          {kind === 'discord' && (
+            <MdCheckbox
+              label={t('notificationDiscordReceive')}
+              disabled={clear}
+              checked={secrets.discordReceive}
+              onChange={(checked) => setSecrets((current) => ({ ...current, discordReceive: checked }))}
+            />
+          )}
+          {kind === 'wechat_claw_bot' && (
+            <MdCheckbox
+              label={t('notificationClawbotReceive')}
+              disabled={clear}
+              checked={secrets.clawbotReceive}
+              onChange={(checked) => setSecrets((current) => ({ ...current, clawbotReceive: checked }))}
+            />
+          )}
+          {!!draft.id && (
+            <MdCheckbox label={t('notificationClear')} checked={clear} onChange={(checked) => setClear(checked)} />
+          )}
+          {['ding_talk', 'feishu', 'synology_chat', 'qq', 'wechat', 'wechat_claw_bot'].includes(kind) && (
+            <p className="channel-hint">{t('notificationCredentialSetHint')}</p>
+          )}
+          <fieldset className="channel-levels">
+            <legend>{t('notificationLevels')}</legend>
+            <div>
+              {levels.map((level) => (
+                <MdCheckbox
+                  key={level}
+                  label={t(levelKeys[level])}
+                  checked={draft.levels.includes(level)}
+                  onChange={(checked) =>
+                    update(
+                      'levels',
+                      checked ? [...draft.levels, level] : draft.levels.filter((value) => value !== level),
+                    )
+                  }
                 />
-              </fieldset>
-              {error && (
-                <div className="modal-error" role="alert">
-                  {error}
-                </div>
-              )}
-            </form>
-          </DialogContent>
-          <DialogActions>
-            <Button type="button" disabled={saving} onClick={close}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" appearance="primary" form={formId} disabled={saving || !draft.levels.length}>
-              {t(saving ? 'saving' : 'save')}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+              ))}
+            </div>
+          </fieldset>
+          <MdTextField
+            label={t('notificationTimeout')}
+            type="number"
+            min={3}
+            max={60}
+            required
+            value={timeout}
+            onValueChange={setTimeout}
+          />
+          <MdSwitch
+            label={t('notificationEnable')}
+            checked={draft.enabled}
+            onChange={(checked) => update('enabled', checked)}
+          />
+        </fieldset>
+        {error && (
+          <div className="modal-error">
+            <MdBanner tone="error">{error}</MdBanner>
+          </div>
+        )}
+        <div className="mp-dialog-actions">
+          <MdButton type="button" variant="text" disabled={saving} onClick={close}>
+            {t('cancel')}
+          </MdButton>
+          <MdButton type="submit" variant="filled" disabled={saving || !draft.levels.length}>
+            {t(saving ? 'saving' : 'save')}
+          </MdButton>
+        </div>
+      </form>
+    </MdDialog>
   )
 }

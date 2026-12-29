@@ -1,19 +1,7 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowSyncRegular } from '@fluentui/react-icons'
+import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { McpConfig, McpState, ServiceTool, ServiceToolCall } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCard, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import './connections.css'
 
 export type Translate = (key: string, params?: Record<string, number | string>) => string
@@ -30,30 +18,20 @@ export function ConnectionSection({
   children: ReactNode
 }) {
   return (
-    <Accordion
-      className="connection-section"
-      role="region"
-      aria-label={label}
-      collapsible
-      openItems={open ? ['settings'] : []}
-      onToggle={(_, { openItems }) => toggle(openItems.includes('settings'))}
-    >
-      <AccordionItem value="settings">
-        <AccordionHeader as="h2">{label}</AccordionHeader>
-        <AccordionPanel aria-hidden={!open} inert={!open}>
-          <div className="connection-content">{children}</div>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+    <MdCard variant="outlined" padding="none" className="connection-section">
+      <section aria-label={label}>
+        <button type="button" className="connection-section-header" aria-expanded={open} onClick={() => toggle(!open)}>
+          <span>{label}</span>
+          {open ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+        </button>
+        {open ? <div className="connection-content">{children}</div> : null}
+      </section>
+    </MdCard>
   )
 }
 
 export function ConnectionError({ children }: { children: ReactNode }) {
-  return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{children}</MessageBarBody>
-    </MessageBar>
-  )
+  return <MdBanner tone="error">{children}</MdBanner>
 }
 
 export function McpConnection({
@@ -117,13 +95,13 @@ export function McpConnection({
     <ConnectionSection label={t('mcpTitle')} open={open} toggle={toggle}>
       {!desktop && <p>{t('mcpDesktop')}</p>}
       {error && <ConnectionError>{error}</ConnectionError>}
-      {busy === 'load' && <Spinner size="tiny" label={t('mcpLoading')} />}
+      {busy === 'load' && <MdSpinner aria-label={t('mcpLoading')} />}
       {desktop && (
         <div className="connection-heading">
           {state && <p role="status">{t(state.running ? 'mcpRunning' : 'mcpStopped')}</p>}
-          <Button size="small" icon={<ArrowSyncRegular />} disabled={!!busy} onClick={reload}>
+          <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={!!busy} onClick={reload}>
             {t('mcpReload')}
-          </Button>
+          </MdButton>
         </div>
       )}
       {state && draft && (
@@ -156,44 +134,41 @@ export function McpConnection({
             }}
           >
             <fieldset className="connection-form" disabled={!!busy}>
-              <Checkbox
+              <MdCheckbox
                 label={t('mcpEnable')}
                 checked={draft.enabled}
-                onChange={(_, { checked }) => change({ enabled: checked === true })}
+                onChange={(checked) => change({ enabled: checked })}
               />
               <div className="connection-network">
-                <Field label={t('mcpBindAddress')} hint={t('mcpBindHint')}>
-                  <Input
-                    value={draft.bind_address}
-                    autoComplete="off"
-                    spellCheck={false}
-                    required
-                    onChange={(_, { value }) => change({ bind_address: value })}
-                  />
-                </Field>
-                <Field label={t('mcpPort')}>
-                  <Input
-                    value={Number.isFinite(draft.port) ? String(draft.port) : ''}
-                    type="number"
-                    min={1024}
-                    max={65535}
-                    step={1}
-                    required
-                    onChange={(_, { value }) => change({ port: value ? Number(value) : Number.NaN })}
-                  />
-                </Field>
+                <MdTextField
+                  label={t('mcpBindAddress')}
+                  hint={t('mcpBindHint')}
+                  value={draft.bind_address}
+                  autoComplete="off"
+                  spellCheck={false}
+                  required
+                  onValueChange={(value) => change({ bind_address: value })}
+                />
+                <MdTextField
+                  label={t('mcpPort')}
+                  value={Number.isFinite(draft.port) ? String(draft.port) : ''}
+                  type="number"
+                  min={1024}
+                  max={65535}
+                  step={1}
+                  required
+                  onValueChange={(value) => change({ port: value ? Number(value) : Number.NaN })}
+                />
               </div>
               <fieldset className="connection-tools">
                 <legend>{t('mcpTools')}</legend>
                 <p className="connection-secondary">{t('mcpToolHint')}</p>
                 <div className="connection-filters">
-                  <Field label={t('mcpFindTools')}>
-                    <Input value={query} type="search" onChange={(_, { value }) => changeQuery(value)} />
-                  </Field>
-                  <Checkbox
+                  <MdTextField label={t('mcpFindTools')} value={query} type="search" onValueChange={changeQuery} />
+                  <MdCheckbox
                     label={t('mcpSelectedOnly')}
                     checked={selected}
-                    onChange={(_, { checked }) => changeSelected(checked === true)}
+                    onChange={(checked) => changeSelected(checked)}
                   />
                 </div>
                 <p role="status" className="connection-secondary">
@@ -203,10 +178,10 @@ export function McpConnection({
                   <ul className="connection-tool-list">
                     {tools.map((tool) => (
                       <li key={tool.name} title={tool.description}>
-                        <Checkbox
+                        <MdCheckbox
                           label={toolLabel(tool.name)}
                           checked={draft.tools.includes(tool.name)}
-                          onChange={(_, { checked }) => changeTool(tool.name, checked === true)}
+                          onChange={(checked) => changeTool(tool.name, checked)}
                         />
                         <small>
                           <code>{tool.name}</code> · {t(tool.read_only ? 'mcpReadOnly' : 'mcpAction')}
@@ -218,16 +193,16 @@ export function McpConnection({
                   <p>{t('mcpNoMatchingTools')}</p>
                 )}
               </fieldset>
-              <Button appearance="primary" type="submit" disabled={!dirty || !!busy}>
+              <MdButton variant="filled" type="submit" disabled={!dirty || !!busy}>
                 {t('mcpSave')}
-              </Button>
+              </MdButton>
             </fieldset>
           </form>
           <div className="connection-group">
             <div className="connection-actions">
-              <Button disabled={!!busy || dirty || !state.running} onClick={test}>
+              <MdButton variant="tonal" disabled={!!busy || dirty || !state.running} onClick={test}>
                 {t('test')}
-              </Button>
+              </MdButton>
             </div>
             {testCount !== null && <p role="status">{t('mcpTestSuccess', { count: testCount })}</p>}
           </div>

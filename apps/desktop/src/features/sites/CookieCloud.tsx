@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Input, Spinner, Textarea } from '@fluentui/react-components'
-import { ArrowSyncRegular, CloudArrowDownRegular } from '@fluentui/react-icons'
+import { CloudDownload, RefreshCw } from 'lucide-react'
 import type { CookieCloudConfig, CookieCloudPreview, CookieCloudState, Site } from '@/shared/api/generated'
+import { MdButton, MdCheckbox, MdSpinner, MdTextarea, MdTextField } from '@/shared/material'
 import { SiteDialog, SiteError, type SiteTranslate } from './SiteDialog'
 
 function CookieCloudReview({
@@ -32,12 +32,12 @@ function CookieCloudReview({
       t={t}
       actions={
         <>
-          <Button disabled={busy} onClick={discard}>
+          <MdButton variant="text" disabled={busy} onClick={discard}>
             {t('cookiecloudDiscard')}
-          </Button>
-          <Button appearance="primary" disabled={busy || !selected.length || dirty} onClick={apply}>
+          </MdButton>
+          <MdButton variant="filled" disabled={busy || !selected.length || dirty} onClick={apply}>
             {t('cookiecloudApply')}
-          </Button>
+          </MdButton>
         </>
       }
     >
@@ -51,16 +51,14 @@ function CookieCloudReview({
           <li key={entry.site_id} className="cookiecloud-entry">
             <div>
               {entry.state === 'ready' || entry.state === 'new_site' ? (
-                <Checkbox
+                <MdCheckbox
                   checked={selected.includes(entry.site_id)}
                   disabled={busy}
                   label={entry.name}
-                  input={{
-                    'aria-label': t(entry.state === 'new_site' ? 'cookiecloudAdd' : 'cookiecloudSelect', {
-                      name: entry.name,
-                    }),
-                  }}
-                  onChange={(_, { checked }) => choose(entry.site_id, checked === true)}
+                  aria-label={t(entry.state === 'new_site' ? 'cookiecloudAdd' : 'cookiecloudSelect', {
+                    name: entry.name,
+                  })}
+                  onChange={(checked) => choose(entry.site_id, checked)}
                 />
               ) : (
                 <strong>{entry.name}</strong>
@@ -155,9 +153,9 @@ export function CookieCloud({
           <h2>{t('cookiecloud')}</h2>
           <p className="site-secondary">{t('cookiecloudHint')}</p>
         </div>
-        <Button size="small" appearance="subtle" disabled={disabled} icon={<ArrowSyncRegular />} onClick={reload}>
+        <MdButton variant="text" disabled={disabled} icon={<RefreshCw size={16} />} onClick={reload}>
           {t('cookiecloudReload')}
-        </Button>
+        </MdButton>
       </header>
       {error && !preview && <SiteError>{error}</SiteError>}
       {notice && <p role="status">{notice}</p>}
@@ -171,126 +169,116 @@ export function CookieCloud({
           }}
         >
           <fieldset className="site-editor-fields" disabled={disabled}>
-            <Field label={t('cookiecloudUrl')}>
-              <Input
-                type="url"
-                value={draft.url}
-                maxLength={2048}
-                placeholder="https://cookiecloud.example"
-                onChange={(_, { value }) => change({ url: value })}
-              />
-            </Field>
+            <MdTextField
+              label={t('cookiecloudUrl')}
+              type="url"
+              value={draft.url}
+              maxLength={2048}
+              placeholder="https://cookiecloud.example"
+              onValueChange={(value) => change({ url: value })}
+            />
             <div className="site-field-grid">
-              <Field label={t('cookiecloudKey')}>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  value={userKey}
-                  disabled={clear}
-                  placeholder={state.credentials_saved ? '••••••••' : ''}
-                  maxLength={128}
-                  onChange={(_, { value }) => changeKey(value)}
-                />
-              </Field>
-              <Field label={t('cookiecloudPassword')}>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  disabled={clear}
-                  placeholder={state.credentials_saved ? '••••••••' : ''}
-                  maxLength={1024}
-                  onChange={(_, { value }) => changePassword(value)}
-                />
-              </Field>
+              <MdTextField
+                label={t('cookiecloudKey')}
+                type="password"
+                autoComplete="new-password"
+                value={userKey}
+                disabled={clear}
+                placeholder={state.credentials_saved ? '••••••••' : ''}
+                maxLength={128}
+                onValueChange={changeKey}
+              />
+              <MdTextField
+                label={t('cookiecloudPassword')}
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                disabled={clear}
+                placeholder={state.credentials_saved ? '••••••••' : ''}
+                maxLength={1024}
+                onValueChange={changePassword}
+              />
             </div>
             {state.credentials_saved && (
-              <Checkbox
-                checked={clear}
-                label={t('cookiecloudClear')}
-                onChange={(_, { checked }) => changeClear(checked === true)}
-              />
+              <MdCheckbox checked={clear} label={t('cookiecloudClear')} onChange={(checked) => changeClear(checked)} />
             )}
             <p className="site-secondary">{t('cookiecloudCredentialsHint')}</p>
             <fieldset className="site-stats-targets cookiecloud-sites">
               <legend>{t('cookiecloudSites')}</legend>
               {eligible.map(({ config }) => (
-                <Checkbox
+                <MdCheckbox
                   key={config.id}
                   checked={draft.site_ids.includes(config.id)}
                   label={config.enabled ? config.name : `${config.name} (${t('cookiecloudEntry_disabled')})`}
-                  onChange={(_, { checked }) =>
+                  onChange={(checked) =>
                     change({
-                      site_ids:
-                        checked === true
-                          ? [...draft.site_ids, config.id]
-                          : draft.site_ids.filter((id) => id !== config.id),
+                      site_ids: checked
+                        ? [...draft.site_ids, config.id]
+                        : draft.site_ids.filter((id) => id !== config.id),
                     })
                   }
                 />
               ))}
               {!eligible.length && <p className="site-secondary">{t('cookiecloudNoSites')}</p>}
             </fieldset>
-            <Field label={t('cookiecloudExcluded')} hint={t('cookiecloudExcludedHint')}>
-              <Textarea
-                value={excludedText}
-                rows={2}
-                resize="vertical"
-                maxLength={16384}
-                onChange={(_, { value }) => changeExcluded(value)}
-              />
-            </Field>
+            <MdTextarea
+              label={t('cookiecloudExcluded')}
+              hint={t('cookiecloudExcludedHint')}
+              value={excludedText}
+              rows={2}
+              maxLength={16384}
+              onValueChange={changeExcluded}
+            />
             <div className="site-field-grid">
-              <Field label={t('cookiecloudInterval')}>
-                <Input
-                  type="number"
-                  required
-                  min={5}
-                  max={10080}
-                  value={Number.isNaN(draft.interval_minutes) ? '' : String(draft.interval_minutes)}
-                  onChange={(_, { value }) => change({ interval_minutes: value ? Number(value) : Number.NaN })}
-                />
-              </Field>
-              <Field label={t('cookiecloudTimeout')}>
-                <Input
-                  type="number"
-                  required
-                  min={3}
-                  max={60}
-                  value={Number.isNaN(draft.timeout_seconds) ? '' : String(draft.timeout_seconds)}
-                  onChange={(_, { value }) => change({ timeout_seconds: value ? Number(value) : Number.NaN })}
-                />
-              </Field>
+              <MdTextField
+                label={t('cookiecloudInterval')}
+                type="number"
+                required
+                min={5}
+                max={10080}
+                value={Number.isNaN(draft.interval_minutes) ? '' : String(draft.interval_minutes)}
+                onValueChange={(value) => change({ interval_minutes: value ? Number(value) : Number.NaN })}
+              />
+              <MdTextField
+                label={t('cookiecloudTimeout')}
+                type="number"
+                required
+                min={3}
+                max={60}
+                value={Number.isNaN(draft.timeout_seconds) ? '' : String(draft.timeout_seconds)}
+                onValueChange={(value) => change({ timeout_seconds: value ? Number(value) : Number.NaN })}
+              />
             </div>
-            <Checkbox
+            <MdCheckbox
               checked={draft.enabled}
               label={t('cookiecloudAutomatic')}
-              onChange={(_, { checked }) => change({ enabled: checked === true })}
+              onChange={(checked) => change({ enabled: checked })}
             />
           </fieldset>
           <div className="site-row-actions">
-            <Button type="submit" disabled={disabled || !dirty || partial}>
+            <MdButton type="submit" variant="tonal" disabled={disabled || !dirty || partial}>
               {t('cookiecloudSave')}
-            </Button>
-            <Button
+            </MdButton>
+            <MdButton
               type="button"
-              appearance="primary"
-              icon={<CloudArrowDownRegular />}
+              variant="filled"
+              icon={<CloudDownload size={16} />}
               disabled={disabled || dirty || !state.credentials_saved || !state.config.url}
               onClick={start}
             >
               {t('cookiecloudPreview')}
-            </Button>
+            </MdButton>
             {active && (
-              <Button type="button" appearance="subtle" disabled={busy} onClick={cancel}>
+              <MdButton type="button" variant="text" disabled={busy} onClick={cancel}>
                 {t('cancelJob')}
-              </Button>
+              </MdButton>
             )}
           </div>
           {dirty && <p className="site-secondary">{t('cookiecloudSaveFirst')}</p>}
           {active && (
-            <div role="status">
-              <Spinner size="tiny" label={t('cookiecloudRunning')} />
+            <div role="status" className="site-row-actions">
+              <MdSpinner aria-label={t('cookiecloudRunning')} />
+              <span>{t('cookiecloudRunning')}</span>
             </div>
           )}
           <div className="site-secondary">

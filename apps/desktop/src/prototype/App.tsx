@@ -1,18 +1,10 @@
-import { Button, Popover, PopoverSurface, PopoverTrigger, SearchBox, Tooltip } from '@fluentui/react-components'
-import {
-  AlertRegular,
-  AppsRegular,
-  ColorRegular,
-  DarkThemeRegular,
-  DesktopRegular,
-  NavigationRegular,
-  WeatherSunnyRegular,
-} from '@fluentui/react-icons'
+import { Bell, LayoutGrid, Menu as MenuIcon, Monitor, Moon, Palette, Search, Sun } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { pageIcons } from '@/app/icons'
+import { materialPageIcons } from '@/app/icons'
 import { allPages, isSettingsPage, type Page, sectionFor, sections } from '@/app/navigation'
 import { HuePicker } from '@/features/settings/HuePicker'
 import { type Appearance, normalizeHue } from '@/shared/appearance'
+import { MdButton, MdCard, MdIconButton, MdTextField } from '@/shared/material'
 import moviePilotIcon from '../../assets/icon.svg'
 import { sampleDownloads } from './fixtures'
 import { useLabels } from './messages'
@@ -20,7 +12,7 @@ import { Discovery, Downloads } from './pages'
 import { modes, Settings, type SettingsDraft, type SettingsGroup } from './Settings'
 
 const narrowScreen = '(max-width: 820px)'
-const themeIcons = { light: WeatherSunnyRegular, dark: DarkThemeRegular, system: DesktopRegular }
+const themeIcons = { light: Sun, dark: Moon, system: Monitor }
 const previewPages: readonly Page[] = allPages.filter((page) => !isSettingsPage(page) || page === 'settingsAppearance')
 
 type Props = {
@@ -45,6 +37,7 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
   const sidebar = useRef<HTMLElement>(null)
   const drawerTrigger = useRef<HTMLButtonElement>(null)
   const content = useRef<HTMLElement>(null)
+  const toolsRef = useRef<HTMLDivElement>(null)
   const lastNavFocus = useRef<HTMLElement | null>(null)
   const section = sections.find((entry) => entry.id === sectionFor(page)) ?? sections[0]
   const themeLabel = `${t('theme')} · ${t(modes.find((mode) => mode.value === appearance.theme)?.label ?? 'systemMode')}`
@@ -59,8 +52,22 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
   }
 
   useEffect(() => {
-    if (drawer) sidebar.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
-  }, [drawer])
+    if (!popover) return
+    const handlePointerDown = (event: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) {
+        setPopover(null)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPopover(null)
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [popover])
 
   useEffect(() => {
     const layout = matchMedia(narrowScreen)
@@ -113,11 +120,10 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
     <div className="shell">
       <header className="topbar">
         <div className="brand-row">
-          <Button
+          <button
             ref={drawerTrigger}
-            className="drawer-trigger"
-            appearance="subtle"
-            icon={<NavigationRegular />}
+            type="button"
+            className="drawer-trigger proto-icon-btn"
             aria-label={t('openNav')}
             aria-controls="preview-navigation"
             aria-expanded={drawer}
@@ -126,106 +132,115 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
               if (drawer) closeDrawer(true)
               else setDrawer(true)
             }}
-          />
-          <Button
+          >
+            <MenuIcon size={18} />
+          </button>
+          <MdButton
             className="product"
-            appearance="transparent"
+            variant="text"
             icon={<img src={moviePilotIcon} alt="" />}
             aria-label={`MoviePilot · ${t('overview')}`}
             onClick={() => go('overview')}
           >
             MoviePilot
-          </Button>
+          </MdButton>
         </div>
         <nav className="top-sections" aria-label={t('navigation')}>
           {sections.map(({ id, pages }) => (
-            <Button
+            <MdButton
               key={id}
               className="top-section"
-              appearance="subtle"
+              variant={section.id === id ? 'tonal' : 'text'}
               aria-current={section.id === id ? 'true' : undefined}
               onClick={() => go(pages[0])}
             >
               {t(id)}
-            </Button>
+            </MdButton>
           ))}
         </nav>
-        <div className="top-tools">
-          <Popover
-            open={popover === 'apps'}
-            onOpenChange={(_, data) => {
-              setPopover(data.open ? 'apps' : null)
-              if (data.open) {
-                setQuery('')
-                setDrawer(false)
-              }
-            }}
-            positioning="below-end"
-            trapFocus
-          >
-            <PopoverTrigger disableButtonEnhancement>
-              <Button
-                appearance="subtle"
-                icon={<AppsRegular />}
-                aria-label={t('appLauncher')}
-                title={t('appLauncher')}
-              />
-            </PopoverTrigger>
-            <PopoverSurface className="launcher" aria-label={t('appLauncher')}>
-              <SearchBox
-                aria-label={t('findPage')}
-                placeholder={t('findPage')}
-                value={query}
-                onChange={(_, data) => setQuery(data.value)}
-              />
-              <div className="launcher-list">
-                {filteredPages.map((id) => {
-                  const Icon = pageIcons[id]
-                  return (
-                    <Button key={id} appearance="subtle" icon={<Icon />} onClick={() => go(id)}>
-                      {pageLabel(id)}
-                    </Button>
-                  )
-                })}
-                {filteredPages.length === 0 && <p role="status">{t('noPages')}</p>}
-              </div>
-            </PopoverSurface>
-          </Popover>
-          <Popover
-            open={popover === 'hue'}
-            onOpenChange={(_, data) => {
-              setPopover(data.open ? 'hue' : null)
-              if (data.open) setDrawer(false)
-            }}
-            positioning="below-end"
-            trapFocus
-          >
-            <PopoverTrigger disableButtonEnhancement>
-              <Button
-                appearance="subtle"
-                icon={<ColorRegular />}
+        <div className="top-tools" ref={toolsRef}>
+          <div className="proto-popover-anchor">
+            <MdIconButton
+              icon={<LayoutGrid size={18} />}
+              aria-label={t('appLauncher')}
+              aria-expanded={popover === 'apps'}
+              title={t('appLauncher')}
+              onClick={() => {
+                const next = popover === 'apps' ? null : 'apps'
+                setPopover(next)
+                if (next) {
+                  setQuery('')
+                  setDrawer(false)
+                }
+              }}
+            />
+            {popover === 'apps' && (
+              <MdCard variant="elevated" padding="sm" className="launcher proto-popover" aria-label={t('appLauncher')}>
+                <MdTextField
+                  type="search"
+                  aria-label={t('findPage')}
+                  placeholder={t('findPage')}
+                  leadingIcon={<Search size={16} />}
+                  value={query}
+                  onValueChange={setQuery}
+                />
+                <div className="launcher-list">
+                  {filteredPages.map((id) => {
+                    const Icon = materialPageIcons[id]
+                    return (
+                      <MdButton key={id} variant="text" icon={<Icon size={16} />} onClick={() => go(id)}>
+                        {pageLabel(id)}
+                      </MdButton>
+                    )
+                  })}
+                  {filteredPages.length === 0 && <p role="status">{t('noPages')}</p>}
+                </div>
+              </MdCard>
+            )}
+          </div>
+          <div className="proto-popover-anchor">
+            <MdIconButton
+              icon={<Palette size={18} />}
+              aria-label={t('themeColorLabel')}
+              aria-expanded={popover === 'hue'}
+              title={t('themeColorLabel')}
+              onClick={() => {
+                const next = popover === 'hue' ? null : 'hue'
+                setPopover(next)
+                if (next) setDrawer(false)
+              }}
+            />
+            {popover === 'hue' && (
+              <MdCard
+                variant="elevated"
+                padding="sm"
+                className="palette proto-popover"
                 aria-label={t('themeColorLabel')}
-                title={t('themeColorLabel')}
-              />
-            </PopoverTrigger>
-            <PopoverSurface className="palette" aria-label={t('themeColorLabel')}>
-              <HuePicker
-                label={t('themeColorLabel')}
-                resetLabel={t('resetHue')}
-                value={appearance.hue}
-                onChange={setHue}
-              />
-              <Button appearance="subtle" onClick={() => go('settingsAppearance', true)}>
-                {t('appearance')}
-              </Button>
-            </PopoverSurface>
-          </Popover>
-          <Tooltip content={themeLabel} relationship="label">
-            <Button appearance="subtle" icon={<ThemeIcon />} onClick={cycleTheme} />
-          </Tooltip>
-          <Tooltip content={t('notifications')} relationship="label">
-            <Button appearance="subtle" icon={<AlertRegular />} onClick={() => go('notifications')} />
-          </Tooltip>
+              >
+                <HuePicker
+                  label={t('themeColorLabel')}
+                  resetLabel={t('resetHue')}
+                  value={appearance.hue}
+                  onChange={setHue}
+                />
+                <MdButton variant="text" onClick={() => go('settingsAppearance', true)}>
+                  {t('appearance')}
+                </MdButton>
+              </MdCard>
+            )}
+          </div>
+          <MdIconButton
+            icon={<ThemeIcon size={18} />}
+            title={themeLabel}
+            aria-label={themeLabel}
+            onClick={cycleTheme}
+          />
+          <MdIconButton
+            icon={<Bell size={18} />}
+            title={t('notifications')}
+            aria-label={t('notifications')}
+            onClick={() => go('notifications')}
+          />
         </div>
       </header>
       <div className="body">
@@ -250,18 +265,18 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
             {section.pages
               .filter((id) => previewPages.includes(id))
               .map((id) => {
-                const Icon = pageIcons[id]
+                const Icon = materialPageIcons[id]
                 return (
-                  <Button
+                  <MdButton
                     key={id}
                     className="side-link"
-                    appearance="subtle"
+                    variant={page === id ? 'tonal' : 'text'}
                     aria-current={page === id ? 'page' : undefined}
-                    icon={<Icon />}
+                    icon={<Icon size={16} />}
                     onClick={() => go(id)}
                   >
                     {pageLabel(id)}
-                  </Button>
+                  </MdButton>
                 )
               })}
           </nav>

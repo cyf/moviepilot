@@ -1,32 +1,4 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  DrawerBody,
-  DrawerHeader,
-  DrawerHeaderTitle,
-  OverlayDrawer,
-  Skeleton,
-  SkeletonItem,
-  useRestoreFocusSource,
-  useRestoreFocusTarget,
-} from '@fluentui/react-components'
-import {
-  AddRegular,
-  ArrowClockwiseRegular,
-  DeleteRegular,
-  DismissRegular,
-  HistoryRegular,
-  PauseRegular,
-  PlayRegular,
-  SendRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { History, Pause, Play, Plus, RefreshCw, Send, Settings, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Telegram } from '@/features/messaging/Telegram'
 import { api, desktop, errorMessage } from '@/shared/api/client'
@@ -40,6 +12,7 @@ import type {
 } from '@/shared/api/generated'
 import { localizedError, messageText, type TranslationKey } from '@/shared/i18n'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { EmptyIllustration, MdBadge, MdBanner, MdButton, MdDialog, MdIconButton, MdSpinner } from '@/shared/material'
 import { ChannelEditor, channelName, levelKeys, type Translate } from './ChannelEditor'
 import { Inbox, type InboxView, NotificationTabs } from './Inbox'
 import './notifications.css'
@@ -76,7 +49,6 @@ export function Notifications({
   const { t, language } = useTranslation()
   const date = (value: string) => new Date(value).toLocaleString(language)
   const [panel, setPanel] = useState<DrawerView>()
-  const restore = useRestoreFocusTarget()
 
   function manageChannels() {
     change('notifications')
@@ -89,12 +61,12 @@ export function Notifications({
         <NotificationTabs view={view} change={change} t={t} />
         {view === 'notifications' && (
           <div className="notification-tools">
-            <Button {...restore} appearance="subtle" icon={<HistoryRegular />} onClick={() => setPanel('history')}>
+            <MdButton variant="text" icon={<History size={16} />} onClick={() => setPanel('history')}>
               {t('notificationHistory')}
-            </Button>
-            <Button {...restore} appearance="subtle" icon={<SettingsRegular />} onClick={() => setPanel('channels')}>
+            </MdButton>
+            <MdButton variant="text" icon={<Settings size={16} />} onClick={() => setPanel('channels')}>
               {t('notificationChannels')}
-            </Button>
+            </MdButton>
           </div>
         )}
       </div>
@@ -154,9 +126,26 @@ function Delivery({
   const [confirmation, setConfirmation] = useState<Confirmation>()
   const request = useRef(0)
   const running = useRef(false)
-  const restore = useRestoreFocusSource()
+  const backdropRef = useRef<HTMLDivElement>(null)
   const errorText = error ? errorMessage(error) : ''
   const drawerTitle = t(panel === 'history' ? 'notificationHistory' : 'notificationChannels')
+
+  useEffect(() => {
+    const backdrop = backdropRef.current
+    if (!panel || editor || confirmation || !backdrop) return
+    const handleMouseDown = (event: MouseEvent) => {
+      if (event.target === backdrop) showPanel()
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') showPanel()
+    }
+    backdrop.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      backdrop.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [panel, editor, confirmation, showPanel])
 
   const load = useCallback(async (historyPage: number) => {
     if (!desktop) return
@@ -295,213 +284,191 @@ function Delivery({
           })
         }
       />
-      {!editor && !confirmation && (
-        <OverlayDrawer
-          {...restore}
-          className="notification-drawer"
-          backdrop={{ className: 'notification-drawer-backdrop' }}
-          open={!!panel}
-          position="end"
-          size="medium"
-          aria-labelledby="notification-drawer-title"
-          onOpenChange={(_, { open }) => {
-            if (!open) showPanel()
-          }}
-        >
-          <DrawerHeader>
-            <DrawerHeaderTitle
-              heading={{ id: 'notification-drawer-title' }}
-              action={
-                <Button
-                  appearance="subtle"
-                  icon={<DismissRegular />}
-                  aria-label={t('close')}
-                  onClick={() => showPanel()}
-                />
-              }
-            >
-              {drawerTitle}
-            </DrawerHeaderTitle>
-          </DrawerHeader>
-          <DrawerBody>
-            {notice && (
-              <p className="notification-feedback" role="status">
-                {t(notice)}
-              </p>
-            )}
-            {errorText && !editor && (
-              <div className="error-banner" role="alert">
-                {errorText}
-              </div>
-            )}
-            {panel === 'channels' && (
-              <div className="notification-drawer-content">
-                <div className="notification-drawer-actions">
-                  <Button appearance="primary" icon={<AddRegular />} disabled={!!busy} onClick={() => edit()}>
-                    {t('notificationAdd')}
-                  </Button>
-                </div>
-                {!loaded && (
-                  <Skeleton aria-busy="true">
-                    <SkeletonItem size={48} />
-                  </Skeleton>
-                )}
-                {loaded && channels.length === 0 && !errorText && (
-                  <p className="notification-empty">{t('notificationNoChannels')}</p>
-                )}
-                {channels.length > 0 && (
-                  <ul className="notification-list">
-                    {channels.map((channel) => {
-                      const { config } = channel
-                      return (
-                        <li key={config.id} className="notification-channel notification-list-row">
-                          <div className="notification-row-summary">
-                            <h3>{config.name}</h3>
-                            <p>{[channelName(config.kind, t), config.target].filter(Boolean).join(' · ')}</p>
-                            <p>
-                              {config.levels
-                                .map((level) => t(levelKeys[level as keyof typeof levelKeys] ?? 'statusInfo'))
-                                .join(' · ')}
-                            </p>
-                            {config.kind !== 'desktop' && (
-                              <p>{t(channel.credential_saved ? 'credentialSaved' : 'credentialMissing')}</p>
-                            )}
-                          </div>
-                          <div className="notification-actions">
-                            {config.enabled || <Badge appearance="outline">{t('disabled')}</Badge>}
-                            <Button
-                              appearance="secondary"
-                              icon={<SendRegular />}
-                              disabled={!!busy || !config.enabled}
-                              onClick={() => sendTest(channel)}
-                            >
-                              {t('notificationTest')}
-                            </Button>
-                            <Button
-                              appearance="subtle"
-                              icon={<SettingsRegular />}
-                              aria-label={`${t('notificationEdit')} ${config.name}`}
-                              disabled={!!busy}
-                              onClick={() => edit(channel)}
-                            />
-                            <Button
-                              appearance="subtle"
-                              icon={config.enabled ? <PauseRegular /> : <PlayRegular />}
-                              aria-label={t(config.enabled ? 'pause' : 'resume')}
-                              disabled={!!busy}
-                              onClick={() => toggle(channel)}
-                            />
-                            <Button
-                              appearance="subtle"
-                              icon={<DeleteRegular />}
-                              aria-label={`${t('remove')} ${config.name}`}
-                              disabled={!!busy}
-                              onClick={() => remove(channel)}
-                            />
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </div>
-            )}
-
-            {panel === 'history' && (
-              <div className="notification-drawer-content">
-                <div className="notification-drawer-actions">
-                  <Button appearance="secondary" icon={<ArrowClockwiseRegular />} disabled={!!busy} onClick={process}>
-                    {t('notificationProcess')}
-                  </Button>
-                </div>
-                {!loaded && (
-                  <Skeleton aria-busy="true">
-                    <SkeletonItem size={48} />
-                  </Skeleton>
-                )}
-                {loaded && deliveries.length === 0 && !errorText && (
-                  <p className="notification-empty">{t('notificationNoHistory')}</p>
-                )}
-                {deliveries.length > 0 && (
-                  <ul className="notification-list">
-                    {deliveries.map((delivery) => {
-                      const item = notificationById.get(delivery.notification_id)
-                      const canRetry = ['failed', 'uncertain', 'cancelled'].includes(delivery.state)
-                      const canCancel = ['pending', 'sending'].includes(delivery.state)
-                      return (
-                        <li key={delivery.id} className="notification-delivery-row notification-list-row">
-                          <div className="notification-row-summary">
-                            <h3>{delivery.channel_name}</h3>
-                            <p>{item ? messageText(item.message, item.localized_message) : delivery.notification_id}</p>
-                            <p>
-                              <time dateTime={delivery.created_at}>{date(delivery.created_at)}</time> ·{' '}
-                              {t('notificationAttempts', { count: delivery.attempts })}
-                            </p>
-                            {delivery.error_code && (
-                              <p className="feed-error">
-                                {localizedError(
-                                  ['credentials', 'authentication'].includes(delivery.error_code)
-                                    ? 'notification_credentials'
-                                    : delivery.error_code,
-                                  t('errorNotificationApi'),
-                                )}
-                              </p>
-                            )}
-                          </div>
-                          <div className="notification-actions">
-                            <Badge
-                              className="badge"
-                              appearance="tint"
-                              color={
-                                delivery.state === 'sent'
-                                  ? 'success'
-                                  : delivery.state === 'failed'
-                                    ? 'danger'
-                                    : delivery.state === 'uncertain'
-                                      ? 'warning'
-                                      : 'informative'
-                              }
-                            >
-                              {t(deliveryStates[delivery.state])}
-                            </Badge>
-                            {(canRetry || canCancel) && (
-                              <Button disabled={!!busy} onClick={() => changeDelivery(delivery, canRetry)}>
-                                {t(canRetry ? 'notificationRetry' : 'notificationCancel')}
-                              </Button>
-                            )}
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-                {(total > 50 || page > 0) && (
-                  <div className="notification-actions notification-pagination">
-                    <small>{t('notificationTotal', { count: total })}</small>
-                    <Button
-                      disabled={!!busy || page === 0}
-                      onClick={() => {
-                        setError(null)
-                        setPage(page - 1)
-                      }}
-                    >
-                      {t('notificationPrevious')}
-                    </Button>
-                    <Button
-                      disabled={!!busy || (page + 1) * 50 >= total}
-                      onClick={() => {
-                        setError(null)
-                        setPage(page + 1)
-                      }}
-                    >
-                      {t('notificationNext')}
-                    </Button>
+      {!editor && !confirmation && !!panel && (
+        <div ref={backdropRef} className="notification-drawer-backdrop">
+          <aside
+            className="notification-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notification-drawer-title"
+          >
+            <div className="notification-drawer-header">
+              <h2 id="notification-drawer-title">{drawerTitle}</h2>
+              <MdIconButton icon={<X size={18} />} aria-label={t('close')} onClick={() => showPanel()} />
+            </div>
+            <div className="notification-drawer-body">
+              {notice && <MdBanner tone="info">{t(notice)}</MdBanner>}
+              {errorText && !editor && <MdBanner tone="error">{errorText}</MdBanner>}
+              {panel === 'channels' && (
+                <div className="notification-drawer-content">
+                  <div className="notification-drawer-actions">
+                    <MdButton variant="filled" icon={<Plus size={16} />} disabled={!!busy} onClick={() => edit()}>
+                      {t('notificationAdd')}
+                    </MdButton>
                   </div>
-                )}
-              </div>
-            )}
-          </DrawerBody>
-        </OverlayDrawer>
+                  {!loaded && <MdSpinner aria-label={t('loading')} />}
+                  {loaded && channels.length === 0 && !errorText && (
+                    <EmptyIllustration kind="notifications" title={t('notificationNoChannels')} />
+                  )}
+                  {channels.length > 0 && (
+                    <ul className="notification-list">
+                      {channels.map((channel) => {
+                        const { config } = channel
+                        return (
+                          <li key={config.id} className="notification-channel notification-list-row">
+                            <div className="notification-row-summary">
+                              <h3>{config.name}</h3>
+                              <p>{[channelName(config.kind, t), config.target].filter(Boolean).join(' · ')}</p>
+                              <p>
+                                {config.levels
+                                  .map((level) => t(levelKeys[level as keyof typeof levelKeys] ?? 'statusInfo'))
+                                  .join(' · ')}
+                              </p>
+                              {config.kind !== 'desktop' && (
+                                <p>{t(channel.credential_saved ? 'credentialSaved' : 'credentialMissing')}</p>
+                              )}
+                            </div>
+                            <div className="notification-actions">
+                              {config.enabled || (
+                                <MdBadge variant="outlined" tone="neutral">
+                                  {t('disabled')}
+                                </MdBadge>
+                              )}
+                              <MdButton
+                                variant="tonal"
+                                icon={<Send size={14} />}
+                                disabled={!!busy || !config.enabled}
+                                onClick={() => sendTest(channel)}
+                              >
+                                {t('notificationTest')}
+                              </MdButton>
+                              <MdIconButton
+                                icon={<Settings size={16} />}
+                                aria-label={`${t('notificationEdit')} ${config.name}`}
+                                disabled={!!busy}
+                                onClick={() => edit(channel)}
+                              />
+                              <MdIconButton
+                                icon={config.enabled ? <Pause size={16} /> : <Play size={16} />}
+                                aria-label={t(config.enabled ? 'pause' : 'resume')}
+                                disabled={!!busy}
+                                onClick={() => toggle(channel)}
+                              />
+                              <MdIconButton
+                                icon={<Trash2 size={16} />}
+                                aria-label={`${t('remove')} ${config.name}`}
+                                disabled={!!busy}
+                                onClick={() => remove(channel)}
+                              />
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              {panel === 'history' && (
+                <div className="notification-drawer-content">
+                  <div className="notification-drawer-actions">
+                    <MdButton variant="tonal" icon={<RefreshCw size={16} />} disabled={!!busy} onClick={process}>
+                      {t('notificationProcess')}
+                    </MdButton>
+                  </div>
+                  {!loaded && <MdSpinner aria-label={t('loading')} />}
+                  {loaded && deliveries.length === 0 && !errorText && (
+                    <EmptyIllustration kind="notifications" title={t('notificationNoHistory')} />
+                  )}
+                  {deliveries.length > 0 && (
+                    <ul className="notification-list">
+                      {deliveries.map((delivery) => {
+                        const item = notificationById.get(delivery.notification_id)
+                        const canRetry = ['failed', 'uncertain', 'cancelled'].includes(delivery.state)
+                        const canCancel = ['pending', 'sending'].includes(delivery.state)
+                        return (
+                          <li key={delivery.id} className="notification-delivery-row notification-list-row">
+                            <div className="notification-row-summary">
+                              <h3>{delivery.channel_name}</h3>
+                              <p>
+                                {item ? messageText(item.message, item.localized_message) : delivery.notification_id}
+                              </p>
+                              <p>
+                                <time dateTime={delivery.created_at}>{date(delivery.created_at)}</time> ·{' '}
+                                {t('notificationAttempts', { count: delivery.attempts })}
+                              </p>
+                              {delivery.error_code && (
+                                <p className="feed-error">
+                                  {localizedError(
+                                    ['credentials', 'authentication'].includes(delivery.error_code)
+                                      ? 'notification_credentials'
+                                      : delivery.error_code,
+                                    t('errorNotificationApi'),
+                                  )}
+                                </p>
+                              )}
+                            </div>
+                            <div className="notification-actions">
+                              <MdBadge
+                                className="badge"
+                                variant="tonal"
+                                tone={
+                                  delivery.state === 'sent'
+                                    ? 'success'
+                                    : delivery.state === 'failed'
+                                      ? 'error'
+                                      : delivery.state === 'uncertain'
+                                        ? 'warning'
+                                        : 'primary'
+                                }
+                              >
+                                {t(deliveryStates[delivery.state])}
+                              </MdBadge>
+                              {(canRetry || canCancel) && (
+                                <MdButton
+                                  variant="outlined"
+                                  disabled={!!busy}
+                                  onClick={() => changeDelivery(delivery, canRetry)}
+                                >
+                                  {t(canRetry ? 'notificationRetry' : 'notificationCancel')}
+                                </MdButton>
+                              )}
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                  {(total > 50 || page > 0) && (
+                    <div className="notification-actions notification-pagination">
+                      <small>{t('notificationTotal', { count: total })}</small>
+                      <MdButton
+                        variant="outlined"
+                        disabled={!!busy || page === 0}
+                        onClick={() => {
+                          setError(null)
+                          setPage(page - 1)
+                        }}
+                      >
+                        {t('notificationPrevious')}
+                      </MdButton>
+                      <MdButton
+                        variant="outlined"
+                        disabled={!!busy || (page + 1) * 50 >= total}
+                        onClick={() => {
+                          setError(null)
+                          setPage(page + 1)
+                        }}
+                      >
+                        {t('notificationNext')}
+                      </MdButton>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
       )}
 
       {editor && (
@@ -514,34 +481,33 @@ function Delivery({
           save={save}
         />
       )}
-      {confirmation && (
-        <Dialog
-          open
-          modalType="alert"
-          onOpenChange={(_, { open }) => {
-            if (!open) setConfirmation(undefined)
-          }}
-        >
-          <DialogSurface>
-            <DialogBody>
-              <DialogTitle>{t(confirmation.label)}</DialogTitle>
-              <DialogContent>{confirmation.message}</DialogContent>
-              <DialogActions>
-                <Button onClick={() => setConfirmation(undefined)}>{t('cancel')}</Button>
-                <Button
-                  appearance="primary"
-                  onClick={() => {
-                    setConfirmation(undefined)
-                    confirmation.run()
-                  }}
-                >
-                  {t(confirmation.label)}
-                </Button>
-              </DialogActions>
-            </DialogBody>
-          </DialogSurface>
-        </Dialog>
-      )}
+      <MdDialog
+        open={Boolean(confirmation)}
+        onClose={() => setConfirmation(undefined)}
+        title={confirmation ? t(confirmation.label) : ''}
+        size="sm"
+        actions={
+          confirmation ? (
+            <>
+              <MdButton variant="text" onClick={() => setConfirmation(undefined)}>
+                {t('cancel')}
+              </MdButton>
+              <MdButton
+                variant="filled"
+                onClick={() => {
+                  const run = confirmation.run
+                  setConfirmation(undefined)
+                  run()
+                }}
+              >
+                {t(confirmation.label)}
+              </MdButton>
+            </>
+          ) : null
+        }
+      >
+        {confirmation ? <p>{confirmation.message}</p> : null}
+      </MdDialog>
     </>
   )
 }

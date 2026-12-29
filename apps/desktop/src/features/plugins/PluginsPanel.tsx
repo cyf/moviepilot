@@ -1,4 +1,3 @@
-import { Tab, TabList } from '@fluentui/react-components'
 import { createElement } from 'react'
 import PluginContributionDialog from '@/features/plugins/PluginContributionDialog'
 import PluginEventHistory from '@/features/plugins/PluginEventHistory'
@@ -15,6 +14,7 @@ import type {
 } from '@/shared/api/generated'
 import { component, derived, desktopStrings, state as observableState } from '@/shared/controller'
 import { localizedError } from '@/shared/i18n'
+import { MdTab, MdTabs } from '@/shared/material'
 import { PluginCatalog } from './PluginCatalog'
 
 const PluginsPanel = component<{ revision: number }>((scope, props) => {
@@ -300,15 +300,15 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
       <>
         <div className={'shell-component'}>
           <div className="plugin-view-tabs">
-            <TabList
-              selectedValue={currentTab}
-              onTabSelect={(_, data) => {
-                if (data.value === 'installed' || data.value === 'market') activeTab.value = data.value
+            <MdTabs
+              activeIndex={currentTab === 'market' ? 1 : 0}
+              onChange={(index) => {
+                activeTab.value = index === 1 ? 'market' : 'installed'
               }}
             >
-              <Tab value="installed">{t('pluginTabInstalled')}</Tab>
-              <Tab value="market">{t('pluginTabMarket')}</Tab>
-            </TabList>
+              <MdTab active={currentTab === 'installed'}>{t('pluginTabInstalled')}</MdTab>
+              <MdTab active={currentTab === 'market'}>{t('pluginTabMarket')}</MdTab>
+            </MdTabs>
           </div>
           {currentTab === 'installed' ? (
             renderContent()

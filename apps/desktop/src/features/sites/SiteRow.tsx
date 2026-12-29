@@ -1,8 +1,16 @@
 import type { Site } from '@/shared/api/generated'
 import { component, desktopStrings } from '@/shared/controller'
-import { joinClasses } from '@/shared/form-controls'
+import { MdBadge, MdCard, SiteFavicon } from '@/shared/material'
 import SiteActions from './SiteActions'
 import SiteRssButton from './SiteRssButton'
+
+function siteFaviconUrl(url: string): string | null {
+  try {
+    return new URL('/favicon.ico', url).toString()
+  } catch {
+    return null
+  }
+}
 
 const SiteRow = component<
   {
@@ -37,13 +45,14 @@ const SiteRow = component<
     const renderedSigningIn = props.signingIn
     const renderedRssAvailable = props.rssAvailable
     return (
-      <article className={'site-card'}>
+      <MdCard variant="outlined" padding="md" className={'site-card'}>
         <div className={'record-main'}>
           <div className={'section-heading'}>
+            <SiteFavicon src={siteFaviconUrl(renderedSite.config.url)} name={renderedSite.config.name} size={32} />
             <h3>{renderedSite.config.name}</h3>
-            <span className={joinClasses(['badge', renderedSite.config.enabled ? 'completed' : ''])}>
+            <MdBadge variant="tonal" tone={renderedSite.config.enabled ? 'success' : 'neutral'}>
               {t(renderedSite.config.enabled ? 'enabled' : 'disabled')}
-            </span>
+            </MdBadge>
           </div>
           <p className={'file-path'}>{renderedSite.config.url}</p>
           <p className={'helper'}>
@@ -56,7 +65,9 @@ const SiteRow = component<
           <p className={'helper'}>{t(renderedSite.credential_saved ? 'credentialSaved' : 'siteNoCredentials')}</p>
           {renderedBudgetLabel ? (
             <p className={'helper'}>
-              <span className={'badge'}>{renderedBudgetLabel}</span>
+              <MdBadge variant="outlined" tone="primary">
+                {renderedBudgetLabel}
+              </MdBadge>
               {renderedRetryDate ? (
                 <>
                   {' · '}
@@ -121,7 +132,7 @@ const SiteRow = component<
             />
           ) : null}
         </div>
-      </article>
+      </MdCard>
     )
   }
 })

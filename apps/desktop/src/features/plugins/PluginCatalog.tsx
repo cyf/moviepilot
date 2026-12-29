@@ -1,16 +1,4 @@
-import { Badge, Button, Checkbox, Field, Input, Link, Select, Spinner, Textarea } from '@fluentui/react-components'
-import {
-  AddRegular,
-  AppsRegular,
-  CopyRegular,
-  DeleteRegular,
-  DocumentRegular,
-  EditRegular,
-  FolderAddRegular,
-  PauseRegular,
-  PlayRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { Copy, FileText, FolderPlus, LayoutGrid, Pause, Pencil, Play, Plus, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type {
   PluginFolderInfo,
@@ -21,7 +9,32 @@ import type {
   PluginManifest,
   PluginUiView,
 } from '@/shared/api/generated'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdButton,
+  MdCard,
+  MdCheckbox,
+  MdChip,
+  MdChipSet,
+  MdSelect,
+  MdSpinner,
+  MdTextarea,
+  MdTextField,
+  PluginArtwork,
+  type PluginCategory,
+} from '@/shared/material'
 import { PluginConfirmation, PluginDialog, PluginError, type Translate } from './PluginDialog'
+
+function inferPluginCategory(manifest?: PluginManifest | null): PluginCategory {
+  const text = `${manifest?.id ?? ''} ${manifest?.name ?? ''} ${manifest?.capabilities.join(' ') ?? ''}`.toLowerCase()
+  if (text.includes('ai') || text.includes('llm') || text.includes('assistant')) return 'ai'
+  if (text.includes('notif') || text.includes('message') || text.includes('telegram')) return 'notification'
+  if (text.includes('download') || text.includes('torrent')) return 'downloader'
+  if (text.includes('index') || text.includes('site') || text.includes('search')) return 'indexer'
+  if (text.includes('media') || text.includes('subtitle')) return 'media'
+  return 'general'
+}
 
 function Hooks({ manifest, t }: { manifest: PluginManifest; t: Translate }) {
   if (!manifest.events?.length) return null
@@ -166,52 +179,48 @@ export function PluginCatalog({
           review()
         }}
       >
-        <Field label={t('pluginPackagePath')}>
-          <Input
-            value={source}
-            required
-            placeholder={t('pluginPackagePlaceholder')}
-            onChange={(_, { value }) => changeSource(value)}
-          />
-        </Field>
-        <Button type="submit" appearance="primary" icon={<AddRegular />} disabled={!!busy || !desktop}>
+        <MdTextField
+          label={t('pluginPackagePath')}
+          value={source}
+          required
+          placeholder={t('pluginPackagePlaceholder')}
+          onValueChange={changeSource}
+        />
+        <MdButton type="submit" variant="filled" icon={<Plus size={16} />} disabled={!!busy || !desktop}>
           {t('pluginReviewPackage')}
-        </Button>
+        </MdButton>
       </form>
       <section className="plugin-folder-bar" aria-label={t('pluginFolderLabel')}>
-        <div className="plugin-folder-tabs">
-          <Button
-            size="small"
-            appearance={currentFilter === ALL_FOLDERS ? 'primary' : 'subtle'}
+        <MdChipSet className="plugin-folder-tabs" aria-label={t('pluginFolderLabel')}>
+          <MdChip
+            variant="filter"
+            label={`${t('pluginFolderAll')} (${plugins.length})`}
+            selected={currentFilter === ALL_FOLDERS}
             onClick={() => setSelectedFolder(ALL_FOLDERS)}
-          >
-            {t('pluginFolderAll')} ({plugins.length})
-          </Button>
+          />
           {folders.map((folder) => {
             const count = plugins.filter((plugin) => folderByPlugin.get(plugin.id) === folder.name).length
             return (
-              <Button
+              <MdChip
                 key={folder.name}
-                size="small"
-                appearance={currentFilter === folder.name ? 'primary' : 'subtle'}
+                variant="filter"
+                label={`${folder.name} (${count})`}
+                selected={currentFilter === folder.name}
                 onClick={() => setSelectedFolder(folder.name)}
-              >
-                {folder.name} ({count})
-              </Button>
+              />
             )
           })}
-          <Button
-            size="small"
-            appearance={currentFilter === UNCATEGORIZED ? 'primary' : 'subtle'}
+          <MdChip
+            variant="filter"
+            label={`${t('pluginFolderUncategorized')} (${plugins.filter((plugin) => !folderByPlugin.has(plugin.id)).length})`}
+            selected={currentFilter === UNCATEGORIZED}
             onClick={() => setSelectedFolder(UNCATEGORIZED)}
-          >
-            {t('pluginFolderUncategorized')} ({plugins.filter((plugin) => !folderByPlugin.has(plugin.id)).length})
-          </Button>
-        </div>
+          />
+        </MdChipSet>
         <div className="plugin-folder-actions">
-          <Button
-            size="small"
-            icon={<FolderAddRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<FolderPlus size={16} />}
             disabled={!!busy || !desktop}
             onClick={() => {
               setFolderNameInput('')
@@ -219,12 +228,12 @@ export function PluginCatalog({
             }}
           >
             {t('pluginFolderNew')}
-          </Button>
+          </MdButton>
           {isCustomFolderSelected && (
             <>
-              <Button
-                size="small"
-                icon={<EditRegular />}
+              <MdButton
+                variant="outlined"
+                icon={<Pencil size={15} />}
                 disabled={!!busy || !desktop}
                 onClick={() => {
                   setFolderNameInput(currentFilter)
@@ -232,23 +241,26 @@ export function PluginCatalog({
                 }}
               >
                 {t('pluginFolderRename')}
-              </Button>
-              <Button
-                size="small"
-                appearance="subtle"
-                icon={<DeleteRegular />}
+              </MdButton>
+              <MdButton
+                variant="text"
+                icon={<Trash2 size={15} />}
                 disabled={!!busy || !desktop}
                 onClick={() => setDeletingFolder(currentFilter)}
               >
                 {t('pluginFolderDelete')}
-              </Button>
+              </MdButton>
             </>
           )}
         </div>
       </section>
-      {busy === 'preview' && <Spinner size="tiny" label={t('loading')} />}
+      {busy === 'preview' && <MdSpinner aria-label={t('loading')} />}
       {error && !preview && !chosen && <PluginError text={error} />}
-      {!visiblePlugins.length && <p className="plugin-secondary">{t('noPlugins')}</p>}
+      {!visiblePlugins.length && (
+        <MdCard variant="outlined" padding="md">
+          <EmptyIllustration kind="plugins" title={t('noPlugins')} />
+        </MdCard>
+      )}
       {!!visiblePlugins.length && (
         <div className="plugin-list">
           {visiblePlugins.map((plugin) => {
@@ -260,23 +272,40 @@ export function PluginCatalog({
             const instance = instanceById.get(plugin.id)
             const assignedFolder = folderByPlugin.get(plugin.id) ?? ''
             const currentLevel = logLevels[plugin.id] ?? 'info'
+            const pluginName = manifest?.name ?? plugin.id
             return (
-              <article key={plugin.id} className="plugin-card">
+              <MdCard key={plugin.id} variant="outlined" padding="md" className="plugin-card">
                 <div className="plugin-row-heading">
-                  <h3>{manifest?.name ?? plugin.id}</h3>
+                  <div className="plugin-inline">
+                    <PluginArtwork name={pluginName} category={inferPluginCategory(manifest)} size={48} />
+                    <div>
+                      <h3>{pluginName}</h3>
+                      {manifest && (
+                        <div className="plugin-inline plugin-secondary">
+                          <MdBadge variant="tonal" tone="primary">
+                            v{manifest.version}
+                          </MdBadge>
+                          <MdBadge variant="outlined" tone="neutral">
+                            {t(python ? 'pluginRuntimePython' : 'pluginRuntimeExtism')}
+                          </MdBadge>
+                          <span>
+                            {t('sdk')} {manifest.sdk_version}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                   <div className="plugin-inline">
                     {instance && (
-                      <Badge appearance="tint">{t('pluginInstanceBadge', { source: instance.source_plugin_id })}</Badge>
+                      <MdBadge variant="tonal" tone="secondary">
+                        {t('pluginInstanceBadge', { source: instance.source_plugin_id })}
+                      </MdBadge>
                     )}
-                    <Badge appearance="outline">{t(plugin.enabled ? 'pluginEnabled' : 'pluginDisabled')}</Badge>
+                    <MdBadge variant="tonal" tone={plugin.enabled ? 'success' : 'neutral'}>
+                      {t(plugin.enabled ? 'pluginEnabled' : 'pluginDisabled')}
+                    </MdBadge>
                   </div>
                 </div>
-                {manifest && (
-                  <p className="plugin-secondary">
-                    v{manifest.version} · {t('sdk')} {manifest.sdk_version} ·{' '}
-                    {t(python ? 'pluginRuntimePython' : 'pluginRuntimeExtism')}
-                  </p>
-                )}
                 {metadata?.description && <p>{metadata.description}</p>}
                 {(metadata?.author || metadata?.license || url) && (
                   <div className="plugin-inline plugin-secondary">
@@ -291,9 +320,9 @@ export function PluginCatalog({
                       </span>
                     )}
                     {url && (
-                      <Link href={url} target="_blank" rel="noopener noreferrer">
+                      <a className="plugin-link" href={url} target="_blank" rel="noopener noreferrer">
                         {t('pluginHomepage')}
-                      </Link>
+                      </a>
                     )}
                   </div>
                 )}
@@ -312,86 +341,82 @@ export function PluginCatalog({
                 )}
                 {manifest && <Hooks manifest={manifest} t={t} />}
                 <div className="plugin-ecosystem-controls">
-                  <Field label={t('pluginFolderLabel')}>
-                    <Select
-                      size="small"
-                      value={assignedFolder}
-                      disabled={!!busy || !desktop}
-                      onChange={(_, data) => void assignFolder(plugin.id, data.value || null)}
-                    >
-                      <option value="">{t('pluginFolderUncategorized')}</option>
-                      {folders.map((folder) => (
-                        <option key={folder.name} value={folder.name}>
-                          {folder.name}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Field label={t('pluginLogLevelLabel')}>
-                    <Select
-                      size="small"
-                      value={currentLevel}
-                      disabled={unavailable || !desktop}
-                      onChange={(_, data) => void changeLogLevel(plugin.id, data.value as PluginLogLevelChoice)}
-                    >
-                      {LOG_LEVELS.map((level) => (
-                        <option key={level} value={level}>
-                          {t(`pluginLogLevel_${level}`)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
+                  <MdSelect
+                    label={t('pluginFolderLabel')}
+                    value={assignedFolder}
+                    disabled={!!busy || !desktop}
+                    onValueChange={(value) => void assignFolder(plugin.id, value || null)}
+                  >
+                    <option value="">{t('pluginFolderUncategorized')}</option>
+                    {folders.map((folder) => (
+                      <option key={folder.name} value={folder.name}>
+                        {folder.name}
+                      </option>
+                    ))}
+                  </MdSelect>
+                  <MdSelect
+                    label={t('pluginLogLevelLabel')}
+                    value={currentLevel}
+                    disabled={unavailable || !desktop}
+                    onValueChange={(value) => void changeLogLevel(plugin.id, value as PluginLogLevelChoice)}
+                  >
+                    {LOG_LEVELS.map((level) => (
+                      <option key={level} value={level}>
+                        {t(`pluginLogLevel_${level}`)}
+                      </option>
+                    ))}
+                  </MdSelect>
                 </div>
                 <div className="plugin-inline">
                   {(!!manifest?.configuration?.length || (python && !!manifest?.contributions?.form)) && (
-                    <Button
-                      size="small"
-                      icon={<SettingsRegular />}
+                    <MdButton
+                      variant="tonal"
+                      icon={<Settings size={15} />}
                       disabled={unavailable || (python && !plugin.enabled)}
                       onClick={() => configure(plugin)}
                     >
                       {t('pluginSettings')}
-                    </Button>
+                    </MdButton>
                   )}
                   {python && !!manifest?.contributions?.page && (
-                    <Button
-                      size="small"
-                      icon={<DocumentRegular />}
+                    <MdButton
+                      variant="outlined"
+                      icon={<FileText size={15} />}
                       disabled={unavailable || !plugin.enabled}
                       onClick={() => contribution(plugin, 'page')}
                     >
                       {t('pluginPage')}
-                    </Button>
+                    </MdButton>
                   )}
                   {python && !!manifest?.contributions?.dashboard && (
-                    <Button
-                      size="small"
-                      icon={<AppsRegular />}
+                    <MdButton
+                      variant="outlined"
+                      icon={<LayoutGrid size={15} />}
                       disabled={unavailable || !plugin.enabled}
                       onClick={() => contribution(plugin, 'dashboard')}
                     >
                       {t('pluginDashboard')}
-                    </Button>
+                    </MdButton>
                   )}
-                  <Button
-                    size="small"
-                    icon={<PlayRegular />}
+                  <MdButton
+                    variant="outlined"
+                    icon={<Play size={15} />}
                     disabled={unavailable || !plugin.enabled || (!manifest?.capabilities.length && !python)}
                     onClick={() => run(plugin)}
                   >
                     {t('pluginRun')}
-                  </Button>
-                  <Button
-                    size="small"
-                    icon={plugin.enabled ? <PauseRegular /> : <PlayRegular />}
+                  </MdButton>
+                  <MdButton
+                    variant="outlined"
+                    icon={plugin.enabled ? <Pause size={15} /> : <Play size={15} />}
                     disabled={!!busy || (!plugin.enabled && !!plugin.error_code)}
                     onClick={() => toggle(plugin)}
                   >
                     {t(plugin.enabled ? 'pluginDisable' : 'pluginEnable')}
-                  </Button>
-                  <Button
-                    size="small"
-                    icon={<CopyRegular />}
+                  </MdButton>
+                  <MdButton
+                    variant="outlined"
+                    icon={<Copy size={15} />}
                     disabled={unavailable || !desktop}
                     onClick={() => {
                       setCloneSuffix('')
@@ -402,30 +427,28 @@ export function PluginCatalog({
                     }}
                   >
                     {t('pluginClone')}
-                  </Button>
+                  </MdButton>
                   {instance ? (
-                    <Button
-                      size="small"
-                      appearance="subtle"
-                      icon={<DeleteRegular />}
+                    <MdButton
+                      variant="text"
+                      icon={<Trash2 size={15} />}
                       disabled={!!busy}
                       onClick={() => setDeletingInstance(instance)}
                     >
                       {t('pluginInstanceDelete')}
-                    </Button>
+                    </MdButton>
                   ) : (
-                    <Button
-                      size="small"
-                      appearance="subtle"
-                      icon={<DeleteRegular />}
+                    <MdButton
+                      variant="text"
+                      icon={<Trash2 size={15} />}
                       disabled={!!busy}
                       onClick={() => setRemoving(plugin)}
                     >
                       {t('remove')}
-                    </Button>
+                    </MdButton>
                   )}
                 </div>
-              </article>
+              </MdCard>
             )
           })}
         </div>
@@ -439,12 +462,12 @@ export function PluginCatalog({
           t={t}
           actions={
             <>
-              <Button disabled={!!busy} onClick={closePreview}>
+              <MdButton variant="text" disabled={!!busy} onClick={closePreview}>
                 {t('cancel')}
-              </Button>
-              <Button appearance="primary" disabled={!!busy} onClick={install}>
+              </MdButton>
+              <MdButton variant="filled" disabled={!!busy} onClick={install}>
                 {t(preview?.replacing ? 'pluginUpdate' : 'pluginInstall')}
-              </Button>
+              </MdButton>
             </>
           }
         >
@@ -492,37 +515,40 @@ export function PluginCatalog({
           t={t}
           actions={
             <>
-              <Button disabled={!!busy} onClick={closeRunner}>
+              <MdButton variant="text" disabled={!!busy} onClick={closeRunner}>
                 {t('close')}
-              </Button>
-              <Button type="submit" appearance="primary" disabled={!!busy}>
+              </MdButton>
+              <MdButton type="submit" variant="filled" disabled={!!busy}>
                 {t('pluginRun')}
-              </Button>
+              </MdButton>
             </>
           }
         >
           {chosen && <h3>{chosen.manifest?.name ?? chosen.id}</h3>}
-          <Field label={t('workflowCapability')}>
-            <Select value={method} required disabled={!!busy} onChange={(_, { value }) => changeMethod(value)}>
-              {methods.length
-                ? methods.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))
-                : method && <option value={method}>{method}</option>}
-            </Select>
-          </Field>
-          <Field label={t('workflowParams')}>
-            <Textarea
-              value={params}
-              required
-              rows={6}
-              spellCheck={false}
-              disabled={!!busy}
-              onChange={(_, { value }) => changeParams(value)}
-            />
-          </Field>
+          <MdSelect
+            label={t('workflowCapability')}
+            value={method}
+            required
+            disabled={!!busy}
+            onValueChange={changeMethod}
+          >
+            {methods.length
+              ? methods.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))
+              : method && <option value={method}>{method}</option>}
+          </MdSelect>
+          <MdTextarea
+            label={t('workflowParams')}
+            value={params}
+            required
+            rows={6}
+            spellCheck={false}
+            disabled={!!busy}
+            onValueChange={changeParams}
+          />
           {error && <PluginError text={error} />}
           {result !== null && (
             <>
@@ -588,18 +614,21 @@ export function PluginCatalog({
           t={t}
           actions={
             <>
-              <Button disabled={!!busy} onClick={() => setFolderDialog(null)}>
+              <MdButton variant="text" disabled={!!busy} onClick={() => setFolderDialog(null)}>
                 {t('cancel')}
-              </Button>
-              <Button type="submit" appearance="primary" disabled={!!busy || !folderNameInput.trim()}>
+              </MdButton>
+              <MdButton type="submit" variant="filled" disabled={!!busy || !folderNameInput.trim()}>
                 {t(folderDialog === 'create' ? 'pluginFolderCreate' : 'save')}
-              </Button>
+              </MdButton>
             </>
           }
         >
-          <Field label={t('pluginFolderName')} required>
-            <Input value={folderNameInput} required onChange={(_, { value }) => setFolderNameInput(value)} />
-          </Field>
+          <MdTextField
+            label={t('pluginFolderName')}
+            value={folderNameInput}
+            required
+            onValueChange={setFolderNameInput}
+          />
         </PluginDialog>
       )}
       {cloning && (
@@ -622,36 +651,33 @@ export function PluginCatalog({
           t={t}
           actions={
             <>
-              <Button disabled={!!busy} onClick={() => setCloning(null)}>
+              <MdButton variant="text" disabled={!!busy} onClick={() => setCloning(null)}>
                 {t('cancel')}
-              </Button>
-              <Button type="submit" appearance="primary" disabled={!!busy}>
+              </MdButton>
+              <MdButton type="submit" variant="filled" disabled={!!busy}>
                 {t('pluginClone')}
-              </Button>
+              </MdButton>
             </>
           }
         >
           <div className="plugin-dialog-form">
             <p className="plugin-secondary">{cloning.manifest?.name ?? cloning.id}</p>
-            <Field label={t('pluginCloneSuffix')}>
-              <Input
-                value={cloneSuffix}
-                placeholder={t('pluginCloneSuffixPlaceholder')}
-                onChange={(_, { value }) => setCloneSuffix(value)}
-              />
-            </Field>
-            <Field label={t('pluginCloneName')}>
-              <Input value={cloneName} onChange={(_, { value }) => setCloneName(value)} />
-            </Field>
-            <Checkbox
+            <MdTextField
+              label={t('pluginCloneSuffix')}
+              value={cloneSuffix}
+              placeholder={t('pluginCloneSuffixPlaceholder')}
+              onValueChange={setCloneSuffix}
+            />
+            <MdTextField label={t('pluginCloneName')} value={cloneName} onValueChange={setCloneName} />
+            <MdCheckbox
               label={t('pluginCloneCopyConfig')}
               checked={cloneCopyConfig}
-              onChange={(_, data) => setCloneCopyConfig(data.checked === true)}
+              onChange={(checked) => setCloneCopyConfig(checked)}
             />
-            <Checkbox
+            <MdCheckbox
               label={t('pluginCloneEnable')}
               checked={cloneEnabled}
-              onChange={(_, data) => setCloneEnabled(data.checked === true)}
+              onChange={(checked) => setCloneEnabled(checked)}
             />
           </div>
         </PluginDialog>

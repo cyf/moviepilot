@@ -1,19 +1,7 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  Checkbox,
-  Field,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-  Textarea,
-} from '@fluentui/react-components'
-import { ArrowDownloadRegular, FolderOpenRegular } from '@fluentui/react-icons'
+import { Download, FolderOpen } from 'lucide-react'
 import { useRef } from 'react'
 import type { ProfileImportPreview, ProfileImportResult } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCard, MdCheckbox, MdSpinner, MdTextarea } from '@/shared/material'
 import type { BackupTranslate } from './BackupView'
 import './backups.css'
 
@@ -59,132 +47,128 @@ export function ProfileTransfer({
   const filePicker = useRef<HTMLInputElement>(null)
   const disabled = busy || !desktop
   return (
-    <Accordion role="region" aria-label={t('profileTransferTitle')} className="profile-transfer" collapsible>
-      <AccordionItem value="transfer">
-        <AccordionHeader as="h3">{t('profileTransferTitle')}</AccordionHeader>
-        <AccordionPanel>
-          <div className="profile-transfer-content">
-            <p className="backup-secondary">{t('profilePrivacyHint')}</p>
-            {error && (
-              <MessageBar intent="error" role="alert">
-                <MessageBarBody>{error}</MessageBarBody>
-              </MessageBar>
-            )}
-            {busy && <Spinner size="tiny" label={t('loading')} />}
-            <section className="profile-transfer-group" aria-label={t('profileExport')}>
-              <div className="backup-actions">
-                <Button size="small" icon={<ArrowDownloadRegular />} disabled={disabled} onClick={exportProfile}>
-                  {t('profileExport')}
-                </Button>
-                {exported && (
-                  <Button size="small" disabled={busy} onClick={download}>
-                    {t('profileDownload')}
-                  </Button>
-                )}
-              </div>
+    <MdCard variant="outlined" padding="md" className="profile-transfer">
+      <details aria-label={t('profileTransferTitle')}>
+        <summary className="backup-accordion-summary">{t('profileTransferTitle')}</summary>
+        <div className="profile-transfer-content">
+          <p className="backup-secondary">{t('profilePrivacyHint')}</p>
+          {error && <MdBanner tone="error">{error}</MdBanner>}
+          {busy && <MdSpinner aria-label={t('loading')} />}
+          <section className="profile-transfer-group" aria-label={t('profileExport')}>
+            <div className="backup-actions">
+              <MdButton variant="tonal" icon={<Download size={16} />} disabled={disabled} onClick={exportProfile}>
+                {t('profileExport')}
+              </MdButton>
               {exported && (
-                <Field label={t('profileExportData')}>
-                  <Textarea value={exported} readOnly rows={5} spellCheck={false} resize="vertical" />
-                </Field>
+                <MdButton variant="outlined" disabled={busy} onClick={download}>
+                  {t('profileDownload')}
+                </MdButton>
               )}
-            </section>
-            <form
-              className="profile-transfer-group"
-              onSubmit={(event) => {
-                event.preventDefault()
-                review()
-              }}
-            >
-              <h4>{t('profileImport')}</h4>
-              <div className="backup-actions">
-                <input
-                  hidden
-                  ref={filePicker}
-                  type="file"
-                  accept=".json,application/json"
-                  aria-label={t('profileChooseFile')}
-                  disabled={disabled}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0]
-                    event.currentTarget.value = ''
-                    if (file) read(file)
-                  }}
-                />
-                <Button
-                  size="small"
-                  type="button"
-                  icon={<FolderOpenRegular />}
-                  disabled={disabled}
-                  onClick={() => filePicker.current?.click()}
-                >
-                  {t('profileChooseFile')}
-                </Button>
-                {selectedFile && <span className="backup-secondary">{selectedFile}</span>}
-              </div>
-              <Field
-                label={t('profileImportData')}
-                hint={payloadBytes ? t('profilePayloadSize', { size: payloadBytes }) : undefined}
+            </div>
+            {exported && (
+              <MdTextarea
+                label={t('profileExportData')}
+                value={exported}
+                readOnly
+                rows={5}
+                spellCheck={false}
+                className="profile-transfer-textarea"
+              />
+            )}
+          </section>
+          <form
+            className="profile-transfer-group"
+            onSubmit={(event) => {
+              event.preventDefault()
+              review()
+            }}
+          >
+            <h4>{t('profileImport')}</h4>
+            <div className="backup-actions">
+              <input
+                hidden
+                ref={filePicker}
+                type="file"
+                accept=".json,application/json"
+                aria-label={t('profileChooseFile')}
+                disabled={disabled}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0]
+                  event.currentTarget.value = ''
+                  if (file) read(file)
+                }}
+              />
+              <MdButton
+                type="button"
+                variant="tonal"
+                icon={<FolderOpen size={16} />}
+                disabled={disabled}
+                onClick={() => filePicker.current?.click()}
               >
-                <Textarea
-                  value={payload}
-                  rows={5}
-                  disabled={disabled}
-                  required
-                  spellCheck={false}
-                  resize="vertical"
-                  onChange={(_, { value }) => changePayload(value)}
-                />
-              </Field>
-              <Button type="submit" size="small" disabled={disabled || !payload.trim()}>
-                {t('profileReview')}
-              </Button>
-            </form>
-            {preview && (
-              <section className="profile-transfer-group profile-review" aria-label={t('profileReviewTitle')}>
-                <h4>{t('profileReviewTitle')}</h4>
-                <dl className="profile-counts">
-                  <div>
-                    <dt>{t('profileNewCount')}</dt>
-                    <dd>{preview.new_count}</dd>
-                  </div>
-                  <div>
-                    <dt>{t('profileReplaceCount')}</dt>
-                    <dd>{preview.replace_count}</dd>
-                  </div>
-                </dl>
-                {preview.entries.length > 0 && (
-                  <ul className="profile-entry-list">
-                    {preview.entries.slice(0, 200).map((entry) => (
-                      <li key={JSON.stringify([entry.collection, entry.id])}>
-                        <code>
-                          {entry.collection} / {entry.id}
-                        </code>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {preview.entries.length > 200 && (
-                  <p className="backup-secondary">{t('profileMoreEntries', { count: preview.entries.length - 200 })}</p>
-                )}
-                <Checkbox
-                  checked={confirmed}
-                  disabled={busy}
-                  label={t('profileConfirmOverwrite', { count: preview.replace_count })}
-                  onChange={(_, { checked }) => setConfirmed(checked === true)}
-                />
-                <Button size="small" appearance="primary" disabled={busy || !confirmed} onClick={apply}>
-                  {t('profileApply')}
-                </Button>
-              </section>
-            )}
-            {result && (
-              <p role="status">
-                {t('profileImported', { imported: result.imported, replaced: result.replaced, total: result.total })}
-              </p>
-            )}
-          </div>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+                {t('profileChooseFile')}
+              </MdButton>
+              {selectedFile && <span className="backup-secondary">{selectedFile}</span>}
+            </div>
+            <MdTextarea
+              label={t('profileImportData')}
+              hint={payloadBytes ? t('profilePayloadSize', { size: payloadBytes }) : undefined}
+              value={payload}
+              rows={5}
+              disabled={disabled}
+              required
+              spellCheck={false}
+              className="profile-transfer-textarea"
+              onValueChange={changePayload}
+            />
+            <MdButton type="submit" variant="filled" disabled={disabled || !payload.trim()}>
+              {t('profileReview')}
+            </MdButton>
+          </form>
+          {preview && (
+            <section className="profile-transfer-group profile-review" aria-label={t('profileReviewTitle')}>
+              <h4>{t('profileReviewTitle')}</h4>
+              <dl className="profile-counts">
+                <div>
+                  <dt>{t('profileNewCount')}</dt>
+                  <dd>{preview.new_count}</dd>
+                </div>
+                <div>
+                  <dt>{t('profileReplaceCount')}</dt>
+                  <dd>{preview.replace_count}</dd>
+                </div>
+              </dl>
+              {preview.entries.length > 0 && (
+                <ul className="profile-entry-list">
+                  {preview.entries.slice(0, 200).map((entry) => (
+                    <li key={JSON.stringify([entry.collection, entry.id])}>
+                      <code>
+                        {entry.collection} / {entry.id}
+                      </code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {preview.entries.length > 200 && (
+                <p className="backup-secondary">{t('profileMoreEntries', { count: preview.entries.length - 200 })}</p>
+              )}
+              <MdCheckbox
+                checked={confirmed}
+                disabled={busy}
+                label={t('profileConfirmOverwrite', { count: preview.replace_count })}
+                onChange={(checked) => setConfirmed(checked)}
+              />
+              <MdButton variant="filled" disabled={busy || !confirmed} onClick={apply}>
+                {t('profileApply')}
+              </MdButton>
+            </section>
+          )}
+          {result && (
+            <p role="status">
+              {t('profileImported', { imported: result.imported, replaced: result.replaced, total: result.total })}
+            </p>
+          )}
+        </div>
+      </details>
+    </MdCard>
   )
 }

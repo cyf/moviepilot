@@ -1,23 +1,21 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  Select,
-  Skeleton,
-  SkeletonItem,
-  Switch,
-} from '@fluentui/react-components'
-import { AddRegular, ArrowClockwiseRegular, CheckmarkRegular, DeleteRegular } from '@fluentui/react-icons'
+import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { desktop } from '@/shared/api/client'
 import type { CommandResults, TelegramConfig } from '@/shared/api/generated'
 import { localizedError, type TranslationKey } from '@/shared/i18n'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdDialog,
+  MdIconButton,
+  MdSelect,
+  MdSpinner,
+  MdSwitch,
+  MdTextField,
+} from '@/shared/material'
 import { useTelegram } from './use-telegram'
 import './telegram.css'
 
@@ -126,36 +124,27 @@ export function Telegram({
       <section aria-labelledby="telegram-settings-heading">
         <div className="notification-section-heading">
           <h2 id="telegram-settings-heading">{t('messagingTitle')}</h2>
-          <Button
-            icon={<ArrowClockwiseRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={!desktop || busy || statusLoading || historyLoading}
             onClick={state.refresh}
           >
             {t('messagingRefresh')}
-          </Button>
+          </MdButton>
         </div>
         {!desktop && <p className="notification-empty">{t('messagingDesktopRequired')}</p>}
-        {!!state.statusFailure && (
-          <p className="error-banner" role="alert">
-            {operationError(state.statusFailure)}
-          </p>
-        )}
-        {!status && statusLoading && (
-          <Skeleton aria-label={t('messagingLoading')} aria-busy="true">
-            <SkeletonItem size={48} />
-          </Skeleton>
-        )}
+        {!!state.statusFailure && <MdBanner tone="error">{operationError(state.statusFailure)}</MdBanner>}
+        {!status && statusLoading && <MdSpinner aria-label={t('messagingLoading')} />}
         {status && draft && (
           <>
-            <section className="messaging-saved-state" aria-label={t('messagingSavedState')}>
-              <Badge
-                appearance="tint"
-                color={
-                  status.error_code ? 'warning' : status.ready && status.config.enabled ? 'success' : 'informative'
-                }
+            <MdCard variant="filled" padding="sm" className="messaging-saved-state">
+              <MdBadge
+                variant="tonal"
+                tone={status.error_code ? 'warning' : status.ready && status.config.enabled ? 'success' : 'primary'}
               >
                 {t(savedState)}
-              </Badge>
+              </MdBadge>
               {status.channel_name && <strong>{status.channel_name}</strong>}
               <span>
                 {status.last_poll_at
@@ -166,17 +155,13 @@ export function Telegram({
               {!!status.uncertain_replies && (
                 <span>{t('messagingUncertainCount', { count: status.uncertain_replies })}</span>
               )}
-            </section>
+            </MdCard>
             {state.bot && (
               <p className="telegram-note">
                 {t('messagingBot', { name: state.bot.bot_username ?? '', id: state.bot.bot_id })}
               </p>
             )}
-            {status.error_code && (
-              <p className="error-banner" role="alert">
-                {codeError(status.error_code)}
-              </p>
-            )}
+            {status.error_code && <MdBanner tone="error">{codeError(status.error_code)}</MdBanner>}
             <form
               onSubmit={(event) => {
                 event.preventDefault()
@@ -186,19 +171,20 @@ export function Telegram({
               <fieldset className="telegram-fields" disabled={busy}>
                 <div className="telegram-settings-row">
                   <span id="telegram-enable-label">{t('messagingEnable')}</span>
-                  <Switch
-                    aria-labelledby="telegram-enable-label"
+                  <MdSwitch
+                    aria-label={t('messagingEnable')}
                     checked={draft.enabled}
-                    onChange={(_, data) => update('enabled', data.checked)}
+                    onChange={(checked) => update('enabled', checked)}
                   />
                 </div>
                 <div className="telegram-settings-row telegram-channel-setting">
                   <label htmlFor="telegram-channel-input">{t('messagingChannel')}</label>
                   <div className="telegram-channel-choice">
-                    <Select
+                    <MdSelect
                       id="telegram-channel-input"
+                      containerClassName="telegram-channel-select"
                       value={draft.channel_id ?? ''}
-                      onChange={(_, data) => update('channel_id', data.value || null)}
+                      onValueChange={(value) => update('channel_id', value || null)}
                     >
                       <option value="">{t('messagingChooseChannel')}</option>
                       {draft.channel_id && !chosen && (
@@ -217,18 +203,19 @@ export function Telegram({
                             .join(' · ')}
                         </option>
                       ))}
-                    </Select>
-                    <Button type="button" appearance="subtle" onClick={manageChannels}>
+                    </MdSelect>
+                    <MdButton type="button" variant="text" onClick={manageChannels}>
                       {t('messagingManageChannels')}
-                    </Button>
+                    </MdButton>
                   </div>
                 </div>
                 {channels.length === 0 && <p className="telegram-note">{t('messagingNoChannels')}</p>}
                 <div className="notification-section-heading telegram-pair-heading">
                   <h3>{t('messagingPairs')}</h3>
-                  <Button
+                  <MdButton
                     type="button"
-                    icon={<AddRegular />}
+                    variant="tonal"
+                    icon={<Plus size={16} />}
                     disabled={draft.allowed_pairs.length >= 64}
                     onClick={() =>
                       updateDraft((draft) => ({
@@ -238,7 +225,7 @@ export function Telegram({
                     }
                   >
                     {t('messagingAddPair')}
-                  </Button>
+                  </MdButton>
                 </div>
                 <p className="telegram-note">{t('messagingPairsHint')}</p>
                 {draft.allowed_pairs.map((pair, index) => {
@@ -247,33 +234,31 @@ export function Telegram({
                   return (
                     <div key={index} className="messaging-participant">
                       <div className="telegram-pair-fields">
-                        <Field label={t('messagingChatId')}>
-                          <Input
-                            maxLength={20}
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={pair.chat_id}
-                            aria-invalid={!!error}
-                            aria-describedby={errorId}
-                            onChange={(_, data) => updatePair(index, 'chat_id', data.value)}
-                          />
-                        </Field>
-                        <Field label={t('messagingUserId')}>
-                          <Input
-                            inputMode="numeric"
-                            maxLength={20}
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={pair.user_id}
-                            aria-invalid={!!error}
-                            aria-describedby={errorId}
-                            onChange={(_, data) => updatePair(index, 'user_id', data.value)}
-                          />
-                        </Field>
-                        <Button
+                        <MdTextField
+                          label={t('messagingChatId')}
+                          maxLength={20}
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={pair.chat_id}
+                          aria-invalid={!!error}
+                          aria-describedby={errorId}
+                          onValueChange={(value) => updatePair(index, 'chat_id', value)}
+                        />
+                        <MdTextField
+                          label={t('messagingUserId')}
+                          inputMode="numeric"
+                          maxLength={20}
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={pair.user_id}
+                          aria-invalid={!!error}
+                          aria-describedby={errorId}
+                          onValueChange={(value) => updatePair(index, 'user_id', value)}
+                        />
+                        <MdIconButton
                           type="button"
-                          appearance="subtle"
-                          icon={<DeleteRegular />}
+                          variant="standard"
+                          icon={<Trash2 size={16} />}
                           aria-label={t('messagingRemovePair', { number: index + 1 })}
                           onClick={() =>
                             updateDraft((draft) => ({
@@ -299,52 +284,41 @@ export function Telegram({
                   </p>
                 )}
                 <div className="notification-actions telegram-form-actions">
-                  <Button type="submit" appearance="primary" icon={<CheckmarkRegular />} disabled={!canSave || busy}>
+                  <MdButton type="submit" variant="filled" icon={<Check size={16} />} disabled={!canSave || busy}>
                     {t('messagingSave')}
-                  </Button>
-                  <Button type="button" disabled={statusLoading || busy} onClick={reload}>
+                  </MdButton>
+                  <MdButton type="button" variant="outlined" disabled={statusLoading || busy} onClick={reload}>
                     {t('messagingReload')}
-                  </Button>
-                  <Button
+                  </MdButton>
+                  <MdButton
                     type="button"
+                    variant="tonal"
                     disabled={!status.config.channel_id || dirty || stale || busy}
                     onClick={() => state.test(status.config)}
                   >
                     {t('messagingTest')}
-                  </Button>
+                  </MdButton>
                 </div>
               </fieldset>
             </form>
           </>
         )}
-        {!!state.failure && (
-          <p className="error-banner" role="alert">
-            {operationError(state.failure)}
-          </p>
-        )}
-        {state.notice && (
-          <p className="telegram-note" role="status">
-            {t(state.notice)}
-          </p>
-        )}
+        {!!state.failure && <MdBanner tone="error">{operationError(state.failure)}</MdBanner>}
+        {state.notice && <MdBanner tone="info">{t(state.notice)}</MdBanner>}
       </section>
       <section aria-labelledby="telegram-history-heading">
         <div className="notification-section-heading">
           <h2 id="telegram-history-heading">{t('messagingHistory')}</h2>
           {history.total > 0 && <small>{t('messagingHistoryTotal', { count: history.total.toString() })}</small>}
         </div>
-        {!!state.historyFailure && (
-          <p className="error-banner" role="alert">
-            {operationError(state.historyFailure)}
-          </p>
-        )}
+        {!!state.historyFailure && <MdBanner tone="error">{operationError(state.historyFailure)}</MdBanner>}
         {history.items.length === 0 &&
           (historyLoading ? (
-            <Skeleton aria-busy="true">
-              <SkeletonItem size={48} />
-            </Skeleton>
+            <MdSpinner aria-label={t('loading')} />
           ) : (
-            <p className="notification-empty">{t('messagingNoHistory')}</p>
+            <MdCard variant="outlined" padding="md">
+              <EmptyIllustration kind="notifications" title={t('messagingNoHistory')} />
+            </MdCard>
           ))}
         {history.items.length > 0 && (
           <ul className="notification-list">
@@ -392,63 +366,62 @@ export function Telegram({
                     </dl>
                   </details>
                 </div>
-                <Badge
-                  appearance="tint"
-                  color={item.state === 'completed' ? 'success' : item.state === 'review' ? 'warning' : 'informative'}
+                <MdBadge
+                  variant="tonal"
+                  tone={item.state === 'completed' ? 'success' : item.state === 'review' ? 'warning' : 'primary'}
                 >
                   {t(activityLabels[item.state])}
-                </Badge>
+                </MdBadge>
               </li>
             ))}
           </ul>
         )}
         {history.pages > 1 && (
           <div className="notification-actions notification-pagination">
-            <Button
+            <MdButton
+              variant="outlined"
               disabled={busy || historyLoading || history.page <= 0}
               onClick={() => void state.loadHistory(history.page - 1)}
             >
               {t('messagingPrevious')}
-            </Button>
+            </MdButton>
             <small>
               {history.page + 1} / {history.pages}
             </small>
-            <Button
+            <MdButton
+              variant="outlined"
               disabled={busy || historyLoading || history.page + 1 >= history.pages}
               onClick={() => void state.loadHistory(history.page + 1)}
             >
               {t('messagingNext')}
-            </Button>
+            </MdButton>
           </div>
         )}
       </section>
-      {discard && (
-        <Dialog
-          open
-          modalType="alert"
-          onOpenChange={(_, data) => {
-            if (!data.open) setDiscard(false)
-          }}
-        >
-          <DialogSurface>
-            <DialogBody>
-              <DialogTitle>{t('messagingDiscardPrompt')}</DialogTitle>
-              <DialogActions>
-                <Button onClick={() => setDiscard(false)}>{t('messagingKeepDraft')}</Button>
-                <Button
-                  appearance="primary"
-                  onClick={() => {
-                    setDiscard(false)
-                    state.reload()
-                  }}
-                >
-                  {t('messagingDiscard')}
-                </Button>
-              </DialogActions>
-            </DialogBody>
-          </DialogSurface>
-        </Dialog>
-      )}
+      <MdDialog
+        open={discard}
+        onClose={() => setDiscard(false)}
+        title={t('messagingDiscardPrompt')}
+        size="sm"
+        actions={
+          <>
+            <MdButton variant="text" onClick={() => setDiscard(false)}>
+              {t('messagingKeepDraft')}
+            </MdButton>
+            <MdButton
+              variant="filled"
+              onClick={() => {
+                setDiscard(false)
+                state.reload()
+              }}
+            >
+              {t('messagingDiscard')}
+            </MdButton>
+          </>
+        }
+      >
+        <p className="telegram-note">{t('messagingDiscardPrompt')}</p>
+      </MdDialog>
     </div>
   )
 }

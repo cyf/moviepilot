@@ -1,8 +1,8 @@
-import { Badge, Button } from '@fluentui/react-components'
-import { ArrowRightRegular } from '@fluentui/react-icons'
+import { ArrowRight } from 'lucide-react'
 import { useDesktopSnapshot } from '@/app/use-desktop-snapshot'
 import { api } from '@/shared/api/client'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdButton } from '@/shared/material'
 import './upcoming-workflows.css'
 
 async function readSchedule() {
@@ -40,9 +40,9 @@ export function UpcomingWorkflows({
     <section className="dashboard-section scheduled-workflows">
       <header>
         <h2>{t('dashboardScheduledWorkflows')}</h2>
-        <Button appearance="subtle" iconPosition="after" icon={<ArrowRightRegular />} onClick={open}>
+        <MdButton variant="text" trailingIcon icon={<ArrowRight size={16} />} onClick={open}>
           {t('workflows')}
-        </Button>
+        </MdButton>
       </header>
       <ul>
         {scheduled.map(({ workflow_id, name, next_run_at, active_state }) => (
@@ -54,9 +54,9 @@ export function UpcomingWorkflows({
               )}
             </div>
             {active_state && (
-              <Badge appearance="tint" color="informative">
+              <MdBadge variant="tonal" tone="primary">
                 {t(`workflowState_${active_state}`)}
-              </Badge>
+              </MdBadge>
             )}
           </li>
         ))}

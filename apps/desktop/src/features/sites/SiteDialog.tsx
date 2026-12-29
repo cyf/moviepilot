@@ -1,26 +1,11 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  MessageBar,
-  MessageBarBody,
-} from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
+import { MdBanner, MdDialog } from '@/shared/material'
 import './sites.css'
 
 export type SiteTranslate = (key: string, parameters?: Record<string, string | number>) => string
 
 export function SiteError({ children }: { children: string }) {
-  return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{children}</MessageBarBody>
-    </MessageBar>
-  )
+  return <MdBanner tone="error">{children}</MdBanner>
 }
 
 export function SiteDialog({
@@ -42,52 +27,32 @@ export function SiteDialog({
   children: ReactNode
   t: SiteTranslate
 }) {
-  const body = (
-    <DialogBody>
-      <DialogTitle
-        action={
-          alert ? undefined : (
-            <Button
-              type="button"
-              appearance="subtle"
-              icon={<DismissRegular />}
-              disabledFocusable={busy}
-              aria-label={t('close')}
-              onClick={() => {
-                if (!busy) close()
-              }}
-            />
-          )
-        }
-      >
-        {title}
-      </DialogTitle>
-      <DialogContent className="site-dialog-content">{children}</DialogContent>
-      {actions && <DialogActions>{actions}</DialogActions>}
-    </DialogBody>
-  )
   return (
-    <Dialog
+    <MdDialog
       open
-      modalType={alert ? 'alert' : 'modal'}
-      onOpenChange={(_, data) => {
-        if (!data.open && data.type !== 'backdropClick' && !busy) close()
+      onClose={() => {
+        if (!busy) close()
       }}
+      title={title}
+      size={alert ? 'sm' : 'lg'}
+      closeLabel={t('close')}
+      className="fluent-site-dialog"
+      actions={submit ? undefined : actions}
     >
-      <DialogSurface className="fluent-site-dialog">
-        {submit ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              submit()
-            }}
-          >
-            {body}
-          </form>
-        ) : (
-          body
-        )}
-      </DialogSurface>
-    </Dialog>
+      {submit ? (
+        <form
+          className="site-dialog-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            submit()
+          }}
+        >
+          <div className="site-dialog-content">{children}</div>
+          {actions ? <div className="mp-dialog-actions">{actions}</div> : null}
+        </form>
+      ) : (
+        <div className="site-dialog-content">{children}</div>
+      )}
+    </MdDialog>
   )
 }

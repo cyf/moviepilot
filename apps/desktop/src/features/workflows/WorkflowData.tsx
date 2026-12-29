@@ -1,4 +1,4 @@
-import { Field, Textarea } from '@fluentui/react-components'
+import { MdTextarea } from '@/shared/material'
 import type { Translate } from './WorkflowList'
 
 export function WorkflowData({
@@ -23,32 +23,27 @@ export function WorkflowData({
         <p className="workflow-muted">
           {t('workflowActionId')} · <code>{id}</code>
         </p>
-        <Field label={t('workflowWhen')} hint={t('workflowWhenHint')}>
-          <Textarea
-            value={when}
-            onChange={(_, data) => changeCondition(data.value)}
-            rows={2}
-            maxLength={4096}
-            spellCheck={false}
-            placeholder="event is not none"
-            resize="vertical"
-          />
-        </Field>
+        <MdTextarea
+          label={t('workflowWhen')}
+          hint={t('workflowWhenHint')}
+          value={when}
+          onValueChange={changeCondition}
+          rows={2}
+          maxLength={4096}
+          spellCheck={false}
+          placeholder="event is not none"
+        />
         {bindings.map(({ target, value, hint }) => (
-          <Field
+          <MdTextarea
             key={target}
             label={bindings.length === 1 ? t('workflowInputExpression') : t('workflowInputBinding', { name: target })}
             hint={hint}
-          >
-            <Textarea
-              value={value}
-              onChange={(_, data) => changeBinding(target, data.value)}
-              rows={3}
-              maxLength={4096}
-              spellCheck={false}
-              resize="vertical"
-            />
-          </Field>
+            value={value}
+            onValueChange={(val) => changeBinding(target, val)}
+            rows={3}
+            maxLength={4096}
+            spellCheck={false}
+          />
         ))}
         <p className="workflow-muted">{t('workflowContextHint')}</p>
         <p className="workflow-muted">{t('workflowExpressionHint')}</p>

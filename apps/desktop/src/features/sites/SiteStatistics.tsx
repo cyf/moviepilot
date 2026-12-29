@@ -1,16 +1,6 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowSyncRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import type { Site, SiteStatisticsPolicy } from '@/shared/api/generated'
+import { MdButton, MdCard, MdCheckbox, MdSpinner, MdTextField } from '@/shared/material'
 import { SiteDialog, SiteError, type SiteTranslate } from './SiteDialog'
 
 export function SiteStatistics({
@@ -58,27 +48,28 @@ export function SiteStatistics({
 }) {
   return (
     <>
-      <section className="site-stats-overview" aria-label={t('siteStats')}>
+      <MdCard variant="outlined" padding="md" className="site-stats-overview" aria-label={t('siteStats')}>
         <header className="site-stats-heading">
           <h2>{t('siteStats')}</h2>
-          <Button
-            size="small"
-            icon={<ArrowSyncRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={15} />}
             disabled={busy || !!jobs.length || !eligible.length}
             onClick={() => refresh(eligible)}
           >
             {t('siteStatsRefreshAll')}
-          </Button>
+          </MdButton>
         </header>
         {jobs.length > 0 && (
           <div className="site-row-actions">
-            <div role="status">
-              <Spinner size="tiny" label={t('siteStatsRunning')} />
+            <div role="status" className="site-row-actions">
+              <MdSpinner aria-label={t('siteStatsRunning')} />
+              <span>{t('siteStatsRunning')}</span>
             </div>
             {jobs.map((job) => (
-              <Button key={job} size="small" disabled={busy} onClick={() => cancel(job)}>
+              <MdButton key={job} variant="outlined" disabled={busy} onClick={() => cancel(job)}>
                 {t('cancelJob')}
-              </Button>
+              </MdButton>
             ))}
           </div>
         )}
@@ -93,77 +84,71 @@ export function SiteStatistics({
           </dl>
           {aggregateStatus && <p className="site-secondary">{aggregateStatus}</p>}
         </section>
-        <Accordion collapsible>
-          <AccordionItem value="schedule">
-            <AccordionHeader as="h3">{t('siteStatsSchedule')}</AccordionHeader>
-            <AccordionPanel>
-              <form
-                className="site-stats-policy"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  save()
-                }}
-              >
-                <Checkbox
-                  checked={policy.enabled}
-                  disabled={busy}
-                  label={t('siteStatsScheduled')}
-                  onChange={(_, { checked }) => change({ enabled: checked === true })}
+        <details className="site-stats-schedule">
+          <summary>{t('siteStatsSchedule')}</summary>
+          <form
+            className="site-stats-policy"
+            onSubmit={(event) => {
+              event.preventDefault()
+              save()
+            }}
+          >
+            <MdCheckbox
+              checked={policy.enabled}
+              disabled={busy}
+              label={t('siteStatsScheduled')}
+              onChange={(checked) => change({ enabled: checked })}
+            />
+            <MdTextField
+              label={t('siteStatsInterval')}
+              type="number"
+              min={30}
+              max={10080}
+              required
+              disabled={busy}
+              value={interval}
+              onValueChange={changeInterval}
+            />
+            <fieldset className="site-stats-targets" disabled={busy}>
+              <legend>{t('siteStatsTargets')}</legend>
+              {sites.map(({ config }) => (
+                <MdCheckbox
+                  key={config.id}
+                  checked={policy.site_ids.includes(config.id)}
+                  label={config.enabled ? config.name : `${config.name} (${t('disabled')})`}
+                  onChange={(checked) =>
+                    change({
+                      site_ids: checked
+                        ? [...policy.site_ids, config.id]
+                        : policy.site_ids.filter((id) => id !== config.id),
+                    })
+                  }
                 />
-                <Field label={t('siteStatsInterval')}>
-                  <Input
-                    type="number"
-                    min={30}
-                    max={10080}
-                    required
-                    disabled={busy}
-                    value={interval}
-                    onChange={(_, { value }) => changeInterval(value)}
-                  />
-                </Field>
-                <fieldset className="site-stats-targets" disabled={busy}>
-                  <legend>{t('siteStatsTargets')}</legend>
-                  {sites.map(({ config }) => (
-                    <Checkbox
-                      key={config.id}
-                      checked={policy.site_ids.includes(config.id)}
-                      label={config.enabled ? config.name : `${config.name} (${t('disabled')})`}
-                      onChange={(_, { checked }) =>
-                        change({
-                          site_ids:
-                            checked === true
-                              ? [...policy.site_ids, config.id]
-                              : policy.site_ids.filter((id) => id !== config.id),
-                        })
-                      }
-                    />
-                  ))}
-                </fieldset>
-                <Button size="small" type="submit" disabled={busy || (policy.enabled && !policy.site_ids.length)}>
-                  {t('siteStatsSaveSchedule')}
-                </Button>
-                {saved && <p role="status">{t('siteStatsScheduleSaved')}</p>}
-              </form>
-            </AccordionPanel>
-          </AccordionItem>
-        </Accordion>
+              ))}
+            </fieldset>
+            <MdButton variant="filled" type="submit" disabled={busy || (policy.enabled && !policy.site_ids.length)}>
+              {t('siteStatsSaveSchedule')}
+            </MdButton>
+            {saved && <p role="status">{t('siteStatsScheduleSaved')}</p>}
+          </form>
+        </details>
         {error && !selected && <SiteError>{error}</SiteError>}
-      </section>
+      </MdCard>
       {selected && (
         <SiteDialog title={t('siteStatsTitle', { name: selected.config.name })} close={close} t={t}>
           <div className="site-row-actions">
-            <Button
-              size="small"
-              icon={<ArrowSyncRegular />}
+            <MdButton
+              variant="tonal"
+              icon={<RefreshCw size={15} />}
               disabled={busy || !!jobs.length || !selected.config.enabled}
               onClick={() => refresh([selected.config.id])}
             >
               {t('siteStatsRefresh')}
-            </Button>
+            </MdButton>
             {runningJob && (
-              <Button size="small" disabled={busy} onClick={() => cancel(runningJob)}>
+              <MdButton variant="outlined" disabled={busy} onClick={() => cancel(runningJob)}>
                 {t('cancelJob')}
-              </Button>
+              </MdButton>
             )}
           </div>
           {runningJob && <p role="status">{t('siteStatsRunning')}</p>}

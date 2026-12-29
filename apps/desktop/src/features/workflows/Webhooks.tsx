@@ -1,6 +1,6 @@
-import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
 import type { WebhookConfig, WebhookReceiptPage } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import './webhooks.css'
 
 export function Webhooks({
@@ -59,27 +59,17 @@ export function Webhooks({
         {!workflows.length ? (
           <p className="webhook-muted">{t('webhookNoWorkflows')}</p>
         ) : (
-          <Field label={t('webhookChoose')}>
-            <Select disabled={busy} value={selected} onChange={(_, data) => actions.select(data.value)}>
-              <option value="">{t('webhookSelect')}</option>
-              {workflows.map((workflow) => (
-                <option key={workflow.id} value={workflow.id}>
-                  {workflow.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect label={t('webhookChoose')} disabled={busy} value={selected} onValueChange={actions.select}>
+            <option value="">{t('webhookSelect')}</option>
+            {workflows.map((workflow) => (
+              <option key={workflow.id} value={workflow.id}>
+                {workflow.name}
+              </option>
+            ))}
+          </MdSelect>
         )}
-        {error && (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{error}</MessageBarBody>
-          </MessageBar>
-        )}
-        {status && (
-          <MessageBar intent="success" role="status">
-            <MessageBarBody>{status}</MessageBarBody>
-          </MessageBar>
-        )}
+        {error && <MdBanner tone="error">{error}</MdBanner>}
+        {status && <MdBanner tone="success">{status}</MdBanner>}
         {draft && (
           <>
             <form
@@ -89,67 +79,64 @@ export function Webhooks({
                 actions.save()
               }}
             >
-              <Field label={t('webhookName')}>
-                <Input
-                  value={draft.name}
-                  required
-                  maxLength={120}
-                  disabled={busy}
-                  onChange={(_, data) => actions.rename(data.value)}
-                />
-              </Field>
+              <MdTextField
+                label={t('webhookName')}
+                value={draft.name}
+                required
+                maxLength={120}
+                disabled={busy}
+                onValueChange={actions.rename}
+              />
               <div>
-                <Field label={t('webhookToken')} hint={t('webhookTokenHint')}>
-                  <Input
-                    type={showToken ? 'text' : 'password'}
-                    value={token}
-                    autoComplete="new-password"
-                    minLength={16}
-                    maxLength={256}
-                    required={!tokenSaved}
-                    placeholder={tokenSaved ? '••••••••' : ''}
-                    disabled={busy}
-                    onChange={(_, data) => actions.setToken(data.value)}
-                  />
-                </Field>
+                <MdTextField
+                  label={t('webhookToken')}
+                  hint={t('webhookTokenHint')}
+                  type={showToken ? 'text' : 'password'}
+                  value={token}
+                  autoComplete="new-password"
+                  minLength={16}
+                  maxLength={256}
+                  required={!tokenSaved}
+                  placeholder={tokenSaved ? '••••••••' : ''}
+                  disabled={busy}
+                  onValueChange={actions.setToken}
+                />
                 <div className="workflow-webhook-actions">
-                  <Button size="small" appearance="subtle" disabled={busy} onClick={actions.generate}>
+                  <MdButton type="button" variant="text" disabled={busy} onClick={actions.generate}>
                     {t('webhookGenerate')}
-                  </Button>
-                  <Button size="small" appearance="subtle" disabled={!token} onClick={actions.toggleToken}>
+                  </MdButton>
+                  <MdButton type="button" variant="text" disabled={!token} onClick={actions.toggleToken}>
                     {t(showToken ? 'webhookHide' : 'webhookShow')}
-                  </Button>
+                  </MdButton>
                 </div>
               </div>
-              <Checkbox
+              <MdCheckbox
                 label={t('webhookEnabled')}
                 checked={draft.enabled}
                 disabled={busy}
-                onChange={(_, data) => actions.enable(data.checked === true)}
+                onChange={(checked) => actions.enable(checked)}
               />
               {endpoint ? (
-                <Field label={t('webhookEndpoint')} hint={t('webhookRequestHint')}>
-                  <Input readOnly value={endpoint} />
-                </Field>
+                <MdTextField label={t('webhookEndpoint')} hint={t('webhookRequestHint')} readOnly value={endpoint} />
               ) : (
                 tokenSaved && <p className="webhook-muted">{t('webhookOffline')}</p>
               )}
               <div className="workflow-webhook-actions">
-                <Button type="submit" appearance="primary" disabled={busy}>
+                <MdButton type="submit" variant="filled" disabled={busy}>
                   {t('webhookSave')}
-                </Button>
-                <Button appearance="subtle" disabled={busy} onClick={actions.reload}>
+                </MdButton>
+                <MdButton type="button" variant="text" disabled={busy} onClick={actions.reload}>
                   {t('webhookRefresh')}
-                </Button>
+                </MdButton>
                 {actions.rotate && (
-                  <Button appearance="subtle" disabled={busy} onClick={actions.rotate}>
+                  <MdButton type="button" variant="text" disabled={busy} onClick={actions.rotate}>
                     {t('webhookRotate')}
-                  </Button>
+                  </MdButton>
                 )}
                 {actions.remove && (
-                  <Button appearance="subtle" disabled={busy} onClick={actions.remove}>
+                  <MdButton type="button" variant="text" disabled={busy} onClick={actions.remove}>
                     {t('webhookDelete')}
-                  </Button>
+                  </MdButton>
                 )}
               </div>
             </form>
@@ -168,21 +155,21 @@ export function Webhooks({
               ))}
               {receipts.pages > 1 && (
                 <div className="workflow-webhook-actions">
-                  <Button
-                    size="small"
+                  <MdButton
+                    variant="outlined"
                     disabled={busy || receipts.page <= 1}
                     onClick={() => actions.page(receipts.page - 1)}
                   >
                     {t('previousPage')}
-                  </Button>
+                  </MdButton>
                   <span>{t('libraryPage', { page: String(receipts.page), pages: String(receipts.pages) })}</span>
-                  <Button
-                    size="small"
+                  <MdButton
+                    variant="outlined"
                     disabled={busy || receipts.page >= receipts.pages}
                     onClick={() => actions.page(receipts.page + 1)}
                   >
                     {t('nextPage')}
-                  </Button>
+                  </MdButton>
                 </div>
               )}
             </section>

@@ -1,11 +1,11 @@
-import { Button, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { AddRegular } from '@fluentui/react-icons'
+import { Plus } from 'lucide-react'
 import { createElement, Fragment, createElement as h } from 'react'
 import { connections, loadConnections } from '@/features/downloads/connections'
 import { api, desktop, errorMessage, invokeServer } from '@/shared/api/client'
 import type { Site, SiteConfig, SiteSearchBudgetStatus } from '@/shared/api/generated'
 import { component, derived, desktopStrings, elementRef, state as observableState } from '@/shared/controller'
 import { localizedError } from '@/shared/i18n'
+import { EmptyIllustration, MdBanner, MdButton } from '@/shared/material'
 import CookieCloudPanel from './CookieCloudPanel'
 import { SiteDialog, SiteError } from './SiteDialog'
 import { SiteEditor } from './SiteEditor'
@@ -220,17 +220,12 @@ const SitesPanel = component<
         { className: 'fluent-site-actions' },
         createElement('h2', { id: 'site-connections-title' }, t('siteConnections')),
         createElement(
-          Button,
-          { appearance: 'primary', icon: createElement(AddRegular), disabled, onClick: () => edit() },
+          MdButton,
+          { variant: 'filled', icon: createElement(Plus, { size: 16 }), disabled, onClick: () => edit() },
           t('siteAdd'),
         ),
       ),
-      notice.value &&
-        createElement(
-          MessageBar,
-          { intent: 'success', role: 'status' },
-          createElement(MessageBarBody, null, t('siteSaved')),
-        ),
+      notice.value && createElement(MdBanner, { tone: 'success', children: t('siteSaved') }),
       error.value && !config && createElement(SiteError, { children: error.value }),
       config &&
         createElement(SiteEditor, {
@@ -274,8 +269,9 @@ const SitesPanel = component<
             Fragment,
             null,
             createElement(
-              Button,
+              MdButton,
               {
+                variant: 'text',
                 onClick: () => {
                   removal.value = null
                 },
@@ -283,9 +279,9 @@ const SitesPanel = component<
               t('cancel'),
             ),
             createElement(
-              Button,
+              MdButton,
               {
-                appearance: 'primary',
+                variant: 'filled',
                 onClick: () => {
                   removal.value = null
                   void remove(removing)
@@ -330,7 +326,7 @@ const SitesPanel = component<
             }),
           ),
         )
-      : h('p', { className: 'helper' }, t('siteEmpty'))
+      : h(EmptyIllustration, { kind: 'sites', title: t('siteEmpty') })
   return () => {
     const renderedSites = props.sites
     return (

@@ -1,8 +1,8 @@
-import { Badge, Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons'
+import { Plus, RefreshCw } from 'lucide-react'
 import { useId } from 'react'
 import type { ModelConfig, ModelProtocol, ModelProvider } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import './model-settings.css'
 
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -57,19 +57,15 @@ export function ModelSettingsView({
       >
         <summary>{title}</summary>
         <div className="model-settings-body">
-          {error && (
-            <MessageBar intent="error" role="alert">
-              <MessageBarBody>{error}</MessageBarBody>
-            </MessageBar>
-          )}
+          {error && <MdBanner tone="error">{error}</MdBanner>}
           {available ? (
             <div className="model-actions">
-              <Button icon={<AddRegular />} disabled={busy} onClick={() => edit()}>
+              <MdButton variant="tonal" icon={<Plus size={16} />} disabled={busy} onClick={() => edit()}>
                 {t('assistantAddModel')}
-              </Button>
-              <Button icon={<ArrowClockwiseRegular />} disabled={busy} onClick={refresh}>
+              </MdButton>
+              <MdButton variant="outlined" icon={<RefreshCw size={16} />} disabled={busy} onClick={refresh}>
                 {t('refresh')}
-              </Button>
+              </MdButton>
             </div>
           ) : (
             <p>{t('assistantDesktop')}</p>
@@ -80,13 +76,13 @@ export function ModelSettingsView({
             const models = catalogs[config.id]
             const reply = replies[config.id]
             return (
-              <article className="model-card" key={config.id}>
+              <MdCard variant="outlined" padding="md" className="model-card" key={config.id}>
                 <div className="model-actions">
                   <h3>{config.name}</h3>
                   {!config.enabled && (
-                    <Badge appearance="tint" color="subtle">
+                    <MdBadge variant="tonal" tone="neutral">
                       {t('assistantModelDisabled')}
-                    </Badge>
+                    </MdBadge>
                   )}
                 </div>
                 <p>
@@ -103,25 +99,23 @@ export function ModelSettingsView({
                   )}
                 </p>
                 <div className="model-actions">
-                  <Button size="small" disabled={busy} onClick={() => edit(provider)}>
+                  <MdButton variant="outlined" disabled={busy} onClick={() => edit(provider)}>
                     {t('assistantEditModel')}
-                  </Button>
-                  <Button size="small" disabled={busy || !config.enabled} onClick={() => catalog(provider)}>
+                  </MdButton>
+                  <MdButton variant="tonal" disabled={busy || !config.enabled} onClick={() => catalog(provider)}>
                     {t('assistantLoadModels')}
-                  </Button>
-                  <Button size="small" disabled={busy || !config.enabled} onClick={() => test(provider)}>
+                  </MdButton>
+                  <MdButton variant="tonal" disabled={busy || !config.enabled} onClick={() => test(provider)}>
                     {t('assistantTestModel')}
-                  </Button>
-                  <Button size="small" appearance="subtle" disabled={busy} onClick={() => remove(provider)}>
+                  </MdButton>
+                  <MdButton variant="text" disabled={busy} onClick={() => remove(provider)}>
                     {t('remove')}
-                  </Button>
+                  </MdButton>
                 </div>
                 {reply && (
-                  <MessageBar intent="success" role="status">
-                    <MessageBarBody>
-                      {t('assistantModelTestSuccess')} {reply}
-                    </MessageBarBody>
-                  </MessageBar>
+                  <MdBanner tone="success">
+                    {t('assistantModelTestSuccess')} {reply}
+                  </MdBanner>
                 )}
                 {models && (
                   <details>
@@ -135,7 +129,7 @@ export function ModelSettingsView({
                     </ul>
                   </details>
                 )}
-              </article>
+              </MdCard>
             )
           })}
           {editor}
@@ -186,48 +180,53 @@ export function ModelEditor({
       <h3>{t('assistantModelEditor')}</h3>
       <fieldset disabled={busy}>
         <div className="model-editor-fields">
-          <Field label={t('assistantModelName')}>
-            <Input value={draft.name} required maxLength={100} onChange={(_, data) => update({ name: data.value })} />
-          </Field>
-          <Field label={t('assistantProtocol')}>
-            <Select value={draft.protocol} onChange={(_, data) => chooseProtocol(data.value as ModelProtocol)}>
-              {(Object.keys(protocols) as ModelProtocol[]).map((protocol) => (
-                <option key={protocol} value={protocol}>
-                  {t(protocols[protocol])}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t('assistantBaseUrl')} hint={t('assistantBaseUrlHint')} className="full-width">
-            <Input
-              value={draft.base_url}
-              type="url"
-              required
-              maxLength={2048}
-              placeholder={endpoints[draft.protocol]}
-              onChange={(_, data) => update({ base_url: data.value })}
-            />
-          </Field>
-          <Field label={t('assistantModelId')}>
-            <Input
-              value={draft.model}
-              list={catalogId}
-              required
-              maxLength={200}
-              onChange={(_, data) => update({ model: data.value })}
-            />
-          </Field>
-          <Field label={t('assistantMaxTokens')}>
-            <Input
-              type="number"
-              value={Number.isFinite(draft.max_output_tokens) ? String(draft.max_output_tokens) : ''}
-              min={32}
-              max={32768}
-              step={1}
-              required
-              onChange={(event) => update({ max_output_tokens: event.currentTarget.valueAsNumber })}
-            />
-          </Field>
+          <MdTextField
+            label={t('assistantModelName')}
+            value={draft.name}
+            required
+            maxLength={100}
+            onValueChange={(value) => update({ name: value })}
+          />
+          <MdSelect
+            label={t('assistantProtocol')}
+            value={draft.protocol}
+            onValueChange={(value) => chooseProtocol(value as ModelProtocol)}
+          >
+            {(Object.keys(protocols) as ModelProtocol[]).map((protocol) => (
+              <option key={protocol} value={protocol}>
+                {t(protocols[protocol])}
+              </option>
+            ))}
+          </MdSelect>
+          <MdTextField
+            label={t('assistantBaseUrl')}
+            hint={t('assistantBaseUrlHint')}
+            containerClassName="full-width"
+            value={draft.base_url}
+            type="url"
+            required
+            maxLength={2048}
+            placeholder={endpoints[draft.protocol]}
+            onValueChange={(value) => update({ base_url: value })}
+          />
+          <MdTextField
+            label={t('assistantModelId')}
+            value={draft.model}
+            list={catalogId}
+            required
+            maxLength={200}
+            onValueChange={(value) => update({ model: value })}
+          />
+          <MdTextField
+            label={t('assistantMaxTokens')}
+            type="number"
+            value={Number.isFinite(draft.max_output_tokens) ? String(draft.max_output_tokens) : ''}
+            min={32}
+            max={32768}
+            step={1}
+            required
+            onChange={(event) => update({ max_output_tokens: event.currentTarget.valueAsNumber })}
+          />
         </div>
         <datalist id={catalogId}>
           {catalog.map((model) => (
@@ -235,47 +234,47 @@ export function ModelEditor({
           ))}
         </datalist>
         <div className="model-editor-options">
-          <Checkbox
+          <MdCheckbox
             label={t('assistantStreamReplies')}
             checked={draft.stream}
-            onChange={(_, data) => update({ stream: data.checked === true })}
+            onChange={(checked) => update({ stream: checked })}
           />
           <p>{t('assistantStreamHint')}</p>
-          <Checkbox
+          <MdCheckbox
             label={t('enabled')}
             checked={draft.enabled}
-            onChange={(_, data) => update({ enabled: data.checked === true })}
+            onChange={(checked) => update({ enabled: checked })}
           />
-          <Checkbox
+          <MdCheckbox
             label={t('assistantRequireCredential')}
             checked={draft.credential_required}
-            onChange={(_, data) => update({ credential_required: data.checked === true })}
+            onChange={(checked) => update({ credential_required: checked })}
           />
         </div>
-        <Field label={t('assistantApiKey')} hint={t('assistantKeyHint')}>
-          <Input
-            value={credentials.key}
-            type="password"
-            autoComplete="new-password"
-            maxLength={8192}
-            disabled={!draft.credential_required || credentials.clear}
-            onChange={(_, data) => credentials.changeKey(data.value)}
-          />
-        </Field>
+        <MdTextField
+          label={t('assistantApiKey')}
+          hint={t('assistantKeyHint')}
+          value={credentials.key}
+          type="password"
+          autoComplete="new-password"
+          maxLength={8192}
+          disabled={!draft.credential_required || credentials.clear}
+          onValueChange={credentials.changeKey}
+        />
         {draft.id && (
-          <Checkbox
+          <MdCheckbox
             label={t('assistantClearCredential')}
             checked={credentials.clear}
-            onChange={(_, data) => credentials.changeClear(data.checked === true)}
+            onChange={credentials.changeClear}
           />
         )}
         <div className="model-actions">
-          <Button type="submit" appearance="primary" disabled={busy}>
+          <MdButton type="submit" variant="filled" disabled={busy}>
             {t('assistantSaveModel')}
-          </Button>
-          <Button disabled={busy} onClick={cancel}>
+          </MdButton>
+          <MdButton variant="text" disabled={busy} onClick={cancel}>
             {t('cancel')}
-          </Button>
+          </MdButton>
         </div>
       </fieldset>
     </form>

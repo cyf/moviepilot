@@ -1,17 +1,8 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Textarea,
-} from '@fluentui/react-components'
 import { invoke } from '@tauri-apps/api/core'
 import { type FormEvent, useState } from 'react'
 import { currentServerGeneration, desktop, errorMessage } from '@/shared/api/client'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdTextarea, MdTextField } from '@/shared/material'
 import { ConnectionSection } from './Connections'
 
 const roles = ['super_admin', 'admin', 'operator', 'viewer'] as const
@@ -114,59 +105,51 @@ export default function Accounts() {
         }
       }}
     >
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {manager && (
         <>
           <form className="connection-group" onSubmit={create}>
-            <Field label={t('remoteAccountUsername')} required>
-              <Input value={username} onChange={(_, data) => setUsername(data.value)} />
-            </Field>
-            <Field label={t('initialAdminPassword')} hint={t('initialPasswordHint')} required>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(_, data) => setPassword(data.value)}
-              />
-            </Field>
-            <Field label={t('accountRole')}>
-              <Select value={role} onChange={(_, data) => setRole(data.value as Role)}>
+            <MdTextField label={t('remoteAccountUsername')} required value={username} onValueChange={setUsername} />
+            <MdTextField
+              label={t('initialAdminPassword')}
+              hint={t('initialPasswordHint')}
+              required
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onValueChange={setPassword}
+            />
+            <MdSelect label={t('accountRole')} value={role} onValueChange={(value) => setRole(value as Role)}>
+              {roles.map((value) => (
+                <option value={value} key={value}>
+                  {t(`accountRole_${value}`)}
+                </option>
+              ))}
+            </MdSelect>
+            <MdButton type="submit" variant="filled" disabled={busy}>
+              {t('accountCreate')}
+            </MdButton>
+          </form>
+          {accounts.map((account) => (
+            <div key={account.id} className="connection-group">
+              <strong>{account.username}</strong>
+              <MdSelect
+                label={t('accountRole')}
+                value={account.role}
+                disabled={busy}
+                onValueChange={(value) => update(account, value as Role, account.enabled)}
+              >
                 {roles.map((value) => (
                   <option value={value} key={value}>
                     {t(`accountRole_${value}`)}
                   </option>
                 ))}
-              </Select>
-            </Field>
-            <Button type="submit" disabled={busy}>
-              {t('accountCreate')}
-            </Button>
-          </form>
-          {accounts.map((account) => (
-            <div key={account.id} className="connection-group">
-              <strong>{account.username}</strong>
-              <Field label={t('accountRole')}>
-                <Select
-                  value={account.role}
-                  disabled={busy}
-                  onChange={(_, data) => update(account, data.value as Role, account.enabled)}
-                >
-                  {roles.map((value) => (
-                    <option value={value} key={value}>
-                      {t(`accountRole_${value}`)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Checkbox
+              </MdSelect>
+              <MdCheckbox
                 label={t('accountEnabled')}
                 checked={account.enabled}
                 disabled={busy}
-                onChange={(_, data) => update(account, account.role, data.checked === true)}
+                onChange={(checked) => update(account, account.role, checked)}
               />
             </div>
           ))}
@@ -176,55 +159,67 @@ export default function Accounts() {
         <form className="connection-group" onSubmit={issue}>
           <h3>{t('accountTokens')}</h3>
           {!self && (
-            <Field label={t('tokenAccount')}>
-              <Select
-                value={selected}
-                disabled={busy}
-                onChange={(_, data) => {
-                  setSelected(data.value)
-                  setIssued('')
-                  void perform(() => loadTokens(data.value))
-                }}
-              >
-                {accounts.map((account) => (
-                  <option value={account.id} key={account.id}>
-                    {account.username}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          )}
-          <Field label={t('tokenKind')}>
-            <Select
-              value={kind}
-              onChange={(_, data) => {
-                setKind(data.value as 'rest' | 'mcp')
-                setScope('')
+            <MdSelect
+              label={t('tokenAccount')}
+              value={selected}
+              disabled={busy}
+              onValueChange={(value) => {
+                setSelected(value)
+                setIssued('')
+                void perform(() => loadTokens(value))
               }}
             >
-              <option value="rest">REST API</option>
-              <option value="mcp">HTTP MCP</option>
-            </Select>
-          </Field>
-          <Field label={t(kind === 'rest' ? 'tokenOperations' : 'tokenTools')} hint={t('tokenScopeHint')} required>
-            <Textarea value={scope} onChange={(_, data) => setScope(data.value)} />
-          </Field>
-          <Field label={t('tokenLifetime')} required>
-            <Input type="number" min={1} max={365} value={days} onChange={(_, data) => setDays(data.value)} />
-          </Field>
-          <Button type="submit" disabled={busy || !scope.trim()}>
+              {accounts.map((account) => (
+                <option value={account.id} key={account.id}>
+                  {account.username}
+                </option>
+              ))}
+            </MdSelect>
+          )}
+          <MdSelect
+            label={t('tokenKind')}
+            value={kind}
+            onValueChange={(value) => {
+              setKind(value as 'rest' | 'mcp')
+              setScope('')
+            }}
+          >
+            <option value="rest">REST API</option>
+            <option value="mcp">HTTP MCP</option>
+          </MdSelect>
+          <MdTextarea
+            label={t(kind === 'rest' ? 'tokenOperations' : 'tokenTools')}
+            hint={t('tokenScopeHint')}
+            required
+            value={scope}
+            onValueChange={setScope}
+          />
+          <MdTextField
+            label={t('tokenLifetime')}
+            required
+            type="number"
+            min={1}
+            max={365}
+            value={days}
+            onValueChange={setDays}
+          />
+          <MdButton type="submit" variant="filled" disabled={busy || !scope.trim()}>
             {t('tokenIssue')}
-          </Button>
+          </MdButton>
           {issued && (
-            <Field label={t('mcpNewToken')}>
-              <Input value={issued} readOnly />
-              <Button type="button" onClick={() => void perform(() => navigator.clipboard.writeText(issued))}>
+            <div className="connection-token">
+              <MdTextField label={t('mcpNewToken')} value={issued} readOnly />
+              <MdButton
+                type="button"
+                variant="tonal"
+                onClick={() => void perform(() => navigator.clipboard.writeText(issued))}
+              >
                 {t('mcpCopyToken')}
-              </Button>
-              <Button type="button" onClick={() => setIssued('')}>
+              </MdButton>
+              <MdButton type="button" variant="text" onClick={() => setIssued('')}>
                 {t('mcpDismissToken')}
-              </Button>
-            </Field>
+              </MdButton>
+            </div>
           )}
           {tokens
             .filter((token) => token.access.kind !== 'desktop')
@@ -241,8 +236,9 @@ export default function Accounts() {
                       ? token.access.tools.join(', ')
                       : ''}
                 </code>
-                <Button
+                <MdButton
                   type="button"
+                  variant="outlined"
                   disabled={busy}
                   onClick={() =>
                     void perform(async () => {
@@ -253,7 +249,7 @@ export default function Accounts() {
                   }
                 >
                   {t('tokenRevoke')}
-                </Button>
+                </MdButton>
               </div>
             ))}
         </form>

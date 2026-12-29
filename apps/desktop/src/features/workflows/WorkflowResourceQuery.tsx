@@ -1,14 +1,5 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Textarea,
-} from '@fluentui/react-components'
 import type { Site, WorkflowResourceSearch } from '@/shared/api/generated'
+import { MdBanner, MdButton, MdCheckbox, MdSelect, MdTextarea, MdTextField } from '@/shared/material'
 import type { Translate } from './WorkflowList'
 
 export function WorkflowResourceQuery({
@@ -44,90 +35,95 @@ export function WorkflowResourceQuery({
 }) {
   return (
     <div className="workflow-node-fields">
-      <Field label={t('workflowResourceMode')}>
-        <Select value={mediaMode ? 'media' : 'keyword'} onChange={(_, data) => setMode(data.value)}>
-          <option value="keyword">{t('workflowResourceKeyword')}</option>
-          <option value="media">{t('workflowResourceMedia')}</option>
-        </Select>
-      </Field>
+      <MdSelect label={t('workflowResourceMode')} value={mediaMode ? 'media' : 'keyword'} onValueChange={setMode}>
+        <option value="keyword">{t('workflowResourceKeyword')}</option>
+        <option value="media">{t('workflowResourceMedia')}</option>
+      </MdSelect>
       {mediaMode ? (
         <>
-          <Field label={t('workflowMediaSource')}>
-            <Select value={source} onChange={(_, data) => chooseSource(data.value)}>
-              <option value="">{t('workflowMediaInline')}</option>
-              {producers.map(({ id, name }) => (
-                <option value={id} key={id}>
-                  {name || id}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <MdSelect label={t('workflowMediaSource')} value={source} onValueChange={chooseSource}>
+            <option value="">{t('workflowMediaInline')}</option>
+            {producers.map(({ id, name }) => (
+              <option value={id} key={id}>
+                {name || id}
+              </option>
+            ))}
+          </MdSelect>
           {!mediaBound && (
-            <Field className="workflow-field-wide" label={t('workflowMediaJson')}>
-              <Textarea value={dataJson} rows={4} spellCheck={false} onChange={(_, data) => setData(data.value)} />
-            </Field>
+            <MdTextarea
+              containerClassName="workflow-field-wide"
+              label={t('workflowMediaJson')}
+              value={dataJson}
+              rows={4}
+              spellCheck={false}
+              onValueChange={setData}
+            />
           )}
-          <Checkbox
+          <MdCheckbox
             label={t('workflowResourceMatch')}
             checked={request.match_media}
-            onChange={(_, data) => change({ match_media: data.checked === true })}
+            onChange={(checked) => change({ match_media: checked })}
           />
         </>
       ) : (
         <>
-          <Field label={t('query')} required>
-            <Input value={request.query} maxLength={500} onChange={(_, data) => change({ query: data.value })} />
-          </Field>
-          <Field label={t('year')}>
-            <Input
-              type="number"
-              min={1000}
-              max={9999}
-              value={request.year == null ? '' : String(request.year)}
-              onChange={(event) =>
-                change({ year: event.currentTarget.value === '' ? undefined : event.currentTarget.valueAsNumber })
-              }
-            />
-          </Field>
-          <Field label={t('workflowMediaType')}>
-            <Select value={request.kind ?? ''} onChange={(_, data) => change({ kind: data.value || undefined })}>
-              <option value="">{t('workflowAnyType')}</option>
-              <option value="movie">{t('movies')}</option>
-              <option value="tv">{t('tv')}</option>
-            </Select>
-          </Field>
-          <Checkbox
+          <MdTextField
+            label={t('query')}
+            required
+            value={request.query}
+            maxLength={500}
+            onValueChange={(value) => change({ query: value })}
+          />
+          <MdTextField
+            label={t('year')}
+            type="number"
+            min={1000}
+            max={9999}
+            value={request.year == null ? '' : String(request.year)}
+            onChange={(event) =>
+              change({ year: event.currentTarget.value === '' ? undefined : event.currentTarget.valueAsNumber })
+            }
+          />
+          <MdSelect
+            label={t('workflowMediaType')}
+            value={request.kind ?? ''}
+            onValueChange={(value) => change({ kind: value || undefined })}
+          >
+            <option value="">{t('workflowAnyType')}</option>
+            <option value="movie">{t('movies')}</option>
+            <option value="tv">{t('tv')}</option>
+          </MdSelect>
+          <MdCheckbox
             label={t('workflowResourceMatch')}
             checked={request.match_keyword_media}
-            onChange={(_, data) => change({ match_keyword_media: data.checked === true })}
+            onChange={(checked) => change({ match_keyword_media: checked })}
           />
         </>
       )}
-      <Field label={t('workflowTvSeason')}>
-        <Input
-          type="number"
-          min={0}
-          max={99}
-          value={request.season == null ? '' : String(request.season)}
-          onChange={(event) =>
-            change({ season: event.currentTarget.value === '' ? null : event.currentTarget.valueAsNumber })
-          }
-        />
-      </Field>
-      <Field label={t('workflowResourceMax')} required>
-        <Input
-          type="number"
-          min={1}
-          max={100}
-          value={Number.isNaN(request.max_items) ? '' : String(request.max_items)}
-          onChange={(event) => change({ max_items: event.currentTarget.valueAsNumber })}
-        />
-      </Field>
+      <MdTextField
+        label={t('workflowTvSeason')}
+        type="number"
+        min={0}
+        max={99}
+        value={request.season == null ? '' : String(request.season)}
+        onChange={(event) =>
+          change({ season: event.currentTarget.value === '' ? null : event.currentTarget.valueAsNumber })
+        }
+      />
+      <MdTextField
+        label={t('workflowResourceMax')}
+        required
+        type="number"
+        min={1}
+        max={100}
+        value={Number.isNaN(request.max_items) ? '' : String(request.max_items)}
+        onChange={(event) => change({ max_items: event.currentTarget.valueAsNumber })}
+      />
       <div className="workflow-field-wide workflow-query-sources">
-        <Checkbox
+        <MdCheckbox
           label={t('workflowResourceAllSites')}
           checked={request.site_ids === null}
-          onChange={(_, data) => change({ site_ids: data.checked ? null : [] })}
+          onChange={(checked) => change({ site_ids: checked ? null : [] })}
         />
         {request.site_ids !== null && (
           <fieldset className="workflow-control-group workflow-query-sites">
@@ -137,14 +133,14 @@ export function WorkflowResourceQuery({
               const selected = ids.includes(config.id)
               const label = config.enabled ? config.name : `${config.name} (${t('statusPaused')})`
               return (
-                <Checkbox
+                <MdCheckbox
                   key={config.id}
                   label={label}
                   checked={selected}
                   disabled={!config.enabled && !selected}
-                  onChange={(_, data) =>
+                  onChange={(checked) =>
                     change({
-                      site_ids: data.checked === true ? [...ids, config.id] : ids.filter((id) => id !== config.id),
+                      site_ids: checked ? [...ids, config.id] : ids.filter((id) => id !== config.id),
                     })
                   }
                 />
@@ -154,24 +150,26 @@ export function WorkflowResourceQuery({
           </fieldset>
         )}
         {error && (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>
-              {error}{' '}
-              <Button size="small" appearance="subtle" onClick={retry}>
+          <MdBanner
+            tone="error"
+            actions={
+              <MdButton variant="text" onClick={retry}>
                 {t('browseRetry')}
-              </Button>
-            </MessageBarBody>
-          </MessageBar>
+              </MdButton>
+            }
+          >
+            {error}
+          </MdBanner>
         )}
-        <Checkbox
+        <MdCheckbox
           label={t('workflowResourceProwlarr')}
           checked={request.include_prowlarr}
-          onChange={(_, data) => change({ include_prowlarr: data.checked === true })}
+          onChange={(checked) => change({ include_prowlarr: checked })}
         />
-        <Checkbox
+        <MdCheckbox
           label={t('workflowResourcePartial')}
           checked={request.allow_partial}
-          onChange={(_, data) => change({ allow_partial: data.checked === true })}
+          onChange={(checked) => change({ allow_partial: checked })}
         />
       </div>
     </div>

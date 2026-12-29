@@ -1,25 +1,16 @@
-import {
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowSyncRegular, DeleteRegular, SaveRegular, ShieldCheckmarkRegular } from '@fluentui/react-icons'
+import { RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { BackupPolicy, BackupState, BackupVerification, DatabaseBackup } from '@/shared/api/generated'
+import {
+  EmptyIllustration,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdCheckbox,
+  MdDialog,
+  MdSpinner,
+  MdTextField,
+} from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import './backups.css'
 
@@ -31,30 +22,26 @@ export type PolicyDraft = Omit<BackupPolicy, 'max_count' | 'retention_days'> & {
 
 function Recovery({ t }: { t: BackupTranslate }) {
   return (
-    <Accordion role="region" aria-label={t('backupRecoveryTitle')} className="backup-recovery" collapsible>
-      <AccordionItem value="recovery">
-        <AccordionHeader as="h3">{t('backupRecoveryTitle')}</AccordionHeader>
-        <AccordionPanel>
-          <div className="backup-recovery-steps">
-            <p>{t('backupRecoveryQuit')}</p>
-            <p>{t('backupRecoveryProfile')}</p>
-            <pre>
-              {'mpd --profile <profile> recovery list\nmpd --profile <profile> recovery preview <snapshot-name>'}
-            </pre>
-            <p>{t('backupRecoveryReview')}</p>
-            <pre>
-              <code>{'mpd --profile <profile> recovery restore <review-id> --confirm-offline'}</code>
-            </pre>
-            <p>{t('backupRecoveryInterrupted')}</p>
-            <pre>
-              {
-                'mpd --profile <profile> recovery status\nmpd --profile <profile> recovery recover --finish --confirm-offline\nmpd --profile <profile> recovery recover --rollback --confirm-offline'
-              }
-            </pre>
-          </div>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+    <MdCard variant="outlined" padding="md" className="backup-recovery">
+      <details aria-label={t('backupRecoveryTitle')}>
+        <summary className="backup-accordion-summary">{t('backupRecoveryTitle')}</summary>
+        <div className="backup-recovery-steps">
+          <p>{t('backupRecoveryQuit')}</p>
+          <p>{t('backupRecoveryProfile')}</p>
+          <pre>{'mpd --profile <profile> recovery list\nmpd --profile <profile> recovery preview <snapshot-name>'}</pre>
+          <p>{t('backupRecoveryReview')}</p>
+          <pre>
+            <code>{'mpd --profile <profile> recovery restore <review-id> --confirm-offline'}</code>
+          </pre>
+          <p>{t('backupRecoveryInterrupted')}</p>
+          <pre>
+            {
+              'mpd --profile <profile> recovery status\nmpd --profile <profile> recovery recover --finish --confirm-offline\nmpd --profile <profile> recovery recover --rollback --confirm-offline'
+            }
+          </pre>
+        </div>
+      </details>
+    </MdCard>
   )
 }
 
@@ -89,68 +76,66 @@ function PolicyForm({
     >
       <h3>{t('backupPolicy')}</h3>
       <div className="backup-policy-switches">
-        <Checkbox
+        <MdCheckbox
           checked={draft.enabled}
           disabled={disabled}
           label={t('backupEnabled')}
-          onChange={(_, { checked }) => change({ enabled: checked === true })}
+          onChange={(checked) => change({ enabled: checked })}
         />
-        <Checkbox
+        <MdCheckbox
           checked={draft.on_upgrade}
           disabled={disabled}
           label={t('backupOnUpgrade')}
-          onChange={(_, { checked }) => change({ on_upgrade: checked === true })}
+          onChange={(checked) => change({ on_upgrade: checked })}
         />
       </div>
-      <Field label={t('backupCron')} hint={t('backupCronHint')}>
-        <Input
-          value={draft.cron}
-          disabled={disabled}
-          maxLength={128}
-          placeholder="0 3 * * *"
-          onChange={(_, { value }) => change({ cron: value })}
-        />
-      </Field>
-      <Field label={t('backupDirectoryCustom')} hint={t('backupDirectoryHint')}>
-        <Input
-          value={displayPath(draft.directory ?? '')}
-          disabled={disabled}
-          maxLength={4096}
-          onChange={(_, { value }) => change({ directory: value })}
-        />
-      </Field>
+      <MdTextField
+        label={t('backupCron')}
+        hint={t('backupCronHint')}
+        value={draft.cron}
+        disabled={disabled}
+        maxLength={128}
+        placeholder="0 3 * * *"
+        onValueChange={(value) => change({ cron: value })}
+      />
+      <MdTextField
+        label={t('backupDirectoryCustom')}
+        hint={t('backupDirectoryHint')}
+        value={displayPath(draft.directory ?? '')}
+        disabled={disabled}
+        maxLength={4096}
+        onValueChange={(value) => change({ directory: value })}
+      />
       <div className="backup-two-fields">
-        <Field label={t('backupRetentionDays')}>
-          <Input
-            type="number"
-            min={0}
-            max={36500}
-            required
-            disabled={disabled}
-            value={String(draft.retention_days)}
-            onChange={(_, { value }) => change({ retention_days: value ? Number(value) : '' })}
-          />
-        </Field>
-        <Field label={t('backupMaxCount')}>
-          <Input
-            type="number"
-            min={0}
-            max={10000}
-            required
-            disabled={disabled}
-            value={String(draft.max_count)}
-            onChange={(_, { value }) => change({ max_count: value ? Number(value) : '' })}
-          />
-        </Field>
+        <MdTextField
+          label={t('backupRetentionDays')}
+          type="number"
+          min={0}
+          max={36500}
+          required
+          disabled={disabled}
+          value={String(draft.retention_days)}
+          onValueChange={(value) => change({ retention_days: value ? Number(value) : '' })}
+        />
+        <MdTextField
+          label={t('backupMaxCount')}
+          type="number"
+          min={0}
+          max={10000}
+          required
+          disabled={disabled}
+          value={String(draft.max_count)}
+          onValueChange={(value) => change({ max_count: value ? Number(value) : '' })}
+        />
       </div>
       <p className="backup-secondary">{t('backupRetentionHint')}</p>
       <div className="backup-actions">
-        <Button type="submit" appearance="primary" disabled={disabled}>
+        <MdButton type="submit" variant="filled" disabled={disabled}>
           {t('backupSave')}
-        </Button>
-        <Button appearance="subtle" disabled={disabled} onClick={reload}>
+        </MdButton>
+        <MdButton variant="text" disabled={disabled} onClick={reload}>
           {t('backupReloadPolicy')}
-        </Button>
+        </MdButton>
       </div>
       {saved && <p role="status">{t('backupPolicySaved')}</p>}
       {state.next_run && <p className="backup-secondary">{t('backupNextRun', { date: date(state.next_run) })}</p>}
@@ -221,11 +206,7 @@ export function BackupView({
         <h2>{t('databaseBackups')}</h2>
         <p className="backup-secondary">{t('backupHint')}</p>
       </header>
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {state && (
         <PolicyForm
           state={state}
@@ -250,26 +231,21 @@ export function BackupView({
             </dl>
           )}
           <div className="backup-actions">
-            <Button
-              size="small"
-              appearance="subtle"
-              icon={<ArrowSyncRegular />}
-              disabled={busy || loading}
-              onClick={refresh}
-            >
+            <MdButton variant="text" icon={<RefreshCw size={16} />} disabled={busy || loading} onClick={refresh}>
               {t('refresh')}
-            </Button>
-            <Button size="small" icon={<SaveRegular />} disabled={disabled || !state} onClick={create}>
+            </MdButton>
+            <MdButton variant="tonal" icon={<Save size={16} />} disabled={disabled || !state} onClick={create}>
               {t('backupCreate')}
-            </Button>
+            </MdButton>
           </div>
         </div>
         {running && (
           <div className="backup-actions">
-            <Spinner size="tiny" label={t('backupCreating')} />
-            <Button size="small" appearance="subtle" disabled={busy} onClick={cancel}>
+            <MdSpinner aria-label={t('backupCreating')} />
+            <span>{t('backupCreating')}</span>
+            <MdButton variant="text" disabled={busy} onClick={cancel}>
               {t('cancel')}
-            </Button>
+            </MdButton>
           </div>
         )}
         {!running && jobStatus && (
@@ -277,18 +253,14 @@ export function BackupView({
             {t('backupJob')} · {jobStatus}
           </p>
         )}
-        {jobError && (
-          <MessageBar intent="warning">
-            <MessageBarBody>{jobError}</MessageBarBody>
-          </MessageBar>
-        )}
+        {jobError && <MdBanner tone="warning">{jobError}</MdBanner>}
         {state?.last_result && (
           <p className="backup-secondary">
             {t('backupLastResult', { name: state.last_result.artifact.name })}
             {state.last_result.pruned > 0 && <> · {t('backupPruned', { count: state.last_result.pruned })}</>}
           </p>
         )}
-        {loading && <Spinner size="tiny" label={t('loading')} />}
+        {loading && <MdSpinner aria-label={t('loading')} />}
         {items.map((item) => (
           <article key={item.name} className="backup-record">
             <div>
@@ -301,69 +273,68 @@ export function BackupView({
               )}
             </div>
             <div className="backup-actions">
-              <Button
-                size="small"
-                appearance="subtle"
-                icon={<ShieldCheckmarkRegular />}
+              <MdButton
+                variant="text"
+                icon={<ShieldCheck size={16} />}
                 disabled={disabled}
                 onClick={() => verify(item)}
               >
                 {t('backupVerify')}
-              </Button>
-              <Button
-                size="small"
-                appearance="subtle"
-                icon={<DeleteRegular />}
+              </MdButton>
+              <MdButton
+                variant="text"
+                icon={<Trash2 size={16} />}
                 disabled={disabled}
                 onClick={() => setDeleting(item)}
               >
                 {t('backupDelete')}
-              </Button>
+              </MdButton>
             </div>
           </article>
         ))}
-        {!items.length && !loading && !listFailed && <p className="backup-secondary">{t('backupNoArtifacts')}</p>}
+        {!items.length && !loading && !listFailed && (
+          <MdCard variant="outlined" padding="md">
+            <EmptyIllustration kind="downloads" title={t('backupNoArtifacts')} />
+          </MdCard>
+        )}
         {pages > 1 && (
           <div className="backup-actions">
-            <Button size="small" disabled={loading || page <= 1} onClick={() => loadPage(page - 1)}>
+            <MdButton variant="outlined" disabled={loading || page <= 1} onClick={() => loadPage(page - 1)}>
               {t('previousPage')}
-            </Button>
+            </MdButton>
             <span className="backup-secondary">{t('browsePage', { page, pages })}</span>
-            <Button size="small" disabled={loading || page >= pages} onClick={() => loadPage(page + 1)}>
+            <MdButton variant="outlined" disabled={loading || page >= pages} onClick={() => loadPage(page + 1)}>
               {t('nextPage')}
-            </Button>
+            </MdButton>
           </div>
         )}
       </div>
       <Recovery t={t} />
-      {deleting && (
-        <Dialog
-          open
-          modalType="alert"
-          onOpenChange={(_, data) => {
-            if (!data.open) setDeleting(null)
-          }}
-        >
-          <DialogSurface className="backup-delete-dialog">
-            <DialogBody>
-              <DialogTitle>{t('backupDelete')}</DialogTitle>
-              <DialogContent>{t('backupDeleteConfirm', { name: deleting.name })}</DialogContent>
-              <DialogActions>
-                <Button onClick={() => setDeleting(null)}>{t('cancel')}</Button>
-                <Button
-                  appearance="primary"
-                  onClick={() => {
-                    remove(deleting)
-                    setDeleting(null)
-                  }}
-                >
-                  {t('backupDelete')}
-                </Button>
-              </DialogActions>
-            </DialogBody>
-          </DialogSurface>
-        </Dialog>
-      )}
+      <MdDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        title={t('backupDelete')}
+        size="sm"
+        className="backup-delete-dialog"
+        actions={
+          <>
+            <MdButton variant="text" onClick={() => setDeleting(null)}>
+              {t('cancel')}
+            </MdButton>
+            <MdButton
+              variant="filled"
+              onClick={() => {
+                if (deleting) remove(deleting)
+                setDeleting(null)
+              }}
+            >
+              {t('backupDelete')}
+            </MdButton>
+          </>
+        }
+      >
+        {deleting ? <p>{t('backupDeleteConfirm', { name: deleting.name })}</p> : null}
+      </MdDialog>
     </div>
   )
 }

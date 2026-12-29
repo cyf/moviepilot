@@ -1,6 +1,6 @@
 .model-settings {
   padding-block: 16px;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .model-settings summary {
@@ -27,13 +27,13 @@
   padding-block-start: 12px;
 }
 
-.model-card,
 .model-editor {
   padding-block: 12px 0;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .model-card {
+  display: grid;
   gap: 6px;
   overflow-wrap: anywhere;
 }
@@ -53,7 +53,7 @@
 }
 
 .model-settings p {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   overflow-wrap: anywhere;
 }

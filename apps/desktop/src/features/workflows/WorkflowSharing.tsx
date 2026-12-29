@@ -1,7 +1,7 @@
-import { Badge, Button, Field, Input, MessageBar, MessageBarBody, Select, Textarea } from '@fluentui/react-components'
-import { ArrowDownloadRegular, DocumentArrowUpRegular, SearchRegular } from '@fluentui/react-icons'
+import { Download, Search, Upload } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 import type { CommunityWorkflow, Workflow, WorkflowImportPreview, WorkflowImportResult } from '@/shared/api/generated'
+import { MdBadge, MdBanner, MdButton, MdSelect, MdTextarea, MdTextField } from '@/shared/material'
 import type { Translate } from './WorkflowList'
 import './sharing.css'
 
@@ -57,26 +57,32 @@ export function WorkflowSharing({
     <details className="workflow-transfer">
       <summary>{t('workflowTransfer')}</summary>
       <div className="workflow-sharing-body">
-        {error && (
-          <MessageBar intent="error" role="alert">
-            <MessageBarBody>{error}</MessageBarBody>
-          </MessageBar>
-        )}
+        {error && <MdBanner tone="error">{error}</MdBanner>}
         <section className="workflow-share-section" aria-label={t('workflowExport')}>
           <div className="workflow-controls">
-            <Button icon={<ArrowDownloadRegular />} disabled={disabled || !workflows.length} onClick={actions.export}>
+            <MdButton
+              variant="tonal"
+              icon={<Download size={16} />}
+              disabled={disabled || !workflows.length}
+              onClick={actions.export}
+            >
               {t('workflowExport')}
-            </Button>
+            </MdButton>
           </div>
           {exported && (
             <>
-              <Field label={t('workflowExportData')} hint={t('workflowExportHint')}>
-                <Textarea value={exported} readOnly rows={5} spellCheck={false} resize="vertical" />
-              </Field>
+              <MdTextarea
+                label={t('workflowExportData')}
+                hint={t('workflowExportHint')}
+                value={exported}
+                readOnly
+                rows={5}
+                spellCheck={false}
+              />
               <div className="workflow-controls">
-                <Button size="small" onClick={actions.download}>
+                <MdButton variant="outlined" onClick={actions.download}>
                   {t('workflowDownloadShare')}
-                </Button>
+                </MdButton>
               </div>
             </>
           )}
@@ -99,24 +105,23 @@ export function WorkflowSharing({
               disabled={disabled}
               onChange={(event) => actions.read(event.currentTarget)}
             />
-            <Button disabled={disabled} onClick={() => shareInput.current?.click()}>
+            <MdButton type="button" variant="outlined" disabled={disabled} onClick={() => shareInput.current?.click()}>
               {t('workflowChooseShare')}
-            </Button>
+            </MdButton>
           </div>
-          <Field label={t('workflowImportData')} required>
-            <Textarea
-              value={payload}
-              disabled={disabled}
-              rows={5}
-              spellCheck={false}
-              resize="vertical"
-              onChange={(_, data) => actions.setPayload(data.value)}
-            />
-          </Field>
+          <MdTextarea
+            label={t('workflowImportData')}
+            required
+            value={payload}
+            disabled={disabled}
+            rows={5}
+            spellCheck={false}
+            onValueChange={actions.setPayload}
+          />
           <div className="workflow-controls">
-            <Button type="submit" icon={<DocumentArrowUpRegular />} disabled={disabled || !payload.trim()}>
+            <MdButton type="submit" variant="tonal" icon={<Upload size={16} />} disabled={disabled || !payload.trim()}>
               {t('workflowReviewImport')}
-            </Button>
+            </MdButton>
           </div>
         </form>
         {preview && (
@@ -133,9 +138,9 @@ export function WorkflowSharing({
                   <details className="workflow-share-entry" key={`${workflow.id}-${index}`}>
                     <summary>
                       {workflow.name}
-                      <Badge size="small" appearance="tint" color="subtle">
+                      <MdBadge variant="tonal" tone="neutral">
                         {t(duplicate ? 'workflowShareDuplicate' : 'workflowShareNew')}
-                      </Badge>
+                      </MdBadge>
                     </summary>
                     <dl>
                       <dt>{t('workflowTrigger')}</dt>
@@ -162,18 +167,16 @@ export function WorkflowSharing({
               })}
             </div>
             <div className="workflow-controls">
-              <Button appearance="primary" disabled={busy || !preview.new_count} onClick={actions.confirm}>
+              <MdButton variant="filled" disabled={busy || !preview.new_count} onClick={actions.confirm}>
                 {t('workflowConfirmImport')}
-              </Button>
+              </MdButton>
             </div>
           </section>
         )}
         {result && (
-          <MessageBar intent="success" role="status">
-            <MessageBarBody>
-              {t('workflowImportDone', { count: result.imported, duplicates: result.skipped })}
-            </MessageBarBody>
-          </MessageBar>
+          <MdBanner tone="success">
+            {t('workflowImportDone', { count: result.imported, duplicates: result.skipped })}
+          </MdBanner>
         )}
         <details className="workflow-community">
           <summary>{t('workflowCommunity')}</summary>
@@ -184,19 +187,19 @@ export function WorkflowSharing({
               actions.search()
             }}
           >
-            <Input
+            <MdTextField
               type="search"
-              contentBefore={<SearchRegular />}
+              leadingIcon={<Search size={16} />}
               aria-label={t('workflowName')}
               placeholder={t('workflowName')}
               value={catalog.query}
               maxLength={100}
               disabled={disabled}
-              onChange={(_, data) => actions.setQuery(data.value)}
+              onValueChange={actions.setQuery}
             />
-            <Button type="submit" disabled={disabled}>
+            <MdButton type="submit" variant="tonal" disabled={disabled}>
               {t('searchAction')}
-            </Button>
+            </MdButton>
           </form>
           {catalog.entries && !catalog.entries.length && <p className="workflow-muted">{t('noResults')}</p>}
           {catalog.entries?.map((item) => (
@@ -211,32 +214,36 @@ export function WorkflowSharing({
               <div className="workflow-controls">
                 <span className="workflow-muted">{t('subscriptionCommunityUses', { count: item.uses })}</span>
                 {item.payload ? (
-                  <Button size="small" disabled={busy} onClick={() => actions.reviewCommunity(item)}>
+                  <MdButton variant="tonal" disabled={busy} onClick={() => actions.reviewCommunity(item)}>
                     {t('workflowReviewImport')}
-                  </Button>
+                  </MdButton>
                 ) : (
                   <span className="workflow-muted">{t('workflowCommunityUnsupported')}</span>
                 )}
                 {item.owned && (
-                  <Button appearance="subtle" size="small" disabled={busy} onClick={() => actions.withdraw(item)}>
+                  <MdButton variant="text" disabled={busy} onClick={() => actions.withdraw(item)}>
                     {t('subscriptionWithdraw')}
-                  </Button>
+                  </MdButton>
                 )}
               </div>
             </article>
           ))}
           {catalog.entries && (catalog.page > 1 || catalog.entries.length === 30) && (
             <nav className="workflow-controls workflow-share-search" aria-label={t('workflowCommunity')}>
-              <Button size="small" disabled={busy || catalog.page <= 1} onClick={() => actions.page(catalog.page - 1)}>
+              <MdButton
+                variant="outlined"
+                disabled={busy || catalog.page <= 1}
+                onClick={() => actions.page(catalog.page - 1)}
+              >
                 {t('previousPage')}
-              </Button>
-              <Button
-                size="small"
+              </MdButton>
+              <MdButton
+                variant="outlined"
                 disabled={busy || catalog.page >= 500 || catalog.entries.length < 30}
                 onClick={() => actions.page(catalog.page + 1)}
               >
                 {t('nextPage')}
-              </Button>
+              </MdButton>
             </nav>
           )}
           {!!workflows.length && (
@@ -249,57 +256,52 @@ export function WorkflowSharing({
                   actions.publish()
                 }}
               >
-                <Field label={t('workflowName')} required>
-                  <Select
-                    value={publication.id}
-                    disabled={disabled}
-                    onChange={(_, data) => actions.editPublication({ id: data.value })}
-                  >
-                    <option value="" disabled>
-                      {t('workflowPublishChoose')}
+                <MdSelect
+                  label={t('workflowName')}
+                  required
+                  value={publication.id}
+                  disabled={disabled}
+                  onValueChange={(value) => actions.editPublication({ id: value })}
+                >
+                  <option value="" disabled>
+                    {t('workflowPublishChoose')}
+                  </option>
+                  {workflows.map(({ id, name }) => (
+                    <option value={id} key={id}>
+                      {name}
                     </option>
-                    {workflows.map(({ id, name }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label={t('subscriptionPublishTitle')} required>
-                  <Input
-                    value={publication.title}
-                    maxLength={200}
-                    disabled={disabled}
-                    onChange={(_, data) => actions.editPublication({ title: data.value })}
-                  />
-                </Field>
-                <Field label={t('subscriptionPublishAuthor')} required>
-                  <Input
-                    value={publication.author}
-                    maxLength={100}
-                    disabled={disabled}
-                    onChange={(_, data) => actions.editPublication({ author: data.value })}
-                  />
-                </Field>
-                <Field label={t('subscriptionPublishComment')}>
-                  <Input
-                    value={publication.comment}
-                    maxLength={1000}
-                    disabled={disabled}
-                    onChange={(_, data) => actions.editPublication({ comment: data.value })}
-                  />
-                </Field>
+                  ))}
+                </MdSelect>
+                <MdTextField
+                  label={t('subscriptionPublishTitle')}
+                  required
+                  value={publication.title}
+                  maxLength={200}
+                  disabled={disabled}
+                  onValueChange={(value) => actions.editPublication({ title: value })}
+                />
+                <MdTextField
+                  label={t('subscriptionPublishAuthor')}
+                  required
+                  value={publication.author}
+                  maxLength={100}
+                  disabled={disabled}
+                  onValueChange={(value) => actions.editPublication({ author: value })}
+                />
+                <MdTextField
+                  label={t('subscriptionPublishComment')}
+                  value={publication.comment}
+                  maxLength={1000}
+                  disabled={disabled}
+                  onValueChange={(value) => actions.editPublication({ comment: value })}
+                />
                 <p className="workflow-muted">{t('workflowPublishNotice')}</p>
                 <div className="workflow-controls">
-                  <Button type="submit" appearance="primary" disabled={disabled}>
+                  <MdButton type="submit" variant="filled" disabled={disabled}>
                     {t('workflowPublish')}
-                  </Button>
+                  </MdButton>
                 </div>
-                {publication.done && (
-                  <MessageBar intent="success" role="status">
-                    <MessageBarBody>{t('workflowPublished')}</MessageBarBody>
-                  </MessageBar>
-                )}
+                {publication.done && <MdBanner tone="success">{t('workflowPublished')}</MdBanner>}
               </form>
             </details>
           )}

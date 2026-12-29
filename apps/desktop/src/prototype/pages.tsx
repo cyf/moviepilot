@@ -1,30 +1,19 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Menu,
-  MenuItem,
-  MenuList,
-  MenuPopover,
-  MenuTrigger,
-  ProgressBar,
-  SearchBox,
-  Tab,
-  TabList,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-} from '@fluentui/react-components'
-import { ArrowRightRegular, DeleteRegular, MoreHorizontalRegular } from '@fluentui/react-icons'
+import { ArrowRight, MoreHorizontal, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdButton,
+  MdCard,
+  MdDialog,
+  MdIconButton,
+  MdMenu,
+  MdProgressBar,
+  MdTab,
+  MdTabs,
+  MdTextField,
+  PosterArtwork,
+} from '@/shared/material'
 import { backdrop, type DownloadRow, featuredTitle, posterUrl, type Title, titles } from './fixtures'
 import { useLabels } from './messages'
 
@@ -33,12 +22,7 @@ function mediaName(locale: string, title: Title) {
 }
 
 function Poster({ title }: { title: Title }) {
-  const [failed, setFailed] = useState(false)
-  return failed ? (
-    <span className="poster-fallback" aria-hidden="true" />
-  ) : (
-    <img className="poster" src={posterUrl(title)} alt="" onError={() => setFailed(true)} />
-  )
+  return <PosterArtwork src={posterUrl(title)} title={title.title} className="poster" />
 }
 
 export function Discovery({
@@ -67,28 +51,30 @@ export function Discovery({
       <div className="page-heading">
         <h1 tabIndex={-1}>{t(overview ? 'overview' : 'discover')}</h1>
         {overview ? (
-          <Button icon={<ArrowRightRegular />} iconPosition="after" onClick={onBrowse}>
+          <MdButton variant="tonal" icon={<ArrowRight size={16} />} trailingIcon onClick={onBrowse}>
             {t('browse')}
-          </Button>
+          </MdButton>
         ) : (
-          <SearchBox
+          <MdTextField
+            type="search"
             aria-label={t('catalogSearch')}
             placeholder={t('catalogSearch')}
+            leadingIcon={<Search size={16} />}
             value={query}
-            onChange={(_, data) => setQuery(data.value)}
+            onValueChange={setQuery}
           />
         )}
       </div>
       {!overview && (
-        <TabList
+        <MdTabs
           className="page-tabs"
-          selectedValue={filter}
-          onTabSelect={(_, data) => setFilter(data.value as typeof filter)}
+          activeIndex={['all', 'movies', 'tv'].indexOf(filter)}
+          onChange={(index) => setFilter((['all', 'movies', 'tv'] as const)[index] ?? 'all')}
         >
-          <Tab value="all">{t('all')}</Tab>
-          <Tab value="movies">{t('movies')}</Tab>
-          <Tab value="tv">{t('tv')}</Tab>
-        </TabList>
+          <MdTab active={filter === 'all'}>{t('all')}</MdTab>
+          <MdTab active={filter === 'movies'}>{t('movies')}</MdTab>
+          <MdTab active={filter === 'tv'}>{t('tv')}</MdTab>
+        </MdTabs>
       )}
       {filter === 'all' && query.trim() === '' && (
         <section className="feature" aria-label={t('featured')}>
@@ -100,14 +86,14 @@ export function Discovery({
                 ? '保罗与弗雷曼人并肩作战，决定阿拉基斯的未来。'
                 : 'Paul Atreides joins the Fremen in the fight for Arrakis.'}
             </p>
-            <Button
-              appearance="primary"
-              icon={<ArrowRightRegular />}
-              iconPosition="after"
+            <MdButton
+              variant="filled"
+              icon={<ArrowRight size={16} />}
+              trailingIcon
               onClick={() => setSelected(featuredTitle)}
             >
               {t('details')}
-            </Button>
+            </MdButton>
           </div>
           <img src={backdrop} className="feature-art" alt="" />
         </section>
@@ -132,31 +118,31 @@ export function Discovery({
             ))}
           </div>
         ) : (
-          <p className="empty" role="status">
-            {t('noMedia')}
-          </p>
+          <MdCard variant="outlined" padding="md">
+            <EmptyIllustration kind="media" title={t('noMedia')} />
+          </MdCard>
         )}
       </section>
-      <Dialog open={selected !== null} onOpenChange={(_, data) => !data.open && setSelected(null)}>
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>{selected && mediaName(locale, selected)}</DialogTitle>
-            <DialogContent>
-              {selected && (
-                <div className="media-detail">
-                  <Poster key={selected.id} title={selected} />
-                  <span>
-                    {selected.year} · {t(selected.kind)}
-                  </span>
-                </div>
-              )}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setSelected(null)}>{t('close')}</Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+      <MdDialog
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected ? mediaName(locale, selected) : ''}
+        size="sm"
+        actions={
+          <MdButton variant="text" onClick={() => setSelected(null)}>
+            {t('close')}
+          </MdButton>
+        }
+      >
+        {selected && (
+          <div className="media-detail">
+            <Poster key={selected.id} title={selected} />
+            <span>
+              {selected.year} · {t(selected.kind)}
+            </span>
+          </div>
+        )}
+      </MdDialog>
     </>
   )
 }
@@ -193,38 +179,61 @@ export function Downloads({
     <>
       <div className="page-heading">
         <h1 tabIndex={-1}>{t('downloads')}</h1>
-        <SearchBox
+        <MdTextField
+          type="search"
           aria-label={t('searchDownloads')}
           placeholder={t('searchDownloads')}
+          leadingIcon={<Search size={16} />}
           value={query}
-          onChange={(_, data) => setQuery(data.value)}
+          onValueChange={setQuery}
         />
       </div>
-      <TabList className="page-tabs" selectedValue={tab} onTabSelect={(_, data) => setTab(String(data.value))}>
-        <Tab value="active">{t('activeDownloads')}</Tab>
-        <Tab value="history">{t('downloadHistoryLabel')}</Tab>
-      </TabList>
-      <div className="surface table-frame">
-        <Table aria-label={t(tab === 'active' ? 'activeDownloads' : 'downloadHistoryLabel')}>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>{t('name')}</TableHeaderCell>
-              <TableHeaderCell>{t('status')}</TableHeaderCell>
-              <TableHeaderCell>{t('progress')}</TableHeaderCell>
-              <TableHeaderCell>{t('speed')}</TableHeaderCell>
-              <TableHeaderCell>{t('added')}</TableHeaderCell>
-              <TableHeaderCell>
+      <MdTabs
+        className="page-tabs"
+        activeIndex={tab === 'history' ? 1 : 0}
+        onChange={(index) => setTab(index === 1 ? 'history' : 'active')}
+      >
+        <MdTab active={tab === 'active'}>{t('activeDownloads')}</MdTab>
+        <MdTab active={tab === 'history'}>{t('downloadHistoryLabel')}</MdTab>
+      </MdTabs>
+      <MdCard variant="outlined" padding="none" className="surface table-frame">
+        <table className="proto-table" aria-label={t(tab === 'active' ? 'activeDownloads' : 'downloadHistoryLabel')}>
+          <thead>
+            <tr>
+              <th>{t('name')}</th>
+              <th>{t('status')}</th>
+              <th>{t('progress')}</th>
+              <th>{t('speed')}</th>
+              <th>{t('added')}</th>
+              <th>
                 <span className="visually-hidden">{t('actions')}</span>
-              </TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
             {rowsToShow.map((row) => {
               const title = titleFor(row.id)
               const name = mediaName(locale, title)
+              const menuItems = [
+                ...(row.state !== 'complete'
+                  ? [
+                      {
+                        id: 'toggle',
+                        label: t(row.state === 'paused' ? 'resumeDownload' : 'pauseDownload'),
+                        onSelect: () => togglePause(row),
+                      },
+                    ]
+                  : []),
+                {
+                  id: 'remove',
+                  label: t('removeDownload'),
+                  icon: <Trash2 size={14} />,
+                  onSelect: () => setRemoval(row),
+                },
+              ]
               return (
-                <TableRow key={row.id}>
-                  <TableCell>
+                <tr key={row.id}>
+                  <td>
                     <div className="download-file">
                       <Poster title={title} />
                       <div>
@@ -232,84 +241,70 @@ export function Downloads({
                         <span>{row.format}</span>
                       </div>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      appearance="tint"
-                      color={row.state === 'complete' ? 'success' : row.state === 'paused' ? 'warning' : 'informative'}
+                  </td>
+                  <td>
+                    <MdBadge
+                      variant="tonal"
+                      tone={row.state === 'complete' ? 'success' : row.state === 'paused' ? 'warning' : 'primary'}
                     >
                       {t(row.state)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
+                    </MdBadge>
+                  </td>
+                  <td>
                     <div className="download-progress">
-                      <ProgressBar value={row.progress / 100} aria-label={`${name} ${t('progress')}`} />
+                      <MdProgressBar value={row.progress / 100} />
                       <span>{row.progress}%</span>
                     </div>
-                  </TableCell>
-                  <TableCell>{row.state === 'downloading' ? (row.speed ?? '—') : '—'}</TableCell>
-                  <TableCell>
+                  </td>
+                  <td>{row.state === 'downloading' ? (row.speed ?? '—') : '—'}</td>
+                  <td>
                     <time dateTime={row.added}>
                       {new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(new Date(row.added))}
                     </time>
-                  </TableCell>
-                  <TableCell>
-                    <Menu positioning="below-end">
-                      <MenuTrigger disableButtonEnhancement>
-                        <Button
-                          appearance="subtle"
-                          icon={<MoreHorizontalRegular />}
+                  </td>
+                  <td>
+                    <MdMenu
+                      items={menuItems}
+                      trigger={({ toggle }) => (
+                        <MdIconButton
+                          icon={<MoreHorizontal size={16} />}
                           aria-label={`${t('downloadActions')} · ${name}`}
+                          onClick={toggle}
                         />
-                      </MenuTrigger>
-                      <MenuPopover>
-                        <MenuList>
-                          {row.state !== 'complete' && (
-                            <MenuItem onClick={() => togglePause(row)}>
-                              {t(row.state === 'paused' ? 'resumeDownload' : 'pauseDownload')}
-                            </MenuItem>
-                          )}
-                          <MenuItem icon={<DeleteRegular />} onClick={() => setRemoval(row)}>
-                            {t('removeDownload')}
-                          </MenuItem>
-                        </MenuList>
-                      </MenuPopover>
-                    </Menu>
-                  </TableCell>
-                </TableRow>
+                      )}
+                    />
+                  </td>
+                </tr>
               )
             })}
-          </TableBody>
-        </Table>
-        {!rowsToShow.length && (
-          <p className="empty" role="status">
-            {t('noDownloads')}
-          </p>
-        )}
-      </div>
-      <Dialog open={removal !== null} onOpenChange={(_, data) => !data.open && setRemoval(null)}>
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>{t('removeDownload')}</DialogTitle>
-            <DialogContent>
-              {removal && t('removeDescription', { name: mediaName(locale, titleFor(removal.id)) })}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setRemoval(null)}>{t('cancel')}</Button>
-              <Button
-                appearance="primary"
-                className="danger-button"
-                onClick={() => {
-                  if (removal) setRows(rows.filter((row) => row.id !== removal.id))
-                  setRemoval(null)
-                }}
-              >
-                {t('confirmRemove')}
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+          </tbody>
+        </table>
+        {!rowsToShow.length && <EmptyIllustration kind="downloads" title={t('noDownloads')} />}
+      </MdCard>
+      <MdDialog
+        open={removal !== null}
+        onClose={() => setRemoval(null)}
+        title={t('removeDownload')}
+        size="sm"
+        actions={
+          <>
+            <MdButton variant="text" onClick={() => setRemoval(null)}>
+              {t('cancel')}
+            </MdButton>
+            <MdButton
+              variant="filled"
+              onClick={() => {
+                if (removal) setRows(rows.filter((row) => row.id !== removal.id))
+                setRemoval(null)
+              }}
+            >
+              {t('confirmRemove')}
+            </MdButton>
+          </>
+        }
+      >
+        {removal ? <p>{t('removeDescription', { name: mediaName(locale, titleFor(removal.id)) })}</p> : null}
+      </MdDialog>
     </>
   )
 }

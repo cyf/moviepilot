@@ -1,24 +1,18 @@
-import {
-  Badge,
-  Button,
-  Field,
-  Input,
-  Link,
-  MessageBar,
-  MessageBarBody,
-  Select,
-  Spinner,
-} from '@fluentui/react-components'
-import {
-  ArrowClockwiseRegular,
-  ArrowDownloadRegular,
-  HistoryRegular,
-  SearchRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { Download, History, RefreshCw, Search, Settings } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, errorMessage } from '@/shared/api/client'
 import type { OnlinePluginEntry, PluginMarketplaceSettingsState } from '@/shared/api/generated'
+import {
+  EmptyIllustration,
+  MdBadge,
+  MdBanner,
+  MdButton,
+  MdCard,
+  MdSelect,
+  MdSpinner,
+  MdTextField,
+  PluginArtwork,
+} from '@/shared/material'
 import { PluginDialog, PluginError, type Translate } from './PluginDialog'
 import PluginMarketRepoDialog from './PluginMarketRepoDialog'
 
@@ -162,71 +156,70 @@ export default function PluginMarketPanel({
   return (
     <div className="fluent-plugin-market">
       <section className="plugin-market-toolbar">
-        <Field label={t('pluginMarketSearchLabel')}>
-          <Input
-            value={search}
-            placeholder={t('pluginMarketSearchPlaceholder')}
-            contentBefore={<SearchRegular />}
-            onChange={(_, { value }) => setSearch(value)}
-          />
-        </Field>
-        <Field label={t('pluginMarketLabelFilter')}>
-          <Select value={selectedLabel} onChange={(_, { value }) => setSelectedLabel(value)}>
-            <option value={ALL_LABELS}>{t('pluginMarketAllLabels')}</option>
-            {availableLabels.map((label) => (
-              <option key={label} value={label}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('pluginMarketRepoFilter')}>
-          <Select value={selectedRepo} onChange={(_, { value }) => setSelectedRepo(value)}>
-            <option value={ALL_REPOS}>{t('pluginMarketAllRepos')}</option>
-            {availableRepos.map((repo) => (
-              <option key={repo} value={repo}>
-                {repo}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <MdTextField
+          label={t('pluginMarketSearchLabel')}
+          value={search}
+          placeholder={t('pluginMarketSearchPlaceholder')}
+          leadingIcon={<Search size={16} />}
+          onValueChange={setSearch}
+        />
+        <MdSelect label={t('pluginMarketLabelFilter')} value={selectedLabel} onValueChange={setSelectedLabel}>
+          <option value={ALL_LABELS}>{t('pluginMarketAllLabels')}</option>
+          {availableLabels.map((label) => (
+            <option key={label} value={label}>
+              {label}
+            </option>
+          ))}
+        </MdSelect>
+        <MdSelect label={t('pluginMarketRepoFilter')} value={selectedRepo} onValueChange={setSelectedRepo}>
+          <option value={ALL_REPOS}>{t('pluginMarketAllRepos')}</option>
+          {availableRepos.map((repo) => (
+            <option key={repo} value={repo}>
+              {repo}
+            </option>
+          ))}
+        </MdSelect>
         <div className="plugin-market-actions">
-          <Button
-            icon={<ArrowClockwiseRegular />}
+          <MdButton
+            variant="tonal"
+            icon={<RefreshCw size={16} />}
             disabled={loading || !!installingId || !desktop}
             onClick={() => void loadMarket()}
           >
             {t('refresh')}
-          </Button>
-          <Button
-            icon={<SettingsRegular />}
+          </MdButton>
+          <MdButton
+            variant="outlined"
+            icon={<Settings size={16} />}
             disabled={loading || !!installingId || !desktop}
             onClick={() => setRepoDialogOpen(true)}
           >
             {t('pluginMarketManageRepos')}
-          </Button>
+          </MdButton>
         </div>
       </section>
 
-      {loading && <Spinner size="tiny" label={t('loading')} />}
+      {loading && <MdSpinner aria-label={t('loading')} />}
       {error && <PluginError text={error} />}
       {catalogErrors.map((item) => (
         <PluginError key={item} text={item} />
       ))}
       {notice && (
-        <MessageBar intent="success">
-          <MessageBarBody>
-            <div>{notice.text}</div>
-            {notice.requirements.length > 0 && (
-              <div className="plugin-secondary">
-                {t('pluginMarketRequirementsNotice', { packages: notice.requirements.join(', ') })}
-              </div>
-            )}
-          </MessageBarBody>
-        </MessageBar>
+        <MdBanner tone="success">
+          <div>{notice.text}</div>
+          {notice.requirements.length > 0 && (
+            <div className="plugin-secondary">
+              {t('pluginMarketRequirementsNotice', { packages: notice.requirements.join(', ') })}
+            </div>
+          )}
+        </MdBanner>
       )}
 
-      {!loading && !visiblePlugins.length && <p className="plugin-secondary">{t('pluginMarketEmpty')}</p>}
+      {!loading && !visiblePlugins.length && (
+        <MdCard variant="outlined" padding="md">
+          <EmptyIllustration kind="plugins" title={t('pluginMarketEmpty')} />
+        </MdCard>
+      )}
 
       {!!visiblePlugins.length && (
         <div className="plugin-market-grid">
@@ -240,46 +233,52 @@ export default function PluginMarketPanel({
                 ? t('pluginMarketReinstall')
                 : t('pluginMarketInstall')
             return (
-              <article key={`${entry.repo_url}:${entry.id}`} className="plugin-market-card">
+              <MdCard
+                key={`${entry.repo_url}:${entry.id}`}
+                variant="outlined"
+                padding="md"
+                className="plugin-market-card"
+              >
                 <div className="plugin-row-heading">
                   <div className="plugin-inline">
-                    <h3>{entry.name}</h3>
-                    <span className="plugin-secondary">v{entry.version}</span>
-                    {entry.v2 && (
-                      <Badge appearance="outline" color="informative">
-                        v2
-                      </Badge>
-                    )}
-                    {entry.has_update ? (
-                      <Badge appearance="tint" color="warning">
-                        {t('pluginMarketUpdateAvailable')}
-                      </Badge>
-                    ) : entry.installed ? (
-                      <Badge appearance="tint" color="success">
-                        {t('pluginMarketInstalled')}
-                      </Badge>
-                    ) : null}
+                    <PluginArtwork src={safeUrl(entry.icon)} name={entry.name} size={48} />
+                    <div>
+                      <h3>{entry.name}</h3>
+                      <div className="plugin-inline">
+                        <MdBadge variant="outlined" tone="neutral">
+                          v{entry.version}
+                        </MdBadge>
+                        {entry.v2 && (
+                          <MdBadge variant="outlined" tone="primary">
+                            v2
+                          </MdBadge>
+                        )}
+                        {entry.has_update ? (
+                          <MdBadge variant="tonal" tone="warning">
+                            {t('pluginMarketUpdateAvailable')}
+                          </MdBadge>
+                        ) : entry.installed ? (
+                          <MdBadge variant="tonal" tone="success">
+                            {t('pluginMarketInstalled')}
+                          </MdBadge>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
                   <div className="plugin-inline">
                     {historyEntries.length > 0 && (
-                      <Button
-                        size="small"
-                        appearance="subtle"
-                        icon={<HistoryRegular />}
-                        onClick={() => setHistoryPlugin(entry)}
-                      >
+                      <MdButton variant="text" icon={<History size={15} />} onClick={() => setHistoryPlugin(entry)}>
                         {t('pluginMarketHistory')}
-                      </Button>
+                      </MdButton>
                     )}
-                    <Button
-                      size="small"
-                      appearance={entry.installed && !entry.has_update ? 'secondary' : 'primary'}
-                      icon={<ArrowDownloadRegular />}
+                    <MdButton
+                      variant={entry.installed && !entry.has_update ? 'tonal' : 'filled'}
+                      icon={<Download size={15} />}
                       disabled={!!installingId || !desktop}
                       onClick={() => void installPlugin(entry)}
                     >
                       {isInstalling ? t('loading') : actionLabel}
-                    </Button>
+                    </MdButton>
                   </div>
                 </div>
                 {entry.description && <p className="plugin-market-description">{entry.description}</p>}
@@ -287,9 +286,9 @@ export default function PluginMarketPanel({
                   {entry.author && (
                     <span className="plugin-secondary">
                       {authorUrl ? (
-                        <Link href={authorUrl} target="_blank" rel="noreferrer">
+                        <a className="plugin-link" href={authorUrl} target="_blank" rel="noreferrer">
                           {entry.author}
-                        </Link>
+                        </a>
                       ) : (
                         entry.author
                       )}
@@ -305,13 +304,13 @@ export default function PluginMarketPanel({
                 {entry.labels.length > 0 && (
                   <div className="plugin-market-badges">
                     {entry.labels.map((label) => (
-                      <Badge key={label} appearance="outline">
+                      <MdBadge key={label} variant="outlined" tone="neutral">
                         {label}
-                      </Badge>
+                      </MdBadge>
                     ))}
                   </div>
                 )}
-              </article>
+              </MdCard>
             )
           })}
         </div>
@@ -335,9 +334,9 @@ export default function PluginMarketPanel({
         close={() => setHistoryPlugin(null)}
         t={t}
         actions={
-          <Button appearance="primary" onClick={() => setHistoryPlugin(null)}>
+          <MdButton variant="filled" onClick={() => setHistoryPlugin(null)}>
             {t('close')}
-          </Button>
+          </MdButton>
         }
       >
         {historyPlugin && (

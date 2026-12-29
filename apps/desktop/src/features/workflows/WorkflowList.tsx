@@ -1,14 +1,7 @@
-import { Badge, Button, MessageBar, MessageBarBody, Select } from '@fluentui/react-components'
-import {
-  AddRegular,
-  DeleteRegular,
-  FlowRegular,
-  PauseRegular,
-  PlayRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { Pause, Play, Plus, Settings, Trash2, Workflow as WorkflowIcon } from 'lucide-react'
 import type { Workflow, WorkflowRun, WorkflowRunPage, WorkflowRuntime, WorkflowTrigger } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { EmptyIllustration, MdBadge, MdBanner, MdButton, MdCard, MdIconButton, MdSelect } from '@/shared/material'
 import './workflow.css'
 
 export type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -49,18 +42,14 @@ export function WorkflowList({
   return (
     <div className="workflow-list">
       <div className="workflow-controls workflow-page-actions">
-        <Button appearance="subtle" onClick={commands.monitor}>
+        <MdButton variant="text" onClick={commands.monitor}>
           {t('workflowMonitorFolder')}
-        </Button>
-        <Button appearance="primary" icon={<AddRegular />} onClick={() => commands.edit()}>
+        </MdButton>
+        <MdButton variant="filled" icon={<Plus size={16} />} onClick={() => commands.edit()}>
           {t('newWorkflow')}
-        </Button>
+        </MdButton>
       </div>
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
       {workflows.length ? (
         workflows.map((workflow) => {
           const schedule = schedules.get(workflow.id)
@@ -68,8 +57,8 @@ export function WorkflowList({
           const busy = working(workflow.id)
           const trigger = workflow.trigger
           return (
-            <article className="workflow-list-row workflow-card" key={workflow.id}>
-              <FlowRegular className="workflow-list-icon" aria-hidden="true" />
+            <MdCard variant="outlined" padding="md" className="workflow-list-row workflow-card" key={workflow.id}>
+              <WorkflowIcon className="workflow-list-icon" size={20} aria-hidden="true" />
               <div className="workflow-list-copy">
                 <h3>{workflow.name}</h3>
                 <p className="workflow-muted">
@@ -101,65 +90,58 @@ export function WorkflowList({
                 {active && <p className="workflow-muted">{t('workflowBlocked')}</p>}
               </div>
               <div className="workflow-controls">
-                <Button
-                  size="small"
-                  icon={<PlayRegular />}
+                <MdButton
+                  variant="tonal"
+                  icon={<Play size={14} />}
                   disabled={busy || active}
                   onClick={() => commands.start(workflow)}
                 >
                   {t('runNow')}
-                </Button>
-                <Button
-                  size="small"
-                  appearance="subtle"
+                </MdButton>
+                <MdIconButton
                   title={t(workflow.enabled ? 'pause' : 'resume')}
                   aria-label={t(workflow.enabled ? 'pause' : 'resume')}
-                  icon={workflow.enabled ? <PauseRegular /> : <PlayRegular />}
+                  icon={workflow.enabled ? <Pause size={16} /> : <Play size={16} />}
                   disabled={busy}
                   onClick={() => commands.toggle(workflow)}
                 />
-                <Button
-                  size="small"
-                  appearance="subtle"
+                <MdIconButton
                   title={t('workflowEdit')}
                   aria-label={t('workflowEdit')}
-                  icon={<SettingsRegular />}
+                  icon={<Settings size={16} />}
                   onClick={() => commands.edit(workflow)}
                 />
-                <Button
-                  size="small"
-                  appearance="subtle"
+                <MdIconButton
                   title={t('remove')}
                   aria-label={t('remove')}
-                  icon={<DeleteRegular />}
+                  icon={<Trash2 size={16} />}
                   disabled={busy || active}
                   onClick={() => commands.remove(workflow)}
                 />
               </div>
-            </article>
+            </MdCard>
           )
         })
       ) : (
-        <div className="workflow-list-empty">
-          <FlowRegular className="workflow-list-icon" aria-hidden="true" />
-          <h3>{t('noWorkflows')}</h3>
-        </div>
+        <MdCard variant="outlined" padding="md">
+          <EmptyIllustration kind="workflows" title={t('noWorkflows')} />
+        </MdCard>
       )}
       <section className="workflow-history" aria-label={t('workflowHistory')}>
         <div className="workflow-controls workflow-history-heading">
           <h2>{t('workflowHistory')}</h2>
-          <Select aria-label={t('workflowHistory')} value={filter} onChange={(_, data) => commands.filter(data.value)}>
+          <MdSelect aria-label={t('workflowHistory')} value={filter} onValueChange={commands.filter}>
             <option value="">{t('workflowAll')}</option>
             {workflows.map((workflow) => (
               <option key={workflow.id} value={workflow.id}>
                 {workflow.name}
               </option>
             ))}
-          </Select>
+          </MdSelect>
         </div>
         {history.items.length ? (
           history.items.map((run) => (
-            <article className="workflow-run-row" key={run.id}>
+            <MdCard variant="outlined" padding="sm" className="workflow-run-row" key={run.id}>
               <div className="workflow-list-copy">
                 <h3>{run.definition.name}</h3>
                 <p className="workflow-muted">
@@ -173,38 +155,38 @@ export function WorkflowList({
                 </p>
               </div>
               <div className="workflow-controls">
-                <Badge
-                  appearance="tint"
-                  color={run.state === 'failed' ? 'danger' : run.state === 'interrupted' ? 'warning' : 'subtle'}
+                <MdBadge
+                  variant="tonal"
+                  tone={run.state === 'failed' ? 'error' : run.state === 'interrupted' ? 'warning' : 'neutral'}
                 >
                   {t(`workflowState_${run.state}`)}
-                </Badge>
-                <Button size="small" onClick={() => commands.viewRun(run)}>
+                </MdBadge>
+                <MdButton variant="outlined" onClick={() => commands.viewRun(run)}>
                   {t('workflowViewRun')}
-                </Button>
+                </MdButton>
               </div>
-            </article>
+            </MdCard>
           ))
         ) : (
           <p className="workflow-muted">{t('workflowNoRuns')}</p>
         )}
         {history.pages > 1 && (
           <nav className="workflow-controls workflow-history-pages" aria-label={t('workflowHistory')}>
-            <Button
-              size="small"
+            <MdButton
+              variant="outlined"
               disabled={working('history') || history.page <= 1}
               onClick={() => commands.paginate(history.page - 1)}
             >
               {t('previousPage')}
-            </Button>
+            </MdButton>
             <span>{t('libraryPage', { page: history.page, pages: history.pages })}</span>
-            <Button
-              size="small"
+            <MdButton
+              variant="outlined"
               disabled={working('history') || history.page >= history.pages}
               onClick={() => commands.paginate(history.page + 1)}
             >
               {t('nextPage')}
-            </Button>
+            </MdButton>
           </nav>
         )}
       </section>

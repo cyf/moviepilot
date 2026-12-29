@@ -1,7 +1,7 @@
-import { Button, Field, Input, MessageBar, MessageBarBody, Textarea } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, AttachRegular, SendRegular, Speaker2Regular } from '@fluentui/react-icons'
+import { Paperclip, RefreshCw, Send, Volume2 } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type { AgentSession, ModelProvider } from '@/shared/api/generated'
+import { AvatarArtwork, MdBanner, MdButton, MdCard, MdTextarea, MdTextField } from '@/shared/material'
 import { ProviderField, type TranslateAssistant } from './AssistantView'
 
 type ChatActions = {
@@ -82,16 +82,20 @@ export function ConversationView({
               chat.save()
             }}
           >
-            <Field label={t('assistantChatTitle')}>
-              <Input maxLength={120} value={chat.title} required onChange={(_, data) => chat.setTitle(data.value)} />
-            </Field>
+            <MdTextField
+              label={t('assistantChatTitle')}
+              maxLength={120}
+              value={chat.title}
+              required
+              onValueChange={chat.setTitle}
+            />
             <div className="assistant-toolbar">
-              <Button size="small" type="submit" disabled={busy}>
+              <MdButton variant="tonal" type="submit" disabled={busy}>
                 {t('save')}
-              </Button>
-              <Button size="small" appearance="subtle" disabled={busy || active} onClick={chat.remove}>
+              </MdButton>
+              <MdButton variant="text" disabled={busy || active} onClick={chat.remove}>
                 {t('assistantDeleteChat')}
-              </Button>
+              </MdButton>
             </div>
           </form>
           <div>
@@ -102,21 +106,17 @@ export function ConversationView({
               disabled={busy || active}
               t={t}
             />
-            <Button
-              size="small"
+            <MdButton
+              variant="tonal"
               disabled={busy || active || !chat.provider || chat.provider === session.provider_id}
               onClick={chat.switchProvider}
             >
               {t('assistantApplyProvider')}
-            </Button>
+            </MdButton>
           </div>
         </div>
       </details>
-      {session.error_code && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{reason(session.error_code)}</MessageBarBody>
-        </MessageBar>
-      )}
+      {session.error_code && <MdBanner tone="error">{reason(session.error_code)}</MdBanner>}
       <ol
         ref={list}
         className="assistant-messages"
@@ -126,139 +126,145 @@ export function ConversationView({
           follow.current = scrollHeight - scrollTop - clientHeight < 80
         }}
       >
-        {session.messages.map((message) => (
-          <li key={message.id} className={`assistant-message ${message.role === 'user' ? 'user' : ''}`}>
-            <strong>{message.role === 'user' ? t('assistantYou') : t('assistant')}</strong>
-            {message.text && <p className="assistant-content">{message.text}</p>}
-            {audio.supported && message.role === 'assistant' && message.text.trim() && !message.incomplete && (
-              <Button
-                className="assistant-read-aloud"
-                size="small"
-                appearance="subtle"
-                icon={<Speaker2Regular />}
-                disabled={busy}
-                onClick={() => audio.speak(message.id)}
-              >
-                {t(audio.speaking === message.id ? 'assistantStopSpeaking' : 'assistantSpeak')}
-              </Button>
-            )}
-            {message.incomplete && (
-              <p className="assistant-muted">
-                {t(
-                  session.state === 'running' && message.id === session.messages.at(-1)?.id
-                    ? 'assistantStreaming'
-                    : 'assistantIncomplete',
-                )}
-              </p>
-            )}
-            {message.tools.map((call) => {
-              const approval = session.state === 'awaiting_approval' && pendingId === call.id
-              return (
-                <details key={call.id} open={approval} className="assistant-tool-call">
-                  <summary>
-                    {call.source_label || toolName(call.name)} · {t(`assistantToolState_${call.state}`)}
-                  </summary>
-                  <p className="assistant-muted">{t('assistantArguments')}</p>
-                  <pre>{JSON.stringify(call.arguments, null, 2)}</pre>
-                  {call.error_code && <p className="assistant-muted">{reason(call.error_code)}</p>}
-                  {Boolean(call.result) && (
-                    <>
-                      <p className="assistant-muted">{t('assistantResult')}</p>
-                      <pre>{JSON.stringify(call.result, null, 2)}</pre>
-                    </>
+        {session.messages.map((message) => {
+          const isUser = message.role === 'user'
+          const speakerName = isUser ? t('assistantYou') : t('assistant')
+          return (
+            <li key={message.id} className={`assistant-message ${isUser ? 'user' : ''}`}>
+              <div className="assistant-message-header">
+                <AvatarArtwork name={speakerName} size="xs" />
+                <strong>{speakerName}</strong>
+              </div>
+              {message.text && <p className="assistant-content">{message.text}</p>}
+              {audio.supported && message.role === 'assistant' && message.text.trim() && !message.incomplete && (
+                <MdButton
+                  className="assistant-read-aloud"
+                  variant="text"
+                  icon={<Volume2 size={15} />}
+                  disabled={busy}
+                  onClick={() => audio.speak(message.id)}
+                >
+                  {t(audio.speaking === message.id ? 'assistantStopSpeaking' : 'assistantSpeak')}
+                </MdButton>
+              )}
+              {message.incomplete && (
+                <p className="assistant-muted">
+                  {t(
+                    session.state === 'running' && message.id === session.messages.at(-1)?.id
+                      ? 'assistantStreaming'
+                      : 'assistantIncomplete',
                   )}
-                  {approval && (
-                    <>
-                      <p className="assistant-muted">{t('assistantApprovalHint')}</p>
-                      <div className="assistant-toolbar">
-                        <Button appearance="primary" disabled={busy} onClick={() => review(true)}>
-                          {t('assistantApprove')}
-                        </Button>
-                        <Button disabled={busy} onClick={() => review(false)}>
-                          {t('assistantDeny')}
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </details>
-              )
-            })}
-          </li>
-        ))}
+                </p>
+              )}
+              {message.tools.map((call) => {
+                const approval = session.state === 'awaiting_approval' && pendingId === call.id
+                return (
+                  <details key={call.id} open={approval} className="assistant-tool-call">
+                    <summary>
+                      {call.source_label || toolName(call.name)} · {t(`assistantToolState_${call.state}`)}
+                    </summary>
+                    <p className="assistant-muted">{t('assistantArguments')}</p>
+                    <pre>{JSON.stringify(call.arguments, null, 2)}</pre>
+                    {call.error_code && <p className="assistant-muted">{reason(call.error_code)}</p>}
+                    {Boolean(call.result) && (
+                      <>
+                        <p className="assistant-muted">{t('assistantResult')}</p>
+                        <pre>{JSON.stringify(call.result, null, 2)}</pre>
+                      </>
+                    )}
+                    {approval && (
+                      <>
+                        <p className="assistant-muted">{t('assistantApprovalHint')}</p>
+                        <div className="assistant-toolbar">
+                          <MdButton variant="filled" disabled={busy} onClick={() => review(true)}>
+                            {t('assistantApprove')}
+                          </MdButton>
+                          <MdButton variant="outlined" disabled={busy} onClick={() => review(false)}>
+                            {t('assistantDeny')}
+                          </MdButton>
+                        </div>
+                      </>
+                    )}
+                  </details>
+                )
+              })}
+            </li>
+          )
+        })}
       </ol>
       {session.state === 'running' && (
         <p role="status" className="assistant-muted">
           {t('assistantWorking')}
         </p>
       )}
-      <form
-        className="assistant-composer"
-        onSubmit={(event) => {
-          event.preventDefault()
-          send()
-        }}
-      >
-        <Field label={t('assistantPrompt')}>
-          <Textarea
+      <MdCard variant="elevated" padding="md">
+        <form
+          className="assistant-composer"
+          onSubmit={(event) => {
+            event.preventDefault()
+            send()
+          }}
+        >
+          <MdTextarea
+            label={t('assistantPrompt')}
             value={prompt}
             rows={3}
             maxLength={16384}
             required
             disabled={busy || active}
-            resize="vertical"
-            onChange={(_, data) => setPrompt(data.value)}
+            onValueChange={setPrompt}
           />
-        </Field>
-        <div className="assistant-composer-actions">
-          <div className="assistant-toolbar">
-            <Button
-              appearance="primary"
-              type="submit"
-              icon={<SendRegular />}
-              disabled={busy || active || !prompt.trim()}
-            >
-              {t('assistantSend')}
-            </Button>
-            {active && (
-              <Button disabled={busy} onClick={stop}>
-                {t('assistantStop')}
-              </Button>
-            )}
-            <Button appearance="subtle" icon={<ArrowClockwiseRegular />} disabled={busy} onClick={reload}>
-              {t('assistantReloadConversation')}
-            </Button>
-            {audio.supported && audio.canRecord && (
-              <Button appearance="subtle" disabled={active || (busy && !audio.recording)} onClick={audio.record}>
-                {t(audio.recording ? 'assistantStopRecording' : 'assistantRecordAudio')}
-              </Button>
-            )}
-            {audio.supported && (
-              <>
-                <Button
-                  appearance="subtle"
-                  icon={<AttachRegular />}
-                  disabled={busy || active}
-                  onClick={() => audioFile.current?.click()}
-                >
-                  {t(audio.transcribing ? 'assistantTranscribing' : 'assistantTranscribeAudio')}
-                </Button>
-                <input
-                  ref={audioFile}
-                  hidden
-                  type="file"
-                  accept=".wav,.ogg,.flac,.webm,.m4a,.mp3"
-                  disabled={busy || active}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0]
-                    event.currentTarget.value = ''
-                    if (file) audio.transcribe(file)
-                  }}
-                />
-              </>
-            )}
+          <div className="assistant-composer-actions">
+            <div className="assistant-toolbar">
+              <MdButton
+                variant="filled"
+                type="submit"
+                icon={<Send size={16} />}
+                disabled={busy || active || !prompt.trim()}
+              >
+                {t('assistantSend')}
+              </MdButton>
+              {active && (
+                <MdButton variant="outlined" disabled={busy} onClick={stop}>
+                  {t('assistantStop')}
+                </MdButton>
+              )}
+              <MdButton variant="text" icon={<RefreshCw size={16} />} disabled={busy} onClick={reload}>
+                {t('assistantReloadConversation')}
+              </MdButton>
+              {audio.supported && audio.canRecord && (
+                <MdButton variant="text" disabled={active || (busy && !audio.recording)} onClick={audio.record}>
+                  {t(audio.recording ? 'assistantStopRecording' : 'assistantRecordAudio')}
+                </MdButton>
+              )}
+              {audio.supported && (
+                <>
+                  <MdButton
+                    variant="text"
+                    icon={<Paperclip size={16} />}
+                    disabled={busy || active}
+                    onClick={() => audioFile.current?.click()}
+                  >
+                    {t(audio.transcribing ? 'assistantTranscribing' : 'assistantTranscribeAudio')}
+                  </MdButton>
+                  <input
+                    ref={audioFile}
+                    hidden
+                    type="file"
+                    accept=".wav,.ogg,.flac,.webm,.m4a,.mp3"
+                    disabled={busy || active}
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0]
+                      event.currentTarget.value = ''
+                      if (file) audio.transcribe(file)
+                    }}
+                  />
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </MdCard>
     </section>
   )
 }

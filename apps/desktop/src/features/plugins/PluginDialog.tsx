@@ -1,6 +1,6 @@
-import { Button, MessageBar, MessageBarActions, MessageBarBody } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import { X } from 'lucide-react'
 import { type CSSProperties, type ReactNode, useId, useLayoutEffect, useRef } from 'react'
+import { MdBanner, MdButton, MdIconButton } from '@/shared/material'
 import './plugins.css'
 
 export type Translate = (key: string, options?: Record<string, string | number>) => string
@@ -27,10 +27,12 @@ export function PluginConfirmation({
       t={t}
       actions={
         <>
-          <Button onClick={close}>{t('cancel')}</Button>
-          <Button appearance="primary" onClick={confirm}>
+          <MdButton variant="text" onClick={close}>
+            {t('cancel')}
+          </MdButton>
+          <MdButton variant="filled" onClick={confirm}>
             {label}
-          </Button>
+          </MdButton>
         </>
       }
     >
@@ -41,10 +43,9 @@ export function PluginConfirmation({
 
 export function PluginError({ text, action }: { text: string; action?: ReactNode }) {
   return (
-    <MessageBar intent="error" role="alert">
-      <MessageBarBody>{text}</MessageBarBody>
-      {action && <MessageBarActions>{action}</MessageBarActions>}
-    </MessageBar>
+    <MdBanner tone="error" actions={action}>
+      {text}
+    </MdBanner>
   )
 }
 
@@ -87,16 +88,7 @@ export function PluginDialog({
     <>
       <header className="fluent-plugin-dialog-title">
         <h2 id={label}>{title}</h2>
-        {!alert && (
-          <Button
-            type="button"
-            appearance="subtle"
-            icon={<DismissRegular />}
-            aria-label={t('close')}
-            disabled={busy}
-            onClick={close}
-          />
-        )}
+        {!alert && <MdIconButton icon={<X size={18} />} aria-label={t('close')} disabled={busy} onClick={close} />}
       </header>
       <div className="fluent-plugin-dialog-content">{children}</div>
       <div className="fluent-plugin-dialog-actions">{actions}</div>
