@@ -4597,5 +4597,12 @@
   "diagnosticsSchedulerTrigger": "Run now",
   "diagnosticsSchedulerTriggered": "Triggered",
   "diagnosticsSchedulerNever": "Never",
-  "diagnosticsRecentJobs": "Recent Background Jobs"
+  "diagnosticsRecentJobs": "Recent Background Jobs",
+  "diagnosticsNetTestTargets": "{count} targets",
+  "diagnosticsModuleCount": "{count} modules",
+  "diagnosticsJobState_queued": "Queued",
+  "diagnosticsJobState_running": "Running",
+  "diagnosticsJobState_completed": "Completed",
+  "diagnosticsJobState_failed": "Failed",
+  "diagnosticsJobState_cancelled": "Cancelled"
 }

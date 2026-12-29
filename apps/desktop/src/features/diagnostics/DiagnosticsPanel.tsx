@@ -79,6 +79,8 @@ function formatUptime(seconds: number): string {
   return `${secs}s`
 }
 
+const KNOWN_JOB_STATES = new Set(['queued', 'running', 'completed', 'failed', 'cancelled'])
+
 export function DiagnosticsPanel({ revision }: { revision: number }) {
   const { t, language } = useTranslation()
   const [tab, setTab] = useState<DiagnosticsTab>('logs')
@@ -398,7 +400,7 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
       {tab === 'nettest' && (
         <div className="diagnostics-section" data-testid="diagnostics-nettest">
           <div className="diagnostics-toolbar">
-            <span className="diagnostics-meta">{targets.length}</span>
+            <span className="diagnostics-meta">{t('diagnosticsNetTestTargets', { count: targets.length })}</span>
             <Button
               appearance="primary"
               icon={<PlayRegular />}
@@ -455,7 +457,7 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
       {tab === 'modules' && (
         <div className="diagnostics-section" data-testid="diagnostics-modules">
           <div className="diagnostics-toolbar">
-            <span className="diagnostics-meta">{modules.length}</span>
+            <span className="diagnostics-meta">{t('diagnosticsModuleCount', { count: modules.length })}</span>
             <Button
               appearance="primary"
               icon={<PulseRegular />}
@@ -621,7 +623,9 @@ export function DiagnosticsPanel({ revision }: { revision: number }) {
                           <div className="diagnostics-row-title">
                             <strong>{job.title}</strong>
                             <Badge appearance="outline" size="small">
-                              {job.state}
+                              {KNOWN_JOB_STATES.has(job.state)
+                                ? t(`diagnosticsJobState_${job.state}` as TranslationKey)
+                                : job.state}
                             </Badge>
                           </div>
                           <div className="diagnostics-row-meta">

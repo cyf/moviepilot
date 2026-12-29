@@ -4588,5 +4588,12 @@
   "diagnosticsSchedulerTrigger": "立即运行",
   "diagnosticsSchedulerTriggered": "已触发",
   "diagnosticsSchedulerNever": "从未",
-  "diagnosticsRecentJobs": "近期后台任务"
+  "diagnosticsRecentJobs": "近期后台任务",
+  "diagnosticsNetTestTargets": "{count} 个目标",
+  "diagnosticsModuleCount": "{count} 个模块",
+  "diagnosticsJobState_queued": "排队中",
+  "diagnosticsJobState_running": "运行中",
+  "diagnosticsJobState_completed": "已完成",
+  "diagnosticsJobState_failed": "失败",
+  "diagnosticsJobState_cancelled": "已取消"
 }
