@@ -175,6 +175,14 @@ async fn two_python_plugins_run_isolated_in_the_embedded_interpreter() {
     copy_dir(&shim.join("tests/fixtures/cloud_notify"), &cloud_pkg);
     copy_dir(&shim.join("tests/fixtures/data_tracker"), &tracker_pkg);
     let engine = Engine::with_vault(&root.path().join("app"), Arc::new(EmptyVault)).unwrap();
+    let prowlarr = wiremock::MockServer::start().await;
+    wiremock::Mock::given(wiremock::matchers::any())
+        .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(json!([])))
+        .mount(&prowlarr)
+        .await;
+    let mut settings = engine.settings().unwrap();
+    settings.prowlarr_url = prowlarr.uri();
+    engine.save_settings(settings).unwrap();
 
     for pkg in [&cloud_pkg, &tracker_pkg] {
         let preview = engine
@@ -202,7 +210,7 @@ async fn two_python_plugins_run_isolated_in_the_embedded_interpreter() {
             )
             .await
             .unwrap(),
-        json!({})
+        json!(null)
     );
     assert_eq!(
         engine
@@ -213,7 +221,7 @@ async fn two_python_plugins_run_isolated_in_the_embedded_interpreter() {
             )
             .await
             .unwrap(),
-        json!({})
+        json!(null)
     );
 
     let cloud_module = engine
