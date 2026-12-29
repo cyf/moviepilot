@@ -104,6 +104,7 @@ mod ecosystem;
 mod events;
 pub(crate) mod extism;
 mod management;
+mod marketplace;
 pub(crate) mod python;
 mod services;
 mod session;
@@ -112,6 +113,9 @@ pub use ecosystem::{
     filter_plugin_log_lines, validate_marketplace_url, OnlinePluginCatalog, OnlinePluginEntry,
     PluginCloneOptions, PluginInstanceInfo, PluginLogLevel, PluginMarketplaceConfig,
     PluginMarketplaceSettings, PluginStatisticEntry, PluginStatisticsReport,
+};
+pub use marketplace::{
+    default_marketplace_repos, MarketplaceInstallOptions, MarketplaceInstallResult,
 };
 pub use python::PythonSession;
 pub use ui::{

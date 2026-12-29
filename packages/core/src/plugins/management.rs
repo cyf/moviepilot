@@ -37,7 +37,7 @@ fn error(code: &str) -> AppError {
         "Review the local plugin package, installation state and declared capability.",
     )
 }
-fn component(value: &str) -> bool {
+pub(super) fn component(value: &str) -> bool {
     let stem = value
         .split('.')
         .next()
@@ -484,6 +484,89 @@ impl Engine {
         self.emit("plugins", "Plugin installed");
         self.close_plugin_session(&state.id).await;
         self.plugin_info(&state.id)
+    }
+    pub(super) async fn install_local_package_dir(
+        &self,
+        source: &Path,
+        force: bool,
+    ) -> Result<(PluginInfo, bool)> {
+        let _guard = self.plugin_gate.write().await;
+        self.recover_plugin_packages()?;
+        if !source.is_absolute() || !ordinary(source)?.is_dir() {
+            return Err(error("plugin_package"));
+        }
+        let source = fs::canonicalize(source)?;
+        let value = manifest(&source)?;
+        let contents = inspect(&source)?;
+        let existing = self
+            .plugin_catalog()?
+            .into_iter()
+            .find(|item| item.id == value.id);
+        let upgraded = existing.is_some();
+        if upgraded && !force {
+            return Err(error("plugin_changed"));
+        }
+        let token = id();
+        let container = package_root(self, &token)?;
+        fs::create_dir(&container)?;
+        let directory = container.join(&value.id);
+        fs::create_dir(&directory)?;
+        let copied = (|| -> Result<PluginInfo> {
+            let mut remaining = MAX_BYTES;
+            for path in &contents.files {
+                let relative = path
+                    .strip_prefix(&source)
+                    .map_err(|_| error("plugin_package"))?;
+                let destination = directory.join(relative);
+                if let Some(parent) = destination.parent() {
+                    fs::create_dir_all(parent)?;
+                }
+                ordinary(path)?;
+                let mut input = fs::File::open(path)?.take(remaining + 1);
+                let mut output = fs::OpenOptions::new()
+                    .create_new(true)
+                    .write(true)
+                    .open(&destination)?;
+                let length = std::io::copy(&mut input, &mut output)?;
+                if length > remaining {
+                    return Err(error("plugin_package"));
+                }
+                remaining -= length;
+                output.flush()?;
+                output.sync_all()?;
+            }
+            let copied = inspect(&directory)?;
+            if copied.digest != contents.digest {
+                return Err(error("plugin_changed"));
+            }
+            manifest(&directory)?;
+            let state = Registration {
+                id: value.id.clone(),
+                revision: id(),
+                package: Some(token.clone()),
+                sha256: copied.digest,
+                enabled: existing.is_some_and(|item| item.enabled),
+                removed: false,
+            };
+            self.db.commit_plugin_registration(
+                &state.id,
+                &state,
+                &state.revision,
+                if state.enabled { Some(&value) } else { None },
+            )?;
+            self.plugin_info(&state.id)
+        })();
+        match copied {
+            Ok(info) => {
+                self.emit("plugins", "Plugin installed");
+                self.close_plugin_session(&info.id).await;
+                Ok((info, upgraded))
+            }
+            Err(err) => {
+                let _ = delete_package(self, &token);
+                Err(err)
+            }
+        }
     }
     pub async fn discard_plugin_preview(&self, token: &str) -> Result<()> {
         let _guard = self.plugin_gate.write().await;

@@ -286,6 +286,7 @@ pub(super) fn routes() -> Router<Transport> {
         .route("/api/v1/plugin", get(plugin::list))
         .route("/api/v1/plugin/installed", get(plugin::installed))
         .route("/api/v1/plugin/online", get(plugin::online_plugins))
+        .route("/api/v1/plugin/install/{plugin_id}", get(plugin::install))
         .route("/api/v1/plugin/statistic", get(plugin::plugin_statistics))
         .route(
             "/api/v1/plugin/statistic/{plugin_id}",

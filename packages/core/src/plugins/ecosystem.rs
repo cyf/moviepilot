@@ -22,12 +22,12 @@ use std::{
 
 const LOG_LEVELS_COLLECTION: &str = "plugin_log_levels";
 const INSTANCES_COLLECTION: &str = "plugin_instances";
-const MARKETPLACE_COLLECTION: &str = "plugin_marketplace";
-const MARKETPLACE_DOC_ID: &str = "config";
+pub(super) const MARKETPLACE_COLLECTION: &str = "plugin_marketplace";
+pub(super) const MARKETPLACE_DOC_ID: &str = "config";
 const RATINGS_COLLECTION: &str = "plugin_ratings";
 
 const MAX_MARKETPLACE_REPOS: usize = 16;
-const MAX_MARKETPLACE_BYTES: usize = 4 * 1024 * 1024;
+pub(super) const MAX_MARKETPLACE_BYTES: usize = 4 * 1024 * 1024;
 const MARKETPLACE_TIMEOUT_SECS: u64 = 10;
 const MARKETPLACE_CONNECT_TIMEOUT_SECS: u64 = 5;
 
@@ -208,7 +208,9 @@ pub struct PluginMarketplaceConfig {
     #[serde(default)]
     pub statistic_url: Option<String>,
     #[serde(default)]
-    allow_loopback: bool,
+    pub github_proxy: Option<String>,
+    #[serde(default)]
+    pub(super) allow_loopback: bool,
 }
 
 /// Public view of marketplace configuration (excludes internal flags).
@@ -216,6 +218,8 @@ pub struct PluginMarketplaceConfig {
 pub struct PluginMarketplaceSettings {
     pub repos: Vec<String>,
     pub statistic_url: Option<String>,
+    #[serde(default)]
+    pub github_proxy: Option<String>,
 }
 
 /// Online plugin catalog entry enriched with local install/update status.
@@ -229,11 +233,27 @@ pub struct OnlinePluginEntry {
     pub icon: String,
     pub labels: Vec<String>,
     pub repo: String,
+    #[serde(default)]
+    pub repo_url: String,
     pub download_count: u64,
     pub rating: Option<f64>,
     pub rating_count: u64,
     pub installed: bool,
+    #[serde(default)]
+    pub installed_version: Option<String>,
     pub has_update: bool,
+    #[serde(default)]
+    pub level: Option<i64>,
+    #[serde(default)]
+    pub v2: bool,
+    #[serde(default)]
+    pub release: bool,
+    #[serde(default)]
+    pub history: BTreeMap<String, String>,
+    #[serde(default)]
+    pub author_url: Option<String>,
+    #[serde(default)]
+    pub package_url: Option<String>,
 }
 
 /// Aggregated install statistics and user ratings for a plugin.
@@ -352,7 +372,7 @@ pub fn validate_marketplace_url(raw: &str, allow_loopback: bool) -> Result<url::
     Ok(url)
 }
 
-fn marketplace_client() -> Result<reqwest::Client> {
+pub(super) fn marketplace_client() -> Result<reqwest::Client> {
     reqwest::Client::builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
@@ -434,11 +454,24 @@ fn parse_labels(value: Option<&Value>) -> Vec<String> {
     }
 }
 
-fn parse_online_entry(
+fn parse_history(value: Option<&Value>) -> BTreeMap<String, String> {
+    let mut history = BTreeMap::new();
+    if let Some(map) = value.and_then(Value::as_object) {
+        for (ver, desc) in map {
+            if let Some(text) = desc.as_str() {
+                history.insert(ver.clone(), text.to_owned());
+            }
+        }
+    }
+    history
+}
+
+pub(super) fn parse_online_entry(
     id: String,
     obj: &serde_json::Map<String, Value>,
     repo_url: &str,
     installed_versions: &BTreeMap<String, String>,
+    default_v2: bool,
 ) -> Option<OnlinePluginEntry> {
     if id.trim().is_empty() {
         return None;
@@ -481,9 +514,36 @@ fn parse_online_entry(
         .unwrap_or(0);
     let rating = obj.get("rating").and_then(Value::as_f64);
     let rating_count = obj.get("rating_count").and_then(Value::as_u64).unwrap_or(0);
-    let installed_version = installed_versions.get(&id);
+    let installed_version = installed_versions
+        .get(&id)
+        .or_else(|| {
+            installed_versions
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(&id))
+                .map(|(_, v)| v)
+        })
+        .cloned();
     let installed = installed_version.is_some();
-    let has_update = installed_version.is_some_and(|v| !version.is_empty() && v != &version);
+    let has_update = installed_version
+        .as_deref()
+        .is_some_and(|v| super::marketplace::is_newer_version(v, &version));
+    let level = obj.get("level").and_then(Value::as_i64);
+    let v2 = obj.get("v2").and_then(Value::as_bool).unwrap_or(default_v2);
+    let release = obj.get("release").and_then(Value::as_bool).unwrap_or(false);
+    let history = parse_history(obj.get("history"));
+    let author_url = obj
+        .get("author_url")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let package_url = obj
+        .get("package_url")
+        .or_else(|| obj.get("zip_url"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
     Some(OnlinePluginEntry {
         id,
         name,
@@ -493,55 +553,20 @@ fn parse_online_entry(
         icon,
         labels,
         repo: repo_url.to_owned(),
+        repo_url: repo_url.to_owned(),
         download_count,
         rating,
         rating_count,
         installed,
+        installed_version,
         has_update,
+        level,
+        v2,
+        release,
+        history,
+        author_url,
+        package_url,
     })
-}
-
-fn extract_online_entries(
-    payload: &Value,
-    repo_url: &str,
-    installed_versions: &BTreeMap<String, String>,
-) -> Vec<OnlinePluginEntry> {
-    let mut entries = Vec::new();
-    let array_items = payload
-        .as_array()
-        .or_else(|| payload.get("plugins").and_then(Value::as_array))
-        .or_else(|| payload.get("data").and_then(Value::as_array));
-    if let Some(items) = array_items {
-        for item in items {
-            let Some(obj) = item.as_object() else {
-                continue;
-            };
-            let Some(id) = obj
-                .get("id")
-                .or_else(|| obj.get("plugin_id"))
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-            else {
-                continue;
-            };
-            if let Some(entry) = parse_online_entry(id, obj, repo_url, installed_versions) {
-                entries.push(entry);
-            }
-        }
-        return entries;
-    }
-    if let Some(map) = payload.as_object() {
-        for (id, value) in map {
-            if let Some(obj) = value.as_object() {
-                if let Some(entry) =
-                    parse_online_entry(id.clone(), obj, repo_url, installed_versions)
-                {
-                    entries.push(entry);
-                }
-            }
-        }
-    }
-    entries
 }
 
 impl Engine {
@@ -832,6 +857,7 @@ impl Engine {
         Ok(PluginMarketplaceSettings {
             repos: config.repos,
             statistic_url: config.statistic_url,
+            github_proxy: config.github_proxy,
         })
     }
 
@@ -841,7 +867,17 @@ impl Engine {
         repos: Vec<String>,
         statistic_url: Option<String>,
     ) -> Result<PluginMarketplaceSettings> {
-        self.save_marketplace_config_inner(repos, statistic_url, false)
+        self.save_marketplace_config_inner(repos, statistic_url, None, false)
+    }
+
+    /// Save marketplace settings including an optional GitHub proxy prefix.
+    pub fn save_plugin_marketplace_settings_with_proxy(
+        &self,
+        repos: Vec<String>,
+        statistic_url: Option<String>,
+        github_proxy: Option<String>,
+    ) -> Result<PluginMarketplaceSettings> {
+        self.save_marketplace_config_inner(repos, statistic_url, github_proxy, false)
     }
 
     /// Configure marketplace repositories and statistics URL, optionally allowing loopback
@@ -852,13 +888,14 @@ impl Engine {
         statistic_url: Option<String>,
         allow_loopback: bool,
     ) -> Result<PluginMarketplaceSettings> {
-        self.save_marketplace_config_inner(repos, statistic_url, allow_loopback)
+        self.save_marketplace_config_inner(repos, statistic_url, None, allow_loopback)
     }
 
     fn save_marketplace_config_inner(
         &self,
         repos: Vec<String>,
         statistic_url: Option<String>,
+        github_proxy: Option<String>,
         allow_loopback: bool,
     ) -> Result<PluginMarketplaceSettings> {
         if repos.len() > MAX_MARKETPLACE_REPOS {
@@ -884,9 +921,18 @@ impl Engine {
             Some(raw) => Some(validate_marketplace_url(raw, allow_loopback)?.to_string()),
             None => None,
         };
+        let normalized_proxy = match github_proxy
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            Some(raw) => Some(validate_marketplace_url(raw, allow_loopback)?.to_string()),
+            None => None,
+        };
         let stored = PluginMarketplaceConfig {
             repos: normalized_repos.clone(),
             statistic_url: normalized_stat.clone(),
+            github_proxy: normalized_proxy.clone(),
             allow_loopback,
         };
         self.db
@@ -894,6 +940,7 @@ impl Engine {
         Ok(PluginMarketplaceSettings {
             repos: normalized_repos,
             statistic_url: normalized_stat,
+            github_proxy: normalized_proxy,
         })
     }
 
@@ -907,17 +954,16 @@ impl Engine {
             .db
             .get::<PluginMarketplaceConfig>(MARKETPLACE_COLLECTION, MARKETPLACE_DOC_ID)?
             .unwrap_or_default();
-        let targets: Vec<(url::Url, String)> =
+        let (github_token, github_proxy) = self.github_credentials(&config);
+        let targets: Vec<super::marketplace::RepoSource> =
             if let Some(raw) = repo_override.map(str::trim).filter(|s| !s.is_empty()) {
                 let parsed = validate_marketplace_url(raw, false)?;
-                let label = parsed.to_string();
-                vec![(parsed, label)]
+                vec![super::marketplace::classify_repo_url(&parsed)]
             } else {
                 let mut list = Vec::new();
                 for raw in &config.repos {
                     let parsed = validate_marketplace_url(raw, config.allow_loopback)?;
-                    let label = parsed.to_string();
-                    list.push((parsed, label));
+                    list.push(super::marketplace::classify_repo_url(&parsed));
                 }
                 list
             };
@@ -939,10 +985,19 @@ impl Engine {
         let mut errors = Vec::new();
         let mut seen_ids = HashSet::new();
 
-        for (url, label) in targets {
-            match fetch_json_bounded(&client, &url).await {
-                Ok(payload) => {
-                    for mut entry in extract_online_entries(&payload, &label, &installed_versions) {
+        for source in targets {
+            let label = source.label();
+            match super::marketplace::fetch_repo_catalog(
+                &client,
+                &source,
+                &installed_versions,
+                github_token.as_deref(),
+                github_proxy.as_deref(),
+            )
+            .await
+            {
+                Ok(entries) => {
+                    for mut entry in entries {
                         if entry.rating.is_none() {
                             if let Some(user_rating) = local_ratings.get(&entry.id) {
                                 entry.rating = Some(f64::from(*user_rating));

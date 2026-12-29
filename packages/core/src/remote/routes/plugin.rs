@@ -2,7 +2,9 @@ use super::{api_error, route_api_context, Transport};
 use crate::{
     db::run_blocking,
     models::{PluginConfigKind, PluginConfigurationUpdate, PluginInfo, PluginRuntimeKind},
-    plugins::{PluginCloneOptions, PluginLogLevel, PluginUiUpdate, PluginUiView},
+    plugins::{
+        MarketplaceInstallOptions, PluginCloneOptions, PluginLogLevel, PluginUiUpdate, PluginUiView,
+    },
     AppError, Result,
 };
 use axum::{
@@ -99,11 +101,26 @@ fn find_plugin(engine: &crate::Engine, plugin_id: &str) -> Result<PluginInfo> {
         .ok_or_else(|| AppError::new("not_found", "Plugin was not found."))
 }
 
-pub(super) async fn list(State(state): State<Transport>, headers: HeaderMap) -> Response {
+#[derive(Deserialize)]
+pub(super) struct PluginListQuery {
+    state: Option<String>,
+}
+
+pub(super) async fn list(
+    State(state): State<Transport>,
+    Query(query): Query<PluginListQuery>,
+    headers: HeaderMap,
+) -> Response {
     let (engine, _) = match route_api_context(&state, &headers) {
         Ok(context) => context,
         Err(response) => return *response,
     };
+    if query.state.as_deref() == Some("market") {
+        return match engine.fetch_online_plugins(None, None).await {
+            Ok(catalog) => Json(catalog.plugins).into_response(),
+            Err(error) => failure(error),
+        };
+    }
     let result = run_blocking(move || {
         let items: Vec<Value> = engine
             .plugin_catalog()?
@@ -1065,6 +1082,16 @@ pub(super) struct MarketplaceSettingsPayload {
     #[serde(default)]
     repos: Vec<String>,
     statistic_url: Option<String>,
+    #[serde(default)]
+    github_proxy: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct InstallPluginQuery {
+    #[serde(alias = "repo")]
+    repo_url: Option<String>,
+    force: Option<bool>,
+    version: Option<String>,
 }
 
 pub(super) async fn get_log_level(
@@ -1313,11 +1340,63 @@ pub(super) async fn save_marketplace(
         Err(response) => return *response,
     };
     let result = run_blocking(move || {
-        engine.save_plugin_marketplace_settings(payload.repos, payload.statistic_url)
+        engine.save_plugin_marketplace_settings_with_proxy(
+            payload.repos,
+            payload.statistic_url,
+            payload.github_proxy,
+        )
     })
     .await;
     match result {
         Ok(settings) => Json(json!({ "success": true, "settings": settings })).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn install(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    Query(query): Query<InstallPluginQuery>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    match engine
+        .install_marketplace_plugin(
+            &plugin_id,
+            MarketplaceInstallOptions {
+                repo_url: query.repo_url,
+                force: query.force,
+                version: query.version,
+            },
+        )
+        .await
+    {
+        Ok(installed) => {
+            let version = installed
+                .plugin
+                .manifest
+                .as_ref()
+                .map(|m| m.version.as_str())
+                .unwrap_or("");
+            Json(json!({
+                "success": true,
+                "message": null,
+                "data": {
+                    "id": installed.plugin.id,
+                    "installed": true,
+                    "version": version,
+                    "revision": installed.plugin.revision,
+                    "repo_url": installed.repo_url,
+                    "synthesized_manifest": installed.synthesized_manifest,
+                    "requirements": installed.requirements,
+                    "upgraded": installed.upgraded,
+                }
+            }))
+            .into_response()
+        }
         Err(error) => failure(error),
     }
 }
