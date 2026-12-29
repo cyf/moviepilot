@@ -1,35 +1,24 @@
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  FluentProvider,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Radio,
-  RadioGroup,
-  Spinner,
-} from '@fluentui/react-components'
-import { DesktopRegular, EyeOffRegular, EyeRegular, ServerRegular } from '@fluentui/react-icons'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { type ComponentProps, type FormEvent, useEffect, useId, useState } from 'react'
+import { Eye, EyeOff, Monitor, Server } from 'lucide-react'
+import { type FormEvent, useId, useState } from 'react'
 import { desktop, errorMessage, setServerGeneration } from '@/shared/api/client'
 import type { Settings } from '@/shared/api/generated'
-import {
-  type Appearance,
-  applyAppearance,
-  normalizeAppearance,
-  readAppearance,
-  rememberAppearance,
-} from '@/shared/appearance'
+import { type Appearance, loadClientAppearance, readAppearance } from '@/shared/appearance'
 import { component } from '@/shared/controller'
 import { setLanguage, translate } from '@/shared/i18n'
+import {
+  MdBanner,
+  MdButton,
+  MdDialog,
+  MdIconButton,
+  MdRadio,
+  MdSpinner,
+  MdTextField,
+  type MdTextFieldProps,
+} from '@/shared/material'
 import appIcon from '../../assets/icon.svg'
-import { moviePilotTheme, useDarkMode } from './theme'
+import { ShellTheme } from './Shell'
 import { WindowControls } from './WindowControls'
 import { WorkspaceHost } from './WorkspaceHost'
 import { useWindowChrome } from './window-chrome'
@@ -51,10 +40,6 @@ interface ServerSelection {
 
 function applySession(session: ServerSession) {
   setServerGeneration(session.generation)
-  const appearance = normalizeAppearance(session.settings)
-  rememberAppearance(appearance)
-  applyAppearance(appearance)
-  setLanguage(appearance.language)
 }
 
 export function Desktop({ initialAppearance }: { initialAppearance: Appearance }) {
@@ -62,16 +47,19 @@ export function Desktop({ initialAppearance }: { initialAppearance: Appearance }
   const [loading, setLoading] = useState(desktop)
   const [failure, setFailure] = useState('')
   const [switching, setSwitching] = useState<ServerSelection>()
-  const appearance = switching ? readAppearance() : initialAppearance
-  const dark = useDarkMode(appearance.theme)
-  const theme = moviePilotTheme(appearance.hue, dark)
+  const [appearance, setAppearance] = useState<Appearance>(initialAppearance)
   const t: typeof translate = (key, params) => translate(key, params, appearance.language)
 
   async function load() {
     setLoading(true)
     setFailure('')
     try {
-      const saved = await invoke<ServerSelection>('server_selection')
+      const [saved, clientAppearance] = await Promise.all([
+        invoke<ServerSelection>('server_selection'),
+        loadClientAppearance(),
+      ])
+      setAppearance(clientAppearance)
+      setLanguage(clientAppearance.language)
       if (saved.session) applySession(saved.session)
       setSelection(saved)
     } catch (error) {
@@ -81,11 +69,12 @@ export function Desktop({ initialAppearance }: { initialAppearance: Appearance }
     }
   }
 
-  useEffect(() => {
+  useState(() => {
     if (desktop) void load()
-  }, [])
+  })
 
   async function switchServer() {
+    setAppearance(readAppearance())
     try {
       setSwitching(await invoke<ServerSelection>('server_selection', { switching: true }))
     } catch {
@@ -116,45 +105,51 @@ export function Desktop({ initialAppearance }: { initialAppearance: Appearance }
           switchServer={() => void switchServer()}
         />
         {switching && (
-          <FluentProvider theme={theme}>
+          <ShellTheme appearance={appearance}>
             <ServerChooser selection={switching} t={t} connected={connected} cancel={() => setSwitching(undefined)} />
-          </FluentProvider>
+          </ShellTheme>
         )}
       </>
     )
   }
   return (
-    <FluentProvider theme={theme} className="startup-window">
-      {!loading && <StartupTitlebar />}
-      <main className="startup">
-        <section className={selection ? 'startup-card' : 'startup-card startup-status'} aria-labelledby="startup-title">
-          {selection ? (
-            <ServerChooser selection={selection} t={t} connected={connected} />
-          ) : (
-            <>
-              <StartupBrand />
-              {loading ? (
-                <Spinner size="medium" label={t('loading')} labelPosition="after" />
-              ) : (
-                <>
-                  <MessageBar intent="error" role="alert">
-                    <MessageBarBody>{failure}</MessageBarBody>
-                  </MessageBar>
-                  <div className="startup-actions">
-                    <Button size="large" onClick={() => void getCurrentWindow().close()}>
-                      {t('startupQuit')}
-                    </Button>
-                    <Button size="large" appearance="primary" onClick={() => void load()}>
-                      {t('startupRetry')}
-                    </Button>
+    <ShellTheme appearance={appearance}>
+      <div className="startup-window">
+        {!loading && <StartupTitlebar />}
+        <main className="startup">
+          <section
+            className={selection ? 'startup-card' : 'startup-card startup-status'}
+            aria-labelledby="startup-title"
+          >
+            {selection ? (
+              <ServerChooser selection={selection} t={t} connected={connected} />
+            ) : (
+              <>
+                <StartupBrand />
+                {loading ? (
+                  <div className="startup-loading" role="status" aria-live="polite">
+                    <MdSpinner aria-label={t('loading')} />
+                    <span>{t('loading')}</span>
                   </div>
-                </>
-              )}
-            </>
-          )}
-        </section>
-      </main>
-    </FluentProvider>
+                ) : (
+                  <>
+                    <MdBanner tone="error">{failure}</MdBanner>
+                    <div className="startup-actions">
+                      <MdButton variant="outlined" onClick={() => void getCurrentWindow().close()}>
+                        {t('startupQuit')}
+                      </MdButton>
+                      <MdButton variant="filled" onClick={() => void load()}>
+                        {t('startupRetry')}
+                      </MdButton>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </section>
+        </main>
+      </div>
+    </ShellTheme>
   )
 }
 
@@ -194,22 +189,20 @@ function StartupBrand() {
   )
 }
 
-function PasswordInput({ t, ...props }: ComponentProps<typeof Input> & { t: typeof translate }) {
+function PasswordInput({ t, ...props }: MdTextFieldProps & { t: typeof translate }) {
   const [visible, setVisible] = useState(false)
   const label = t(visible ? 'startupHidePassword' : 'startupShowPassword')
   return (
-    <Input
+    <MdTextField
       {...props}
       type={visible ? 'text' : 'password'}
-      contentAfter={
-        <Button
+      trailingIcon={
+        <MdIconButton
           type="button"
-          appearance="subtle"
-          size="small"
           aria-label={label}
           title={label}
           disabled={props.disabled}
-          icon={visible ? <EyeOffRegular /> : <EyeRegular />}
+          icon={visible ? <EyeOff size={18} /> : <Eye size={18} />}
           onClick={() => setVisible(!visible)}
         />
       }
@@ -242,7 +235,6 @@ function ServerChooser({
   const [confirmation, setConfirmation] = useState('')
   const localDescriptionId = useId()
   const remoteDescriptionId = useId()
-  const failureId = useId()
   const rememberedEndpoint = !!selection.endpoint && endpoint.trim() === selection.endpoint
   const title = t(cancel ? 'switchServer' : 'chooseServer')
   const localSetup = target === 'local' && setup
@@ -251,6 +243,14 @@ function ServerChooser({
     target === 'remote' ? 'startupRemoteSignIn' : localSetup ? 'createInitialAdmin' : 'startupLocalConnect',
   )
   const DetailHeading = cancel ? 'h3' : 'h2'
+
+  function selectTarget(next: ServerTarget) {
+    setTarget(next)
+    setFailure('')
+    setPassword('')
+    setConfirmation('')
+    setRemotePassword('')
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -308,54 +308,44 @@ function ServerChooser({
               <h2 className="server-options-title">{title}</h2>
             </>
           )}
-          <RadioGroup
-            className="server-options-list"
-            aria-label={title}
-            value={target}
-            disabled={busy}
-            onChange={(_, { value }) => {
-              setTarget(value === 'remote' ? 'remote' : 'local')
-              setFailure('')
-              setPassword('')
-              setConfirmation('')
-              setRemotePassword('')
-            }}
-          >
-            <Radio
-              className="server-option"
-              value="local"
-              aria-label={t('serverLocal')}
-              aria-describedby={localDescriptionId}
-              label={{
-                children: (
-                  <>
-                    <DesktopRegular className="server-option-icon" aria-hidden />
+          <div className="server-options-list" role="radiogroup" aria-label={title}>
+            <div className={`server-option${target === 'local' ? ' selected' : ''}`}>
+              <MdRadio
+                name="server-target"
+                value="local"
+                checked={target === 'local'}
+                disabled={busy}
+                onSelect={() => selectTarget('local')}
+                label={
+                  <span className="server-option-label">
+                    <Monitor size={22} className="server-option-icon" aria-hidden />
                     <span className="server-option-copy">
                       <strong>{t('serverLocal')}</strong>
                       <span id={localDescriptionId}>{t('startupLocalDescription')}</span>
                     </span>
-                  </>
-                ),
-              }}
-            />
-            <Radio
-              className="server-option"
-              value="remote"
-              aria-label={t('serverRemote')}
-              aria-describedby={remoteDescriptionId}
-              label={{
-                children: (
-                  <>
-                    <ServerRegular className="server-option-icon" aria-hidden />
+                  </span>
+                }
+              />
+            </div>
+            <div className={`server-option${target === 'remote' ? ' selected' : ''}`}>
+              <MdRadio
+                name="server-target"
+                value="remote"
+                checked={target === 'remote'}
+                disabled={busy}
+                onSelect={() => selectTarget('remote')}
+                label={
+                  <span className="server-option-label">
+                    <Server size={22} className="server-option-icon" aria-hidden />
                     <span className="server-option-copy">
                       <strong>{t('serverRemote')}</strong>
                       <span id={remoteDescriptionId}>{t('startupRemoteDescription')}</span>
                     </span>
-                  </>
-                ),
-              }}
-            />
-          </RadioGroup>
+                  </span>
+                }
+              />
+            </div>
+          </div>
         </div>
       )}
       <div className="server-details">
@@ -366,129 +356,111 @@ function ServerChooser({
         </header>
         {localSetup && (
           <div className="server-fields">
-            <Field label={t('initialAdminUsername')} required>
-              <Input
-                size="large"
-                value={username}
-                autoComplete="username"
-                maxLength={128}
-                disabled={busy}
-                onChange={(_, { value }) => setUsername(value)}
-              />
-            </Field>
-            <Field label={t('initialAdminPassword')} hint={t('initialPasswordHint')} required>
-              <PasswordInput
-                t={t}
-                size="large"
-                value={password}
-                autoComplete="new-password"
-                disabled={busy}
-                onChange={(_, { value }) => {
-                  setPassword(value)
-                  if (passwordMismatch) setFailure('')
-                }}
-              />
-            </Field>
-            <Field
+            <MdTextField
+              label={t('initialAdminUsername')}
+              required
+              value={username}
+              autoComplete="username"
+              maxLength={128}
+              disabled={busy}
+              onValueChange={setUsername}
+            />
+            <PasswordInput
+              t={t}
+              label={t('initialAdminPassword')}
+              hint={t('initialPasswordHint')}
+              required
+              value={password}
+              autoComplete="new-password"
+              disabled={busy}
+              onValueChange={(value) => {
+                setPassword(value)
+                if (passwordMismatch) setFailure('')
+              }}
+            />
+            <PasswordInput
+              t={t}
               label={t('initialAdminConfirmPassword')}
               required
-              validationState={passwordMismatch ? 'error' : 'none'}
-            >
-              <PasswordInput
-                t={t}
-                size="large"
-                value={confirmation}
-                autoComplete="new-password"
-                disabled={busy}
-                aria-describedby={passwordMismatch ? failureId : undefined}
-                onChange={(_, { value }) => {
-                  setConfirmation(value)
-                  if (passwordMismatch) setFailure('')
-                }}
-              />
-            </Field>
+              error={passwordMismatch ? t('initialPasswordMismatch') : undefined}
+              value={confirmation}
+              autoComplete="new-password"
+              disabled={busy}
+              onValueChange={(value) => {
+                setConfirmation(value)
+                if (passwordMismatch) setFailure('')
+              }}
+            />
           </div>
         )}
         {target === 'remote' && (
           <div className="server-fields">
-            <Field label={t('remoteConnectionEndpoint')} required>
-              <Input
-                size="large"
-                type="url"
-                value={endpoint}
-                placeholder="https://moviepilot.example.com"
-                spellCheck={false}
-                disabled={busy}
-                onChange={(_, { value }) => setEndpoint(value)}
-              />
-            </Field>
-            <Field label={t('remoteAccountUsername')} required={!rememberedEndpoint}>
-              <Input
-                size="large"
-                value={remoteUsername}
-                autoComplete="username"
-                disabled={busy}
-                onChange={(_, { value }) => setRemoteUsername(value)}
-              />
-            </Field>
-            <Field
+            <MdTextField
+              label={t('remoteConnectionEndpoint')}
+              required
+              type="url"
+              value={endpoint}
+              placeholder="https://moviepilot.example.com"
+              spellCheck={false}
+              disabled={busy}
+              onValueChange={setEndpoint}
+            />
+            <MdTextField
+              label={t('remoteAccountUsername')}
+              required={!rememberedEndpoint}
+              value={remoteUsername}
+              autoComplete="username"
+              disabled={busy}
+              onValueChange={setRemoteUsername}
+            />
+            <PasswordInput
+              t={t}
               label={t('initialAdminPassword')}
               required={!rememberedEndpoint}
               hint={rememberedEndpoint ? t('remoteSavedSession') : undefined}
-            >
-              <PasswordInput
-                t={t}
-                size="large"
-                value={remotePassword}
-                autoComplete="current-password"
-                disabled={busy}
-                onChange={(_, { value }) => setRemotePassword(value)}
-              />
-            </Field>
+              value={remotePassword}
+              autoComplete="current-password"
+              disabled={busy}
+              onValueChange={setRemotePassword}
+            />
           </div>
         )}
-        {failure && (
-          <MessageBar id={failureId} intent="error" role="alert">
-            <MessageBarBody>{failure}</MessageBarBody>
-          </MessageBar>
-        )}
+        {failure && <MdBanner tone="error">{failure}</MdBanner>}
         <div className="startup-actions">
           {cancel ? (
-            <Button type="button" size="large" disabled={busy} onClick={cancel}>
+            <MdButton type="button" variant="text" disabled={busy} onClick={cancel}>
               {t('cancel')}
-            </Button>
+            </MdButton>
           ) : (
-            <Button type="button" size="large" onClick={() => void getCurrentWindow().close()}>
+            <MdButton type="button" variant="outlined" onClick={() => void getCurrentWindow().close()}>
               {t('startupQuit')}
-            </Button>
+            </MdButton>
           )}
-          <Button
-            appearance="primary"
-            size="large"
+          <MdButton
+            variant="filled"
             type="submit"
             disabled={busy}
-            icon={busy ? <Spinner size="tiny" /> : undefined}
+            icon={busy ? <MdSpinner aria-label={t('startupConnecting')} /> : undefined}
           >
             {t(busy ? 'startupConnecting' : localSetup ? 'createInitialAdmin' : 'remoteConnectionConnect')}
-          </Button>
+          </MdButton>
         </div>
       </div>
     </form>
   )
   return cancel ? (
-    <Dialog
+    <MdDialog
       open
-      onOpenChange={(_, { open }) => {
-        if (!open && !busy) cancel()
+      onClose={() => {
+        if (!busy) cancel()
       }}
+      closeLabel={t('close')}
+      title={title}
+      size="md"
+      className="server-dialog"
     >
-      <DialogSurface className="server-dialog">
-        <DialogBody>
-          <DialogTitle>{title}</DialogTitle>
-          {form}
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      {form}
+    </MdDialog>
   ) : (
     form
   )

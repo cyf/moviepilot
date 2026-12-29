@@ -33,7 +33,7 @@
   inset-block-start: 0;
   inset-inline-end: 0;
   height: 64px;
-  background: var(--surface);
+  background: var(--md-sys-color-surface-container-low);
   z-index: 100;
 }
 .window-controls {
@@ -45,7 +45,7 @@
   height: 100%;
   align-items: stretch;
 }
-.window-control.fui-Button {
+.window-control {
   display: grid;
   place-items: center;
   width: 44px;
@@ -54,24 +54,25 @@
   flex: 1 0 0;
   padding: 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
   border-radius: 0;
   cursor: default;
+  --md-icon-button-state-layer-shape: 0px;
 }
 .window-control:focus-visible {
   outline-offset: -3px;
 }
 .window-control:hover:not(:disabled) {
-  background: var(--btn-plain-bg-hover);
-  color: var(--text);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 .window-control:active:not(:disabled) {
-  background: var(--btn-regular-bg-active);
+  background: var(--md-sys-color-surface-container-highest);
 }
 .window-close:hover:not(:disabled),
 .window-close:active:not(:disabled) {
-  background: var(--error-text);
-  color: var(--error-bg);
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
 }
 .window-control-error {
   position: absolute;
@@ -83,12 +84,12 @@
   gap: 8px;
   width: min(300px, calc(100vw - 24px));
   padding: 12px;
-  border: 1px solid var(--error-border);
-  border-radius: var(--radius-medium);
-  background: var(--error-bg);
-  color: var(--error-text);
+  border: 1px solid var(--md-sys-color-error);
+  border-radius: 12px;
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
   font-size: 12px;
-  box-shadow: var(--shadow-large);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--md-sys-color-shadow) 18%, transparent);
 }
 .window-controls-error-dismiss {
   color: inherit;
@@ -97,7 +98,7 @@
   .window-chrome {
     width: 108px;
   }
-  .window-control.fui-Button {
+  .window-control {
     width: 36px;
   }
   .window-control-overlay {
@@ -115,12 +116,12 @@
     width: 96px;
     height: 44px;
   }
-  .window-control.fui-Button {
+  .window-control {
     width: 32px;
   }
 }
 @media (forced-colors: active) {
-  .window-control.fui-Button {
+  .window-control {
     color: ButtonText;
   }
   .window-control:hover:not(:disabled) {

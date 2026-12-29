@@ -1,43 +1,34 @@
 .appearance-controls {
   margin-block-end: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--borderRadiusLarge);
-  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
 }
 
 .appearance-controls .setting-row {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: 20px minmax(0, 1fr) minmax(240px, 320px);
   align-items: center;
   gap: 12px;
-  min-height: 62px;
-  padding: 12px 16px;
+  min-height: 64px;
+  padding: 14px 18px;
 }
 
-.appearance-controls .setting-row + .setting-row { border-block-start: 1px solid var(--border); }
+.appearance-controls .setting-row + .setting-row {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
 
 .setting-row > svg {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   inline-size: 20px;
   block-size: 20px;
 }
 
-.setting-row > .fui-Label { font-size: 14px; font-weight: 600; }
-.setting-row .fui-Select { width: 100%; }
-.setting-row .fui-Select select:not(:disabled) { border-color: var(--colorNeutralStrokeAccessible); }
-.setting-row .fui-Select select:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 1px; }
-
-.theme-color-inline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 4ch auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.theme-color-inline output {
-  color: var(--colorNeutralForeground2);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
+.setting-row-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
 }
 
 .settings-save.appearance-save {
@@ -54,5 +45,7 @@
     padding: 14px 16px;
   }
 
-  .setting-row > :nth-child(3) { grid-column: 2; }
+  .setting-row > :nth-child(3) {
+    grid-column: 2;
+  }
 }

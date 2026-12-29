@@ -1,7 +1,7 @@
-import { Field, Input, Label, Switch, Textarea } from '@fluentui/react-components'
 import { useId, useState } from 'react'
 import type { PostprocessPolicy } from '@/shared/api/generated'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdSwitch, MdTextarea, MdTextField } from '@/shared/material'
 import './automation.css'
 
 export function AutomationFields({
@@ -30,71 +30,72 @@ export function AutomationFields({
         <h2 id="processing-heading">{t('postprocessing')}</h2>
         <div className="automation-setting">
           <div className="automation-setting-label">
-            <Label htmlFor={enabledId}>{t('autoOrganization')}</Label>
+            <label htmlFor={enabledId}>{t('autoOrganization')}</label>
             <p id={`${enabledId}-hint`}>{t('autoOrganizationHint')}</p>
           </div>
-          <Switch
+          <MdSwitch
             id={enabledId}
-            aria-describedby={`${enabledId}-hint`}
             checked={policy.enabled}
-            onChange={(_, { checked }) => setPolicy({ ...policy, enabled: checked })}
+            onChange={(checked) => setPolicy({ ...policy, enabled: checked })}
           />
         </div>
         <div className="automation-setting">
-          <Label htmlFor={scrapeId}>{t('autoScraping')}</Label>
-          <Switch
+          <label htmlFor={scrapeId}>{t('autoScraping')}</label>
+          <MdSwitch
             id={scrapeId}
             checked={policy.scrape}
             disabled={!policy.enabled}
-            onChange={(_, { checked }) => setPolicy({ ...policy, scrape: checked, artwork: checked && policy.artwork })}
+            onChange={(checked) => setPolicy({ ...policy, scrape: checked, artwork: checked && policy.artwork })}
           />
         </div>
         <div className="automation-setting">
-          <Label htmlFor={artworkId}>{t('autoArtwork')}</Label>
-          <Switch
+          <label htmlFor={artworkId}>{t('autoArtwork')}</label>
+          <MdSwitch
             id={artworkId}
             checked={policy.artwork}
             disabled={!policy.enabled || !policy.scrape}
-            onChange={(_, { checked }) => setPolicy({ ...policy, artwork: checked })}
+            onChange={(checked) => setPolicy({ ...policy, artwork: checked })}
           />
         </div>
         <div className="automation-setting">
-          <Label htmlFor={subtitleId}>{t('autoSiteSubtitles')}</Label>
-          <Switch
+          <label htmlFor={subtitleId}>{t('autoSiteSubtitles')}</label>
+          <MdSwitch
             id={subtitleId}
             checked={policy.site_subtitles ?? false}
             disabled={!policy.enabled}
-            onChange={(_, { checked }) => setPolicy({ ...policy, site_subtitles: checked })}
+            onChange={(checked) => setPolicy({ ...policy, site_subtitles: checked })}
           />
         </div>
         <div className="automation-setting">
-          <Label htmlFor={tvSubtitleId}>{t('autoSiteTvSubtitles')}</Label>
-          <Switch
+          <label htmlFor={tvSubtitleId}>{t('autoSiteTvSubtitles')}</label>
+          <MdSwitch
             id={tvSubtitleId}
             checked={policy.site_tv_subtitles ?? false}
             disabled={!policy.enabled}
-            onChange={(_, { checked }) => setPolicy({ ...policy, site_tv_subtitles: checked })}
+            onChange={(checked) => setPolicy({ ...policy, site_tv_subtitles: checked })}
           />
         </div>
         {policy.scrape && (
-          <Field className="automation-template" label={t('autoSeriesDirectory')} hint={t('autoSeriesHint')}>
-            <Textarea
-              value={policy.tv_series_directory}
-              rows={2}
-              maxLength={4096}
-              spellCheck={false}
-              onChange={(_, { value }) => setPolicy({ ...policy, tv_series_directory: value })}
-            />
-          </Field>
+          <MdTextarea
+            containerClassName="automation-template"
+            label={t('autoSeriesDirectory')}
+            hint={t('autoSeriesHint')}
+            value={policy.tv_series_directory}
+            rows={2}
+            maxLength={4096}
+            spellCheck={false}
+            onValueChange={(value) => setPolicy({ ...policy, tv_series_directory: value })}
+          />
         )}
       </section>
       <div className="automation-setting automation-interval">
         <div className="automation-setting-label">
-          <Label htmlFor={intervalId}>{t('subscriptionSystemInterval')}</Label>
+          <label htmlFor={intervalId}>{t('subscriptionSystemInterval')}</label>
           <p id={`${intervalId}-hint`}>{t('subscriptionSystemIntervalHint')}</p>
         </div>
-        <Input
+        <MdTextField
           id={intervalId}
+          containerClassName="automation-interval-field"
           type="number"
           min={1}
           max={8760}
@@ -102,7 +103,7 @@ export function AutomationFields({
           required
           aria-describedby={`${intervalId}-hint`}
           value={emptyInterval === interval ? '' : String(interval)}
-          onChange={(_, { value }) => {
+          onValueChange={(value) => {
             setEmptyInterval(value === '' ? interval : undefined)
             if (value !== '') setInterval(Number(value))
           }}

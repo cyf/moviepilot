@@ -1,21 +1,12 @@
-import { Button, FluentProvider } from '@fluentui/react-components'
-import {
-  AlertRegular,
-  AppsRegular,
-  ColorRegular,
-  DarkThemeRegular,
-  DesktopRegular,
-  DismissRegular,
-  NavigationRegular,
-  WeatherSunnyRegular,
-} from '@fluentui/react-icons'
-import { Fragment, type ReactNode, useMemo } from 'react'
+import { Bell, LayoutGrid, Menu, Monitor, Moon, Palette, Sun, X } from 'lucide-react'
+import { Fragment, type ReactNode, useEffect } from 'react'
 import type { Appearance } from '@/shared/appearance'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdIconButton } from '@/shared/material'
 import appIcon from '../../assets/icon.svg'
 import { pageIcons } from './icons'
 import { manageGroups, type Page, type Section, sectionFor, sections } from './navigation'
-import { moviePilotTheme, useDarkMode } from './theme'
+import { applyMaterialTheme, useDarkMode } from './theme'
 import './shell.css'
 
 type Labels = Record<Page | Section, string>
@@ -24,18 +15,18 @@ const groupLabels = new Map<Page, TranslationKey>(manageGroups.map(({ label, pag
 
 export function ShellTheme({ appearance, children }: { appearance: Appearance; children: ReactNode }) {
   const dark = useDarkMode(appearance.theme)
-  const theme = useMemo(() => moviePilotTheme(appearance.hue, dark), [appearance.hue, dark])
-  return (
-    <FluentProvider className="shell-theme" theme={theme} applyStylesToPortals>
-      {children}
-    </FluentProvider>
-  )
+  useEffect(() => {
+    applyMaterialTheme(appearance.hue, dark)
+  }, [appearance.hue, dark])
+
+  return <div className="shell-theme">{children}</div>
 }
 
 type ToolbarProps = {
   page: Page
   labels: Labels
   theme: Appearance['theme']
+  hue: number
   themeLabel: string
   sectionsLabel: string
   openLabel: string
@@ -55,6 +46,7 @@ export function Toolbar({
   page,
   labels,
   theme,
+  hue,
   themeLabel,
   sectionsLabel,
   openLabel,
@@ -70,40 +62,36 @@ export function Toolbar({
   toggleTheme,
 }: ToolbarProps) {
   const activeSection = sectionFor(page)
-  const ThemeIcon = theme === 'light' ? WeatherSunnyRegular : theme === 'dark' ? DarkThemeRegular : DesktopRegular
+  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
   return (
     <>
-      <Button
+      <MdIconButton
         type="button"
-        appearance="subtle"
-        className="mobile-menu-button icon-button"
+        className="mobile-menu-button"
         data-control="drawer"
-        icon={drawer ? <DismissRegular /> : <NavigationRegular />}
+        icon={drawer ? <X size={20} /> : <Menu size={20} />}
         aria-label={openLabel}
         aria-controls="page-navigation"
         aria-expanded={drawer}
         onClick={toggleNavigation}
       />
-      <Button
-        as="a"
+      <a
         href="/"
-        appearance="transparent"
-        className="brand"
-        icon={<img src={appIcon} alt="" />}
+        className="brand topbar-brand"
         aria-label={`MoviePilot · ${labels.overview}`}
         onClick={(event) => {
           event.preventDefault()
           navigate('overview')
         }}
       >
+        <img src={appIcon} alt="" />
         <span>MoviePilot</span>
-      </Button>
+      </a>
       <nav className="section-nav" aria-label={sectionsLabel}>
         {sections.map(({ id, pages }) => (
-          <Button
+          <button
             key={id}
             type="button"
-            appearance="subtle"
             data-section={id}
             className={`section-tab${activeSection === id ? ' active' : ''}`}
             aria-current={activeSection === id ? 'page' : undefined}
@@ -111,45 +99,49 @@ export function Toolbar({
             onClick={() => navigate(pages[0])}
           >
             <span>{labels[id]}</span>
-          </Button>
+          </button>
         ))}
       </nav>
       <div className="topbar-right">
         <div className="topbar-tools">
-          <Button
+          <MdIconButton
             type="button"
-            appearance="subtle"
             data-control="apps"
-            icon={<AppsRegular />}
+            selected={appsOpen}
+            icon={<LayoutGrid size={19} />}
             aria-label={appsLabel}
             title={appsLabel}
             aria-controls="app-center"
             aria-expanded={appsOpen}
             onClick={toggleApps}
           />
-          <Button
+          <MdIconButton
             type="button"
-            appearance="subtle"
             data-control="hue"
-            icon={<ColorRegular />}
+            selected={hueOpen}
+            icon={
+              <span className="hue-dot-icon">
+                <Palette size={19} />
+                <span className="hue-dot-swatch" style={{ backgroundColor: `oklch(0.65 0.17 ${hue})` }} />
+              </span>
+            }
             aria-label={hueLabel}
             title={hueLabel}
             aria-controls="theme-palette"
             aria-expanded={hueOpen}
             onClick={togglePalette}
           />
-          <Button
+          <MdIconButton
             type="button"
-            appearance="subtle"
-            icon={<ThemeIcon />}
+            icon={<ThemeIcon size={19} />}
             aria-label={themeLabel}
             title={themeLabel}
             onClick={toggleTheme}
           />
-          <Button
+          <MdIconButton
             type="button"
-            appearance="subtle"
-            icon={<AlertRegular />}
+            selected={page === 'notifications'}
+            icon={<Bell size={19} />}
             aria-label={labels.notifications}
             title={labels.notifications}
             onClick={() => navigate('notifications')}
@@ -188,21 +180,20 @@ export function Sidebar({
                     <span>{groupLabel(group)}</span>
                   </div>
                 )}
-                <Button
+                <button
                   title={labels[item]}
                   type="button"
-                  appearance="subtle"
                   className={`nav-item${page === item ? ' active' : ''}`}
                   data-page={item}
                   data-section={id}
                   aria-label={labels[item]}
                   aria-current={page === item ? 'page' : undefined}
-                  icon={<Icon />}
                   onClick={() => navigate(item)}
                 >
-                  <span>{labels[item]}</span>
+                  <Icon size={20} className="nav-item-icon" aria-hidden />
+                  <span className="nav-item-label">{labels[item]}</span>
                   {item === 'subscriptions' && subscriptions > 0 && <span className="nav-count">{subscriptions}</span>}
-                </Button>
+                </button>
               </Fragment>
             )
           })}

@@ -1,14 +1,7 @@
-import {
-  Button,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  MessageBarTitle,
-  Spinner,
-} from '@fluentui/react-components'
-import { ArrowClockwiseRegular, DismissRegular } from '@fluentui/react-icons'
+import { RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdBanner, MdButton, MdSpinner } from '@/shared/material'
 
 type Props = {
   title: string
@@ -32,27 +25,33 @@ export function PageHeader({ title, subtitle, actions, loading, refreshing, erro
         </div>
         {actions}
         {refresh && (
-          <Button
+          <MdButton
+            variant="tonal"
             disabled={refreshing}
-            icon={refreshing ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />}
+            icon={refreshing ? <MdSpinner aria-label={t('loading')} /> : <RefreshCw size={16} />}
             onClick={refresh}
           >
             {t('refresh')}
-          </Button>
+          </MdButton>
         )}
       </div>
       {error && (
-        <MessageBar className="page-error" intent="error" role="alert">
-          <MessageBarBody>
-            <MessageBarTitle>{t('actionFailed')}</MessageBarTitle>
-            {error}
-          </MessageBarBody>
-          <MessageBarActions>
-            <Button appearance="transparent" aria-label={t('close')} icon={<DismissRegular />} onClick={dismiss} />
-          </MessageBarActions>
-        </MessageBar>
+        <MdBanner
+          className="page-error"
+          tone="error"
+          title={t('actionFailed')}
+          onDismiss={dismiss}
+          dismissLabel={t('close')}
+        >
+          {error}
+        </MdBanner>
       )}
-      {loading && <Spinner className="page-loading" size="tiny" label={t('loading')} />}
+      {loading && (
+        <div className="page-loading" role="status" aria-live="polite">
+          <MdSpinner aria-label={t('loading')} />
+          <span>{t('loading')}</span>
+        </div>
+      )}
     </>
   )
 }

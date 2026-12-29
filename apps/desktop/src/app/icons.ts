@@ -1,25 +1,4 @@
 import {
-  AlertRegular,
-  type AppsRegular,
-  ArchiveRegular,
-  ArrowDownloadRegular,
-  BotRegular,
-  ColorRegular,
-  DatabaseRegular,
-  FolderOpenRegular,
-  GlobeRegular,
-  HeartPulseRegular,
-  HomeRegular,
-  LinkRegular,
-  MoviesAndTvRegular,
-  MusicNote2Regular,
-  PuzzlePieceRegular,
-  SearchRegular,
-  ServerRegular,
-  TaskListSquareLtrRegular,
-  VideoClipRegular,
-} from '@fluentui/react-icons'
-import {
   Activity,
   Archive,
   Bell,
@@ -45,30 +24,6 @@ import {
 import type { Page } from '@/app/navigation'
 
 export const pageIcons = {
-  overview: HomeRegular,
-  discover: MoviesAndTvRegular,
-  music: MusicNote2Regular,
-  search: SearchRegular,
-  subscriptions: VideoClipRegular,
-  downloads: ArrowDownloadRegular,
-  workflows: TaskListSquareLtrRegular,
-  assistant: BotRegular,
-  library: FolderOpenRegular,
-  intake: ArchiveRegular,
-  storage: DatabaseRegular,
-  settingsAppearance: ColorRegular,
-  settingsConnections: LinkRegular,
-  settingsDownloaders: ServerRegular,
-  settingsOrganization: FolderOpenRegular,
-  settingsAutomation: TaskListSquareLtrRegular,
-  settingsSystem: DatabaseRegular,
-  diagnostics: HeartPulseRegular,
-  sites: GlobeRegular,
-  plugins: PuzzlePieceRegular,
-  notifications: AlertRegular,
-} satisfies Record<Page, typeof AppsRegular>
-
-export const materialPageIcons = {
   overview: Home,
   discover: Clapperboard,
   music: Music,
@@ -91,3 +46,5 @@ export const materialPageIcons = {
   plugins: Puzzle,
   notifications: Bell,
 } satisfies Record<Page, LucideIcon>
+
+export const materialPageIcons = pageIcons

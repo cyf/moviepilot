@@ -2,7 +2,7 @@
   max-width: 62ch;
   margin-inline-start: 34px;
   font-size: 13px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   text-wrap: pretty;
 }
 

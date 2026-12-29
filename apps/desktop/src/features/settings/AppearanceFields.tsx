@@ -1,9 +1,9 @@
-import { Label, Select } from '@fluentui/react-components'
-import { ColorRegular, DarkThemeRegular, LocalLanguageRegular } from '@fluentui/react-icons'
+import { Contrast, Languages, Palette } from 'lucide-react'
 import { useId } from 'react'
 import type { Appearance, Locale, Theme } from '@/shared/appearance'
 import type { TranslationKey } from '@/shared/i18n'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdSelect } from '@/shared/material'
 import { HuePicker } from './HuePicker'
 import './appearance.css'
 
@@ -29,12 +29,14 @@ export function AppearanceFields({
   return (
     <div className="appearance-controls">
       <div className="setting-row">
-        <DarkThemeRegular aria-hidden />
-        <Label htmlFor={themeId}>{t('theme')}</Label>
-        <Select
+        <Contrast size={20} aria-hidden />
+        <label className="setting-row-label" htmlFor={themeId}>
+          {t('theme')}
+        </label>
+        <MdSelect
           id={themeId}
           value={appearance.theme}
-          onChange={(_, { value }) => {
+          onValueChange={(value) => {
             if (Object.hasOwn(themeLabels, value)) setTheme(value as Theme)
           }}
         >
@@ -43,15 +45,17 @@ export function AppearanceFields({
               {t(label)}
             </option>
           ))}
-        </Select>
+        </MdSelect>
       </div>
       <div className="setting-row">
-        <LocalLanguageRegular aria-hidden />
-        <Label htmlFor={languageId}>{t('language')}</Label>
-        <Select
+        <Languages size={20} aria-hidden />
+        <label className="setting-row-label" htmlFor={languageId}>
+          {t('language')}
+        </label>
+        <MdSelect
           id={languageId}
           value={appearance.language}
-          onChange={(_, { value }) => {
+          onValueChange={(value) => {
             if (value === 'en' || value === 'zh-Hans') setLanguage(value)
           }}
         >
@@ -61,11 +65,13 @@ export function AppearanceFields({
           <option value="zh-Hans" lang="zh-Hans">
             简体中文
           </option>
-        </Select>
+        </MdSelect>
       </div>
       <div className="setting-row theme-color-field">
-        <ColorRegular aria-hidden />
-        <Label htmlFor={hueId}>{t('themeColor')}</Label>
+        <Palette size={20} aria-hidden />
+        <label className="setting-row-label" htmlFor={hueId}>
+          {t('themeColor')}
+        </label>
         <HuePicker
           controlId={hueId}
           value={appearance.hue}

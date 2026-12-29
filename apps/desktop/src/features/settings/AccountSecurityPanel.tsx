@@ -1,30 +1,9 @@
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Input,
-  MessageBar,
-  MessageBarBody,
-  Spinner,
-} from '@fluentui/react-components'
-import {
-  ArrowSyncRegular,
-  CheckmarkRegular,
-  CopyRegular,
-  KeyRegular,
-  ShieldCheckmarkRegular,
-  ShieldLockRegular,
-} from '@fluentui/react-icons'
+import { Check, Copy, KeyRound, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { AccountMfaSetup, AccountMfaStatus } from '@/shared/api/generated'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdBadge, MdBanner, MdButton, MdDialog, MdSpinner, MdTextField } from '@/shared/material'
 import './account-security.css'
 
 type MfaDialogMode = 'none' | 'setup' | 'recovery' | 'regenerate' | 'disable'
@@ -167,19 +146,15 @@ export function AccountSecurityPanel() {
           <p className="account-security-secondary">{t('mfaSubtitle')}</p>
         </div>
         {loading ? (
-          <Spinner size="tiny" />
+          <MdSpinner aria-label={t('loading')} />
         ) : (
-          <Badge appearance={status?.enabled ? 'filled' : 'outline'} color={status?.enabled ? 'success' : 'subtle'}>
+          <MdBadge tone={status?.enabled ? 'success' : 'neutral'} variant={status?.enabled ? 'filled' : 'outlined'}>
             {badgeText}
-          </Badge>
+          </MdBadge>
         )}
       </div>
 
-      {error && (
-        <MessageBar intent="error" role="alert">
-          <MessageBarBody>{error}</MessageBarBody>
-        </MessageBar>
-      )}
+      {error && <MdBanner tone="error">{error}</MdBanner>}
 
       {status?.enabled && (
         <p className="account-security-secondary">
@@ -189,18 +164,19 @@ export function AccountSecurityPanel() {
 
       <div className="account-security-actions">
         {!status?.enabled ? (
-          <Button
-            appearance="primary"
-            icon={<ShieldCheckmarkRegular />}
+          <MdButton
+            variant="filled"
+            icon={<ShieldCheck size={16} />}
             disabled={busy || loading}
             onClick={() => void startSetup()}
           >
             {t('mfaEnable')}
-          </Button>
+          </MdButton>
         ) : (
           <>
-            <Button
-              icon={<ArrowSyncRegular />}
+            <MdButton
+              variant="tonal"
+              icon={<RefreshCw size={16} />}
               disabled={busy || loading}
               onClick={() => {
                 setCode('')
@@ -209,10 +185,10 @@ export function AccountSecurityPanel() {
               }}
             >
               {t('mfaRegenerate')}
-            </Button>
-            <Button
-              appearance="subtle"
-              icon={<ShieldLockRegular />}
+            </MdButton>
+            <MdButton
+              variant="text"
+              icon={<ShieldOff size={16} />}
               disabled={busy || loading}
               onClick={() => {
                 setCode('')
@@ -221,191 +197,188 @@ export function AccountSecurityPanel() {
               }}
             >
               {t('mfaDisable')}
-            </Button>
+            </MdButton>
           </>
         )}
       </div>
 
-      <Dialog
+      <MdDialog
         open={mode !== 'none'}
-        modalType={busy ? 'alert' : 'modal'}
-        onOpenChange={(_, data) => {
-          if (!data.open) closeDialog()
-        }}
+        onClose={closeDialog}
+        closeLabel={t('close')}
+        title={
+          mode === 'setup'
+            ? t('mfaSetupTitle')
+            : mode === 'recovery'
+              ? t('mfaRecoveryTitle')
+              : mode === 'regenerate'
+                ? t('mfaRegenerateTitle')
+                : t('mfaDisableTitle')
+        }
+        actions={
+          <>
+            {mode === 'setup' && (
+              <>
+                <MdButton variant="text" disabled={busy} onClick={closeDialog}>
+                  {t('cancel')}
+                </MdButton>
+                <MdButton
+                  type="button"
+                  variant="filled"
+                  icon={<KeyRound size={16} />}
+                  disabled={busy || !code.trim()}
+                  onClick={() => void confirmEnable()}
+                >
+                  {t('mfaVerifyEnable')}
+                </MdButton>
+              </>
+            )}
+            {mode === 'recovery' && (
+              <>
+                <MdButton
+                  variant="tonal"
+                  icon={copiedField === 'codes' ? <Check size={16} /> : <Copy size={16} />}
+                  onClick={() => void copyText('codes', recoveryCodes.join('\n'))}
+                >
+                  {t(copiedField === 'codes' ? 'mfaCopied' : 'mfaCopyAll')}
+                </MdButton>
+                <MdButton variant="filled" onClick={closeDialog}>
+                  {t('mfaDone')}
+                </MdButton>
+              </>
+            )}
+            {mode === 'regenerate' && (
+              <>
+                <MdButton variant="text" disabled={busy} onClick={closeDialog}>
+                  {t('cancel')}
+                </MdButton>
+                <MdButton
+                  type="button"
+                  variant="filled"
+                  disabled={busy || !code.trim()}
+                  onClick={() => void confirmRegenerate()}
+                >
+                  {t('mfaRegenerate')}
+                </MdButton>
+              </>
+            )}
+            {mode === 'disable' && (
+              <>
+                <MdButton variant="text" disabled={busy} onClick={closeDialog}>
+                  {t('cancel')}
+                </MdButton>
+                <MdButton
+                  type="button"
+                  variant="filled"
+                  disabled={busy || !code.trim()}
+                  onClick={() => void confirmDisable()}
+                >
+                  {t('mfaDisable')}
+                </MdButton>
+              </>
+            )}
+          </>
+        }
       >
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>
-              {mode === 'setup'
-                ? t('mfaSetupTitle')
-                : mode === 'recovery'
-                  ? t('mfaRecoveryTitle')
-                  : mode === 'regenerate'
-                    ? t('mfaRegenerateTitle')
-                    : t('mfaDisableTitle')}
-            </DialogTitle>
-            <DialogContent>
-              <div className="account-security-dialog">
-                {dialogError && (
-                  <MessageBar intent="error" role="alert">
-                    <MessageBarBody>{dialogError}</MessageBarBody>
-                  </MessageBar>
-                )}
+        <div className="account-security-dialog">
+          {dialogError && <MdBanner tone="error">{dialogError}</MdBanner>}
 
-                {mode === 'setup' && setup && (
-                  <>
-                    <p className="account-security-secondary">{t('mfaSetupHint')}</p>
-                    <Field label={t('mfaProvisioningUri')}>
-                      <div className="account-security-copy-row">
-                        <Input value={setup.otpauth_uri} readOnly />
-                        <Button
-                          icon={copiedField === 'uri' ? <CheckmarkRegular /> : <CopyRegular />}
-                          onClick={() => void copyText('uri', setup.otpauth_uri)}
-                        >
-                          {t(copiedField === 'uri' ? 'mfaCopied' : 'mfaCopy')}
-                        </Button>
-                      </div>
-                    </Field>
-                    <Field label={t('mfaManualSecret')}>
-                      <div className="account-security-copy-row">
-                        <Input value={setup.secret} readOnly />
-                        <Button
-                          icon={copiedField === 'secret' ? <CheckmarkRegular /> : <CopyRegular />}
-                          onClick={() => void copyText('secret', setup.secret)}
-                        >
-                          {t(copiedField === 'secret' ? 'mfaCopied' : 'mfaCopy')}
-                        </Button>
-                      </div>
-                    </Field>
-                    <form
-                      id="mfa-enable-form"
-                      onSubmit={(event) => {
-                        event.preventDefault()
-                        void confirmEnable()
-                      }}
-                    >
-                      <Field label={t('mfaVerificationCode')} required>
-                        <Input
-                          value={code}
-                          placeholder={t('mfaVerificationPlaceholder')}
-                          autoComplete="one-time-code"
-                          onChange={(_, data) => setCode(data.value)}
-                        />
-                      </Field>
-                    </form>
-                  </>
-                )}
-
-                {mode === 'recovery' && (
-                  <>
-                    <MessageBar intent="warning">
-                      <MessageBarBody>{t('mfaRecoveryWarning')}</MessageBarBody>
-                    </MessageBar>
-                    <div className="account-security-recovery-grid">
-                      {recoveryCodes.map((item) => (
-                        <code key={item} className="account-security-recovery-code">
-                          {item}
-                        </code>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {mode === 'regenerate' && (
-                  <form
-                    id="mfa-regenerate-form"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void confirmRegenerate()
-                    }}
-                  >
-                    <p className="account-security-secondary">{t('mfaRegenerateHint')}</p>
-                    <Field label={t('mfaVerificationCode')} required>
-                      <Input
-                        value={code}
-                        placeholder={t('mfaVerificationPlaceholder')}
-                        autoComplete="one-time-code"
-                        onChange={(_, data) => setCode(data.value)}
-                      />
-                    </Field>
-                  </form>
-                )}
-
-                {mode === 'disable' && (
-                  <form
-                    id="mfa-disable-form"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void confirmDisable()
-                    }}
-                  >
-                    <p className="account-security-secondary">{t('mfaDisableHint')}</p>
-                    <Field label={t('mfaVerificationCode')} required>
-                      <Input
-                        value={code}
-                        placeholder={t('mfaDisableCodePlaceholder')}
-                        autoComplete="one-time-code"
-                        onChange={(_, data) => setCode(data.value)}
-                      />
-                    </Field>
-                  </form>
-                )}
+          {mode === 'setup' && setup && (
+            <>
+              <p className="account-security-secondary">{t('mfaSetupHint')}</p>
+              <div className="account-security-copy-row">
+                <MdTextField label={t('mfaProvisioningUri')} value={setup.otpauth_uri} readOnly />
+                <MdButton
+                  variant="tonal"
+                  icon={copiedField === 'uri' ? <Check size={16} /> : <Copy size={16} />}
+                  onClick={() => void copyText('uri', setup.otpauth_uri)}
+                >
+                  {t(copiedField === 'uri' ? 'mfaCopied' : 'mfaCopy')}
+                </MdButton>
               </div>
-            </DialogContent>
-            <DialogActions>
-              {mode === 'setup' && (
-                <>
-                  <Button disabled={busy} onClick={closeDialog}>
-                    {t('cancel')}
-                  </Button>
-                  <Button
-                    type="submit"
-                    form="mfa-enable-form"
-                    appearance="primary"
-                    icon={<KeyRegular />}
-                    disabled={busy || !code.trim()}
-                  >
-                    {t('mfaVerifyEnable')}
-                  </Button>
-                </>
-              )}
-              {mode === 'recovery' && (
-                <>
-                  <Button
-                    icon={copiedField === 'codes' ? <CheckmarkRegular /> : <CopyRegular />}
-                    onClick={() => void copyText('codes', recoveryCodes.join('\n'))}
-                  >
-                    {t(copiedField === 'codes' ? 'mfaCopied' : 'mfaCopyAll')}
-                  </Button>
-                  <Button appearance="primary" onClick={closeDialog}>
-                    {t('mfaDone')}
-                  </Button>
-                </>
-              )}
-              {mode === 'regenerate' && (
-                <>
-                  <Button disabled={busy} onClick={closeDialog}>
-                    {t('cancel')}
-                  </Button>
-                  <Button type="submit" form="mfa-regenerate-form" appearance="primary" disabled={busy || !code.trim()}>
-                    {t('mfaRegenerate')}
-                  </Button>
-                </>
-              )}
-              {mode === 'disable' && (
-                <>
-                  <Button disabled={busy} onClick={closeDialog}>
-                    {t('cancel')}
-                  </Button>
-                  <Button type="submit" form="mfa-disable-form" appearance="primary" disabled={busy || !code.trim()}>
-                    {t('mfaDisable')}
-                  </Button>
-                </>
-              )}
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+              <div className="account-security-copy-row">
+                <MdTextField label={t('mfaManualSecret')} value={setup.secret} readOnly />
+                <MdButton
+                  variant="tonal"
+                  icon={copiedField === 'secret' ? <Check size={16} /> : <Copy size={16} />}
+                  onClick={() => void copyText('secret', setup.secret)}
+                >
+                  {t(copiedField === 'secret' ? 'mfaCopied' : 'mfaCopy')}
+                </MdButton>
+              </div>
+              <form
+                id="mfa-enable-form"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void confirmEnable()
+                }}
+              >
+                <MdTextField
+                  label={t('mfaVerificationCode')}
+                  required
+                  value={code}
+                  placeholder={t('mfaVerificationPlaceholder')}
+                  autoComplete="one-time-code"
+                  onValueChange={setCode}
+                />
+              </form>
+            </>
+          )}
+
+          {mode === 'recovery' && (
+            <>
+              <MdBanner tone="warning">{t('mfaRecoveryWarning')}</MdBanner>
+              <div className="account-security-recovery-grid">
+                {recoveryCodes.map((item) => (
+                  <code key={item} className="account-security-recovery-code">
+                    {item}
+                  </code>
+                ))}
+              </div>
+            </>
+          )}
+
+          {mode === 'regenerate' && (
+            <form
+              id="mfa-regenerate-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void confirmRegenerate()
+              }}
+            >
+              <p className="account-security-secondary">{t('mfaRegenerateHint')}</p>
+              <MdTextField
+                label={t('mfaVerificationCode')}
+                required
+                value={code}
+                placeholder={t('mfaVerificationPlaceholder')}
+                autoComplete="one-time-code"
+                onValueChange={setCode}
+              />
+            </form>
+          )}
+
+          {mode === 'disable' && (
+            <form
+              id="mfa-disable-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void confirmDisable()
+              }}
+            >
+              <p className="account-security-secondary">{t('mfaDisableHint')}</p>
+              <MdTextField
+                label={t('mfaVerificationCode')}
+                required
+                value={code}
+                placeholder={t('mfaDisableCodePlaceholder')}
+                autoComplete="one-time-code"
+                onValueChange={setCode}
+              />
+            </form>
+          )}
+        </div>
+      </MdDialog>
     </section>
   )
 }

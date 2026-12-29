@@ -98,12 +98,17 @@ import type {
 } from '@/shared/api/generated'
 import { DEFAULT_NAMING, DEFAULT_POSTPROCESSING } from '@/shared/api/generated'
 import {
+  type Appearance,
   animateThemeChange,
   applyAppearance,
+  type Locale,
+  loadClientAppearance,
   normalizeAppearance,
   normalizeHue,
   readAppearance,
   rememberAppearance,
+  syncClientAppearance,
+  type Theme,
 } from '@/shared/appearance'
 import { fieldValue, forwardEvent, joinClasses, optionValue } from '@/shared/form-controls'
 import { jobTitle, messageText, setLanguage, stateKeys, type TranslationKey } from '@/shared/i18n'
@@ -173,7 +178,6 @@ const App = component<{
     qbittorrent_username: '',
     library_path: '',
     path_mappings: [],
-    ...readAppearance(),
     media_server_url: '',
     media_server_kind: 'jellyfin',
     media_server_sync_enabled: false,
@@ -316,16 +320,13 @@ const App = component<{
     return t('musicSource_musicbrainz')
   }
   const stateLabel = (state: string) => (stateKeys[state] ? t(stateKeys[state]) : state)
-  const hue = observableState(
-    normalizeHue((props.initialSettings as { hue?: number } | undefined)?.hue ?? readAppearance().hue),
-  )
+  const appearance = observableState<Appearance>(readAppearance())
   const paletteOpen = observableState(false)
   const sidebarOpen = observableState(false)
   const sidebarCollapsed = observableState(readSidebarCollapsed())
   const appCenterOpen = observableState(false)
   const palettePanel = observableState<HTMLElement | null>(null)
   const toolbar = observableState<HTMLElement | null>(null)
-  const chromeAppearance = derived(() => ({ ...normalizeAppearance(settings.value), hue: hue.value }))
 
   function toolbarControl(control: 'drawer' | 'sidebar' | 'apps' | 'hue') {
     return toolbar.value?.querySelector<HTMLButtonElement>(`[data-control="${control}"]`) ?? null
@@ -417,17 +418,31 @@ const App = component<{
     const trigger = paletteOpen.value ? toolbarControl('hue') : appCenterOpen.value ? toolbarControl('apps') : null
     if (panel && !panel.contains(event.target) && !trigger?.contains(event.target)) closePopover()
   }
+  function updateAppearance(patch: Partial<Appearance>, animate = true) {
+    const next = normalizeAppearance({ ...appearance.value, ...patch })
+    const applyNext = () => {
+      appearance.value = next
+      applyAppearance(next)
+      setLanguage(next.language)
+      rememberAppearance(next)
+      void syncClientAppearance(next)
+    }
+    if (animate) animateThemeChange(applyNext)
+    else applyNext()
+  }
   function toggleTheme() {
     const order = ['light', 'dark', 'system'] as const
-    const next = order[(order.indexOf(settings.value.theme as (typeof order)[number]) + 1) % order.length]
-    animateThemeChange(() => {
-      settings.value.theme = next
-    })
+    const next = order[(order.indexOf(appearance.value.theme) + 1) % order.length]
+    updateAppearance({ theme: next })
   }
   function setHue(value: number) {
-    animateThemeChange(() => {
-      hue.value = normalizeHue(value)
-    })
+    updateAppearance({ hue: normalizeHue(value) })
+  }
+  function setAppearanceTheme(theme: Theme) {
+    updateAppearance({ theme })
+  }
+  function setAppearanceLanguage(language: Locale) {
+    updateAppearance({ language }, false)
   }
   async function openAppearanceSettings() {
     go('settingsAppearance')
@@ -854,11 +869,8 @@ const App = component<{
       const memoryCacheDraft = settings.value.memory_cache
       settings.value = mergeSettingsDraft(settings.value, previous, incoming)
       if (memoryCacheEdited.value) settings.value.memory_cache = memoryCacheDraft
-      if (hue.value === normalizeHue(previous.hue)) hue.value = normalizeHue(incoming.hue)
       savedSettings.value = clone(incoming)
       secretStatus.value = status
-      // Persist only the daemon's saved appearance, never an in-progress preview.
-      rememberAppearance(normalizeAppearance(incoming))
       if (changed) discoveryRevision.value++
     } catch (error) {
       if (request === settingsRefreshRequest) errorDetail.value = error
@@ -866,6 +878,11 @@ const App = component<{
   }
   async function refreshPage() {
     if (!desktop) return
+    void loadClientAppearance().then((loaded) => {
+      appearance.value = loaded
+      applyAppearance(loaded)
+      setLanguage(loaded.language)
+    })
     switch (page.value) {
       case 'overview':
         ;[dashboard.value, sites.value, siteSearchBudgets.value] = await Promise.all([
@@ -1493,16 +1510,12 @@ const App = component<{
       // Reads issued before this write cannot replace its committed baseline.
       settingsRefreshRequest++
       invalidateConnectionTests()
-      // Save nonsecret configuration first; keep any unsaved credential drafts if a keychain write fails.
       const submitted = clone(settings.value),
         submittedSecrets = { ...secrets.value }
-      // The theme color is part of the saved profile, not only the local cache.
-      submitted.hue = hue.value
       await api({ type: 'save_settings', args: { settings: submitted } })
       savedSettings.value = submitted
       if (settings.value.memory_cache === submitted.memory_cache) memoryCacheEdited.value = false
       discoveryRevision.value++
-      rememberAppearance(normalizeAppearance(submitted))
       for (const [key, value] of Object.entries(submittedSecrets))
         if (value) {
           await api({ type: 'set_secret', args: { key, value } })
@@ -1554,12 +1567,10 @@ const App = component<{
     { flush: 'post' },
   )
   scope.watch(
-    () => [settings.value.theme, settings.value.language, hue.value],
-    () => {
-      // Hue previews live like theme and language; only saving persists it.
-      const appearance = { ...normalizeAppearance(settings.value), hue: hue.value }
-      applyAppearance(appearance)
-      setLanguage(appearance.language)
+    appearance,
+    (next) => {
+      applyAppearance(next)
+      setLanguage(next.language)
     },
     { immediate: true },
   )
@@ -1574,6 +1585,11 @@ const App = component<{
     document.addEventListener('pointerdown', dismissPanelsOutside)
     document.addEventListener('focusin', dismissPanelsOutside)
     if (!desktop) return
+    void loadClientAppearance().then((loaded) => {
+      appearance.value = loaded
+      applyAppearance(loaded)
+      setLanguage(loaded.language)
+    })
     if (props.initialSettings)
       await task('boot', async () => {
         secretStatus.value = await api({ type: 'secret_status' })
@@ -1646,7 +1662,7 @@ const App = component<{
   })
   return () => {
     const renderedPage = page.value
-    const renderedChromeAppearance = chromeAppearance.value
+    const renderedAppearance = appearance.value
     const renderedSidebarOpen = sidebarOpen.value
     const renderedSidebarCollapsed = sidebarCollapsed.value
     const renderedAppCenterOpen = appCenterOpen.value
@@ -1750,60 +1766,60 @@ const App = component<{
     const renderedSubscriptionFailure = subscriptionFailure.value
     const renderedSelected = selected.value
     return (
-      <ShellTheme appearance={chromeAppearance.value}>
-        <div className={joinClasses('app-shell', { 'native-window': nativeWindow })} data-screen-app={''}>
+      <ShellTheme appearance={renderedAppearance}>
+        <div className={joinClasses('app-shell', 'm3-shell', { 'native-window': nativeWindow })} data-screen-app={''}>
           <div className="shell-component">
-            {createElement(WorkspaceToolbar, {
+            {createElement(WorkspaceSidebar, {
               page: renderedPage,
-              appearance: renderedChromeAppearance,
-              drawer: renderedSidebarOpen,
+              open: renderedSidebarOpen,
               collapsed: renderedSidebarCollapsed,
               toggleSidebar: () => {
                 closePopover()
                 sidebarCollapsed.value = !sidebarCollapsed.value
                 rememberSidebarCollapsed(sidebarCollapsed.value)
               },
-              appsOpen: renderedAppCenterOpen,
-              hueOpen: renderedPaletteOpen,
-              native: nativeWindow
-                ? {
-                    maximized: renderedWindowMaximized,
-                    busy: renderedWindowBusy,
-                    failed: renderedWindowFailed,
-                    minimize: minimizeWindow,
-                    maximize: toggleMaximize,
-                    close: closeWindow,
-                    dismiss: () => {
-                      windowFailed.value = false
-                    },
-                    drag: dragWindow,
-                    resize: resizeWindow,
-                  }
-                : undefined,
-              toolbar: setToolbarRef,
-              appsPanel: setAppsRef,
-              palettePanel: setPaletteRef,
+              subscriptions: renderedDashboard.subscriptions,
+              sidebar: setSidebarRef,
               navigate: go,
-              toggleNavigation,
-              toggleApps: () => togglePopover('appCenter'),
-              togglePalette: () => togglePopover('palette'),
-              toggleTheme,
-              setHue,
-              openAppearance: openAppearanceSettings,
+              close: closeNavigation,
+              server: props.server,
+              switchServer: props.switchServer,
+              onDrag: nativeWindow ? dragWindow : undefined,
             })}
           </div>
-          <div className={'app-body'} data-screen-app={''}>
+          <div className="shell-workspace">
             <div className="shell-component">
-              {createElement(WorkspaceSidebar, {
+              {createElement(WorkspaceToolbar, {
                 page: renderedPage,
-                open: renderedSidebarOpen,
-                collapsed: renderedSidebarCollapsed,
-                subscriptions: renderedDashboard.subscriptions,
-                sidebar: setSidebarRef,
+                appearance: renderedAppearance,
+                drawer: renderedSidebarOpen,
+                appsOpen: renderedAppCenterOpen,
+                hueOpen: renderedPaletteOpen,
+                native: nativeWindow
+                  ? {
+                      maximized: renderedWindowMaximized,
+                      busy: renderedWindowBusy,
+                      failed: renderedWindowFailed,
+                      minimize: minimizeWindow,
+                      maximize: toggleMaximize,
+                      close: closeWindow,
+                      dismiss: () => {
+                        windowFailed.value = false
+                      },
+                      drag: dragWindow,
+                      resize: resizeWindow,
+                    }
+                  : undefined,
+                toolbar: setToolbarRef,
+                appsPanel: setAppsRef,
+                palettePanel: setPaletteRef,
                 navigate: go,
-                close: closeNavigation,
-                server: props.server,
-                switchServer: props.switchServer,
+                toggleNavigation,
+                toggleApps: () => togglePopover('appCenter'),
+                togglePalette: () => togglePopover('palette'),
+                toggleTheme,
+                setHue,
+                openAppearance: openAppearanceSettings,
               })}
             </div>
             <div ref={contentShell.attach} className={'main-shell'} data-screen-app={''}>
@@ -2212,14 +2228,10 @@ const App = component<{
                         <section ref={appearanceField.attach} data-screen-app={''}>
                           <div className="shell-component">
                             {createElement(AppearanceFields, {
-                              appearance: renderedChromeAppearance,
+                              appearance: renderedAppearance,
                               focusHue: renderedAppearanceFocus,
-                              setTheme: (theme) => {
-                                renderedSettings.theme = theme
-                              },
-                              setLanguage: (language) => {
-                                renderedSettings.language = language
-                              },
+                              setTheme: setAppearanceTheme,
+                              setLanguage: setAppearanceLanguage,
                               setHue,
                             })}
                           </div>
@@ -3377,24 +3389,25 @@ const App = component<{
                           })}
                         </div>
                       ) : null}
-                      <div
-                        className={joinClasses('settings-save', {
-                          'appearance-save': renderedPage === 'settingsAppearance',
-                          'downloader-save': renderedPage === 'settingsDownloaders',
-                          'system-save': renderedPage === 'settingsSystem',
-                        })}
-                        data-screen-app={''}
-                      >
-                        {renderedToast ? (
-                          <p role={'status'} className={'settings-toast'} data-screen-app={''}>
-                            <Check size={16} />
-                            {t(renderedToast)}
-                          </p>
-                        ) : null}
-                        <div className="shell-component">
-                          {createElement(SaveSettings, { saving: working('settings') })}
+                      {renderedPage !== 'settingsAppearance' ? (
+                        <div
+                          className={joinClasses('settings-save', {
+                            'downloader-save': renderedPage === 'settingsDownloaders',
+                            'system-save': renderedPage === 'settingsSystem',
+                          })}
+                          data-screen-app={''}
+                        >
+                          {renderedToast ? (
+                            <p role={'status'} className={'settings-toast'} data-screen-app={''}>
+                              <Check size={16} />
+                              {t(renderedToast)}
+                            </p>
+                          ) : null}
+                          <div className="shell-component">
+                            {createElement(SaveSettings, { saving: working('settings') })}
+                          </div>
                         </div>
-                      </div>
+                      ) : null}
                     </form>
                     {renderedPage === 'settingsAutomation' ? (
                       <div ref={musicProcessingSettingsAnchor.attach} tabIndex={-1} data-screen-app={''}>

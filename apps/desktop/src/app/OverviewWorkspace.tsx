@@ -1,4 +1,3 @@
-import { Button, Field, Input } from '@fluentui/react-components'
 import { Recommendations } from '@/features/discovery/Recommendations'
 import { TransferStatistics } from '@/features/downloads/TransferStatistics'
 import { MediaStatisticsCard } from '@/features/library/MediaStatisticsCard'
@@ -8,6 +7,7 @@ import { SystemActivityCard } from '@/features/storage/SystemActivityCard'
 import { UpcomingWorkflows } from '@/features/workflows/UpcomingWorkflows'
 import type { Dashboard, Job, Media, MediaServerInstance } from '@/shared/api/generated'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdButton, MdTextField } from '@/shared/material'
 import type { Page } from './navigation'
 import { OverviewDetails, type OverviewService, OverviewSummary } from './OverviewSummary'
 
@@ -73,13 +73,23 @@ export function OverviewWorkspace({
     targets.unshift({ id: null, revision: legacyUrl, name: t('serverLegacy'), kind: legacyKind })
   }
   const mediaRevision = JSON.stringify([legacyUrl, legacyKind, ...active.map(({ revision }) => revision)])
+  const readyServices = services.filter((service) => service.ready).length
   return (
-    <>
-      <OverviewSummary dashboard={dashboard} configured={configured} navigate={navigate} t={t} />
-      <MediaStatisticsCard locale={language} revision={mediaRevision} history={history} t={t} />
-      <TransferStatistics size={size} t={t} />
-      <StorageCapacity size={size} revision={revision} t={t} />
-      <SystemActivityCard size={size} locale={language} t={t} />
+    <div className="overview-workspace">
+      <OverviewSummary
+        dashboard={dashboard}
+        configured={configured}
+        readyServices={readyServices}
+        totalServices={services.length}
+        navigate={navigate}
+        t={t}
+      />
+      <div className="overview-grid">
+        <MediaStatisticsCard locale={language} revision={mediaRevision} history={history} t={t} />
+        <TransferStatistics size={size} t={t} />
+        <StorageCapacity size={size} revision={revision} t={t} />
+        <SystemActivityCard size={size} locale={language} t={t} />
+      </div>
       <UpcomingWorkflows locale={language} revision={scheduleRevision} open={() => navigate('workflows')} t={t} />
       {recommendationReady && <Recommendations revision={revision} select={select} t={t} />}
       {targets.some(({ kind }) => playbackAccountKinds.has(kind)) && (
@@ -90,15 +100,20 @@ export function OverviewWorkspace({
             applyPlaybackUser(playbackDraft.trim())
           }}
         >
-          <Field label={t('serverPlaybackUsername')}>
-            <Input value={playbackDraft} maxLength={128} onChange={(_, data) => setPlaybackDraft(data.value)} />
-          </Field>
-          <Button type="submit">{t('serverPlaybackApplyUser')}</Button>
+          <MdTextField
+            label={t('serverPlaybackUsername')}
+            value={playbackDraft}
+            maxLength={128}
+            onValueChange={setPlaybackDraft}
+          />
+          <MdButton variant="tonal" type="submit">
+            {t('serverPlaybackApplyUser')}
+          </MdButton>
         </form>
       )}
       <ServerDashboardList targets={targets} username={playbackUser} />
       <ServerDashboardList targets={targets} username={playbackUser} latest />
       <OverviewDetails jobs={dashboard.recent_jobs} services={services} date={date} state={state} t={t} />
-    </>
+    </div>
   )
 }

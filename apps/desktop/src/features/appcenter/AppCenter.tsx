@@ -1,11 +1,11 @@
-import { Badge, Button, MessageBar, MessageBarBody, SearchBox, Spinner } from '@fluentui/react-components'
-import { PuzzlePieceRegular } from '@fluentui/react-icons'
+import { Puzzle, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { pageIcons } from '@/app/icons'
 import { type Page, sections } from '@/app/navigation'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { PluginInfo, PluginMenuEntry, PluginSidebarEntry } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdBadge, MdBanner, MdSpinner, MdTextField } from '@/shared/material'
 
 type Translate = (key: TranslationKey) => string
 type Entry = {
@@ -139,21 +139,22 @@ export function AppCenter({ t, navigate }: { t: Translate; navigate: (page: Page
   return (
     <section className="app-center" aria-label={t('appCenter')}>
       <h2 className="app-center-heading">{t('appCenter')}</h2>
-      <SearchBox
-        className="app-center-search"
+      <MdTextField
+        containerClassName="app-center-search"
         value={query}
-        onChange={(_, data) => setQuery(data.value)}
+        onValueChange={setQuery}
         placeholder={t('appCenterSearch')}
         aria-label={t('appCenterSearch')}
-        dismiss={null}
+        leadingIcon={<Search size={16} />}
         autoFocus
       />
-      {loading && <Spinner size="tiny" label={t('loading')} labelPosition="after" />}
-      {error != null && (
-        <MessageBar intent="error">
-          <MessageBarBody>{errorMessage(error)}</MessageBarBody>
-        </MessageBar>
+      {loading && (
+        <div className="app-center-loading" role="status" aria-live="polite">
+          <MdSpinner aria-label={t('loading')} />
+          <span>{t('loading')}</span>
+        </div>
       )}
+      {error != null && <MdBanner tone="error">{errorMessage(error)}</MdBanner>}
       {!matches.length && !loading && (
         <p role="status" className="app-center-empty">
           {t('appCenterEmpty')}
@@ -163,13 +164,12 @@ export function AppCenter({ t, navigate }: { t: Translate; navigate: (page: Page
         <div className="app-center-group" key={label}>
           <h3>{label}</h3>
           {entries.map(({ id, title, description, page, status }) => {
-            const Icon = id.startsWith('plugin:') ? PuzzlePieceRegular : pageIcons[page]
+            const Icon = id.startsWith('plugin:') ? Puzzle : pageIcons[page]
             return (
-              <Button
+              <button
                 key={id}
+                type="button"
                 className="app-center-entry"
-                appearance="subtle"
-                icon={<Icon />}
                 disabled={!!status}
                 onFocus={(event) => {
                   if (event.currentTarget.matches(':focus-visible')) {
@@ -178,16 +178,17 @@ export function AppCenter({ t, navigate }: { t: Translate; navigate: (page: Page
                 }}
                 onClick={() => navigate(page)}
               >
+                <span className="app-center-entry-icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
                 <span className="app-center-copy">
                   <strong>{title}</strong>
                   {description && <small>{description}</small>}
                 </span>
                 {status && (
-                  <Badge appearance="tint" color={status === 'appCenterUnavailable' ? 'danger' : 'subtle'}>
-                    {t(status)}
-                  </Badge>
+                  <MdBadge tone={status === 'appCenterUnavailable' ? 'error' : 'neutral'}>{t(status)}</MdBadge>
                 )}
-              </Button>
+              </button>
             )
           })}
         </div>

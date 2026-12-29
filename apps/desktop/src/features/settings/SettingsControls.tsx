@@ -1,20 +1,20 @@
-import { Button, Checkbox, Spinner } from '@fluentui/react-components'
-import { CheckmarkRegular } from '@fluentui/react-icons'
+import { Check } from 'lucide-react'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdButton, MdCheckbox, MdSpinner } from '@/shared/material'
 import './settings-controls.css'
 
 export function SaveSettings({ saving }: { saving: boolean }) {
   const { t } = useTranslation()
   return (
-    <Button
+    <MdButton
       type="submit"
-      appearance="primary"
+      variant="filled"
       className="settings-submit"
       disabled={saving}
-      icon={saving ? <Spinner size="extra-tiny" /> : <CheckmarkRegular />}
+      icon={saving ? <MdSpinner aria-label={t('saving')} /> : <Check size={16} />}
     >
       {t(saving ? 'saving' : 'save')}
-    </Button>
+    </MdButton>
   )
 }
 
@@ -22,12 +22,7 @@ export function MemoryCache({ value, change }: { value: boolean; change: (value:
   const { t } = useTranslation()
   return (
     <div className="memory-cache">
-      <Checkbox
-        checked={value}
-        label={t('memoryCache')}
-        input={{ 'aria-describedby': 'memory-cache-hint' }}
-        onChange={(_, { checked }) => change(checked === true)}
-      />
+      <MdCheckbox checked={value} label={t('memoryCache')} onChange={change} />
       <p id="memory-cache-hint">{t('memoryCacheHint')}</p>
     </div>
   )

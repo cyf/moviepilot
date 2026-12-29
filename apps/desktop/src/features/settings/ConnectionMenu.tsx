@@ -1,7 +1,7 @@
-import { Menu, MenuButton, MenuItem, MenuList, MenuPopover, MenuTrigger } from '@fluentui/react-components'
-import { TextBulletListRegular } from '@fluentui/react-icons'
+import { List } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdButton, MdMenu, type MdMenuItem } from '@/shared/material'
 
 function jumpTo(section: HTMLElement) {
   requestAnimationFrame(() => {
@@ -13,34 +13,41 @@ function jumpTo(section: HTMLElement) {
 
 export function ConnectionMenu() {
   const { t } = useTranslation()
-  const [sections, setSections] = useState<HTMLElement[]>([])
+  const [items, setItems] = useState<MdMenuItem[]>([])
+
+  function collectSections(): MdMenuItem[] {
+    const elements = Array.from(
+      document.querySelectorAll<HTMLElement>('.settings-content :is(.service-form, [data-setting])'),
+    )
+    const collected: MdMenuItem[] = []
+    for (const section of elements) {
+      const label = section.dataset.setting ?? section.querySelector('h3')?.textContent?.trim()
+      if (!label) continue
+      collected.push({
+        id: label,
+        label,
+        onSelect: () => jumpTo(section),
+      })
+    }
+    return collected
+  }
+
   return (
-    <Menu
-      onOpenChange={(_, { open }) => {
-        if (open) {
-          setSections(
-            Array.from(document.querySelectorAll<HTMLElement>('.settings-content :is(.service-form, [data-setting])')),
-          )
-        }
-      }}
-    >
-      <MenuTrigger disableButtonEnhancement>
-        <MenuButton icon={<TextBulletListRegular />}>{t('jumpToSetting')}</MenuButton>
-      </MenuTrigger>
-      <MenuPopover className="connection-menu">
-        <MenuList>
-          {sections.map((section) => {
-            const label = section.dataset.setting ?? section.querySelector('h3')?.textContent?.trim()
-            return (
-              label && (
-                <MenuItem key={label} onClick={() => jumpTo(section)}>
-                  {label}
-                </MenuItem>
-              )
-            )
-          })}
-        </MenuList>
-      </MenuPopover>
-    </Menu>
+    <MdMenu
+      items={items}
+      trigger={({ open, toggle }) => (
+        <MdButton
+          variant="tonal"
+          icon={<List size={16} />}
+          aria-expanded={open}
+          onClick={() => {
+            if (!open) setItems(collectSections())
+            toggle()
+          }}
+        >
+          {t('jumpToSetting')}
+        </MdButton>
+      )}
+    />
   )
 }

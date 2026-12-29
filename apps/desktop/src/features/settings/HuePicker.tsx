@@ -1,8 +1,19 @@
-import { Button, Slider } from '@fluentui/react-components'
-import { ArrowResetRegular } from '@fluentui/react-icons'
-import { useId } from 'react'
+import { RotateCcw } from 'lucide-react'
+import { useEffect, useId } from 'react'
 import { defaultHue, maxHue, minHue, normalizeHue } from '@/shared/appearance'
+import { MdIconButton, MdSlider } from '@/shared/material'
 import './hue-picker.css'
+
+const HUE_PRESETS = [
+  { hue: 250, name: 'Ocean' },
+  { hue: 275, name: 'Indigo' },
+  { hue: 185, name: 'Teal' },
+  { hue: 150, name: 'Emerald' },
+  { hue: 75, name: 'Amber' },
+  { hue: 25, name: 'Coral' },
+  { hue: 350, name: 'Rose' },
+  { hue: 305, name: 'Violet' },
+] as const
 
 export function HuePicker({
   value,
@@ -22,23 +33,28 @@ export function HuePicker({
   const generatedId = useId()
   const id = controlId ?? generatedId
   const hue = normalizeHue(value)
+
+  useEffect(() => {
+    if (autoFocus) document.getElementById(id)?.focus()
+  }, [autoFocus, id])
+
   const controls = (
-    <>
+    <div className="hue-controls">
+      <span className="hue-live-swatch" style={{ backgroundColor: `oklch(0.65 0.17 ${hue})` }} aria-hidden="true" />
       <output className="theme-color-value" htmlFor={id}>
         {hue}°
       </output>
-      <Button
-        appearance="subtle"
+      <MdIconButton
         className="theme-color-reset"
-        size="small"
-        icon={<ArrowResetRegular />}
+        icon={<RotateCcw size={15} />}
         aria-label={resetLabel}
         title={resetLabel}
         disabled={hue === defaultHue}
         onClick={() => onChange(defaultHue)}
       />
-    </>
+    </div>
   )
+
   return (
     <div className={controlId ? 'theme-color-picker theme-color-inline' : 'theme-color-picker'}>
       {!controlId && (
@@ -47,24 +63,50 @@ export function HuePicker({
           {controls}
         </div>
       )}
-      <div className="theme-color-track">
-        <div className="hue-colors" aria-hidden="true">
-          {Array.from({ length: 24 }, (_, index) => (
-            <span key={index * 15} style={{ backgroundColor: `oklch(0.72 0.16 ${index * 15})` }} />
-          ))}
+      <div className="hue-picker-main">
+        <div className="theme-color-track">
+          <div className="hue-colors" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, index) => (
+              <span key={index * 15} style={{ backgroundColor: `oklch(0.72 0.16 ${index * 15})` }} />
+            ))}
+          </div>
+          <MdSlider
+            id={id}
+            min={minHue}
+            max={maxHue}
+            step={1}
+            value={hue}
+            className="theme-color-slider"
+            onValueChange={onChange}
+          />
         </div>
-        <Slider
-          id={id}
-          min={minHue}
-          max={maxHue}
-          step={1}
-          value={hue}
-          input={{ className: 'theme-color-slider' }}
-          autoFocus={autoFocus}
-          onChange={(_, data) => onChange(data.value)}
-        />
+        {controlId && controls}
       </div>
-      {controlId && controls}
+      <fieldset className="hue-presets" aria-label={label}>
+        {HUE_PRESETS.map((preset) => {
+          const active = hue === preset.hue
+          return (
+            <button
+              key={preset.hue}
+              type="button"
+              className={`hue-preset-chip${active ? ' active' : ''}`}
+              title={`${preset.name} (${preset.hue}°)`}
+              aria-label={`${preset.name} ${preset.hue}°`}
+              aria-pressed={active}
+              onClick={() => onChange(preset.hue)}
+            >
+              <span className="hue-preset-dot" style={{ backgroundColor: `oklch(0.65 0.17 ${preset.hue})` }} />
+              {!controlId && <span className="hue-preset-name">{preset.name}</span>}
+            </button>
+          )
+        })}
+      </fieldset>
+      <div className="hue-tonal-preview" aria-hidden="true">
+        <span className="hue-tone-swatch primary" />
+        <span className="hue-tone-swatch secondary" />
+        <span className="hue-tone-swatch tertiary" />
+        <span className="hue-tone-swatch container" />
+      </div>
     </div>
   )
 }

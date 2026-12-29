@@ -1,21 +1,14 @@
-import { Badge, Button, Text } from '@fluentui/react-components'
-import {
-  ArrowDownloadRegular,
-  ArrowRightRegular,
-  ChevronRightRegular,
-  FolderOpenRegular,
-  HistoryRegular,
-  VideoClipRegular,
-} from '@fluentui/react-icons'
+import { ArrowRight, ChevronRight, Compass, Download, FolderOpen, History, Link2, Server, Tv } from 'lucide-react'
 import type { Dashboard, Job } from '@/shared/api/generated'
 import { jobTitle, type TranslationKey } from '@/shared/i18n'
+import { BackdropHero, EmptyIllustration, MdBadge, MdButton, MdCard } from '@/shared/material'
 import type { Page } from './navigation'
 import './overview.css'
 
 const highlights = [
-  { field: 'subscriptions', label: 'subscribedTitles', page: 'subscriptions', icon: VideoClipRegular },
-  { field: 'library_items', label: 'libraryFiles', page: 'library', icon: FolderOpenRegular },
-  { field: 'active_jobs', label: 'activeJobs', page: 'downloads', icon: ArrowDownloadRegular },
+  { field: 'subscriptions', label: 'subscribedTitles', page: 'subscriptions', icon: Tv },
+  { field: 'library_items', label: 'libraryFiles', page: 'library', icon: FolderOpen },
+  { field: 'active_jobs', label: 'activeJobs', page: 'downloads', icon: Download },
 ] as const
 
 export type OverviewService = { name: string; ready: boolean }
@@ -35,45 +28,45 @@ export function OverviewDetails({
 }) {
   return (
     <div className="overview-details">
-      <section className="overview-detail">
-        <h2>{t('recentActivity')}</h2>
+      <MdCard variant="filled" padding="lg" className="overview-detail">
+        <div className="overview-detail-header">
+          <History size={18} aria-hidden />
+          <h2>{t('recentActivity')}</h2>
+        </div>
         {jobs.length ? (
           <ul>
             {jobs.map((job) => (
               <li key={job.id}>
                 <div className="overview-activity">
-                  <Text weight="semibold">{jobTitle(job)}</Text>
-                  <Text size={200}>{date(job.created_at)}</Text>
+                  <strong>{jobTitle(job)}</strong>
+                  <span>{date(job.created_at)}</span>
                 </div>
-                <Badge
-                  appearance="tint"
-                  color={job.state === 'failed' ? 'danger' : job.state === 'completed' ? 'success' : 'informative'}
-                >
+                <MdBadge tone={job.state === 'failed' ? 'error' : job.state === 'completed' ? 'success' : 'primary'}>
                   {state(job.state)}
-                </Badge>
+                </MdBadge>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="overview-empty">
-            <HistoryRegular aria-hidden />
-            <Text>{t('noActivity')}</Text>
-          </div>
+          <EmptyIllustration kind="workflows" description={t('noActivity')} className="overview-empty" />
         )}
-      </section>
-      <section className="overview-detail">
-        <h2>{t('services')}</h2>
+      </MdCard>
+      <MdCard variant="filled" padding="lg" className="overview-detail">
+        <div className="overview-detail-header">
+          <Server size={18} aria-hidden />
+          <h2>{t('services')}</h2>
+        </div>
         <ul>
           {services.map(({ name, ready }) => (
             <li key={name}>
-              <Text>{name}</Text>
-              <span className={ready ? 'service-state ready' : 'service-state'}>
+              <span>{name}</span>
+              <MdBadge tone={ready ? 'success' : 'neutral'} variant={ready ? 'tonal' : 'outlined'}>
                 {ready ? t('connectionConfigured') : t('credentialMissing')}
-              </span>
+              </MdBadge>
             </li>
           ))}
         </ul>
-      </section>
+      </MdCard>
     </div>
   )
 }
@@ -81,71 +74,81 @@ export function OverviewDetails({
 export function OverviewSummary({
   dashboard,
   configured,
+  readyServices,
+  totalServices,
   navigate,
   t,
 }: {
   dashboard: Dashboard
   configured: boolean
+  readyServices: number
+  totalServices: number
   navigate: (page: Page) => void
   t: (key: TranslationKey) => string
 }) {
   return (
     <section className="overview-summary" aria-label={t('overview')}>
-      {!configured && (
-        <div className="overview-connect">
-          <div>
-            <h2>{t('connectionSetup')}</h2>
-            <p>{t('connectionSetupHint')}</p>
-            <Button
-              appearance="primary"
-              iconPosition="after"
-              icon={<ArrowRightRegular />}
-              onClick={() => navigate('settingsConnections')}
+      <BackdropHero
+        className="overview-hero"
+        badges={
+          <MdBadge tone={configured ? 'success' : 'warning'}>
+            {readyServices}/{totalServices} {t('services')}
+          </MdBadge>
+        }
+        title={configured ? t('overview') : t('connectionSetup')}
+        subtitle={configured ? t('setupDescription') : t('connectionSetupHint')}
+        actions={
+          <>
+            <MdButton
+              variant="filled"
+              icon={configured ? <Compass size={16} /> : <Link2 size={16} />}
+              onClick={() => navigate(configured ? 'discover' : 'settingsConnections')}
             >
-              {t('openSettings')}
-            </Button>
-          </div>
-          <svg className="overview-landscape" aria-hidden viewBox="0 0 430 180" fill="currentColor">
-            <circle cx="300" cy="100" r="90" opacity=".09" />
-            <circle cx="300" cy="77" r="39" opacity=".28" />
-            <path d="M0 180 124 97l39 22 62-53 78 60 85-75 42 31v98Z" opacity=".16" />
-            <path d="M56 180 183 99l57 40 87-51 26 16 77-57v133Z" opacity=".3" />
-            <path d="m154 180 92-46 41 14 101-63 42 25v70Z" opacity=".58" />
-            <path d="m258 180 100-43 20 3 52-24v64Z" />
-            <g
-              transform="translate(130 34) rotate(-9 60 42)"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinejoin="round"
+              {t(configured ? 'browse' : 'openSettings')}
+            </MdButton>
+            <MdButton
+              variant="tonal"
+              trailingIcon
+              icon={<ArrowRight size={16} />}
+              onClick={() => navigate(configured ? 'subscriptions' : 'discover')}
             >
-              <rect width="120" height="84" rx="10" fill="var(--surface)" />
-              <path d="M0 17h120M0 67h120M53 29v26l21-13Z" />
-              <path d="M8 9h104M8 75h104" strokeWidth="6" strokeDasharray="9 10" />
-            </g>
-          </svg>
-        </div>
-      )}
+              {t(configured ? 'subscriptions' : 'browse')}
+            </MdButton>
+          </>
+        }
+      />
+
       <div className="overview-metrics">
         {highlights.map(({ field, label, page, icon: Icon }) => (
-          <Button key={field} className="overview-metric" appearance="subtle" onClick={() => navigate(page)}>
-            <Icon aria-hidden className="metric-icon" />
-            <span>{t(label)}</span>
-            <strong>{dashboard[field] ?? 0}</strong>
-            <ChevronRightRegular aria-hidden />
-          </Button>
+          <MdCard key={field} variant="filled" padding="md" className="overview-metric" onClick={() => navigate(page)}>
+            <span className="metric-icon" aria-hidden="true">
+              <Icon size={20} />
+            </span>
+            <span className="metric-copy">
+              <span className="metric-label">{t(label)}</span>
+              <strong>{dashboard[field] ?? 0}</strong>
+            </span>
+            <ChevronRight size={18} className="metric-chevron" aria-hidden />
+          </MdCard>
         ))}
-      </div>
-      {configured && (
-        <Button
-          className="overview-browse"
-          appearance="primary"
-          iconPosition="after"
-          icon={<ArrowRightRegular />}
-          onClick={() => navigate('discover')}
+        <MdCard
+          variant="filled"
+          padding="md"
+          className="overview-metric"
+          onClick={() => navigate('settingsConnections')}
         >
-          {t('browse')}
-        </Button>
-      )}
+          <span className="metric-icon" aria-hidden="true">
+            <Server size={20} />
+          </span>
+          <span className="metric-copy">
+            <span className="metric-label">{t('services')}</span>
+            <strong>
+              {readyServices}/{totalServices}
+            </strong>
+          </span>
+          <ChevronRight size={18} className="metric-chevron" aria-hidden />
+        </MdCard>
+      </div>
     </section>
   )
 }

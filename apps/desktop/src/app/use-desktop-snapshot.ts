@@ -8,6 +8,7 @@ export function useDesktopSnapshot<T>(
   const [snapshot, setSnapshot] = useState<T>()
   useEffect(() => {
     if (!desktop) return
+    setSnapshot(undefined)
     let active = true
     let timer: ReturnType<typeof setTimeout> | undefined
 

@@ -1,15 +1,11 @@
-import { Button } from '@fluentui/react-components'
-import {
-  ArrowSwapRegular,
-  PanelLeftContractRegular,
-  PanelLeftExpandRegular,
-  SettingsRegular,
-} from '@fluentui/react-icons'
+import { ArrowLeftRight, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react'
 import type { ComponentProps, Ref } from 'react'
 import { AppCenter } from '@/features/appcenter/AppCenter'
 import { HuePicker } from '@/features/settings/HuePicker'
 import type { Appearance } from '@/shared/appearance'
 import { useTranslation } from '@/shared/i18n/useTranslation'
+import { MdButton, MdIconButton } from '@/shared/material'
+import appIcon from '../../assets/icon.svg'
 import type { ServerSession } from './Desktop'
 import type { Page } from './navigation'
 import { navigationLabels, Sidebar, Toolbar } from './Shell'
@@ -19,8 +15,6 @@ export function WorkspaceToolbar({
   page,
   appearance,
   drawer,
-  collapsed,
-  toggleSidebar,
   appsOpen,
   hueOpen,
   native,
@@ -38,8 +32,6 @@ export function WorkspaceToolbar({
   page: Page
   appearance: Appearance
   drawer: boolean
-  collapsed: boolean
-  toggleSidebar: () => void
   appsOpen: boolean
   hueOpen: boolean
   native?: ComponentProps<typeof WindowControls> & { drag: (event: MouseEvent) => void }
@@ -55,29 +47,18 @@ export function WorkspaceToolbar({
   openAppearance: () => void
 }) {
   const { t } = useTranslation()
-  const sidebarLabel = t(collapsed ? 'expandSidebar' : 'collapseSidebar')
   return (
     /* biome-ignore lint/a11y/noStaticElementInteractions: Native window dragging requires the primary pointer press. */
     <header
       ref={toolbar}
-      className={native ? 'topbar fluent-topbar native-titlebar' : 'topbar fluent-topbar'}
+      className={native ? 'topbar m3-topbar native-titlebar' : 'topbar m3-topbar'}
       onMouseDown={native ? (event) => native.drag(event.nativeEvent) : undefined}
     >
-      <Button
-        className="sidebar-toggle"
-        data-control="sidebar"
-        appearance="subtle"
-        icon={collapsed ? <PanelLeftExpandRegular /> : <PanelLeftContractRegular />}
-        aria-label={sidebarLabel}
-        title={sidebarLabel}
-        aria-controls="page-navigation"
-        aria-expanded={!collapsed}
-        onClick={toggleSidebar}
-      />
       <Toolbar
         page={page}
         labels={navigationLabels(t)}
         theme={appearance.theme}
+        hue={appearance.hue}
         themeLabel={`${t('theme')}: ${t(appearance.theme === 'system' ? 'systemTheme' : appearance.theme)}`}
         sectionsLabel={t('sections')}
         openLabel={t('openNavigation')}
@@ -111,9 +92,9 @@ export function WorkspaceToolbar({
             resetLabel={t('resetThemeColor')}
             autoFocus
           />
-          <Button className="palette-settings" icon={<SettingsRegular />} onClick={openAppearance}>
+          <MdButton variant="tonal" className="palette-settings" icon={<Settings size={16} />} onClick={openAppearance}>
             {t('openAppearanceSettings')}
-          </Button>
+          </MdButton>
         </section>
       )}
       {native && <WindowControls {...native} />}
@@ -125,24 +106,30 @@ export function WorkspaceSidebar({
   page,
   open,
   collapsed,
+  toggleSidebar,
   subscriptions,
   sidebar,
   navigate,
   close,
   server,
   switchServer,
+  onDrag,
 }: {
   page: Page
   open: boolean
   collapsed: boolean
+  toggleSidebar: () => void
   subscriptions: number
   sidebar: Ref<HTMLElement>
   navigate: (page: Page) => void
   close: () => void
   server?: ServerSession
   switchServer?: () => void
+  onDrag?: (event: MouseEvent) => void
 }) {
   const { t } = useTranslation()
+  const labels = navigationLabels(t)
+  const sidebarLabel = t(collapsed ? 'expandSidebar' : 'collapseSidebar')
   const serverName =
     server &&
     [t(server.target === 'local' ? 'serverLocal' : 'serverRemote'), server.endpoint && new URL(server.endpoint).host]
@@ -155,30 +142,49 @@ export function WorkspaceSidebar({
         id="page-navigation"
         ref={sidebar}
         data-collapsed={collapsed}
-        className={open ? 'sidebar fluent-sidebar open' : 'sidebar fluent-sidebar'}
+        className={open ? 'sidebar m3-sidebar open' : 'sidebar m3-sidebar'}
       >
-        <Sidebar
-          page={page}
-          labels={navigationLabels(t)}
-          groupLabel={t}
-          subscriptions={subscriptions}
-          navigate={navigate}
-        />
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: Native window dragging requires the primary pointer press. */}
+        <div className="sidebar-header" onMouseDown={onDrag ? (event) => onDrag(event.nativeEvent) : undefined}>
+          <a
+            href="/"
+            className="brand sidebar-brand"
+            aria-label={`MoviePilot · ${labels.overview}`}
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('overview')
+            }}
+          >
+            <img src={appIcon} alt="" />
+            <span className="sidebar-brand-text">MoviePilot</span>
+          </a>
+          <MdIconButton
+            className="sidebar-toggle"
+            data-control="sidebar"
+            icon={collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            aria-label={sidebarLabel}
+            title={sidebarLabel}
+            aria-controls="page-navigation"
+            aria-expanded={!collapsed}
+            onClick={toggleSidebar}
+          />
+        </div>
+        <Sidebar page={page} labels={labels} groupLabel={t} subscriptions={subscriptions} navigate={navigate} />
         {server && switchServer && (
           <div className="sidebar-bottom">
-            <Button
+            <button
+              type="button"
               className="profile server-switch"
               title={serverLabel}
               aria-label={serverLabel}
-              appearance="subtle"
-              icon={<ArrowSwapRegular />}
               onClick={switchServer}
             >
+              <ArrowLeftRight size={18} className="server-switch-icon" aria-hidden />
               <span className="server-switch-label">
-                {t('switchServer')}
+                <strong>{t('switchServer')}</strong>
                 <small title={server.endpoint ?? undefined}>{serverName}</small>
               </span>
-            </Button>
+            </button>
           </div>
         )}
       </aside>

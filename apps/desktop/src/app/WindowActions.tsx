@@ -1,6 +1,6 @@
-import { Button } from '@fluentui/react-components'
-import { DismissRegular, SquareRegular, SubtractRegular, WindowMultipleRegular } from '@fluentui/react-icons'
+import { Copy, Minus, Square, X } from 'lucide-react'
 import type { TranslationKey } from '@/shared/i18n'
+import { MdIconButton } from '@/shared/material'
 
 type Props = {
   maximized: boolean
@@ -29,44 +29,40 @@ export function WindowActions({
   return (
     <>
       <fieldset className="window-controls" aria-label={t('windowControls')} aria-busy={busy}>
-        <Button
+        <MdIconButton
           type="button"
-          appearance="subtle"
           className="window-control"
           disabled={busy}
           aria-label={t('minimizeWindow')}
           title={t('minimizeWindow')}
-          icon={<SubtractRegular />}
+          icon={<Minus size={15} />}
           onClick={minimize}
         />
-        <Button
+        <MdIconButton
           type="button"
-          appearance="subtle"
           className="window-control"
           disabled={busy}
           aria-label={maximizeLabel}
           title={maximizeLabel}
-          icon={maximized ? <WindowMultipleRegular /> : <SquareRegular />}
+          icon={maximized ? <Copy size={13} /> : <Square size={13} />}
           onClick={maximize}
         />
-        <Button
+        <MdIconButton
           type="button"
-          appearance="subtle"
           className="window-control window-close"
           disabled={busy}
           aria-label={t('closeWindow')}
           title={t(closeToTray ? 'closeWindowToTray' : 'startupQuit')}
-          icon={<DismissRegular />}
+          icon={<X size={15} />}
           onClick={close}
         />
       </fieldset>
       {failed && (
         <div className="window-control-error" role="alert">
           <span>{t('windowControlError')}</span>
-          <Button
+          <MdIconButton
             type="button"
-            appearance="subtle"
-            icon={<DismissRegular />}
+            icon={<X size={14} />}
             aria-label={t('dismissWindowError')}
             className="window-controls-error-dismiss"
             onClick={dismiss}

@@ -9,6 +9,9 @@ import '@/styles/window-chrome.css'
 import { createRoot } from 'react-dom/client'
 import { applyAppearance, readAppearance } from '@/shared/appearance'
 import { setLanguage } from '@/shared/i18n'
+import { registerMaterialElements } from '@/shared/material'
+
+registerMaterialElements()
 
 const appearance = readAppearance()
 applyAppearance(appearance)
