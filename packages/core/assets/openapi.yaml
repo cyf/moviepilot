@@ -369,6 +369,1361 @@ paths:
         "200": { description: MCP JSON-RPC response }
         "202": { description: MCP notification accepted }
         "401": { description: Missing or invalid bearer token }
+  /api/v1/history/transfer/{id}/cleanup-resolved:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cleanupResolvedTransfer
+      description: Mark a transfer history record's cleanup state as resolved.
+      responses:
+        "200": { description: Cleanup resolved result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/history/transfer/{id}/discard-corrupt:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: discardCorruptTransfer
+      description: Atomically discard a non-running corrupt post-process transfer record and its associated plans.
+      responses:
+        "200": { description: Discard result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime:
+    get:
+      operationId: getPluginRuntime
+      description: List available plugin runtimes and per-plugin runtime status.
+      responses:
+        "200": { description: Runtime status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/capabilities:
+    get:
+      operationId: getPluginRuntimeCapabilities
+      description: List plugin runtime capabilities, permissions, and contributions.
+      parameters:
+        - { name: plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: Plugin capabilities list,
+            content: { application/json: { schema: { type: array, items: { type: object } } } },
+          }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/{plugin_id}/data:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginRuntimeData
+      description: Read stored runtime data for a plugin, optionally filtered by key or truncated to max_chars.
+      parameters:
+        - { name: key, in: query, schema: { type: string } }
+        - { name: max_chars, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200": { description: Plugin runtime data, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/{plugin_id}/data/summary:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginRuntimeDataSummary
+      description: Summarize stored runtime data keys and sizes for a plugin.
+      responses:
+        "200": { description: Plugin runtime data summary, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/agent_pets:
+    get:
+      operationId: listPluginAgentPets
+      description: List plugin-provided AI agent pets.
+      responses:
+        "200":
+          {
+            description: Agent pets list,
+            content: { application/json: { schema: { type: array, items: { type: object } } } },
+          }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/online:
+    get:
+      operationId: listOnlinePlugins
+      description: Fetch online plugin marketplace catalog entries.
+      parameters:
+        - { name: repo, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: Online plugin catalog,
+            content: { application/json: { schema: { type: array, items: { type: object } } } },
+          }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/statistic:
+    get:
+      operationId: getPluginStatistics
+      description: Get plugin installation and rating statistics.
+      parameters:
+        - { name: plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Plugin statistics, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/statistic/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: ratePluginStatistic
+      description: Submit a rating for a plugin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        "200": { description: Updated plugin statistic, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/ratings/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: ratePlugin
+      description: Submit a rating for a plugin (alias of /api/v1/plugin/statistic/{plugin_id}).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        "200": { description: Updated plugin statistic, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/marketplace:
+    get:
+      operationId: getPluginMarketplace
+      description: Get plugin marketplace repository and statistics settings.
+      responses:
+        "200": { description: Marketplace settings, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: savePluginMarketplace
+      description: Update plugin marketplace repository and statistics settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repos: { type: array, items: { type: string } }
+                statistic_url: { type: [string, "null"] }
+      responses:
+        "200": { description: Saved marketplace settings, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/loglevel/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginLogLevel
+      description: Get the configured log level for a plugin.
+      responses:
+        "200": { description: Plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: setPluginLogLevel
+      description: Set the log level for a plugin.
+      parameters:
+        - { name: level, in: query, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                level: { type: string }
+      responses:
+        "200": { description: Updated plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: resetPluginLogLevel
+      description: Reset a plugin's log level to the default.
+      responses:
+        "200": { description: Reset plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/logs/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginSessionLogs
+      description: Retrieve recent session logs for a plugin.
+      responses:
+        "200": { description: Plugin session logs, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/clone/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: clonePlugin
+      description: Create a cloned instance of a plugin.
+      requestBody:
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Created plugin instance, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    get:
+      operationId: listPluginClones
+      description: List cloned instances for a plugin.
+      responses:
+        "200":
+          {
+            description: Plugin clones list,
+            content: { application/json: { schema: { type: array, items: { type: object } } } },
+          }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: deletePluginClone
+      description: Delete a cloned plugin instance.
+      responses:
+        "200": { description: Deletion confirmation, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/instances:
+    get:
+      operationId: listPluginInstances
+      description: List cloned plugin instances, optionally filtered by source_plugin_id.
+      parameters:
+        - { name: source_plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: Plugin instances list,
+            content: { application/json: { schema: { type: array, items: { type: object } } } },
+          }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/instances/{instance_id}:
+    parameters:
+      - { name: instance_id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deletePluginInstance
+      description: Delete a cloned plugin instance by instance ID.
+      responses:
+        "200": { description: Deletion confirmation, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders:
+    get:
+      operationId: listPluginFolders
+      description: List all plugin folders and their assigned plugins.
+      responses:
+        "200": { description: Plugin folders map, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    post:
+      operationId: savePluginFolders
+      description: Replace all plugin folder definitions.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Save result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: createPluginFolder
+      description: Create a new plugin folder.
+      responses:
+        "200": { description: Creation result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    patch:
+      operationId: updatePluginFolder
+      description: Rename or update a plugin folder's plugins.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Update result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: deletePluginFolder
+      description: Delete a plugin folder.
+      responses:
+        "200": { description: Deletion result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}/plugins:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updatePluginFolderPlugins
+      description: Replace the list of plugins assigned to a folder.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Update result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}/plugins/{plugin_id}:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: assignPluginToFolder
+      description: Assign a plugin to a folder.
+      responses:
+        "200": { description: Assignment result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: removePluginFromFolder
+      description: Remove a plugin from a folder.
+      responses:
+        "200": { description: Removal result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/mfa/status:
+    get:
+      operationId: getMfaStatus
+      description: Return TOTP MFA enrollment and recovery code status for the authenticated account.
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/setup:
+    post:
+      operationId: setupMfa
+      description: Generate a pending TOTP secret and otpauth URI for the authenticated account.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                issuer: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/generate:
+    post:
+      operationId: generateMfaSecret
+      description: Alias of /api/v1/mfa/setup to generate a pending TOTP secret.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                issuer: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/enable:
+    post:
+      operationId: enableMfa
+      description: Verify a TOTP code to enable MFA and issue recovery codes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/disable:
+    post:
+      operationId: disableMfa
+      description: Verify a TOTP or recovery code to disable MFA.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/challenge:
+    post:
+      operationId: challengeMfa
+      description: Verify a TOTP code for the authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/verify:
+    post:
+      operationId: verifyMfa
+      description: Alias of /api/v1/mfa/challenge to verify a TOTP code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/recovery-codes/regenerate:
+    post:
+      operationId: regenerateMfaRecoveryCodes
+      description: Verify a TOTP code and regenerate MFA recovery codes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/recovery-codes/verify:
+    post:
+      operationId: verifyMfaRecoveryCode
+      description: Consume and verify a one-time MFA recovery code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/github/config:
+    get:
+      operationId: getGithubConfig
+      description: Read GitHub proxy/base-URL configuration (token secret is never returned).
+      responses:
+        "200": { description: GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: putGithubConfig
+      description: Update GitHub proxy/base-URL configuration and optional token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                api_base_url: { type: string }
+                raw_base_url: { type: string }
+                use_proxy: { type: boolean }
+                token: { type: string, format: password, writeOnly: true }
+      responses:
+        "200":
+          { description: Updated GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    post:
+      operationId: postGithubConfig
+      description: Alias of PUT /api/v1/github/config.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                api_base_url: { type: string }
+                raw_base_url: { type: string }
+                use_proxy: { type: boolean }
+                token: { type: string, format: password, writeOnly: true }
+      responses:
+        "200":
+          { description: Updated GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/rate-limit:
+    get:
+      operationId: getGithubRateLimit
+      description: Query GitHub API rate-limit status.
+      responses:
+        "200": { description: GitHub rate-limit status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/rate_limit:
+    get:
+      operationId: getGithubRateLimitLegacy
+      description: Legacy alias of /api/v1/github/rate-limit.
+      responses:
+        "200": { description: GitHub rate-limit status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubRepo
+      description: Fetch metadata for a GitHub repository.
+      responses:
+        "200": { description: Repository metadata, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/releases:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listGithubReleases
+      description: List releases for a GitHub repository.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Releases list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/releases/latest:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubLatestRelease
+      description: Fetch the latest release for a GitHub repository.
+      responses:
+        "200": { description: Latest release, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/contents:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubRootContents
+      description: List root contents of a GitHub repository.
+      parameters:
+        - { name: ref, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Repository contents, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/contents/{path}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubContents
+      description: Fetch file or directory contents at a path in a GitHub repository.
+      parameters:
+        - { name: ref, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Repository contents, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/git/trees/{tree_sha}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+      - { name: tree_sha, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubGitTree
+      description: Fetch a Git tree object from a GitHub repository.
+      parameters:
+        - { name: recursive, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Git tree, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/raw:
+    get:
+      operationId: getGithubRaw
+      description: Fetch a raw file from an allowlisted GitHub host.
+      parameters:
+        - { name: url, in: query, required: true, schema: { type: string, format: uri } }
+      responses:
+        "200": { description: Raw file content }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/status:
+    get:
+      operationId: getLlmStatus
+      description: Return configured LLM provider readiness and active provider summary.
+      responses:
+        "200": { description: LLM status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/providers:
+    get:
+      operationId: listLlmProviders
+      description: List configured LLM providers without exposing credentials.
+      responses:
+        "200": { description: LLM providers list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/models:
+    get:
+      operationId: listLlmModels
+      description: List available models for configured LLM providers.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: LLM models list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/test:
+    post:
+      operationId: testLlmProvider
+      description: Test connectivity to the active or specified LLM provider.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider_id: { type: string }
+      responses:
+        "200": { description: Provider test result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/providers/{id}/test:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: testLlmProviderById
+      description: Test connectivity to a specific LLM provider by ID.
+      responses:
+        "200": { description: Provider test result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/openai/models:
+    get:
+      operationId: listOpenAiModels
+      description: Proxy an OpenAI-compatible models list request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OpenAI models payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/openai/chat/completions:
+    post:
+      operationId: createOpenAiChatCompletion
+      description: Proxy an OpenAI-compatible chat completions request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200":
+          { description: OpenAI chat completion payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/anthropic/models:
+    get:
+      operationId: listAnthropicModels
+      description: Proxy an Anthropic-compatible models list request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Anthropic models payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/anthropic/messages:
+    post:
+      operationId: createAnthropicMessage
+      description: Proxy an Anthropic-compatible messages request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Anthropic message payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/history/transfer/{id}/cleanup-resolved:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cleanupResolvedTransfer
+      description: Mark a transfer history record's cleanup state as resolved.
+      responses:
+        "200": { description: Cleanup resolved result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/history/transfer/{id}/discard-corrupt:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: discardCorruptTransfer
+      description: Atomically discard a non-running corrupt post-process transfer record and its associated plans.
+      responses:
+        "200": { description: Discard result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime:
+    get:
+      operationId: getPluginRuntime
+      description: List available plugin runtimes and per-plugin runtime status.
+      responses:
+        "200": { description: Runtime status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/capabilities:
+    get:
+      operationId: getPluginRuntimeCapabilities
+      description: List plugin runtime capabilities, permissions, and contributions.
+      parameters:
+        - { name: plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Plugin capabilities list, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/{plugin_id}/data:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginRuntimeData
+      description: Read stored runtime data for a plugin, optionally filtered by key or truncated to max_chars.
+      parameters:
+        - { name: key, in: query, schema: { type: string } }
+        - { name: max_chars, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200": { description: Plugin runtime data, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/runtime/{plugin_id}/data/summary:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginRuntimeDataSummary
+      description: Summarize stored runtime data keys and sizes for a plugin.
+      responses:
+        "200": { description: Plugin runtime data summary, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/agent_pets:
+    get:
+      operationId: listPluginAgentPets
+      description: List plugin-provided AI agent pets.
+      responses:
+        "200": { description: Agent pets list, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/online:
+    get:
+      operationId: listOnlinePlugins
+      description: Fetch online plugin marketplace catalog entries.
+      parameters:
+        - { name: repo, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Online plugin catalog, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/statistic:
+    get:
+      operationId: getPluginStatistics
+      description: Get plugin installation and rating statistics.
+      parameters:
+        - { name: plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Plugin statistics, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/statistic/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: ratePluginStatistic
+      description: Submit a rating for a plugin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        "200": { description: Updated plugin statistic, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/ratings/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: ratePlugin
+      description: Submit a rating for a plugin (alias of /api/v1/plugin/statistic/{plugin_id}).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        "200": { description: Updated plugin statistic, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/marketplace:
+    get:
+      operationId: getPluginMarketplace
+      description: Get plugin marketplace repository and statistics settings.
+      responses:
+        "200": { description: Marketplace settings, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: savePluginMarketplace
+      description: Update plugin marketplace repository and statistics settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repos: { type: array, items: { type: string } }
+                statistic_url: { type: [string, "null"] }
+      responses:
+        "200": { description: Saved marketplace settings, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/loglevel/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginLogLevel
+      description: Get the configured log level for a plugin.
+      responses:
+        "200": { description: Plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: setPluginLogLevel
+      description: Set the log level for a plugin.
+      parameters:
+        - { name: level, in: query, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                level: { type: string }
+      responses:
+        "200": { description: Updated plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: resetPluginLogLevel
+      description: Reset a plugin's log level to the default.
+      responses:
+        "200": { description: Reset plugin log level, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/logs/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPluginSessionLogs
+      description: Retrieve recent session logs for a plugin.
+      responses:
+        "200": { description: Plugin session logs, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/clone/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: clonePlugin
+      description: Create a cloned instance of a plugin.
+      requestBody:
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Created plugin instance, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    get:
+      operationId: listPluginClones
+      description: List cloned instances for a plugin.
+      responses:
+        "200": { description: Plugin clones list, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: deletePluginClone
+      description: Delete a cloned plugin instance.
+      responses:
+        "200": { description: Deletion confirmation, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/instances:
+    get:
+      operationId: listPluginInstances
+      description: List cloned plugin instances, optionally filtered by source_plugin_id.
+      parameters:
+        - { name: source_plugin_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Plugin instances list, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/instances/{instance_id}:
+    parameters:
+      - { name: instance_id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deletePluginInstance
+      description: Delete a cloned plugin instance by instance ID.
+      responses:
+        "200": { description: Deletion confirmation, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders:
+    get:
+      operationId: listPluginFolders
+      description: List all plugin folders and their assigned plugins.
+      responses:
+        "200": { description: Plugin folders map, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    post:
+      operationId: savePluginFolders
+      description: Replace all plugin folder definitions.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Save result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: createPluginFolder
+      description: Create a new plugin folder.
+      responses:
+        "200": { description: Creation result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    patch:
+      operationId: updatePluginFolder
+      description: Rename or update a plugin folder's plugins.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Update result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: deletePluginFolder
+      description: Delete a plugin folder.
+      responses:
+        "200": { description: Deletion result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}/plugins:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updatePluginFolderPlugins
+      description: Replace the list of plugins assigned to a folder.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Update result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/folders/{folder_name}/plugins/{plugin_id}:
+    parameters:
+      - { name: folder_name, in: path, required: true, schema: { type: string } }
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: assignPluginToFolder
+      description: Assign a plugin to a folder.
+      responses:
+        "200": { description: Assignment result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    delete:
+      operationId: removePluginFromFolder
+      description: Remove a plugin from a folder.
+      responses:
+        "200": { description: Removal result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/mfa/status:
+    get:
+      operationId: getMfaStatus
+      description: Return TOTP MFA enrollment and recovery code status for the authenticated account.
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/setup:
+    post:
+      operationId: setupMfa
+      description: Generate a pending TOTP secret and otpauth URI for the authenticated account.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                issuer: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/generate:
+    post:
+      operationId: generateMfaSecret
+      description: Alias of /api/v1/mfa/setup to generate a pending TOTP secret.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                issuer: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/enable:
+    post:
+      operationId: enableMfa
+      description: Verify a TOTP code to enable MFA and issue recovery codes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/disable:
+    post:
+      operationId: disableMfa
+      description: Verify a TOTP or recovery code to disable MFA.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/challenge:
+    post:
+      operationId: challengeMfa
+      description: Verify a TOTP code for the authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/verify:
+    post:
+      operationId: verifyMfa
+      description: Alias of /api/v1/mfa/challenge to verify a TOTP code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/recovery-codes/regenerate:
+    post:
+      operationId: regenerateMfaRecoveryCodes
+      description: Verify a TOTP code and regenerate MFA recovery codes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/mfa/recovery-codes/verify:
+    post:
+      operationId: verifyMfaRecoveryCode
+      description: Consume and verify a one-time MFA recovery code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AccountEnvelope" }
+        "401": { description: Missing or invalid bearer token }
+        "403": { description: Administrator session required }
+  /api/v1/github/config:
+    get:
+      operationId: getGithubConfig
+      description: Read GitHub proxy/base-URL configuration (token secret is never returned).
+      responses:
+        "200": { description: GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    put:
+      operationId: putGithubConfig
+      description: Update GitHub proxy/base-URL configuration and optional token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                api_base_url: { type: string }
+                raw_base_url: { type: string }
+                use_proxy: { type: boolean }
+                token: { type: string, format: password, writeOnly: true }
+      responses:
+        "200": { description: Updated GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+    post:
+      operationId: postGithubConfig
+      description: Alias of PUT /api/v1/github/config.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                api_base_url: { type: string }
+                raw_base_url: { type: string }
+                use_proxy: { type: boolean }
+                token: { type: string, format: password, writeOnly: true }
+      responses:
+        "200": { description: Updated GitHub configuration, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/rate-limit:
+    get:
+      operationId: getGithubRateLimit
+      description: Query GitHub API rate-limit status.
+      responses:
+        "200": { description: GitHub rate-limit status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/rate_limit:
+    get:
+      operationId: getGithubRateLimitLegacy
+      description: Legacy alias of /api/v1/github/rate-limit.
+      responses:
+        "200": { description: GitHub rate-limit status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubRepo
+      description: Fetch metadata for a GitHub repository.
+      responses:
+        "200": { description: Repository metadata, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/releases:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listGithubReleases
+      description: List releases for a GitHub repository.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Releases list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/releases/latest:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubLatestRelease
+      description: Fetch the latest release for a GitHub repository.
+      responses:
+        "200": { description: Latest release, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/contents:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubRootContents
+      description: List root contents of a GitHub repository.
+      parameters:
+        - { name: ref, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Repository contents, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/contents/{path}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubContents
+      description: Fetch file or directory contents at a path in a GitHub repository.
+      parameters:
+        - { name: ref, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Repository contents, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/repos/{owner}/{repo}/git/trees/{tree_sha}:
+    parameters:
+      - { name: owner, in: path, required: true, schema: { type: string } }
+      - { name: repo, in: path, required: true, schema: { type: string } }
+      - { name: tree_sha, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGithubGitTree
+      description: Fetch a Git tree object from a GitHub repository.
+      parameters:
+        - { name: recursive, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Git tree, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/github/raw:
+    get:
+      operationId: getGithubRaw
+      description: Fetch a raw file from an allowlisted GitHub host.
+      parameters:
+        - { name: url, in: query, required: true, schema: { type: string, format: uri } }
+      responses:
+        "200": { description: Raw file content }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/status:
+    get:
+      operationId: getLlmStatus
+      description: Return configured LLM provider readiness and active provider summary.
+      responses:
+        "200": { description: LLM status, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/providers:
+    get:
+      operationId: listLlmProviders
+      description: List configured LLM providers without exposing credentials.
+      responses:
+        "200": { description: LLM providers list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/models:
+    get:
+      operationId: listLlmModels
+      description: List available models for configured LLM providers.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: LLM models list, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/test:
+    post:
+      operationId: testLlmProvider
+      description: Test connectivity to the active or specified LLM provider.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider_id: { type: string }
+      responses:
+        "200": { description: Provider test result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/providers/{id}/test:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: testLlmProviderById
+      description: Test connectivity to a specific LLM provider by ID.
+      responses:
+        "200": { description: Provider test result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/openai/models:
+    get:
+      operationId: listOpenAiModels
+      description: Proxy an OpenAI-compatible models list request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OpenAI models payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/openai/chat/completions:
+    post:
+      operationId: createOpenAiChatCompletion
+      description: Proxy an OpenAI-compatible chat completions request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: OpenAI chat completion payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/anthropic/models:
+    get:
+      operationId: listAnthropicModels
+      description: Proxy an Anthropic-compatible models list request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Anthropic models payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/llm/anthropic/messages:
+    post:
+      operationId: createAnthropicMessage
+      description: Proxy an Anthropic-compatible messages request through a configured provider.
+      parameters:
+        - { name: provider_id, in: query, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        "200": { description: Anthropic message payload, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
 components:
   responses:
     AccountEnvelope:
