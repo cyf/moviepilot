@@ -324,6 +324,8 @@ const readOnly = new Set([
   'plugin_folders',
   'plugin_log_level',
   'plugin_instances',
+  'plugin_marketplace_settings',
+  'online_plugins',
   'account_mfa_status',
 ])
 

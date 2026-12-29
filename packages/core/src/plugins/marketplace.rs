@@ -27,6 +27,7 @@ use std::{
     sync::OnceLock,
 };
 use tempfile::tempdir;
+use ts_rs::TS;
 use zip::ZipArchive;
 
 const MAX_PACKAGE_ARCHIVE_BYTES: usize = 32 * 1024 * 1024;
@@ -51,7 +52,7 @@ pub struct MarketplaceInstallOptions {
 }
 
 /// Result of installing or upgrading a plugin from a marketplace repository.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct MarketplaceInstallResult {
     pub plugin: PluginInfo,
     pub repo_url: String,

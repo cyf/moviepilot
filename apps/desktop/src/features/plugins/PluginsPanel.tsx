@@ -1,6 +1,8 @@
+import { Tab, TabList } from '@fluentui/react-components'
 import { createElement } from 'react'
 import PluginContributionDialog from '@/features/plugins/PluginContributionDialog'
 import PluginEventHistory from '@/features/plugins/PluginEventHistory'
+import PluginMarketPanel from '@/features/plugins/PluginMarketPanel'
 import PluginSettingsDialog from '@/features/plugins/PluginSettingsDialog'
 import { api, desktop, errorMessage } from '@/shared/api/client'
 import type {
@@ -31,6 +33,7 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
     params = observableState('{}'),
     result = observableState<string | null>(null)
   const configuring = observableState<PluginInfo | null>(null)
+  const activeTab = observableState<'installed' | 'market'>('installed')
   const contribution = observableState<PluginInfo | null>(null),
     contributionView = observableState<PluginUiView>('form')
   function openContribution(plugin: PluginInfo, view: PluginUiView) {
@@ -292,9 +295,27 @@ const PluginsPanel = component<{ revision: number }>((scope, props) => {
     const renderedContributionView = contributionView.value
     const renderedRevision = props.revision
     const renderedPlugins = plugins.value
+    const currentTab = activeTab.value
     return (
       <>
-        <div className={'shell-component'}>{renderContent()}</div>
+        <div className={'shell-component'}>
+          <div className="plugin-view-tabs">
+            <TabList
+              selectedValue={currentTab}
+              onTabSelect={(_, data) => {
+                if (data.value === 'installed' || data.value === 'market') activeTab.value = data.value
+              }}
+            >
+              <Tab value="installed">{t('pluginTabInstalled')}</Tab>
+              <Tab value="market">{t('pluginTabMarket')}</Tab>
+            </TabList>
+          </div>
+          {currentTab === 'installed' ? (
+            renderContent()
+          ) : (
+            <PluginMarketPanel desktop={desktop} onInstalled={load} t={t} />
+          )}
+        </div>
         <PluginSettingsDialog
           plugin={renderedConfiguring}
           onClose={() => {

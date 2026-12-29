@@ -4437,6 +4437,53 @@
     "has_args": true
   },
   {
+    "name": "install_marketplace_plugin",
+    "description": "Install marketplace plugin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "plugin_id": {
+          "type": "string"
+        },
+        "repo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "force": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["plugin_id"],
+      "additionalProperties": false
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "install_plugin",
     "description": "Install plugin.",
     "input_schema": {
@@ -6228,6 +6275,40 @@
     "has_args": false
   },
   {
+    "name": "online_plugins",
+    "description": "Online plugins.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "repo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "search": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
     "name": "organization_history",
     "description": "Organization history.",
     "input_schema": {
@@ -6451,6 +6532,19 @@
     "read_only": true,
     "mcp_exposed": true,
     "has_args": true
+  },
+  {
+    "name": "plugin_marketplace_settings",
+    "description": "Plugin marketplace settings.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_only": true,
+    "mcp_exposed": true,
+    "has_args": false
   },
   {
     "name": "plugin_sidebar_entries",
@@ -14290,6 +14384,46 @@
           "additionalProperties": false
         }
       }
+    },
+    "read_only": false,
+    "mcp_exposed": true,
+    "has_args": true
+  },
+  {
+    "name": "save_plugin_marketplace_settings",
+    "description": "Save plugin marketplace settings.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "repos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "github_proxy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statistic_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["repos"],
+      "additionalProperties": false
     },
     "read_only": false,
     "mcp_exposed": true,

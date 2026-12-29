@@ -61,9 +61,10 @@ use crate::music::{
     MusicRecordingPage, MusicRecordingReleasePage, MusicReleasePage, MusicSearchPage,
 };
 use crate::plugins::{
-    PluginApiInvoke, PluginCloneOptions, PluginDashboardMeta, PluginInstanceInfo,
-    PluginLogLevel as CorePluginLogLevel, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate,
-    PluginUiView,
+    default_marketplace_repos, MarketplaceInstallOptions, MarketplaceInstallResult,
+    OnlinePluginCatalog, PluginApiInvoke, PluginCloneOptions, PluginDashboardMeta,
+    PluginInstanceInfo, PluginLogLevel as CorePluginLogLevel, PluginSidebarEntry, PluginUiSnapshot,
+    PluginUiUpdate, PluginUiView,
 };
 use crate::subscriptions::share::{SubscriptionImportPreview, SubscriptionImportResult};
 use crate::subscriptions::{activity::SubscriptionActivityPage, files::SubscriptionFiles};
@@ -168,6 +169,14 @@ pub struct PluginInstanceSummary {
     pub enabled: bool,
     pub revision: String,
     pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+pub struct PluginMarketplaceSettingsState {
+    pub repos: Vec<String>,
+    pub statistic_url: Option<String>,
+    pub github_proxy: Option<String>,
+    pub default_repos: Vec<String>,
 }
 
 impl From<PluginInstanceInfo> for PluginInstanceSummary {
@@ -1729,6 +1738,29 @@ pub enum CommandRequest {
     DeletePluginInstance {
         instance_id: String,
     },
+    PluginMarketplaceSettings,
+    SavePluginMarketplaceSettings {
+        repos: Vec<String>,
+        #[ts(optional = nullable)]
+        github_proxy: Option<String>,
+        #[ts(optional = nullable)]
+        statistic_url: Option<String>,
+    },
+    OnlinePlugins {
+        #[ts(optional = nullable)]
+        repo_url: Option<String>,
+        #[ts(optional = nullable)]
+        search: Option<String>,
+    },
+    InstallMarketplacePlugin {
+        plugin_id: String,
+        #[ts(optional = nullable)]
+        repo_url: Option<String>,
+        #[ts(optional = nullable)]
+        force: Option<bool>,
+        #[ts(optional = nullable)]
+        version: Option<String>,
+    },
     AccountMfaStatus {
         account_id: Option<String>,
     },
@@ -2235,6 +2267,10 @@ pub struct CommandResults {
     pub plugin_instances: Vec<PluginInstanceSummary>,
     pub clone_plugin: PluginInstanceSummary,
     pub delete_plugin_instance: (),
+    pub plugin_marketplace_settings: PluginMarketplaceSettingsState,
+    pub save_plugin_marketplace_settings: PluginMarketplaceSettingsState,
+    pub online_plugins: OnlinePluginCatalog,
+    pub install_marketplace_plugin: MarketplaceInstallResult,
     pub account_mfa_status: AccountMfaStatus,
     pub begin_account_mfa_setup: AccountMfaSetup,
     pub enable_account_mfa: AccountMfaRecoveryCodes,
@@ -4051,6 +4087,52 @@ impl Engine {
             DeletePluginInstance { instance_id } => {
                 json(self.delete_plugin_instance(&instance_id).await?)
             }
+            PluginMarketplaceSettings => {
+                let settings = self.plugin_marketplace_settings()?;
+                json(PluginMarketplaceSettingsState {
+                    repos: settings.repos,
+                    statistic_url: settings.statistic_url,
+                    github_proxy: settings.github_proxy,
+                    default_repos: default_marketplace_repos(),
+                })
+            }
+            SavePluginMarketplaceSettings {
+                repos,
+                github_proxy,
+                statistic_url,
+            } => {
+                let settings = self.save_plugin_marketplace_settings_with_proxy(
+                    repos,
+                    statistic_url,
+                    github_proxy,
+                )?;
+                json(PluginMarketplaceSettingsState {
+                    repos: settings.repos,
+                    statistic_url: settings.statistic_url,
+                    github_proxy: settings.github_proxy,
+                    default_repos: default_marketplace_repos(),
+                })
+            }
+            OnlinePlugins { repo_url, search } => json(
+                self.fetch_online_plugins(repo_url.as_deref(), search.as_deref())
+                    .await?,
+            ),
+            InstallMarketplacePlugin {
+                plugin_id,
+                repo_url,
+                force,
+                version,
+            } => json(
+                self.install_marketplace_plugin(
+                    &plugin_id,
+                    MarketplaceInstallOptions {
+                        repo_url,
+                        force,
+                        version,
+                    },
+                )
+                .await?,
+            ),
             AccountMfaStatus { account_id } => json(
                 blocking({
                     let engine = Arc::clone(self);

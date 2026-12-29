@@ -517,6 +517,7 @@ paths:
               properties:
                 repos: { type: array, items: { type: string } }
                 statistic_url: { type: [string, "null"] }
+                github_proxy: { type: [string, "null"] }
       responses:
         "200": { description: Saved marketplace settings, content: { application/json: { schema: { type: object } } } }
         "401": { description: Missing or invalid bearer token }
@@ -679,6 +680,19 @@ paths:
       description: Remove a plugin from a folder.
       responses:
         "200": { description: Removal result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/install/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: installMarketplacePlugin
+      description: Download and install or upgrade a plugin from a configured or explicit marketplace repository.
+      parameters:
+        - { name: repo_url, in: query, schema: { type: string } }
+        - { name: force, in: query, schema: { type: boolean } }
+        - { name: version, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Installed plugin details, content: { application/json: { schema: { type: object } } } }
         "401": { description: Missing or invalid bearer token }
   /api/v1/mfa/status:
     get:
@@ -1206,6 +1220,7 @@ paths:
               properties:
                 repos: { type: array, items: { type: string } }
                 statistic_url: { type: [string, "null"] }
+                github_proxy: { type: [string, "null"] }
       responses:
         "200": { description: Saved marketplace settings, content: { application/json: { schema: { type: object } } } }
         "401": { description: Missing or invalid bearer token }
@@ -1368,6 +1383,19 @@ paths:
       description: Remove a plugin from a folder.
       responses:
         "200": { description: Removal result, content: { application/json: { schema: { type: object } } } }
+        "401": { description: Missing or invalid bearer token }
+  /api/v1/plugin/install/{plugin_id}:
+    parameters:
+      - { name: plugin_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: installMarketplacePlugin
+      description: Download and install or upgrade a plugin from a configured or explicit marketplace repository.
+      parameters:
+        - { name: repo_url, in: query, schema: { type: string } }
+        - { name: force, in: query, schema: { type: boolean } }
+        - { name: version, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Installed plugin details, content: { application/json: { schema: { type: object } } } }
         "401": { description: Missing or invalid bearer token }
   /api/v1/mfa/status:
     get:

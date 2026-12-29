@@ -191,3 +191,104 @@
     margin-top: 0;
   }
 }
+
+.plugin-view-tabs {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.fluent-plugin-market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.plugin-market-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(150px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.plugin-market-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plugin-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.plugin-market-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge);
+  background: var(--colorNeutralBackground1);
+  overflow-wrap: anywhere;
+}
+
+.plugin-market-card h3 {
+  margin: 0;
+  font-size: var(--fontSizeBase400);
+  font-weight: var(--fontWeightSemibold);
+}
+
+.plugin-market-description {
+  margin: 0;
+  color: var(--colorNeutralForeground2);
+  font-size: var(--fontSizeBase300);
+}
+
+.plugin-market-meta,
+.plugin-market-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.plugin-market-repo-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.plugin-market-repo-list,
+.plugin-market-history-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.plugin-market-repo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground2);
+}
+
+.plugin-market-repo-url {
+  overflow-wrap: anywhere;
+  font-size: var(--fontSizeBase200);
+}
+
+.plugin-market-history-item p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 820px) {
+  .plugin-market-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

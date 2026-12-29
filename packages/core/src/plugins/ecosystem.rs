@@ -19,6 +19,7 @@ use std::{
     path::Path,
     time::Duration,
 };
+use ts_rs::TS;
 
 const LOG_LEVELS_COLLECTION: &str = "plugin_log_levels";
 const INSTANCES_COLLECTION: &str = "plugin_instances";
@@ -223,7 +224,7 @@ pub struct PluginMarketplaceSettings {
 }
 
 /// Online plugin catalog entry enriched with local install/update status.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct OnlinePluginEntry {
     pub id: String,
     pub name: String,
@@ -235,14 +236,17 @@ pub struct OnlinePluginEntry {
     pub repo: String,
     #[serde(default)]
     pub repo_url: String,
+    #[ts(type = "number")]
     pub download_count: u64,
     pub rating: Option<f64>,
+    #[ts(type = "number")]
     pub rating_count: u64,
     pub installed: bool,
     #[serde(default)]
     pub installed_version: Option<String>,
     pub has_update: bool,
     #[serde(default)]
+    #[ts(type = "number | null")]
     pub level: Option<i64>,
     #[serde(default)]
     pub v2: bool,
@@ -274,7 +278,7 @@ struct StoredPluginRating {
 }
 
 /// Result of fetching online plugins across configured repositories.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct OnlinePluginCatalog {
     pub plugins: Vec<OnlinePluginEntry>,
     pub errors: Vec<String>,

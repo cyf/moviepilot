@@ -29,8 +29,8 @@ use moviepilot_core::music::*;
 use moviepilot_core::music::{acquisition::*, coverage::*, download::*};
 use moviepilot_core::music::{audio::*, library::*, organization::*, recognition::*, tagging::*};
 use moviepilot_core::plugins::{
-    PluginApiInvoke, PluginDashboardMeta, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate,
-    PluginUiView,
+    MarketplaceInstallResult, OnlinePluginCatalog, OnlinePluginEntry, PluginApiInvoke,
+    PluginDashboardMeta, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate, PluginUiView,
 };
 use moviepilot_core::remote::RemoteStatus;
 use moviepilot_core::subscriptions::{activity::*, files::*, share::*};
@@ -704,6 +704,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         PluginFolderInfo::decl(&config),
         PluginLogLevelChoice::decl(&config),
         PluginInstanceSummary::decl(&config),
+        PluginMarketplaceSettingsState::decl(&config),
+        OnlinePluginEntry::decl(&config),
+        OnlinePluginCatalog::decl(&config),
+        MarketplaceInstallResult::decl(&config),
         AccountMfaStatus::decl(&config),
         AccountMfaSetup::decl(&config),
         AccountMfaRecoveryCodes::decl(&config),

@@ -439,6 +439,9 @@
   "NotificationDelivery": {
     "optional": ["language"]
   },
+  "OnlinePluginEntry": {
+    "optional": ["author_url", "history", "installed_version", "level", "package_url", "release", "repo_url", "v2"]
+  },
   "OrganizationEntry": {
     "optional": ["kind", "video_source"]
   },
