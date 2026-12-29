@@ -105,7 +105,7 @@ async fn refreshes_movies_and_manual_tv_in_saved_language_without_changing_autom
     engine.save_subscription(sub(7, "movie", None)).unwrap();
     let before = serde_json::to_value(engine.subscriptions().unwrap()).unwrap();
     Mock::given(path("/movie/7"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(
             json!({"id":7,"title":"A Film","release_date":"2026-10-05","runtime":100}),
         ))
@@ -113,7 +113,7 @@ async fn refreshes_movies_and_manual_tv_in_saved_language_without_changing_autom
         .mount(&server)
         .await;
     Mock::given(path("/tv/42/season/1"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(season(
             1,
             &[

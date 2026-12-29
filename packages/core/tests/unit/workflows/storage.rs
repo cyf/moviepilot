@@ -154,10 +154,7 @@ async fn artwork_is_validated_before_conditional_webdav_write() {
         .mount(&server)
         .await;
     let profile = tempfile::tempdir().unwrap();
-    crate::vault::ProfileVault::new(profile.path())
-        .initialize()
-        .unwrap();
-    let engine = Engine::open(profile.path()).unwrap();
+    let engine = Engine::open_managed(profile.path()).unwrap();
     let connection = engine
         .save_storage_connection(
             StorageConnectionConfig {

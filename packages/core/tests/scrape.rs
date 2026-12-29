@@ -118,7 +118,7 @@ async fn mount_metadata(server: &MockServer, tv: bool) {
     Mock::given(method("GET"))
         .and(path(if tv { "/tv/42" } else { "/movie/42" }))
         .and(header("Authorization", "Bearer private-test-token"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(metadata(if tv {
             "tv"
         } else {
@@ -128,7 +128,7 @@ async fn mount_metadata(server: &MockServer, tv: bool) {
         .await;
     if tv {
         Mock::given(path("/tv/42/season/1"))
-            .and(query_param("language", "zh-CN"))
+            .and(query_param("language", "en-US"))
             .respond_with(ResponseTemplate::new(200).set_body_json(season()))
             .mount(server)
             .await;
@@ -248,7 +248,7 @@ async fn original_language_artwork_is_opt_in_and_preserves_localized_metadata() 
     let mut detail = metadata("movie");
     detail["original_language"] = "ja".into();
     Mock::given(path("/movie/42"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(detail))
         .mount(&server)
         .await;
@@ -286,7 +286,7 @@ async fn original_language_artwork_is_opt_in_and_preserves_localized_metadata() 
         .ends_with("/original.jpg"));
     assert_eq!(original_plan.media.backdrop, default_plan.media.backdrop);
     assert_eq!(original_plan.media.title, default_plan.media.title);
-    assert_eq!(original_plan.language, "zh-Hans");
+    assert_eq!(original_plan.language, "en");
 }
 
 #[tokio::test]
@@ -302,7 +302,7 @@ async fn missing_movie_artwork_uses_ranked_tmdb_images() {
         .mount(&server)
         .await;
     Mock::given(path("/movie/42/images"))
-        .and(query_param("include_image_language", "zh,en,null,ja"))
+        .and(query_param("include_image_language", "en,null,ja"))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
             "id": 42,
             "posters": [
@@ -419,7 +419,7 @@ async fn movie_preview_and_confirmed_nfo_artwork_preserve_media_and_refresh_serv
     Mock::given(method("GET"))
         .and(path("/movie/42"))
         .and(header("Authorization", "Bearer private-test-token"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(movie))
         .expect(1)
         .mount(&server)
@@ -439,7 +439,7 @@ async fn movie_preview_and_confirmed_nfo_artwork_preserve_media_and_refresh_serv
         .await
         .unwrap();
     assert_eq!(plan.entries.len(), 3);
-    assert_eq!(plan.language, "zh-Hans");
+    assert_eq!(plan.language, "en");
     for entry in &plan.entries {
         assert!(!Path::new(&entry.path).exists());
     }

@@ -274,7 +274,7 @@ async fn command_boundary_uses_saved_connection_and_language_without_mutating_us
     settings.tmdb_url = server.uri();
     engine.save_settings(settings).unwrap();
     Mock::given(path("/search/collection"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .and(query_param("query", "系列"))
         .respond_with(ResponseTemplate::new(200).set_body_json(results(vec![collection(7)])))
         .expect(1)
@@ -283,7 +283,7 @@ async fn command_boundary_uses_saved_connection_and_language_without_mutating_us
     let mut data = collection(7);
     data["parts"] = json!([movie(1, "2026-01-01")]);
     Mock::given(path("/collection/7"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(data))
         .expect(1)
         .mount(&server)

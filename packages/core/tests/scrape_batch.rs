@@ -81,7 +81,7 @@ fn request(item: &LibraryItem, series_root: Option<PathBuf>) -> ScrapeBatchReque
     }
 }
 async fn metadata(server: &MockServer, id: u32, kind: &str, artwork: bool) {
-    Mock::given(method("GET")).and(path(format!("/{kind}/{id}"))).and(query_param("language", "zh-CN"))
+    Mock::given(method("GET")).and(path(format!("/{kind}/{id}"))).and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"id":id,"title":format!("电影 {id} & Film"),"name":format!("节目 {id}"),"overview":"中文剧情 & text","release_date":"2026-01-01","first_air_date":"2026-01-01","poster_path":artwork.then_some("/poster.jpg"),"backdrop_path":artwork.then_some("/backdrop.jpg")})))
         .mount(server).await;
     if kind == "tv" {

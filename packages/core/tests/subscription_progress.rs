@@ -181,7 +181,7 @@ async fn episode_catalog_persists_across_restart_and_uses_saved_language() {
     let settings = engine.settings().unwrap();
     engine.save_settings(settings).unwrap();
     Mock::given(path("/tv/42/season/1"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(
             ResponseTemplate::new(200).set_body_json(season(&[(3, None), (1, Some(date(-1)))])),
         )

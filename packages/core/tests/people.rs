@@ -268,7 +268,7 @@ async fn real_commands_follow_saved_settings_through_people_details_and_filmogra
         ),
     ] {
         Mock::given(path(route))
-            .and(query_param("language", "zh-CN"))
+            .and(query_param("language", "en-US"))
             .and(header("Authorization", "Bearer isolated-person-token"))
             .respond_with(ResponseTemplate::new(200).set_body_json(data))
             .expect(1)

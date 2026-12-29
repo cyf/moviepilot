@@ -61,7 +61,7 @@ fn rule(policy: &mut ClassificationPolicy) {
 }
 async fn metadata(server: &MockServer, status: u16, delay: Duration) {
     Mock::given(path("/movie/1"))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(
             ResponseTemplate::new(status)
                 .set_delay(delay)

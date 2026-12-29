@@ -309,7 +309,7 @@ async fn notices_deduplicate_across_refresh_restart_and_channel_delivery_uses_th
     assert_eq!(requests.len(), 3);
     assert!(requests.iter().all(|r| {
         let v: Value = serde_json::from_slice(&r.body).unwrap();
-        v["language"] == "zh-Hans" && v["message"].as_str().unwrap().contains("站点")
+        v["language"] == "en" && v["message"].as_str().unwrap().contains(&site.config.name)
     }));
     let history = engine.site_statistics(Some(&site.config.id)).unwrap();
     assert!(history[0].history[0].account.messages.is_empty());

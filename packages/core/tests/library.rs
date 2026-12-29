@@ -33,7 +33,7 @@ async fn metadata(engine: &Engine, server: &MockServer, delay: Duration) {
     let mut settings = engine.settings().unwrap();
     settings.tmdb_url = server.uri();
     engine.save_settings(settings).unwrap();
-    Mock::given(method("GET")).and(path("/tv/42")).and(header("Authorization", "Bearer test-token")).and(query_param("language", "zh-CN"))
+    Mock::given(method("GET")).and(path("/tv/42")).and(header("Authorization", "Bearer test-token")).and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"id":42,"name":"测试剧集","original_name":"A Show","first_air_date":"2026-01-01","overview":"剧情简介","vote_average":8.2})).set_delay(delay))
         .mount(server).await;
 }

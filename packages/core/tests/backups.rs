@@ -813,7 +813,7 @@ fn profile_export_is_portable_bounded_and_rejects_future_or_duplicate_state() {
         .unwrap()
         .iter_mut()
         .find(|document| document["collection"] == "settings")
-        .unwrap()["body"]["language"] = json!("unsupported");
+        .unwrap()["body"]["media_server_kind"] = json!("unsupported");
     assert_eq!(
         f.engine
             .preview_profile_import(&invalid_settings.to_string())

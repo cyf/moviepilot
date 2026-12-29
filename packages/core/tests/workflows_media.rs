@@ -400,7 +400,7 @@ async fn advanced_discovery_filters_drive_paged_workflow_subscriptions_and_survi
     for page in 1..=2 {
         Mock::given(path("/discover/movie"))
             .and(header("Authorization", "Bearer workflow-test-secret"))
-            .and(query_param("language", "zh-CN"))
+            .and(query_param("language", "en-US"))
             .and(query_param("page", page.to_string()))
             .and(query_param("with_original_language", "zh"))
             .and(query_param("with_keywords", "12|34"))
@@ -1504,7 +1504,7 @@ async fn catalog_filter_subscriptions_and_real_acquisition_share_application_ser
     ] {
         Mock::given(path("/trending/movie/week"))
             .and(query_param("page", number.to_string()))
-            .and(query_param("language", "zh-CN"))
+            .and(query_param("language", "en-US"))
             .and(header("authorization", "Bearer workflow-test-secret"))
             .respond_with(page(number, 2, rows))
             .expect(1)

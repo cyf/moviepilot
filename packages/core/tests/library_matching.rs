@@ -57,12 +57,12 @@ async fn search(
     pages: u32,
     items: Vec<Value>,
 ) {
-    Mock::given(method("GET")).and(path(format!("/search/{kind}"))).and(query_param("query",query)).and(query_param("page",page_number.to_string())).and(query_param("language","zh-CN"))
+    Mock::given(method("GET")).and(path(format!("/search/{kind}"))).and(query_param("query",query)).and(query_param("page",page_number.to_string())).and(query_param("language","en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"page":page_number,"total_pages":pages,"total_results":items.len(),"results":items}))).mount(server).await;
 }
 async fn details(server: &MockServer, id: u32, kind: &str, title: &str) {
     Mock::given(path(format!("/{kind}/{id}")))
-        .and(query_param("language", "zh-CN"))
+        .and(query_param("language", "en-US"))
         .respond_with(ResponseTemplate::new(200).set_body_json(media(id, title, 2026)))
         .mount(server)
         .await;

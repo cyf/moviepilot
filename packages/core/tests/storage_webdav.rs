@@ -126,10 +126,7 @@ async fn monitored_folder_defers_growing_videos_across_restart() {
         .mount(&server)
         .await;
     let profile = tempdir().unwrap();
-    moviepilot_core::vault::ProfileVault::new(profile.path())
-        .initialize()
-        .unwrap();
-    let engine = Engine::open(profile.path()).unwrap();
+    let engine = Engine::open_managed(profile.path()).unwrap();
     let remote = connection(&engine, &server).config;
     let workflow = engine
         .save_workflow(Workflow {
