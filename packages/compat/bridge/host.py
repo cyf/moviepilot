@@ -392,6 +392,9 @@ class PluginSession:
         self._callable_handles: Set[str] = set()
         self._handles_lock = threading.Lock()
         self._shutting_down = threading.Event()
+        self._package_name: Optional[str] = None
+        self._package_aliases: List[str] = []
+        self._plugin_root: Optional[Path] = None
 
     # ------------------------------------------------------------------ #
     # main loop
@@ -512,8 +515,18 @@ class PluginSession:
             raise PluginProtocolError(f"plugin entry not found: {entry_path}")
 
         finder = compat_imports.install_legacy_import_hook()
-        package = root_path.name
-        finder.configure_plugin_package(str(root_path), package, str(entry))
+        plugin_id = self._context.plugin_id if self._context else ""
+        package = _choose_package_name(finder, plugin_id, root_path.name, id(self))
+        aliases: List[str] = []
+        for candidate in (plugin_id, plugin_id.lower(), root_path.name):
+            if candidate and candidate.isidentifier() and candidate != package and candidate not in aliases:
+                aliases.append(candidate)
+        finder.configure_plugin_package(str(root_path), package, str(entry), aliases=aliases)
+        self._package_name = package
+        self._package_aliases = [
+            alias for alias in aliases if finder.package_for_alias(alias) == package
+        ]
+        self._plugin_root = root_path
 
         module_name = f"app.plugins.{package}"
         is_package = Path(str(entry)).name == "__init__.py"
@@ -523,16 +536,50 @@ class PluginSession:
             submodule_search_locations=[str(root_path)] if is_package else None,
         )
         if spec is None or spec.loader is None:
+            self._cleanup_plugin_modules(finder)
             raise PluginProtocolError(f"cannot build import spec for {entry_path}")
         module = importlib.util.module_from_spec(spec)
         sys.modules[module_name] = module
         try:
             spec.loader.exec_module(module)
         except Exception:
-            sys.modules.pop(module_name, None)
+            self._cleanup_plugin_modules(finder)
             raise
-        self._plugin = _instantiate(module, class_name)
+        self._plugin = _instantiate(module, class_name, plugin_id=plugin_id)
         eventmanager.bind_instance(self._plugin)
+
+    def _cleanup_plugin_modules(self, finder: Optional[compat_imports.LegacyImportFinder] = None) -> None:
+        active_finder = finder or compat_imports.install_legacy_import_hook()
+        packages: List[str] = []
+        if self._package_name:
+            packages.append(self._package_name)
+            active_finder.unregister_plugin_package(self._package_name)
+        packages.extend(self._package_aliases)
+        parent_mod = sys.modules.get("app.plugins")
+        root_resolved = self._plugin_root.resolve() if self._plugin_root else None
+        for pkg in packages:
+            prefix = f"app.plugins.{pkg}"
+            for name in list(sys.modules):
+                if name == prefix or name.startswith(f"{prefix}."):
+                    mod = sys.modules.get(name)
+                    mod_file = getattr(mod, "__file__", None)
+                    if mod_file and root_resolved is not None:
+                        try:
+                            Path(mod_file).resolve().relative_to(root_resolved)
+                        except ValueError:
+                            continue
+                    sys.modules.pop(name, None)
+            if parent_mod is not None and hasattr(parent_mod, pkg):
+                child = getattr(parent_mod, pkg, None)
+                child_file = getattr(child, "__file__", None)
+                if child_file is None or root_resolved is None:
+                    delattr(parent_mod, pkg)
+                else:
+                    try:
+                        Path(child_file).resolve().relative_to(root_resolved)
+                        delattr(parent_mod, pkg)
+                    except ValueError:
+                        pass
 
     # ------------------------------------------------------------------ #
     # descriptor
@@ -752,6 +799,10 @@ class PluginSession:
             result = func()
         if inspect.iscoroutine(result):
             result = _run_coroutine_blocking(result)
+        if method == "plugin.state" and result is None:
+            result = False
+        elif method == "plugin.form" and result is None:
+            result = ([], {})
         if method in ("plugin.services", "plugin.routes", "plugin.commands"):
             handles: Set[str] = set()
 
@@ -893,7 +944,32 @@ def _subscription_names(registered: Set[str]) -> List[str]:
     return names
 
 
-def _instantiate(module: Any, class_name: Optional[str]) -> _PluginBase:
+def _choose_package_name(
+    finder: compat_imports.LegacyImportFinder,
+    plugin_id: str,
+    dir_name: str,
+    session_token: int,
+) -> str:
+    """Pick a valid, collision-free ``app.plugins.<pkg>`` name for this session."""
+    for raw in (plugin_id, plugin_id.lower(), dir_name):
+        if raw and raw.isidentifier():
+            base = raw
+            break
+    else:
+        sanitized = "".join(ch if (ch.isalnum() or ch == "_") else "_" for ch in (plugin_id or dir_name or "plugin"))
+        if sanitized and sanitized[0].isdigit():
+            sanitized = f"p_{sanitized}"
+        base = sanitized or "plugin"
+    if not finder.has_package(base):
+        return base
+    return f"{base}__s{session_token}"
+
+
+def _instantiate(
+    module: Any,
+    class_name: Optional[str],
+    plugin_id: Optional[str] = None,
+) -> _PluginBase:
     """Construct the plugin class named by the manifest/session params."""
     candidate: Optional[Any] = None
     if class_name:
@@ -901,10 +977,24 @@ def _instantiate(module: Any, class_name: Optional[str]) -> _PluginBase:
         if candidate is None:
             raise PluginProtocolError(f"class {class_name!r} not found in {module.__name__}")
     else:
-        for value in vars(module).values():
-            if isinstance(value, type) and issubclass(value, _PluginBase) and value is not _PluginBase:
-                candidate = value
-                break
+        candidates = [
+            value
+            for value in vars(module).values()
+            if isinstance(value, type) and issubclass(value, _PluginBase) and value is not _PluginBase
+        ]
+        defined_here = [c for c in candidates if c.__module__ == module.__name__]
+        pool = defined_here or candidates
+        if plugin_id and pool:
+            target = plugin_id.strip().lower()
+            target_compact = target.replace("_", "").replace("-", "")
+            for cls in pool:
+                cls_lower = cls.__name__.lower()
+                if cls_lower == target or cls_lower.replace("_", "") == target_compact:
+                    candidate = cls
+                    break
+        if candidate is None and pool:
+            non_abstract = [c for c in pool if not inspect.isabstract(c)]
+            candidate = non_abstract[0] if non_abstract else pool[0]
     if not (isinstance(candidate, type) and issubclass(candidate, _PluginBase)):
         raise PluginProtocolError("no _PluginBase subclass found in the plugin entry")
     try:
@@ -970,12 +1060,15 @@ class EmbeddedSession:
         self._events = EventManager()
         self._context = _build_context(params)
         self._transport = _EmbeddedTransport(bridge)
-        self._package_name = Path(str(params.get("root") or "")).resolve().name
         self._session = PluginSession(self._transport)  # type: ignore[arg-type]
         self._session._context = self._context
         with use_session(self._context, self._transport), use_event_manager(self._events):
-            self._session._load_plugin(params)
-            self._session._descriptor = self._session._build_descriptor()
+            try:
+                self._session._load_plugin(params)
+                self._session._descriptor = self._session._build_descriptor()
+            except Exception:
+                self._session._cleanup_plugin_modules()
+                raise
 
     def descriptor_json(self) -> str:
         return _dumps(self._session._descriptor or {})
@@ -1010,12 +1103,7 @@ class EmbeddedSession:
             try:
                 self._session._dispatch("$/shutdown", {})
             finally:
-                finder = compat_imports.install_legacy_import_hook()
-                finder.unregister_plugin_package(self._package_name)
-                prefix = f"app.plugins.{self._package_name}"
-                for name in list(sys.modules):
-                    if name == prefix or name.startswith(f"{prefix}."):
-                        sys.modules.pop(name, None)
+                self._session._cleanup_plugin_modules()
 
 
 def main() -> int:

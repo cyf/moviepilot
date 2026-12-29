@@ -62,8 +62,12 @@ MODULE_ALIASES: Dict[str, str] = {
     "app.sdk.config": f"{_SHIM}.config",
     # logging
     "app.log": f"{_SHIM}.log",
+    "app.log.logger": f"{_SHIM}.log",
     "app.sdk.logging": f"{_SHIM}.log",
     "app.runtime.log": f"{_SHIM}.log",
+    # http
+    "app.utils.http": f"{_SHIM}.http",
+    "app.utils.http.RequestUtils": f"{_SHIM}.http",
     # schemas (stdlib enums and light models)
     "app.schemas.types": f"{_SHIM}.schemas",
     "app.schemas.message": f"{_SHIM}.schemas",
@@ -101,6 +105,9 @@ SYMBOL_ALIASES: Dict[str, Dict[str, tuple]] = {
     "app.schemas.types": {
         "MessageChannel": (f"{_SHIM}.schemas", "NotificationChannel"),
         "NotificationType": (f"{_SHIM}.schemas", "MessageType"),
+    },
+    "app.utils.http": {
+        "RequestUtils": (f"{_SHIM}.http", "RequestUtils"),
     },
 }
 
@@ -159,7 +166,6 @@ UNSUPPORTED_MODULES: Dict[str, str] = {
     "app.utils.debounce": _UNSUPPORTED_REASON,
     "app.utils.dom": _UNSUPPORTED_REASON,
     "app.utils.gc": _UNSUPPORTED_REASON,
-    "app.utils.http": _UNSUPPORTED_REASON,
     "app.utils.identity": _UNSUPPORTED_REASON,
     "app.utils.ip": _UNSUPPORTED_REASON,
     "app.utils.jieba": _UNSUPPORTED_REASON,
@@ -257,11 +263,22 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
 
     def __init__(self) -> None:
         self._packages: Dict[str, tuple[str, str]] = {}
+        self._aliases: Dict[str, str] = {}
 
     # ------------------------------------------------------------------ #
 
+    def has_package(self, plugin_package: str) -> bool:
+        return plugin_package in self._packages
+
+    def package_for_alias(self, alias: str) -> Optional[str]:
+        return self._aliases.get(alias)
+
     def configure_plugin_package(
-        self, plugin_root: str, plugin_package: str, entry: str = "__init__.py"
+        self,
+        plugin_root: str,
+        plugin_package: str,
+        entry: str = "__init__.py",
+        aliases: Optional[Sequence[str]] = None,
     ) -> None:
         """
         Declare the physical package directory of the plugin being hosted.
@@ -271,9 +288,14 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
         plugin package that uses intra-package absolute imports keeps working.
         """
         self._packages[plugin_package] = (plugin_root, entry)
+        for alias in aliases or ():
+            if alias and alias != plugin_package and alias not in self._packages and alias not in self._aliases:
+                self._aliases[alias] = plugin_package
 
     def unregister_plugin_package(self, plugin_package: str) -> None:
         self._packages.pop(plugin_package, None)
+        for alias in [k for k, v in self._aliases.items() if v == plugin_package]:
+            self._aliases.pop(alias, None)
 
     # ------------------------------------------------------------------ #
 
@@ -330,7 +352,8 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
             return None
         remainder = fullname[len("app.plugins.") :]
         package = remainder.split(".", 1)[0]
-        entry_info = self._packages.get(package)
+        target_pkg = self._aliases.get(package, package)
+        entry_info = self._packages.get(target_pkg)
         if entry_info is None:
             return None
         plugin_root, plugin_entry = entry_info
@@ -343,9 +366,18 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
             suffix_parts = fullname[len(declared) + 1 :].split(".")
             base = Path(plugin_root).joinpath(*suffix_parts)
             init_file = base / "__init__.py"
-            if not init_file.exists():
-                init_file = base.with_suffix(".py")
-        if not init_file.exists():
+            if not init_file.is_file():
+                py_file = base.with_suffix(".py")
+                if py_file.is_file():
+                    init_file = py_file
+                elif base.is_dir():
+                    spec = importlib.util.spec_from_loader(fullname, None, is_package=True)
+                    if spec is not None:
+                        spec.submodule_search_locations = [str(base)]
+                    return spec
+                else:
+                    return None
+        if not init_file.is_file():
             return None
         is_package = init_file.name == "__init__.py"
         loader = importlib.machinery.SourceFileLoader(fullname, str(init_file))
@@ -385,6 +417,15 @@ class _AliasLoader(importlib.abc.Loader):
         return None
 
 
+class _AppPluginsModule(_t.ModuleType):
+    """Virtual ``app.plugins`` package that keeps ``_PluginBase`` as the class."""
+
+    def __setattr__(self, name: str, value: object) -> None:
+        if name == "_PluginBase" and isinstance(value, _t.ModuleType) and "_PluginBase" in self.__dict__:
+            return
+        super().__setattr__(name, value)
+
+
 class _VirtualPackageLoader(importlib.abc.Loader):
     """Empty parent package that still resolves child aliases dynamically."""
 
@@ -392,6 +433,8 @@ class _VirtualPackageLoader(importlib.abc.Loader):
         self._name = name
 
     def create_module(self, spec: importlib.machinery.ModuleSpec) -> Optional[_t.ModuleType]:
+        if self._name == "app.plugins":
+            return _AppPluginsModule(spec.name)
         return None
 
     def exec_module(self, module: _t.ModuleType) -> None:

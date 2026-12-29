@@ -12,7 +12,7 @@ import logging
 import sys
 from typing import Optional
 
-__all__ = ["LogWrapper", "log", "get_logger"]
+__all__ = ["LogWrapper", "log", "logger", "get_logger"]
 
 _CONFIGURED = False
 
@@ -77,3 +77,5 @@ def get_logger(name: Optional[str] = None) -> logging.Logger:
 
 #: Singleton for ``from app.log import log``.
 log = LogWrapper()
+#: Stdlib logger alias for ``from app.log import logger``.
+logger = log.logger

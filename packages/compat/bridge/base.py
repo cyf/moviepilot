@@ -16,7 +16,7 @@ returns a silent stub.
 
 from __future__ import annotations
 
-from abc import ABCMeta, abstractmethod
+from abc import ABCMeta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -98,29 +98,30 @@ class _PluginBase(metaclass=ABCMeta):
     # lifecycle hooks (overridable by plugins)
     # ------------------------------------------------------------------ #
 
-    @abstractmethod
     def init_plugin(self, config: Optional[Dict[str, Any]] = None) -> None:
         """生效配置信息。"""
+        return None
 
-    @abstractmethod
     def get_state(self) -> bool:
         """获取插件运行状态。"""
+        return False
 
-    @abstractmethod
     def get_form(self) -> Tuple[Optional[List[Dict[str, Any]]], Dict[str, Any]]:
         """拼装插件配置页面。"""
+        return [], {}
 
-    @abstractmethod
     def get_page(self) -> Optional[List[Dict[str, Any]]]:
         """拼装插件详情页面。"""
+        return None
 
-    @abstractmethod
     def get_api(self) -> List[Dict[str, Any]]:
         """注册插件API。"""
+        return []
 
     @staticmethod
     def get_command() -> Optional[List[Dict[str, Any]]]:
         """注册插件远程命令。"""
+        return None
 
     def get_service(self) -> Optional[List[Dict[str, Any]]]:
         """注册插件公共服务。"""
@@ -152,9 +153,9 @@ class _PluginBase(metaclass=ABCMeta):
         """获取插件页面侧边栏导航。"""
         return None
 
-    @abstractmethod
     def stop_service(self) -> None:
         """停止插件。"""
+        return None
 
     def close(self) -> None:
         """保留插件资源释放钩子。"""
