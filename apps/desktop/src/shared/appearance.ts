@@ -1,11 +1,13 @@
+import { invoke } from '@tauri-apps/api/core'
+import { applyMaterialTheme, isDarkMode } from '@/app/theme'
+import { desktop } from '@/shared/api/client'
+
 export const supportedLocales = ['en', 'zh-Hans'] as const
 export const supportedThemes = ['system', 'light', 'dark'] as const
 export type Locale = (typeof supportedLocales)[number]
 export type Theme = (typeof supportedThemes)[number]
 export type Appearance = { language: Locale; theme: Theme; hue: number }
 
-// Matches fuwari's default `themeColor.hue` so a fresh profile opens on the same
-// blue the reference theme ships with.
 export const defaultHue = 250
 export const minHue = 0
 export const maxHue = 360
@@ -25,7 +27,6 @@ export function normalizeAppearance(value: { language?: unknown; theme?: unknown
   }
 }
 
-// Only saved, nonsecret appearance preferences are cached. Fjall remains authoritative.
 export function readAppearance(): Appearance {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(cacheKey) ?? 'null')
@@ -40,25 +41,71 @@ export function rememberAppearance(value: Appearance): void {
   try {
     localStorage.setItem(cacheKey, JSON.stringify(normalizeAppearance(value)))
   } catch {
-    /* Preferences are still persisted by the Rust engine. */
+    /* Storage can be unavailable; in-memory appearance still applies. */
   }
 }
 
-export function applyAppearance(value: Appearance): void {
-  document.documentElement.dataset.theme = value.theme
-  document.documentElement.lang = value.language
-  applyHue(value.hue)
+let activeTheme: Theme = 'system'
+let activeHue: number = defaultHue
+let systemListenerAttached = false
+
+function attachSystemThemeListener() {
+  if (systemListenerAttached || typeof window === 'undefined' || typeof matchMedia !== 'function') return
+  systemListenerAttached = true
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (activeTheme === 'system') {
+      applyMaterialTheme(activeHue, isDarkMode('system'))
+    }
+  })
 }
 
-// The hue lives on `:root` so every `oklch(… var(--hue))` token recalculates.
+export function applyAppearance(value: Appearance): void {
+  const normalized = normalizeAppearance(value)
+  activeTheme = normalized.theme
+  activeHue = normalized.hue
+  attachSystemThemeListener()
+  document.documentElement.dataset.theme = normalized.theme
+  document.documentElement.lang = normalized.language
+  document.documentElement.style.setProperty('--hue', String(normalized.hue))
+  applyMaterialTheme(normalized.hue, isDarkMode(normalized.theme))
+}
+
 export function applyHue(hue: number): void {
-  document.documentElement.style.setProperty('--hue', String(normalizeHue(hue)))
+  const normalized = normalizeHue(hue)
+  activeHue = normalized
+  document.documentElement.style.setProperty('--hue', String(normalized))
+  applyMaterialTheme(normalized, isDarkMode(activeTheme))
+}
+
+export async function syncClientAppearance(value: Appearance): Promise<void> {
+  const normalized = normalizeAppearance(value)
+  rememberAppearance(normalized)
+  if (!desktop) return
+  try {
+    await invoke('set_client_appearance', { appearance: normalized })
+  } catch {
+    /* Native sync is optional; client-local storage remains authoritative. */
+  }
+}
+
+export async function loadClientAppearance(): Promise<Appearance> {
+  const local = readAppearance()
+  if (!desktop) return local
+  try {
+    const remote = await invoke<{ language?: unknown; theme?: unknown; hue?: unknown } | null>('get_client_appearance')
+    if (remote && typeof remote === 'object') {
+      const normalized = normalizeAppearance(remote)
+      rememberAppearance(normalized)
+      return normalized
+    }
+  } catch {
+    /* Native sync is optional; client-local storage remains authoritative. */
+  }
+  return local
 }
 
 let transitionTimer: number | undefined
 
-// Repeated slider input extends the same transition; an older timeout must not
-// interrupt the latest preview. Startup applies appearance without animation.
 export function animateThemeChange<T>(apply: () => T): T {
   const root = document.documentElement
   window.clearTimeout(transitionTimer)

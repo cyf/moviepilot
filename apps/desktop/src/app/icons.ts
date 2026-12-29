@@ -19,6 +19,29 @@ import {
   TaskListSquareLtrRegular,
   VideoClipRegular,
 } from '@fluentui/react-icons'
+import {
+  Activity,
+  Archive,
+  Bell,
+  Bot,
+  Clapperboard,
+  Database,
+  Download,
+  FolderOpen,
+  Globe,
+  Home,
+  Link2,
+  type LucideIcon,
+  Music,
+  Palette,
+  Puzzle,
+  Search,
+  Server,
+  Settings,
+  SlidersHorizontal,
+  Tv,
+  Workflow,
+} from 'lucide-react'
 import type { Page } from '@/app/navigation'
 
 export const pageIcons = {
@@ -44,3 +67,27 @@ export const pageIcons = {
   plugins: PuzzlePieceRegular,
   notifications: AlertRegular,
 } satisfies Record<Page, typeof AppsRegular>
+
+export const materialPageIcons = {
+  overview: Home,
+  discover: Clapperboard,
+  music: Music,
+  search: Search,
+  subscriptions: Tv,
+  downloads: Download,
+  workflows: Workflow,
+  assistant: Bot,
+  library: FolderOpen,
+  intake: Archive,
+  storage: Database,
+  settingsAppearance: Palette,
+  settingsConnections: Link2,
+  settingsDownloaders: Server,
+  settingsOrganization: SlidersHorizontal,
+  settingsAutomation: Workflow,
+  settingsSystem: Settings,
+  diagnostics: Activity,
+  sites: Globe,
+  plugins: Puzzle,
+  notifications: Bell,
+} satisfies Record<Page, LucideIcon>

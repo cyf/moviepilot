@@ -1,0 +1,87 @@
+:root {
+  --md-ref-typeface-brand: Roboto, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-ref-typeface-plain: Roboto, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* Shape scale */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Semantic radii & elevation */
+  --mp-radius-sm: var(--md-sys-shape-corner-small);
+  --mp-radius-md: var(--md-sys-shape-corner-medium);
+  --mp-radius-lg: var(--md-sys-shape-corner-large);
+  --mp-radius-xl: var(--md-sys-shape-corner-extra-large);
+  --mp-radius-full: var(--md-sys-shape-corner-full);
+
+  --mp-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.14), 0 1px 3px 1px rgba(0, 0, 0, 0.08);
+  --mp-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.16), 0 2px 6px 2px rgba(0, 0, 0, 0.1);
+  --mp-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.16);
+
+  /* Default Material 3 tonal palette (hue 250, light) — overwritten dynamically by applyMaterialTheme() */
+  --md-sys-color-primary: #3b5ba9;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dae2ff;
+  --md-sys-color-on-primary-container: #001848;
+  --md-sys-color-secondary: #585e71;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #dce2f9;
+  --md-sys-color-on-secondary-container: #151b2c;
+  --md-sys-color-tertiary: #735572;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #fed7fa;
+  --md-sys-color-on-tertiary-container: #2b132c;
+  --md-sys-color-surface: #faf8ff;
+  --md-sys-color-surface-dim: #dad9e0;
+  --md-sys-color-surface-bright: #faf8ff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f4f3fa;
+  --md-sys-color-surface-container: #eeedf4;
+  --md-sys-color-surface-container-high: #e8e7ef;
+  --md-sys-color-surface-container-highest: #e2e2e9;
+  --md-sys-color-on-surface: #1a1b21;
+  --md-sys-color-on-surface-variant: #44464f;
+  --md-sys-color-outline: #757780;
+  --md-sys-color-outline-variant: #c5c6d0;
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
+  --md-sys-color-inverse-surface: #2f3036;
+  --md-sys-color-inverse-on-surface: #f1f0f7;
+  --md-sys-color-inverse-primary: #b1c5ff;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+
+  /* Semantic status defaults */
+  --mp-success: #1b6d32;
+  --mp-on-success: #ffffff;
+  --mp-success-container: #a2f6ab;
+  --mp-on-success-container: #002109;
+  --mp-warning: #7d5700;
+  --mp-on-warning: #ffffff;
+  --mp-warning-container: #ffdea3;
+  --mp-on-warning-container: #271900;
+  --mp-info: var(--md-sys-color-primary);
+  --mp-on-info: var(--md-sys-color-on-primary);
+  --mp-info-container: var(--md-sys-color-primary-container);
+  --mp-on-info-container: var(--md-sys-color-on-primary-container);
+}
+
+:root[data-resolved-theme='dark'] {
+  --mp-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --mp-elevation-2: 0 2px 6px 2px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --mp-elevation-3: 0 4px 10px 3px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
