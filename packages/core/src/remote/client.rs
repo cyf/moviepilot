@@ -158,6 +158,19 @@ async fn bounded_json<T: DeserializeOwned>(mut response: reqwest::Response) -> R
     }
 }
 
+fn build_http_client(cleartext_http2: bool) -> Result<reqwest::Client> {
+    let builder = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(20));
+    let client = if cleartext_http2 {
+        builder.http2_prior_knowledge().build()?
+    } else {
+        builder.build()?
+    };
+    Ok(client)
+}
+
 impl RemoteClient {
     pub async fn login(endpoint: &str, username: &str, password: &str) -> Result<Self> {
         let endpoint = normalize_endpoint(endpoint)?;
@@ -184,12 +197,7 @@ impl RemoteClient {
         struct Session {
             token: String,
         }
-        let http = reqwest::Client::builder()
-            .no_proxy()
-            .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(5))
-            .timeout(Duration::from_secs(20))
-            .build()?;
+        let http = build_http_client(false)?;
         let response = http
             .post(format!("{endpoint}/api/v1/auth/login"))
             .json(&Credentials { username, password })
@@ -288,21 +296,9 @@ impl RemoteClient {
                 "Sign in with a MoviePilot account.",
             ));
         }
-        let build_http = |cleartext_http2| {
-            let builder = reqwest::Client::builder()
-                .no_proxy()
-                .redirect(reqwest::redirect::Policy::none())
-                .connect_timeout(Duration::from_secs(5))
-                .timeout(Duration::from_secs(20));
-            if cleartext_http2 {
-                builder.http2_prior_knowledge().build()
-            } else {
-                builder.build()
-            }
-        };
         let cleartext = endpoint.starts_with("http://");
         let mut client = Self {
-            http: build_http(cleartext)?,
+            http: build_http_client(cleartext)?,
             endpoint,
             token: zeroize::Zeroizing::new(token.to_owned()),
         };
@@ -316,7 +312,7 @@ impl RemoteClient {
             match probe {
                 Ok(response) => bounded_json(response).await?,
                 Err(_) => {
-                    client.http = build_http(false)?;
+                    client.http = build_http_client(false)?;
                     client.status().await?
                 }
             }

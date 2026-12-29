@@ -216,6 +216,109 @@ async fn remote_authenticates_accounts_and_enforces_transport_role_and_scope() {
         StatusCode::UNAUTHORIZED
     );
     engine.stop_mcp_server().await.unwrap();
+    verify_remote_client_uses_system_proxy().await;
+}
+
+async fn verify_remote_client_uses_system_proxy() {
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpListener,
+    };
+
+    struct EnvGuard(Vec<(&'static str, Option<std::ffi::OsString>)>);
+    impl EnvGuard {
+        fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
+            let previous = vars
+                .iter()
+                .map(|(key, value)| {
+                    let old = std::env::var_os(key);
+                    match value {
+                        Some(val) => std::env::set_var(key, val),
+                        None => std::env::remove_var(key),
+                    }
+                    (*key, old)
+                })
+                .collect();
+            Self(previous)
+        }
+    }
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            for (key, old) in self.0.iter().rev() {
+                match old {
+                    Some(val) => std::env::set_var(key, val),
+                    None => std::env::remove_var(key),
+                }
+            }
+        }
+    }
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_addr = listener.local_addr().unwrap();
+    let hits = Arc::new(AtomicUsize::new(0));
+    let seen = hits.clone();
+    let body = serde_json::json!({
+        "ok": true,
+        "data": {
+            "state": "running",
+            "version": env!("CARGO_PKG_VERSION"),
+            "instance": "proxied"
+        }
+    })
+    .to_string();
+    let proxy_task = tokio::spawn(async move {
+        loop {
+            let Ok((mut stream, _)) = listener.accept().await else {
+                break;
+            };
+            let seen = seen.clone();
+            let body = body.clone();
+            tokio::spawn(async move {
+                let mut buf = [0u8; 4096];
+                let Ok(n) = stream.read(&mut buf).await else {
+                    return;
+                };
+                let request = String::from_utf8_lossy(&buf[..n]);
+                if request.starts_with("PRI * HTTP/2.0") {
+                    return;
+                }
+                if request.starts_with("GET http://moviepilot-proxy.invalid:3032/api/v1/status ") {
+                    seen.fetch_add(1, Ordering::Relaxed);
+                    let response = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = stream.write_all(response.as_bytes()).await;
+                }
+            });
+        }
+    });
+
+    let proxy_url = format!("http://{proxy_addr}");
+    // Clear lowercase variants first because Windows environment keys are case-insensitive.
+    let _env = EnvGuard::set(&[
+        ("http_proxy", None),
+        ("ALL_PROXY", None),
+        ("all_proxy", None),
+        ("no_proxy", None),
+        ("HTTP_PROXY", Some(proxy_url.as_str())),
+        ("NO_PROXY", Some("127.0.0.1,localhost")),
+    ]);
+    let token = format!("mp_{}", "a".repeat(64));
+    let client = moviepilot_core::remote::RemoteClient::connect(
+        "http://moviepilot-proxy.invalid:3032",
+        &token,
+    )
+    .await
+    .unwrap();
+    assert_eq!(client.status().await.unwrap().instance, "proxied");
+    assert!(hits.load(Ordering::Relaxed) >= 2);
+    proxy_task.abort();
 }
 
 async fn verify_desktop_delivery(

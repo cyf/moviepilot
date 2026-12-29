@@ -22,7 +22,7 @@ tracing.workspace = true
 uuid = { workspace = true, features = ["serde"] }
 moka.workspace = true
 notify.workspace = true
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "json", "cookies", "multipart", "stream", "socks", "query", "form"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "json", "cookies", "multipart", "stream", "socks", "query", "form", "system-proxy"] }
 hkdf = "0.13"
 argon2 = { version = "0.6", features = ["zeroize"] }
 ml-kem = { version = "0.3.8", features = ["getrandom", "zeroize"] }
