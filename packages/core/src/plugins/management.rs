@@ -14,16 +14,16 @@ use std::{
     sync::Arc,
 };
 
-const MAX_BYTES: u64 = 128 * 1024 * 1024;
-const MAX_FILES: usize = 512;
+pub(super) const MAX_BYTES: u64 = 128 * 1024 * 1024;
+pub(super) const MAX_FILES: usize = 512;
 #[derive(Clone, Serialize, Deserialize)]
-struct Registration {
-    id: String,
-    revision: String,
-    package: Option<String>,
-    sha256: String,
-    enabled: bool,
-    removed: bool,
+pub(super) struct Registration {
+    pub(super) id: String,
+    pub(super) revision: String,
+    pub(super) package: Option<String>,
+    pub(super) sha256: String,
+    pub(super) enabled: bool,
+    pub(super) removed: bool,
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Prepared {
@@ -57,7 +57,7 @@ fn component(value: &str) -> bool {
         ]
         .contains(&stem.as_str())
 }
-fn valid_id(value: &str) -> Result<()> {
+pub(super) fn valid_id(value: &str) -> Result<()> {
     if !component(value)
         || value.len() > 64
         || !value
@@ -68,7 +68,7 @@ fn valid_id(value: &str) -> Result<()> {
     }
     Ok(())
 }
-fn ordinary(path: &Path) -> Result<fs::Metadata> {
+pub(super) fn ordinary(path: &Path) -> Result<fs::Metadata> {
     let metadata = fs::symlink_metadata(path)?;
     #[cfg(windows)]
     {
@@ -82,7 +82,7 @@ fn ordinary(path: &Path) -> Result<fs::Metadata> {
     }
     Ok(metadata)
 }
-fn manifest(directory: &Path) -> Result<PluginManifest> {
+pub(super) fn manifest(directory: &Path) -> Result<PluginManifest> {
     ordinary(directory)?;
     let path = directory.join("manifest.json");
     let metadata = ordinary(&path)?;
@@ -122,12 +122,12 @@ fn manifest(directory: &Path) -> Result<PluginManifest> {
     }
     Ok(value)
 }
-struct Package {
-    files: Vec<PathBuf>,
-    bytes: u64,
-    digest: String,
+pub(super) struct Package {
+    pub(super) files: Vec<PathBuf>,
+    pub(super) bytes: u64,
+    pub(super) digest: String,
 }
-fn inspect(root: &Path) -> Result<Package> {
+pub(super) fn inspect(root: &Path) -> Result<Package> {
     fn walk(
         root: &Path,
         path: &Path,
@@ -216,7 +216,7 @@ fn inspect(root: &Path) -> Result<Package> {
         digest: hex::encode(hash.finalize()),
     })
 }
-fn package_root(engine: &Engine, token: &str) -> Result<PathBuf> {
+pub(super) fn package_root(engine: &Engine, token: &str) -> Result<PathBuf> {
     if uuid::Uuid::parse_str(token).is_err() {
         return Err(error("plugin_package"));
     }
@@ -232,7 +232,7 @@ fn package_root(engine: &Engine, token: &str) -> Result<PathBuf> {
     }
     Ok(path)
 }
-fn delete_package(engine: &Engine, token: &str) -> Result<()> {
+pub(super) fn delete_package(engine: &Engine, token: &str) -> Result<()> {
     let path = package_root(engine, token)?;
     if path.exists() {
         fs::remove_dir_all(path)?;
@@ -565,6 +565,7 @@ impl Engine {
         }
         self.emit("plugins", "Plugin uninstalled");
         self.close_plugin_session(id).await;
+        let _ = self.cleanup_plugin_ecosystem_state(id);
         self.recover_plugin_packages()
     }
     pub(crate) fn recover_plugin_packages(&self) -> Result<()> {

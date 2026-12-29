@@ -2,7 +2,7 @@ use super::{api_error, route_api_context, Transport};
 use crate::{
     db::run_blocking,
     models::{PluginConfigKind, PluginConfigurationUpdate, PluginInfo, PluginRuntimeKind},
-    plugins::{PluginUiUpdate, PluginUiView},
+    plugins::{PluginCloneOptions, PluginLogLevel, PluginUiUpdate, PluginUiView},
     AppError, Result,
 };
 use axum::{
@@ -1025,6 +1025,299 @@ pub(super) async fn remove_folder_plugin(
     .await;
     match result {
         Ok(()) => Json(json!({ "success": true, "message": null, "data": null })).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+#[derive(Deserialize)]
+pub(super) struct LogLevelQuery {
+    level: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct LogLevelPayload {
+    level: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct InstancesQuery {
+    source_plugin_id: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct OnlinePluginsQuery {
+    repo: Option<String>,
+    search: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct StatisticQuery {
+    plugin_id: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RatingPayload {
+    rating: u8,
+}
+
+#[derive(Deserialize)]
+pub(super) struct MarketplaceSettingsPayload {
+    #[serde(default)]
+    repos: Vec<String>,
+    statistic_url: Option<String>,
+}
+
+pub(super) async fn get_log_level(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || {
+        let level = engine.plugin_log_level(&plugin_id)?;
+        Ok(json!({
+            "plugin_id": plugin_id,
+            "level": level.as_str(),
+        }))
+    })
+    .await;
+    match result {
+        Ok(payload) => Json(payload).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn set_log_level(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    Query(query): Query<LogLevelQuery>,
+    headers: HeaderMap,
+    body: Option<Json<LogLevelPayload>>,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let raw_level = body
+        .and_then(|Json(payload)| payload.level)
+        .or(query.level)
+        .unwrap_or_default();
+    let result = run_blocking(move || {
+        let parsed = PluginLogLevel::parse(&raw_level)?;
+        let saved = engine.set_plugin_log_level(&plugin_id, parsed)?;
+        Ok(json!({
+            "success": true,
+            "plugin_id": plugin_id,
+            "level": saved.as_str(),
+        }))
+    })
+    .await;
+    match result {
+        Ok(payload) => Json(payload).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn reset_log_level(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || {
+        let level = engine.reset_plugin_log_level(&plugin_id)?;
+        Ok(json!({
+            "success": true,
+            "plugin_id": plugin_id,
+            "level": level.as_str(),
+        }))
+    })
+    .await;
+    match result {
+        Ok(payload) => Json(payload).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn session_logs(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let level = match engine.plugin_log_level(&plugin_id) {
+        Ok(level) => level,
+        Err(error) => return failure(error),
+    };
+    match engine.plugin_session_logs(&plugin_id).await {
+        Ok(logs) => Json(json!({
+            "plugin_id": plugin_id,
+            "level": level.as_str(),
+            "logs": logs,
+        }))
+        .into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn clone_plugin(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+    body: Option<Json<PluginCloneOptions>>,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let options = body.map(|Json(opts)| opts).unwrap_or_default();
+    match engine.clone_plugin(&plugin_id, options).await {
+        Ok(instance) => Json(json!({
+            "success": true,
+            "instance": instance,
+        }))
+        .into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn plugin_clones(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || engine.plugin_instances(Some(&plugin_id))).await;
+    match result {
+        Ok(instances) => Json(instances).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn list_instances(
+    State(state): State<Transport>,
+    Query(query): Query<InstancesQuery>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result =
+        run_blocking(move || engine.plugin_instances(query.source_plugin_id.as_deref())).await;
+    match result {
+        Ok(instances) => Json(instances).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn delete_instance(
+    State(state): State<Transport>,
+    Path(instance_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    match engine.delete_plugin_instance(&instance_id).await {
+        Ok(()) => Json(json!({ "success": true, "instance_id": instance_id })).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn online_plugins(
+    State(state): State<Transport>,
+    Query(query): Query<OnlinePluginsQuery>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    match engine
+        .fetch_online_plugins(query.repo.as_deref(), query.search.as_deref())
+        .await
+    {
+        Ok(catalog) => Json(catalog).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn plugin_statistics(
+    State(state): State<Transport>,
+    Query(query): Query<StatisticQuery>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    match engine.plugin_statistics(query.plugin_id.as_deref()).await {
+        Ok(report) => Json(report).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn rate_plugin(
+    State(state): State<Transport>,
+    Path(plugin_id): Path<String>,
+    headers: HeaderMap,
+    Json(payload): Json<RatingPayload>,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || engine.rate_plugin(&plugin_id, payload.rating)).await;
+    match result {
+        Ok(entry) => Json(json!({ "success": true, "statistic": entry })).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn get_marketplace(
+    State(state): State<Transport>,
+    headers: HeaderMap,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || engine.plugin_marketplace_settings()).await;
+    match result {
+        Ok(settings) => Json(settings).into_response(),
+        Err(error) => failure(error),
+    }
+}
+
+pub(super) async fn save_marketplace(
+    State(state): State<Transport>,
+    headers: HeaderMap,
+    Json(payload): Json<MarketplaceSettingsPayload>,
+) -> Response {
+    let (engine, _) = match route_api_context(&state, &headers) {
+        Ok(context) => context,
+        Err(response) => return *response,
+    };
+    let result = run_blocking(move || {
+        engine.save_plugin_marketplace_settings(payload.repos, payload.statistic_url)
+    })
+    .await;
+    match result {
+        Ok(settings) => Json(json!({ "success": true, "settings": settings })).into_response(),
         Err(error) => failure(error),
     }
 }

@@ -389,4 +389,13 @@ impl PythonSession {
     pub fn limits(&self) -> PluginLimits {
         self.limits
     }
+
+    pub fn diagnostics(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    pub fn diagnostics_for_level(&self, min_level: super::PluginLogLevel) -> Vec<String> {
+        let lines = self.diagnostics();
+        super::filter_plugin_log_lines(&lines, min_level)
+    }
 }

@@ -282,6 +282,38 @@ pub(super) fn routes() -> Router<Transport> {
         .route("/api/v1/plugin/", get(plugin::list))
         .route("/api/v1/plugin", get(plugin::list))
         .route("/api/v1/plugin/installed", get(plugin::installed))
+        .route("/api/v1/plugin/online", get(plugin::online_plugins))
+        .route("/api/v1/plugin/statistic", get(plugin::plugin_statistics))
+        .route(
+            "/api/v1/plugin/statistic/{plugin_id}",
+            post(plugin::rate_plugin),
+        )
+        .route(
+            "/api/v1/plugin/ratings/{plugin_id}",
+            post(plugin::rate_plugin),
+        )
+        .route(
+            "/api/v1/plugin/marketplace",
+            get(plugin::get_marketplace).put(plugin::save_marketplace),
+        )
+        .route(
+            "/api/v1/plugin/loglevel/{plugin_id}",
+            get(plugin::get_log_level)
+                .put(plugin::set_log_level)
+                .delete(plugin::reset_log_level),
+        )
+        .route("/api/v1/plugin/logs/{plugin_id}", get(plugin::session_logs))
+        .route(
+            "/api/v1/plugin/clone/{plugin_id}",
+            post(plugin::clone_plugin)
+                .get(plugin::plugin_clones)
+                .delete(plugin::delete_instance),
+        )
+        .route("/api/v1/plugin/instances", get(plugin::list_instances))
+        .route(
+            "/api/v1/plugin/instances/{instance_id}",
+            axum::routing::delete(plugin::delete_instance),
+        )
         .route("/api/v1/plugin/runtime", get(plugin::runtime))
         .route(
             "/api/v1/plugin/runtime/capabilities",

@@ -314,6 +314,10 @@ impl Session {
             .map(|lines| lines.iter().cloned().collect())
             .unwrap_or_default()
     }
+    pub fn diagnostics_for_level(&self, min_level: super::PluginLogLevel) -> Vec<String> {
+        let lines = self.diagnostics();
+        super::filter_plugin_log_lines(&lines, min_level)
+    }
     /// Send one call and wait up to the manifest deadline.
     pub async fn call(&self, method: &str, params: Value, timeout: Duration) -> Result<Value> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);

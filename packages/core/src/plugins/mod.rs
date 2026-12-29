@@ -100,6 +100,7 @@ pub(crate) fn validate_python_version_number(version: (u32, u32), requirement: &
     Ok(())
 }
 mod configuration;
+mod ecosystem;
 mod events;
 pub(crate) mod extism;
 mod management;
@@ -107,6 +108,11 @@ pub(crate) mod python;
 mod services;
 mod session;
 pub mod ui;
+pub use ecosystem::{
+    filter_plugin_log_lines, validate_marketplace_url, OnlinePluginCatalog, OnlinePluginEntry,
+    PluginCloneOptions, PluginInstanceInfo, PluginLogLevel, PluginMarketplaceConfig,
+    PluginMarketplaceSettings, PluginStatisticEntry, PluginStatisticsReport,
+};
 pub use python::PythonSession;
 pub use ui::{
     PluginApiInvoke, PluginDashboardMeta, PluginSidebarEntry, PluginUiSnapshot, PluginUiUpdate,
