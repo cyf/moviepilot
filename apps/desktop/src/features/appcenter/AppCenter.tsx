@@ -140,6 +140,7 @@ export function AppCenter({ t, navigate }: { t: Translate; navigate: (page: Page
     <section className="app-center" aria-label={t('appCenter')}>
       <h2 className="app-center-heading">{t('appCenter')}</h2>
       <MdTextField
+        type="search"
         containerClassName="app-center-search"
         value={query}
         onValueChange={setQuery}

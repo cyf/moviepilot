@@ -16,8 +16,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
   test(`backup policy defaults, independent save, conflicts and reload in ${language}`, async ({ page }) => {
     const { c, panel, open } = await setup(page, language)
     await expect(panel.getByText('C:/Profile/backups', { exact: true })).toBeVisible()
-    const recovery = panel.getByRole('region', { name: c.backupRecoveryTitle, exact: true })
-    const toggle = recovery.getByRole('button', { name: c.backupRecoveryTitle, exact: true })
+    const recovery = panel.getByRole('group', { name: c.backupRecoveryTitle, exact: true })
+    const toggle = recovery.locator('summary')
     await toggle.click()
     await expect(panel.getByText(c.backupRecoveryQuit, { exact: true })).toBeVisible()
     await expect(panel.getByText(c.backupRecoveryInterrupted, { exact: true })).toBeVisible()
@@ -118,7 +118,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.reload()
     await open()
     await expect(record).toHaveCount(1)
-    const deletion = page.getByRole('alertdialog', { name: c.backupDelete, exact: true })
+    const deletion = page.getByRole('dialog', { name: c.backupDelete, exact: true })
     await record.getByRole('button', { name: c.backupDelete, exact: true }).click()
     await deletion.getByRole('button', { name: c.cancel, exact: true }).click()
     expect(
@@ -137,8 +137,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     const { c, panel } = await setup(page, language)
-    const transfer = panel.getByRole('region', { name: c.profileTransferTitle, exact: true })
-    await transfer.getByRole('button', { name: c.profileTransferTitle, exact: true }).click()
+    const transfer = panel.getByRole('group', { name: c.profileTransferTitle, exact: true })
+    await transfer.locator('summary').click()
     await expect(transfer.getByText(c.profilePrivacyHint, { exact: true })).toBeVisible()
 
     await transfer.getByRole('button', { name: c.profileExport, exact: true }).click()
@@ -176,8 +176,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     await expect(transfer.getByRole('alert')).toBeVisible()
     await expect(review).toHaveCount(0)
-    await expect(transfer.getByLabel(c.profileImportData, { exact: true })).toHaveValue('')
-    await transfer.getByLabel(c.profileImportData, { exact: true }).fill(`${payload}\n`)
+    await expect(transfer.getByRole('textbox', { name: c.profileImportData, exact: true })).toHaveValue('')
+    await transfer.getByRole('textbox', { name: c.profileImportData, exact: true }).fill(`${payload}\n`)
     await expect(review).toHaveCount(0)
     await transfer.getByRole('button', { name: c.profileReview, exact: true }).click()
     await confirmation.check()
@@ -218,7 +218,7 @@ test('backup pages correct after deletion and stale state cannot replace a saved
   await panel.getByRole('button', { name: c.nextPage, exact: true }).click()
   await expect(panel.locator('article')).toHaveCount(1)
   await panel.getByRole('button', { name: c.backupDelete, exact: true }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: c.backupDelete, exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: c.backupDelete, exact: true }).click()
   await expect(panel.locator('article')).toHaveCount(20)
   await expect(panel.getByRole('button', { name: c.nextPage, exact: true })).toHaveCount(0)
   await page.evaluate(() => {
@@ -262,6 +262,8 @@ declare global {
 }
 
 function initializeBackups(language: 'en' | 'zh-Hans') {
+  const theme = language === 'en' ? 'light' : 'dark'
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 250 }))
   Object.defineProperty(window, 'isTauri', { value: true })
   const saved = JSON.parse(sessionStorage.getItem('backup-fixture') || 'null')
   const f = {
@@ -318,6 +320,12 @@ function initializeBackups(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') {
+          return { language, theme, hue: 250 }
+        }
+        if (command === 'set_client_appearance') {
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

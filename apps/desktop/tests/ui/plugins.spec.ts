@@ -118,6 +118,8 @@ declare global {
 
 function initializePluginFixture(language: string) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)),
     manifest = {
       id: 'echo',
@@ -148,6 +150,8 @@ function initializePluginFixture(language: string) {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') return null
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -37,6 +37,8 @@ declare global {
 }
 
 function initializeBatchFixture({ language }: { language: 'en' | 'zh-Hans' }) {
+  const appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, 'isTauri', { value: true })
   const state = {
     cancelled: [] as string[],

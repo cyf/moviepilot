@@ -107,6 +107,7 @@ export default function PluginMarketRepoDialog({
           <div className="plugin-market-repo-add">
             <MdTextField
               value={newRepo}
+              aria-label={t('pluginMarketRepoUrl')}
               placeholder={t('pluginMarketRepoPlaceholder')}
               disabled={busy}
               onValueChange={setNewRepo}

@@ -35,6 +35,8 @@ test.beforeEach(({ page }) => {
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]))
 
 function initialize(language: 'en' | 'zh-Hans') {
+  const theme = language === 'en' ? 'light' : 'dark'
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 260 }))
   const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
   const event: MediaServerCallback = {
     event: 'library.add',
@@ -116,6 +118,12 @@ function initialize(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (name: string, payload: CommandPayload) => {
+        if (name === 'get_client_appearance') {
+          return { language, theme, hue: 260 }
+        }
+        if (name === 'set_client_appearance') {
+          return null
+        }
         if (name === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

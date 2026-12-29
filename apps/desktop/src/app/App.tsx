@@ -5,6 +5,7 @@ import { animatePage } from '@/app/motion'
 import { allPages, isSettingsPage, type Page, readSidebarCollapsed, rememberSidebarCollapsed } from '@/app/navigation'
 import { OverviewWorkspace } from '@/app/OverviewWorkspace'
 import { PageHeader } from '@/app/PageHeader'
+import { applyAppearance } from '@/app/theme'
 import { WorkspaceSidebar, WorkspaceToolbar } from '@/app/WorkspaceNavigation'
 import { useWindowChrome } from '@/app/window-chrome'
 import AssistantPanel from '@/features/assistant/AssistantPanel'
@@ -100,7 +101,6 @@ import { DEFAULT_NAMING, DEFAULT_POSTPROCESSING } from '@/shared/api/generated'
 import {
   type Appearance,
   animateThemeChange,
-  applyAppearance,
   type Locale,
   loadClientAppearance,
   normalizeAppearance,
@@ -356,12 +356,17 @@ const App = component<{
     appCenterOpen.value = false
     if (restoreFocus) trigger?.focus()
   }
-  function togglePopover(kind: 'palette' | 'appCenter') {
+  async function togglePopover(kind: 'palette' | 'appCenter') {
     const open = kind === 'palette' ? !paletteOpen.value : !appCenterOpen.value
     closePopover()
     sidebarOpen.value = false
     if (kind === 'palette') paletteOpen.value = open
     else appCenterOpen.value = open
+    if (open) {
+      await afterRender()
+      if (kind === 'appCenter') appCenterPanel.value?.querySelector<HTMLInputElement>('input')?.focus()
+      else palettePanel.value?.querySelector<HTMLInputElement>('input[type="range"]')?.focus()
+    }
   }
   async function toggleNavigation() {
     closePopover()

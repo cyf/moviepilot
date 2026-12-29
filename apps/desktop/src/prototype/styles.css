@@ -160,7 +160,10 @@ body { overflow: hidden; }
 }
 
 @media (forced-colors: active) {
-  .top-sections .top-section[aria-current], .sidebar .side-link[aria-current] { border: 1px solid Highlight; border-inline-start-width: 3px; }
+  .top-sections .top-section[aria-current],
+  .top-sections .top-section[data-aria-current],
+  .sidebar .side-link[aria-current],
+  .sidebar .side-link[data-aria-current] { border: 1px solid Highlight; border-inline-start-width: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

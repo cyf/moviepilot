@@ -26,6 +26,27 @@ async function releasePage(page: Page, key: string) {
   )
 }
 
+async function installLibraryWithAppearance(page: Page, language: 'en' | 'zh-Hans') {
+  await installMusicLibraryFixture(page, language)
+  await page.addInitScript((language) => {
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
+    const internals = Reflect.get(window, '__TAURI_INTERNALS__') as {
+      invoke: (command: string, payload?: unknown) => Promise<unknown>
+    }
+    const baseInvoke = internals.invoke.bind(internals)
+    internals.invoke = async (command: string, payload?: unknown) => {
+      if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+      if (command === 'set_client_appearance') return
+      return baseInvoke(command, payload)
+    }
+  }, language)
+}
+
 for (const language of ['en', 'zh-Hans'] as const) {
   test(`local audio evidence, provenance and unknowns in ${language}`, async ({ page }) => {
     const c = language === 'en' ? en : zhHans
@@ -36,7 +57,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     page.on('console', (message) => {
       if (message.text().includes('[intlify]')) errors.push(message.text())
     })
-    await installMusicLibraryFixture(page, language)
+    await installLibraryWithAppearance(page, language)
     await page.goto('/')
     const library = await enterLibrary(page, c)
     await expect(library.getByRole('textbox', { name: c.musicLibraryRoot, exact: true })).toHaveValue('/Music/Saved')
@@ -227,31 +248,36 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await libraryTab.focus()
     await page.keyboard.press('ArrowLeft')
     await expect(page.getByRole('tab', { name: c.musicCatalog, exact: true })).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(library).not.toBeVisible()
     await page.keyboard.press('End')
     const recordingTab = page.getByRole('tab', { name: c.recordingSubscriptions, exact: true })
     await expect(recordingTab).toBeFocused()
-    await expect(recordingTab).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Enter')
+    await expect(recordingTab).toHaveAttribute('active', '')
     await expect(recordingTab).toHaveAttribute('tabindex', '0')
-    await expect(page.getByRole('tabpanel', { name: c.recordingSubscriptions, exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: c.recordingSubscriptions, exact: true })).toBeVisible()
     await expect(library).not.toBeVisible()
     await page.keyboard.press('ArrowLeft')
     const albumTab = page.getByRole('tab', { name: c.musicSubscriptions, exact: true })
     await expect(albumTab).toBeFocused()
-    await expect(albumTab).toHaveAttribute('aria-selected', 'true')
-    await expect(recordingTab).toHaveAttribute('aria-selected', 'false')
+    await page.keyboard.press('Enter')
+    await expect(albumTab).toHaveAttribute('active', '')
+    await expect(recordingTab).not.toHaveAttribute('active', '')
     await expect(recordingTab).toHaveAttribute('tabindex', '-1')
     await expect(library).not.toBeVisible()
     await page.keyboard.press('ArrowLeft')
     const lyricsTab = page.getByRole('tab', { name: c.musicLyrics, exact: true })
     await expect(lyricsTab).toBeFocused()
-    await expect(lyricsTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByRole('tabpanel', { name: c.musicLyrics, exact: true })).toBeVisible()
-    await expect(albumTab).toHaveAttribute('aria-selected', 'false')
+    await page.keyboard.press('Enter')
+    await expect(lyricsTab).toHaveAttribute('active', '')
+    await expect(page.getByRole('region', { name: c.musicLyricsTitle, exact: true })).toBeVisible()
+    await expect(albumTab).not.toHaveAttribute('active', '')
     await page.keyboard.press('ArrowLeft')
     await expect(libraryTab).toBeFocused()
-    await expect(libraryTab).toHaveAttribute('aria-selected', 'true')
-    await expect(albumTab).toHaveAttribute('aria-selected', 'false')
+    await page.keyboard.press('Enter')
+    await expect(libraryTab).toHaveAttribute('active', '')
+    await expect(albumTab).not.toHaveAttribute('active', '')
     await expect(library).toBeVisible()
     expect(errors).toEqual([])
   })
@@ -261,7 +287,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
   }) => {
     const c = language === 'en' ? en : zhHans
     await page.clock.install()
-    await installMusicLibraryFixture(page, language)
+    await installLibraryWithAppearance(page, language)
     await page.goto('/')
     const library = await enterLibrary(page, c)
     const root = library.getByRole('textbox', { name: c.musicLibraryRoot, exact: true })
@@ -352,7 +378,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
 
   test(`local audio paging ignores late hidden requests in ${language}`, async ({ page }) => {
     const c = language === 'en' ? en : zhHans
-    await installMusicLibraryFixture(page, language)
+    await installLibraryWithAppearance(page, language)
     await page.goto('/')
     const library = await enterLibrary(page, c)
     await expect(library.getByRole('textbox', { name: c.musicLibraryRoot, exact: true })).toHaveValue('/Music/Saved')
@@ -413,7 +439,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
 
   test(`batch local lyrics uses explicit files and preserves partial outcomes in ${language}`, async ({ page }) => {
     const c = language === 'en' ? en : zhHans
-    await installMusicLibraryFixture(page, language)
+    await installLibraryWithAppearance(page, language)
     await page.goto('/')
     const library = await enterLibrary(page, c)
     const table = library.getByRole('table', { name: c.musicLibraryInventory, exact: true })

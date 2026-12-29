@@ -99,10 +99,18 @@ async function install(page: Page, language: 'en' | 'zh-Hans', mode: 'disabled' 
           JSON.stringify({ settings: fixture.settings, tasks: fixture.tasks, saveCount: fixture.saveCount }),
         )
       Object.defineProperty(window, 'isTauri', { value: true })
+      const appearance = {
+        language,
+        theme: language === 'en' ? 'light' : 'dark',
+        hue: 250,
+      }
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
       Object.defineProperty(window, '__TAURI_INTERNALS__', {
         value: {
           transformCallback: () => 1,
           invoke: async (command: string, payload?: { command: Call }) => {
+            if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+            if (command === 'set_client_appearance') return
             if (command === 'server_selection') {
               const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
               const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

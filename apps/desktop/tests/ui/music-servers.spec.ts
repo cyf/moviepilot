@@ -301,10 +301,18 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
         }
       }
       Object.defineProperty(window, 'isTauri', { value: true })
+      const appearance = {
+        language,
+        theme: language === 'en' ? 'light' : 'dark',
+        hue: 250,
+      }
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
       Object.defineProperty(window, '__TAURI_INTERNALS__', {
         value: {
           transformCallback: () => 1,
           invoke: async (name: string, payload: { command?: Call }) => {
+            if (name === 'get_client_appearance') return structuredClone(appearance)
+            if (name === 'set_client_appearance') return
             if (name === 'server_selection') {
               const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
               const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -43,6 +43,8 @@ test.beforeEach(({ page }) => {
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]))
 
 function initialize(language: 'en' | 'zh-Hans') {
+  const theme = language === 'en' ? 'light' : 'dark'
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 280 }))
   const clone = <T>(value: T): T => structuredClone(value)
   const callbacks = new Map<number, (event: unknown) => void>()
   const listeners = new Set<number>()
@@ -119,6 +121,12 @@ function initialize(language: 'en' | 'zh-Hans') {
         return callbackId
       },
       invoke: async (command: string, payload: CommandPayload & { event?: string; handler?: number }) => {
+        if (command === 'get_client_appearance') {
+          return { language, theme, hue: 280 }
+        }
+        if (command === 'set_client_appearance') {
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -217,6 +225,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await tab.focus()
     await tab.press('ArrowRight')
     await expect(page.getByRole('tab', { name: c.messagingTitle, exact: true })).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(page.getByRole('switch', { name: c.messagingEnable, exact: true })).not.toBeChecked()
     await expect(page.locator('.messaging-panel input[type="password"]')).toHaveCount(0)
     await expect(page.getByRole('combobox', { name: c.messagingChannel, exact: true }).getByRole('option')).toHaveCount(
@@ -299,7 +308,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       await page.evaluate(() => window.messagingFixture.calls.some((call) => call.type === 'save_telegram_config')),
     ).toBe(false)
     await page.getByRole('button', { name: c.messagingReload, exact: true }).click()
-    await expect(page.getByText(c.messagingDiscardPrompt, { exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: c.messagingDiscardPrompt, exact: true })).toBeVisible()
     await page.getByRole('button', { name: c.messagingKeepDraft, exact: true }).click()
     await expect(page.getByRole('textbox', { name: c.messagingUserId, exact: true })).toHaveValue(userId)
     await page.getByRole('button', { name: c.messagingReload, exact: true }).click()

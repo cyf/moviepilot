@@ -76,8 +76,7 @@ test('Fluent preview shares the Hue draft, localizes immediately, and passes foc
   await page.getByRole('tab', { name: 'Connections' }).click()
   await expect(page.getByRole('textbox', { name: 'Prowlarr' })).toHaveValue('http://prowlarr.test:9696')
   await page.getByRole('tab', { name: 'Appearance' }).click()
-  await page.getByRole('combobox', { name: 'Language', exact: true }).click()
-  await page.getByRole('option', { name: '简体中文' }).click()
+  await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('zh-Hans')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
   await page.getByRole('slider', { name: '主题颜色' }).press('ArrowRight')
@@ -104,8 +103,10 @@ test('Fluent preview shares the Hue draft, localizes immediately, and passes foc
   await expect(page.getByRole('slider', { name: '主题颜色' })).toHaveValue('251')
 
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
-  const selected = page.getByRole('navigation', { name: '导航', exact: true }).getByRole('button', { name: '管理' })
-  await expect(selected).toHaveAttribute('aria-current', 'true')
+  const selected = page
+    .getByRole('navigation', { name: '导航', exact: true })
+    .locator('.top-section', { hasText: '管理' })
+  await expect(selected).toHaveAttribute('data-aria-current', 'true')
   await expect(selected).toHaveCSS('border-inline-start-width', '3px')
   const narrowSlider = page.getByRole('slider', { name: '主题颜色' })
   await narrowSlider.press('End')

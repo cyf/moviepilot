@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from 'lucide-react'
-import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from 'react'
 import { joinClasses } from '@/shared/form-controls'
 import { MdIconButton } from './MdButton'
 import './elements'
@@ -197,6 +197,19 @@ export function MdDialog({
   children,
 }: MdDialogProps) {
   const backdropRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    previousFocusRef.current = previous
+    return () => {
+      const target = previousFocusRef.current
+      previousFocusRef.current = null
+      if (target?.isConnected) target.focus()
+    }
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -221,10 +234,18 @@ export function MdDialog({
 
   return (
     <div ref={backdropRef} className="mp-dialog-backdrop">
-      <div className={joinClasses('mp-dialog-surface', className)} role="dialog" aria-modal="true" data-size={size}>
+      <div
+        className={joinClasses('mp-dialog-surface', className)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        data-size={size}
+      >
         <div className="mp-dialog-header">
           <div>
-            <h2 className="mp-dialog-title">{title}</h2>
+            <h2 id={titleId} className="mp-dialog-title">
+              {title}
+            </h2>
             {subtitle ? <p className="mp-dialog-subtitle">{subtitle}</p> : null}
           </div>
           <MdIconButton icon={<X size={18} />} aria-label={closeLabel} onClick={onClose} />

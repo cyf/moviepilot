@@ -53,14 +53,17 @@ test('browser preview is honest, navigable, and supports localization', async ({
   // pinning generated colors: explicit light must ignore a dark OS preference,
   // and system light must land on the same color as explicit light.
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light')
+  await expect(page.locator('html')).not.toHaveClass(/theme-transition/)
   await page.emulateMedia({ colorScheme: 'dark' })
   const explicitLight = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('system')
+  await expect(page.locator('html')).not.toHaveClass(/theme-transition/)
   const systemDark = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
   expect(systemDark).not.toBe(explicitLight)
   await page.emulateMedia({ colorScheme: 'light' })
-  const systemLight = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
-  expect(systemLight).toBe(explicitLight)
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor))
+    .toBe(explicitLight)
   await page.screenshot({ path: 'test-results/ui/settings.png', fullPage: true, animations: 'disabled' })
   for (const name of [
     'Discover',
@@ -85,13 +88,13 @@ test('overview links remain reachable in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('/')
   const summary = page.locator('.overview-summary')
-  await expect(summary.getByRole('button')).toHaveCount(4)
+  await expect(summary.getByRole('button')).toHaveCount(6)
   await expect(page.locator('.sidebar-bottom')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.screenshot({ path: 'test-results/ui/overview-compact.png', fullPage: true, animations: 'disabled' })
   await summary.getByRole('button', { name: 'Open settings' }).click()
   await expect(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible()
-  await page.locator('.brand').click()
+  await page.locator('.topbar-brand').click()
   await summary.getByRole('button', { name: /Library files/ }).click()
   await expect(page.getByRole('heading', { name: 'Library', exact: true })).toBeVisible()
 })
@@ -100,7 +103,7 @@ test('narrow windows keep level-one tabs visible and expose level-two pages in a
   await page.setViewportSize({ width: 720, height: 900 })
   await page.goto('/')
   await expect(page.locator('.topbar')).toBeVisible()
-  await expect(page.locator('.mobile-menu-button')).toHaveAttribute('aria-label', 'Open navigation')
+  await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeVisible()
   await expect(page.locator('.mobile-menu-button')).toHaveAttribute('aria-controls', 'page-navigation')
   await expect(page.locator('.sidebar')).not.toHaveClass(/open/)
   await expect(page.locator('.sidebar')).toBeHidden()
@@ -118,19 +121,22 @@ test('narrow windows keep level-one tabs visible and expose level-two pages in a
   await expect(page.locator('.sidebar .nav-item').first()).toBeVisible()
   await expect(page.locator('.sidebar .nav-item[data-page="overview"]')).toBeFocused()
   await expect(page.locator('.sidebar-scrim')).toBeVisible()
-  // Tabbing out dismisses the drawer so page controls are never obscured while
-  // focused. The pointer-only scrim is excluded from keyboard navigation.
+  // Tabbing out of the drawer into the workspace dismisses the drawer so page
+  // controls are never obscured while focused.
   await expect(page.locator('.sidebar').getByRole('button', { name: 'Appearance' })).toHaveCount(0)
   await page.locator('.sidebar .nav-item:visible').last().focus()
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
   await expect(page.locator('.sidebar')).not.toHaveClass(/open/)
   await expect(page.locator('.sidebar-scrim')).toHaveCount(0)
-  expect(await page.locator('main').evaluate((element) => element.contains(document.activeElement))).toBe(true)
+  expect(await page.locator('.shell-workspace').evaluate((element) => element.contains(document.activeElement))).toBe(
+    true,
+  )
   await page.locator('.mobile-menu-button').click()
   await expect(page.locator('.sidebar .nav-item[data-page="overview"]')).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Escape')
   await expect(page.locator('.sidebar')).not.toHaveClass(/open/)
-  await expect(page.locator('.topbar-right').getByRole('button', { name: 'Notifications', exact: true })).toBeFocused()
+  await expect(page.locator('.mobile-menu-button')).toBeFocused()
   await page.locator('.mobile-menu-button').click()
   await page.locator('.sidebar .nav-item[data-page="discover"]').click()
   await expect(page.locator('.sidebar')).not.toHaveClass(/open/)
@@ -315,6 +321,7 @@ test('saved appearance localizes populated screens, errors, and organization war
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.addInitScript(() => {
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'zh-Hans', theme: 'dark', hue: 250 }))
     Object.defineProperty(window, 'isTauri', { value: true })
     const media = {
       imdb_id: null,
@@ -343,6 +350,13 @@ test('saved appearance localizes populated screens, errors, and organization war
               endpoint: null,
               session: { target: 'local', endpoint: null, generation: 1, settings },
             }
+          }
+          if (cmd === 'get_client_appearance') {
+            return clientAppearance
+          }
+          if (cmd === 'set_client_appearance') {
+            clientAppearance = (payload as unknown as { appearance: typeof clientAppearance }).appearance
+            return
           }
           if (cmd === 'plugin:event|listen') return 1
           if (cmd === 'plugin:event|unlisten') return
@@ -494,7 +508,10 @@ test('saved appearance localizes populated screens, errors, and organization war
   await navigate(page, '发现')
   await expect(page.locator('.segmented')).toHaveCSS('background-color', await resolvedToken(page, '--segmented-bg'))
   await page.getByRole('button', { name: /Sample Show/ }).click()
-  await expect(page.getByRole('dialog')).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(page.getByRole('dialog')).toHaveCSS(
+    'background-color',
+    await resolvedToken(page, '--md-sys-color-surface-container-high'),
+  )
   await expect(page.getByRole('dialog').getByText('暂无简介。')).toBeVisible()
   await page.getByRole('button', { name: '关闭', exact: true }).click()
   await navigate(page, '下载')

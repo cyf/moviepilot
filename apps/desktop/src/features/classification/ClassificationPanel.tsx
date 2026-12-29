@@ -838,7 +838,7 @@ const ClassificationPanel = component((scope) => {
                   }}
                 />
                 <div>
-                  <MdButton type="button" variant="tonal" disabled={renderedPreviewing} onClick={() => void preview()}>
+                  <MdButton type="button" variant="tonal" onClick={() => void preview()}>
                     {t(renderedPreviewing ? 'working' : 'classificationPreview')}
                   </MdButton>
                 </div>

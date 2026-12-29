@@ -35,6 +35,7 @@ export function AutomationFields({
           </div>
           <MdSwitch
             id={enabledId}
+            aria-label={t('autoOrganization')}
             checked={policy.enabled}
             onChange={(checked) => setPolicy({ ...policy, enabled: checked })}
           />
@@ -43,6 +44,7 @@ export function AutomationFields({
           <label htmlFor={scrapeId}>{t('autoScraping')}</label>
           <MdSwitch
             id={scrapeId}
+            aria-label={t('autoScraping')}
             checked={policy.scrape}
             disabled={!policy.enabled}
             onChange={(checked) => setPolicy({ ...policy, scrape: checked, artwork: checked && policy.artwork })}
@@ -52,6 +54,7 @@ export function AutomationFields({
           <label htmlFor={artworkId}>{t('autoArtwork')}</label>
           <MdSwitch
             id={artworkId}
+            aria-label={t('autoArtwork')}
             checked={policy.artwork}
             disabled={!policy.enabled || !policy.scrape}
             onChange={(checked) => setPolicy({ ...policy, artwork: checked })}
@@ -61,6 +64,7 @@ export function AutomationFields({
           <label htmlFor={subtitleId}>{t('autoSiteSubtitles')}</label>
           <MdSwitch
             id={subtitleId}
+            aria-label={t('autoSiteSubtitles')}
             checked={policy.site_subtitles ?? false}
             disabled={!policy.enabled}
             onChange={(checked) => setPolicy({ ...policy, site_subtitles: checked })}
@@ -70,6 +74,7 @@ export function AutomationFields({
           <label htmlFor={tvSubtitleId}>{t('autoSiteTvSubtitles')}</label>
           <MdSwitch
             id={tvSubtitleId}
+            aria-label={t('autoSiteTvSubtitles')}
             checked={policy.site_tv_subtitles ?? false}
             disabled={!policy.enabled}
             onChange={(checked) => setPolicy({ ...policy, site_tv_subtitles: checked })}

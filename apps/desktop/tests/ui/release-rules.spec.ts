@@ -144,9 +144,9 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await group.locator('summary').click()
     await expect(group.getByRole('textbox', { name: c.ruleExpression, exact: true })).toHaveValue('dual & 1080P > 4K')
     await panel.getByRole('button', { name: c.refresh, exact: true }).click()
-    const reload = page.getByRole('alertdialog')
+    const reload = page.getByRole('dialog')
     await expect(reload).toContainText(c.ruleReloadConfirm)
-    await reload.getByRole('button', { name: c.cancel, exact: true }).click()
+    await reload.getByRole('button', { name: c.cancel, exact: true }).last().click()
     await expect(group.getByRole('textbox', { name: c.ruleExpression, exact: true })).toBeVisible()
     await navigate(page, c.discover)
     await page.getByRole('button', { name: /A Film/ }).click()
@@ -185,6 +185,8 @@ declare global {
 
 function initializeRulesFixture({ language }: { language: 'en' | 'zh-Hans' }) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const media = {
     imdb_id: null,
     original_language: null,
@@ -215,6 +217,8 @@ function initializeRulesFixture({ language }: { language: 'en' | 'zh-Hans' }) {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') return null
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

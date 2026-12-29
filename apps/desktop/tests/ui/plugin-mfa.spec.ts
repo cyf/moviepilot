@@ -12,6 +12,8 @@ import { navigate } from './navigate'
 
 function initializePluginMfaFixture({ language, theme }: { language: 'en' | 'zh-Hans'; theme: 'light' | 'dark' }) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language, theme, hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
 
   const plugins: PluginInfo[] = [
     {
@@ -53,6 +55,11 @@ function initializePluginMfaFixture({ language, theme }: { language: 'en' | 'zh-
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') {
+          Object.assign(appearance, Reflect.get(payload, 'appearance'))
+          return null
+        }
         if (command === 'server_selection') {
           const settings = {
             tmdb_url: 'https://api.themoviedb.org/3',

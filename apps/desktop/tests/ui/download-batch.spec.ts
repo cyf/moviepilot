@@ -124,6 +124,10 @@ declare global {
 
 function initializeBatchDownloadFixture(language: 'en' | 'zh-Hans') {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem(
+    'moviepilot.appearance.v1',
+    JSON.stringify({ language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }),
+  )
   const settings: FixtureSettings = {
     tmdb_url: '',
     prowlarr_url: '',
@@ -153,6 +157,12 @@ function initializeBatchDownloadFixture(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -31,6 +31,12 @@ declare global {
 async function install(page: Page, language: 'en' | 'zh-Hans') {
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const album = {
       id: 'group-night',
       title: '夜曲',
@@ -213,6 +219,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: Call }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -488,10 +496,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(item.getByText(c.downloadTask_completed, { exact: true })).toBeVisible()
     await item.getByRole('button', { name: c.musicAcquisitionOpenSource, exact: true }).click()
     await expect(dialog).toHaveCount(0)
-    await expect(page.getByRole('tab', { name: c.musicLocalLibrary, exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    await expect(page.getByRole('tab', { name: c.musicLocalLibrary, exact: true })).toHaveAttribute('active', '')
     const source = page.getByRole('region', { name: c.musicAcquisitionDownloadedFiles, exact: true })
     await expect(
       source.getByText(c.musicAcquisitionScanParent.replace('{path}', '/Mounted/Music/夜曲'), { exact: true }),
@@ -693,7 +698,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.keyboard.press('Escape')
     await historyButton.click()
     await release(page, 'source:saved-task')
-    await expect(page.getByRole('tab', { name: c.musicCatalog, exact: true })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab', { name: c.musicCatalog, exact: true })).toHaveAttribute('active', '')
     expect(await calls(page, 'scan_music_download')).toHaveLength(0)
     await history
       .getByRole('navigation', { name: c.musicAcquisitionHistory, exact: true })

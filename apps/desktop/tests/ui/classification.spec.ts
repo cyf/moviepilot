@@ -21,7 +21,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.goto('/')
     await navigate(page, c.settingsOrganization)
     const panel = page.getByRole('region', { name: c.classification, exact: true })
-    await panel.getByRole('checkbox', { name: c.classificationEnabled, exact: true }).check()
+    await panel.getByRole('switch', { name: c.classificationEnabled, exact: true }).check()
     await panel.getByRole('button', { name: c.classificationAddCategory, exact: true }).click()
     const category = panel.locator('.classification-card').first()
     await category.getByRole('textbox', { name: c.classificationId, exact: true }).fill('animation')
@@ -107,7 +107,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.goto('/')
     await navigate(page, c.settingsOrganization)
     const panel = page.getByRole('region', { name: c.classification, exact: true })
-    await panel.getByRole('checkbox', { name: c.classificationEnabled, exact: true }).check()
+    await panel.getByRole('switch', { name: c.classificationEnabled, exact: true }).check()
     await panel.getByRole('button', { name: c.classificationAddCategory, exact: true }).click()
     const category = panel.locator('.classification-card').first()
     await category.getByRole('textbox', { name: c.classificationId, exact: true }).fill('rock')
@@ -280,10 +280,17 @@ function initializeClassificationFixture({ language }: { language: 'en' | 'zh-Ha
       operators: ['equals', 'not_equals', 'in', 'not_in', 'exists', 'not_exists'],
     },
   ]
+  let appearance = { language: fixture.settings.language, theme: fixture.settings.theme, hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

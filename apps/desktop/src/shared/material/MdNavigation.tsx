@@ -33,7 +33,7 @@ export function MdTabs({ activeIndex, onChange, className, children, 'aria-label
   }, [onChange])
 
   return (
-    <md-tabs ref={ref} className={className} activeTabIndex={activeIndex} aria-label={ariaLabel}>
+    <md-tabs ref={ref} className={className} role="tablist" activeTabIndex={activeIndex} aria-label={ariaLabel}>
       {children}
     </md-tabs>
   )
@@ -62,6 +62,8 @@ export function MdTab({
     return (
       <md-secondary-tab
         className={className}
+        role="tab"
+        aria-selected={String(active) as unknown as boolean}
         active={active || undefined}
         hasIcon={Boolean(icon) || undefined}
         onClick={onClick}
@@ -79,6 +81,8 @@ export function MdTab({
   return (
     <md-primary-tab
       className={className}
+      role="tab"
+      aria-selected={String(active) as unknown as boolean}
       active={active || undefined}
       hasIcon={Boolean(icon) || undefined}
       inlineIcon={inlineIcon || undefined}

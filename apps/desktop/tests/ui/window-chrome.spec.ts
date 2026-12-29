@@ -37,6 +37,8 @@ async function boot(
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
   await page.addInitScript(
     ({ language, theme, options }) => {
+      const clientAppearance = { language, theme, hue: 250 }
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(clientAppearance))
       const fixture: WindowFixture = {
         calls: [] as FixtureCommand[],
         maximized: options.maximized ?? false,
@@ -76,6 +78,16 @@ async function boot(
             return callbackId
           },
           invoke: async (command: string, payload: Record<string, unknown> = {}) => {
+            if (command === 'get_client_appearance') {
+              return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null') ?? clientAppearance
+            }
+            if (command === 'set_client_appearance') {
+              localStorage.setItem(
+                'moviepilot.appearance.v1',
+                JSON.stringify((payload as { appearance: typeof clientAppearance }).appearance),
+              )
+              return
+            }
             if (command === 'server_selection') {
               const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
               const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -210,7 +222,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       for (const width of [721, 801, 900, 951, 1151, 1440, 360]) {
         await page.setViewportSize({ width, height: 900 })
         const bounds = await controls.boundingBox()
-        const closeBounds = await close.boundingBox()
+        const closeBounds = await controls.locator('.window-close').boundingBox()
         const topbarBounds = await page.locator('.topbar').boundingBox()
         if (!bounds || !closeBounds || !topbarBounds) throw new Error('Missing native titlebar controls')
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
@@ -330,7 +342,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
     await page.mouse.wheel(0, 2200)
     await expect.poll(() => shell.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000)
-    await page.locator('.brand').click()
+    await page.locator('.brand:visible').click()
     await expect(page.locator('.page-heading h1')).toHaveText(c.overview)
     await expect.poll(() => shell.evaluate((element) => element.scrollTop)).toBe(0)
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
@@ -673,7 +685,10 @@ test('window listeners unregister when the application unmounts', async ({ page 
       ),
     )
     .toBe(true)
-  const entry = await page.locator('script[type="module"][src^="/src/main.tsx"]').getAttribute('src')
+  const entry = await page
+    .locator('script[type="module"][src="/src/main.tsx"], script[type="module"][src*="/assets/main-"]')
+    .first()
+    .getAttribute('src')
   if (!entry) throw new Error('Missing desktop entry point')
   await page.evaluate(async (entry: string) => {
     const { desktopRoot } = await import(entry)

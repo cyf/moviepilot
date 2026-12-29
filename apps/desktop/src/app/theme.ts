@@ -1,6 +1,6 @@
 import { Hct, hexFromArgb, MaterialDynamicColors, SchemeTonalSpot } from '@material/material-color-utilities'
 import { useSyncExternalStore } from 'react'
-import type { Theme } from '@/shared/appearance'
+import { type Appearance, defaultHue, normalizeAppearance, normalizeHue, type Theme } from '@/shared/appearance'
 
 const darkPreference = '(prefers-color-scheme: dark)'
 
@@ -115,4 +115,36 @@ export function applyMaterialTheme(hue: number, dark: boolean): void {
   }
   root.style.colorScheme = dark ? 'dark' : 'light'
   root.dataset.resolvedTheme = dark ? 'dark' : 'light'
+}
+
+let activeTheme: Theme = 'system'
+let activeHue: number = defaultHue
+let systemListenerAttached = false
+
+function attachSystemThemeListener() {
+  if (systemListenerAttached || typeof window === 'undefined' || typeof matchMedia !== 'function') return
+  systemListenerAttached = true
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (activeTheme === 'system') {
+      applyMaterialTheme(activeHue, isDarkMode('system'))
+    }
+  })
+}
+
+export function applyAppearance(value: Appearance): void {
+  const normalized = normalizeAppearance(value)
+  activeTheme = normalized.theme
+  activeHue = normalized.hue
+  attachSystemThemeListener()
+  document.documentElement.dataset.theme = normalized.theme
+  document.documentElement.lang = normalized.language
+  document.documentElement.style.setProperty('--hue', String(normalized.hue))
+  applyMaterialTheme(normalized.hue, isDarkMode(normalized.theme))
+}
+
+export function applyHue(hue: number): void {
+  const normalized = normalizeHue(hue)
+  activeHue = normalized
+  document.documentElement.style.setProperty('--hue', String(normalized))
+  applyMaterialTheme(normalized, isDarkMode(activeTheme))
 }

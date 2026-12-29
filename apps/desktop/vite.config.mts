@@ -5,15 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
-    include: [
-      'react',
-      'react-dom/client',
-      'react-dom',
-      '@fluentui/react-components',
-      '@fluentui/react-icons',
-      'i18next',
-      'react-i18next',
-    ],
+    include: ['react', 'react-dom/client', 'react-dom', 'i18next', 'react-i18next'],
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   clearScreen: false,

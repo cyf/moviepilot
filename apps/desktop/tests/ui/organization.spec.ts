@@ -12,23 +12,23 @@ for (const language of ['en', 'zh-Hans']) {
     const dayButton = language === 'en' ? `View organization history for ${day}` : `查看 ${day} 的整理记录`
     await page.getByRole('button', { name: dayButton, exact: true }).click()
     const table = page.getByRole('table', { name: c.organizationHistory, exact: true })
-    await expect(table.getByText(`${day} 1`, { exact: true })).toBeVisible()
+    await expect(table.getByText(`${day} 1`, { exact: true }).first()).toBeVisible()
     await page
       .locator('.history-search')
       .getByRole('button', { name: new RegExp(day) })
       .click()
-    await expect(table.getByText('A Film 1', { exact: true })).toBeVisible()
+    await expect(table.getByText('A Film 1', { exact: true }).first()).toBeVisible()
     const remove = page.getByRole('button', { name: c.organizationHistoryRemove, exact: true })
     await expect(remove).toBeDisabled()
     await table.getByRole('checkbox', { name: c.organizationHistorySelectPage, exact: true }).check()
     await expect(remove).toBeEnabled()
     await page.getByRole('button', { name: c.nextPage, exact: true }).click()
-    await expect(table.getByText('A Film 2', { exact: true })).toBeVisible()
+    await expect(table.getByText('A Film 2', { exact: true }).first()).toBeVisible()
     await expect(remove).toBeDisabled()
     const query = page.getByRole('searchbox', { name: c.organizationHistoryQuery, exact: true })
     await query.fill('New title')
     await query.press('Enter')
-    await expect(table.getByText('New title 1', { exact: true })).toBeVisible()
+    await expect(table.getByText('New title 1', { exact: true }).first()).toBeVisible()
     await expect(table.getByText('A Film 2', { exact: true })).toHaveCount(0)
     await page.screenshot({ path: `test-results/ui/organization-history-${language}.png`, animations: 'disabled' })
     const select = c.organizationHistorySelect.replace('{title}', 'New title 1')
@@ -67,7 +67,7 @@ for (const language of ['en', 'zh-Hans']) {
     }
     page.once('dialog', (dialog) => dialog.dismiss())
     await remove.click()
-    await expect(table.getByText('New title 1', { exact: true })).toBeVisible()
+    await expect(table.getByText('New title 1', { exact: true }).first()).toBeVisible()
     expect(await page.evaluate(() => window.organizationFixture.calls.map((call) => call.type))).toEqual([
       'organization_history_sources',
       'review_storage_organization',
@@ -211,11 +211,18 @@ function initializeOrganizationFixture({ language, theme }: { language: string; 
     path: '/Downloads',
     revision: 'downloads-1',
   }
+  let appearance = { language, theme: theme ?? (language === 'en' ? 'light' : 'dark'), hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { organizationFixture: state })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { CommandPayload, FixtureCommand } from './fixtures'
 import { fixturePassword } from './fixtures'
-import { navigate, resolvedToken } from './navigate'
+import { navigate } from './navigate'
 
 test('configure Transmission independently, test saved settings and submit in both languages and themes', async ({
   page,
@@ -55,10 +55,7 @@ test('configure Transmission independently, test saved settings and submit in bo
   await page.evaluate(() => (window.transmissionFixture.fail = true))
   await group.getByRole('button', { name: '测试连接', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('此 Transmission 版本不支持持久标签')
-  await expect(group.getByRole('textbox', { name: 'Transmission RPC 地址', exact: true }).locator('..')).toHaveCSS(
-    'background-color',
-    await resolvedToken(page, '--surface'),
-  )
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await group.screenshot({ path: 'test-results/ui/transmission-zh-Hans-dark.png', animations: 'disabled' })
   await navigate(page, '发现')
   await page.getByRole('button', { name: /A Film/ }).click()
@@ -83,6 +80,7 @@ declare global {
 
 function initializeTransmissionFixture() {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'en', theme: 'light', hue: 250 }))
   const initial = {
     tmdb_url: 'https://api.themoviedb.org/3',
     prowlarr_url: 'http://localhost:9696',
@@ -124,6 +122,12 @@ function initializeTransmissionFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

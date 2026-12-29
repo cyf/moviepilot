@@ -31,12 +31,14 @@ export function MdField({ label, htmlFor, required, hint, error, className, chil
   return (
     <div className={joinClasses('mp-field', className)}>
       {label ? (
-        <label className="mp-field-label-row" htmlFor={htmlFor}>
-          <span>
-            {label}
-            {required ? <span className="mp-field-required">*</span> : null}
-          </span>
-        </label>
+        <div className="mp-field-label-row">
+          <label htmlFor={htmlFor}>{label}</label>
+          {required ? (
+            <span className="mp-field-required" aria-hidden="true">
+              *
+            </span>
+          ) : null}
+        </div>
       ) : null}
       {children}
       {error ? (
@@ -323,14 +325,63 @@ export function MdCheckbox({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const ref = useRef<MdCheckboxElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const checkedRef = useRef(checked)
+  const indeterminateRef = useRef(indeterminate)
+  checkedRef.current = checked
+  indeterminateRef.current = indeterminate
 
   useEffect(() => {
     const element = ref.current
     if (!element) return
-    const handleChange = () => onChange?.(Boolean(element.checked))
+    element.checked = Boolean(checked)
+    element.indeterminate = Boolean(indeterminate)
+  }, [checked, indeterminate])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const syncDisabled = () => {
+      element.disabled = Boolean(disabled) || Boolean(element.closest('fieldset:disabled'))
+    }
+    syncDisabled()
+    const observer = new MutationObserver(syncDisabled)
+    let fieldset = element.closest('fieldset')
+    while (fieldset) {
+      observer.observe(fieldset, { attributes: true, attributeFilter: ['disabled'] })
+      fieldset = fieldset.parentElement?.closest('fieldset') ?? null
+    }
+    return () => observer.disconnect()
+  }, [disabled])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    if (!ariaLabel && typeof label !== 'string' && typeof label !== 'number') {
+      const text = labelRef.current?.textContent?.trim()
+      if (text) element.ariaLabel = text
+    }
+  }, [ariaLabel, label])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const handleChange = () => {
+      onChange?.(Boolean(element.checked))
+      // A controlled checkbox must reflect the prop even when the handler declines the change.
+      requestAnimationFrame(() => {
+        if (ref.current) {
+          ref.current.checked = checkedRef.current
+          ref.current.indeterminate = indeterminateRef.current
+        }
+      })
+    }
     element.addEventListener('change', handleChange)
     return () => element.removeEventListener('change', handleChange)
   }, [onChange])
+
+  const resolvedAriaLabel =
+    ariaLabel ?? (typeof label === 'string' || typeof label === 'number' ? String(label) : undefined)
 
   return (
     <label
@@ -346,9 +397,9 @@ export function MdCheckbox({
         disabled={disabled || undefined}
         name={name}
         value={value}
-        aria-label={!label ? ariaLabel : undefined}
+        aria-label={resolvedAriaLabel}
       />
-      {label ? <span>{label}</span> : null}
+      {label ? <span ref={labelRef}>{label}</span> : null}
     </label>
   )
 }
@@ -381,6 +432,40 @@ export function MdSwitch({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const ref = useRef<MdSwitchElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    element.selected = Boolean(checked)
+    const input = element.shadowRoot?.querySelector('input')
+    if (input) input.checked = Boolean(checked)
+  }, [checked])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const syncDisabled = () => {
+      element.disabled = Boolean(disabled) || Boolean(element.closest('fieldset:disabled'))
+    }
+    syncDisabled()
+    const observer = new MutationObserver(syncDisabled)
+    let fieldset = element.closest('fieldset')
+    while (fieldset) {
+      observer.observe(fieldset, { attributes: true, attributeFilter: ['disabled'] })
+      fieldset = fieldset.parentElement?.closest('fieldset') ?? null
+    }
+    return () => observer.disconnect()
+  }, [disabled])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    if (!ariaLabel && typeof label !== 'string' && typeof label !== 'number') {
+      const text = labelRef.current?.textContent?.trim()
+      if (text) element.ariaLabel = text
+    }
+  }, [ariaLabel, label])
 
   useEffect(() => {
     const element = ref.current
@@ -390,13 +475,16 @@ export function MdSwitch({
     return () => element.removeEventListener('change', handleChange)
   }, [onChange])
 
+  const resolvedAriaLabel =
+    ariaLabel ?? (typeof label === 'string' || typeof label === 'number' ? String(label) : undefined)
+
   return (
     <label
       className={joinClasses('mp-switch-row', className)}
       htmlFor={controlId}
       data-disabled={disabled || undefined}
     >
-      {label ? <span>{label}</span> : null}
+      {label ? <span ref={labelRef}>{label}</span> : null}
       <md-switch
         ref={ref}
         id={controlId}
@@ -405,7 +493,7 @@ export function MdSwitch({
         icons={icons || undefined}
         name={name}
         value={value}
-        aria-label={!label ? ariaLabel : undefined}
+        aria-label={resolvedAriaLabel}
       />
     </label>
   )
@@ -472,6 +560,8 @@ export type MdRadioProps = {
   value: string
   className?: string
   onSelect?: (value: string) => void
+  'aria-label'?: string
+  'aria-describedby'?: string
 }
 
 export function MdRadio({
@@ -483,6 +573,8 @@ export function MdRadio({
   value,
   className,
   onSelect,
+  'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedby,
 }: MdRadioProps) {
   const generatedId = useId()
   const controlId = id ?? generatedId
@@ -509,8 +601,17 @@ export function MdRadio({
         id={controlId}
         name={name}
         value={value}
+        role="radio"
+        aria-checked={String(checked) as unknown as boolean}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedby}
         checked={checked || undefined}
         disabled={disabled || undefined}
+        onClick={(event) => {
+          if (disabled) return
+          event.currentTarget.setAttribute('aria-checked', 'true')
+          if (!checked) onSelect?.(value)
+        }}
       />
       {label ? <span>{label}</span> : null}
     </label>

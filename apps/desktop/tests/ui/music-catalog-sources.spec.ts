@@ -74,6 +74,12 @@ async function boot(page: Page, language: 'en' | 'zh-Hans') {
   }
   await page.addInitScript((settings) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language: settings.language,
+      theme: settings.theme,
+      hue: settings.hue ?? 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const callbacks = new Map<number, (event: unknown) => void>()
     const handlers = new Set<number>()
     let callbackId = 0
@@ -93,6 +99,8 @@ async function boot(page: Page, language: 'en' | 'zh-Hans') {
           command: string,
           payload: { event?: string; handler: number; command: { type: string; args?: Record<string, unknown> } },
         ) => {
+          if (command === 'get_client_appearance') return copy(appearance)
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

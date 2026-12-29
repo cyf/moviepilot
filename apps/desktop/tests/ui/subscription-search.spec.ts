@@ -203,6 +203,8 @@ function initializeSearchFixture({ language }: { language: 'en' | 'zh-Hans' }) {
     emitJobs: () =>
       callbacks.get(listener)?.({ event: 'engine-event', id: 1, payload: { generation: 1, topic: 'jobs' } }),
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { searchFixture: state })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
@@ -211,6 +213,11 @@ function initializeSearchFixture({ language }: { language: 'en' | 'zh-Hans' }) {
         return nextCallback
       },
       invoke: async (command: string, payload: CommandPayload & { handler: number; event: string }) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

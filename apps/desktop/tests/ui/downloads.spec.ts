@@ -100,7 +100,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await navigate(page, c.downloads)
     const disclosure = page.getByRole('button', { name: c.downloadAddLink, exact: true })
     await disclosure.click()
-    const link = page.getByLabel(c.downloadLink, { exact: true })
+    const link = page.getByLabel(c.downloadLink)
     const title = page.getByRole('textbox', { name: c.downloadLinkTitle, exact: true })
     const review = page.getByRole('button', { name: c.downloadReviewLink, exact: true })
     await expect(review).toBeDisabled()
@@ -160,6 +160,14 @@ function initializeDownloadFixture(
   input: 'en' | 'zh-Hans' | { language: 'en' | 'zh-Hans'; theme: 'system' } = 'zh-Hans',
 ) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem(
+    'moviepilot.appearance.v1',
+    JSON.stringify({
+      language: typeof input === 'string' ? input : input.language,
+      theme: typeof input === 'string' ? (input === 'en' ? 'light' : 'dark') : input.theme,
+      hue: 250,
+    }),
+  )
   const language = typeof input === 'string' ? input : input.language
   const hash = '1111111111111111111111111111111111111111',
     created_at = '2026-10-21T02:00:00Z'
@@ -221,6 +229,12 @@ function initializeDownloadFixture(
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -41,25 +41,25 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(dialog.getByRole('checkbox').first()).toBeDisabled()
     await expect(dialog.getByRole('button', { name: c.batchScrapeResume, exact: true })).toBeInViewport()
     await dialog.screenshot({ path: `test-results/ui/scrape-batch-${language}.png`, animations: 'disabled' })
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await panel.getByRole('button', { name: c.batchScrapeReview, exact: true }).click()
     await expect(dialog.getByText(c.batchScrapeLocked, { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: c.batchScrapeResume, exact: true }).click()
-    await expect(dialog.getByRole('status')).toHaveText(c.batchScrapeDone)
+    await expect(dialog.getByRole('status').first()).toHaveText(c.batchScrapeDone)
     const calls = await page.evaluate(() =>
       window.batchFixture.calls.filter((call) => call.type === 'execute_scrape_batch'),
     )
     expect(calls).toHaveLength(2)
     expect(calls[0].args).toEqual(calls[1].args)
     expect(calls[0].args.item_ids.sort()).toEqual(['movie', 'tv'])
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await expect(panel.getByText(c.batchScrapeHistory, { exact: true })).toBeVisible()
     await panel.getByRole('button', { name: c.batchScrapePreview.replace('{count}', '3'), exact: true }).click()
     await dialog.getByRole('checkbox').first().uncheck()
     await expect(
       dialog.getByRole('button', { name: c.batchScrapeConfirm.replace('{count}', '1'), exact: true }),
     ).toBeEnabled()
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     page.once('dialog', (dialog) => void dialog.accept())
     await panel.getByRole('button', { name: c.batchScrapeDiscard, exact: true }).click()
     await expect(panel.getByText(c.batchScrapeSaved, { exact: true })).toHaveCount(0)
@@ -121,10 +121,17 @@ function initializeBatchFixture({ language }: { language: 'en' | 'zh-Hans' }) {
     media_server_url: '',
     media_server_kind: 'jellyfin',
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

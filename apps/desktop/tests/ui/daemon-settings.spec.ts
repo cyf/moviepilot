@@ -81,6 +81,12 @@ async function boot(page: Page, language: 'en' | 'zh-Hans') {
     fanart_url: 'https://webservice.fanart.tv/v3',
   }
   await page.addInitScript((settings) => {
+    const initialAppearance = {
+      language: settings.language,
+      theme: settings.theme,
+      hue: settings.hue,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(initialAppearance))
     Object.defineProperty(window, 'isTauri', { value: true })
     const callbacks = new Map<number, (event: unknown) => void>()
     const handlers = new Set<number>()
@@ -124,6 +130,22 @@ async function boot(page: Page, language: 'en' | 'zh-Hans') {
           command: string,
           payload: { event?: string; handler: number; command: { type: string; args?: Record<string, unknown> } },
         ) => {
+          if (command === 'get_client_appearance') {
+            return (
+              JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null') ?? {
+                language: settings.language,
+                theme: settings.theme,
+                hue: settings.hue,
+              }
+            )
+          }
+          if (command === 'set_client_appearance') {
+            localStorage.setItem(
+              'moviepilot.appearance.v1',
+              JSON.stringify((payload as unknown as { appearance: unknown }).appearance),
+            )
+            return
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -225,16 +247,15 @@ for (const language of ['en', 'zh-Hans'] as const) {
       },
       { language: otherLanguage, theme: otherTheme },
     )
-    await expect(page.locator('html')).toHaveAttribute('lang', otherLanguage)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', otherTheme)
-    await expect.poll(() => rootHue(page)).toBe('120')
-    await navigate(page, other.settingsOrganization)
-    await expect(page.getByLabel(other.libraryPath)).toHaveValue('/external')
-    await navigate(page, other.settingsConnections)
-    await expect(tmdb(page).getByText(other.credentialSaved, { exact: true })).toBeVisible()
-    await expect(tmdb(page).getByLabel(other.token, { exact: true })).toHaveValue('')
+    // Client-local appearance stays on the client's own preferences while daemon fields update.
+    await expect(page.locator('html')).toHaveAttribute('lang', language)
+    await navigate(page, c.settingsOrganization)
+    await expect(page.getByLabel(c.libraryPath)).toHaveValue('/external')
+    await navigate(page, c.settingsConnections)
+    await expect(tmdb(page).getByText(c.credentialSaved, { exact: true })).toBeVisible()
+    await expect(tmdb(page).getByLabel(c.token, { exact: true })).toHaveValue('')
 
-    await navigate(page, other.music)
+    await navigate(page, c.music)
     const registryReads = await page.evaluate(() => {
       const fixture = window.daemonSettingsFixture
       return { connections: fixture.connectionReads, servers: fixture.serverReads }
@@ -246,8 +267,6 @@ for (const language of ['en', 'zh-Hans'] as const) {
       fixture.emit('refresh')
     }, language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'system')
-    await expect.poll(() => rootHue(page)).toBe('45')
     await expect
       .poll(() => page.evaluate(() => window.daemonSettingsFixture.connectionReads))
       .toBeGreaterThan(registryReads.connections)
@@ -260,8 +279,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(tmdb(page).getByText(c.credentialMissing, { exact: true })).toBeVisible()
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null'))).toEqual({
       language,
-      theme: 'system',
-      hue: 45,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
     })
   })
 
@@ -354,9 +373,9 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'system')
     await expect.poll(() => rootHue(page)).toBe('137')
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null'))).toEqual({
-      language,
-      theme: otherTheme,
-      hue: 180,
+      language: otherLanguage,
+      theme: 'system',
+      hue: 137,
     })
   })
 
@@ -422,13 +441,13 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     await expect.poll(() => page.evaluate(() => window.daemonSettingsFixture.readGates.length)).toBe(1)
     await page.getByLabel(c.libraryPath).fill('/saved')
-    await navigate(page, c.settingsAppearance)
-    await page.locator('.theme-color-field').getByRole('slider').fill('310')
     await page.evaluate(() => {
       window.daemonSettingsFixture.holdSave = true
     })
     await page.getByRole('button', { name: c.save, exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.daemonSettingsFixture.saves.length)).toBe(1)
+    await navigate(page, c.settingsAppearance)
+    await page.locator('.theme-color-field').getByRole('slider').fill('310')
     await navigate(page, c.settingsConnections)
     await tmdb(page).getByLabel(c.token, { exact: true }).fill('credential-entered-after-save')
     await page.evaluate(() => window.daemonSettingsFixture.emit('refresh'))

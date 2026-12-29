@@ -286,7 +286,14 @@ function StorageAuthorization({
         <p role="status">{t(statusText[status], { provider })}</p>
         <div className="storage-browser-actions">
           {browser && status === 'waiting' && (
-            <MdButton as="a" href={browser} variant="filled" icon={<ExternalLink size={16} />} target="_blank">
+            <MdButton
+              as="a"
+              href={browser}
+              variant="filled"
+              icon={<ExternalLink size={16} />}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {t('storageBrowserLink')}
             </MdButton>
           )}

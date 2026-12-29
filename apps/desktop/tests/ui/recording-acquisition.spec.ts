@@ -28,6 +28,12 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
   await page.emulateMedia({ colorScheme: language === 'en' ? 'dark' : 'light', reducedMotion: 'reduce' })
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const timestamp = '2026-10-27T01:02:03Z'
     const target = (index: number): MusicRecordingAcquisitionTarget => ({
       id: `recording-target-${index}`,
@@ -146,6 +152,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: Call }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -348,7 +356,7 @@ async function openTarget(page: Page, c: Copy) {
   await search.press('Enter')
   await page.locator('.recording-result').first().click()
   await page
-    .getByRole('dialog', { name: c.musicRecordingDetails, exact: true })
+    .getByRole('dialog', { name: '独立录音', exact: true })
     .getByRole('button', { name: c.recordingAcquisitionOpen, exact: true })
     .click()
   await expect(page.locator('.recording-acquisition-target')).toHaveAttribute('data-target-id', 'recording-target-1')

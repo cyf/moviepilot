@@ -38,6 +38,8 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
   const drawerTrigger = useRef<HTMLButtonElement>(null)
   const content = useRef<HTMLElement>(null)
   const toolsRef = useRef<HTMLDivElement>(null)
+  const appsAnchor = useRef<HTMLDivElement>(null)
+  const hueAnchor = useRef<HTMLDivElement>(null)
   const lastNavFocus = useRef<HTMLElement | null>(null)
   const section = sections.find((entry) => entry.id === sectionFor(page)) ?? sections[0]
   const themeLabel = `${t('theme')} · ${t(modes.find((mode) => mode.value === appearance.theme)?.label ?? 'systemMode')}`
@@ -52,6 +54,13 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
   }
 
   useEffect(() => {
+    if (!drawer) return
+    requestAnimationFrame(() => {
+      sidebar.current?.querySelector<HTMLElement>('[aria-current="page"], .side-link')?.focus()
+    })
+  }, [drawer])
+
+  useEffect(() => {
     if (!popover) return
     const handlePointerDown = (event: MouseEvent) => {
       if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) {
@@ -59,7 +68,13 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
       }
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPopover(null)
+      if (event.key === 'Escape') {
+        const anchor = popover === 'apps' ? appsAnchor.current : hueAnchor.current
+        setPopover(null)
+        requestAnimationFrame(() => {
+          anchor?.querySelector<HTMLElement>('md-icon-button, button')?.focus()
+        })
+      }
     }
     document.addEventListener('mousedown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
@@ -159,7 +174,7 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
           ))}
         </nav>
         <div className="top-tools" ref={toolsRef}>
-          <div className="proto-popover-anchor">
+          <div className="proto-popover-anchor" ref={appsAnchor}>
             <MdIconButton
               icon={<LayoutGrid size={18} />}
               aria-label={t('appLauncher')}
@@ -198,7 +213,7 @@ export function App({ appearance, setAppearance, initialDraft, save }: Props) {
               </MdCard>
             )}
           </div>
-          <div className="proto-popover-anchor">
+          <div className="proto-popover-anchor" ref={hueAnchor}>
             <MdIconButton
               icon={<Palette size={18} />}
               aria-label={t('themeColorLabel')}

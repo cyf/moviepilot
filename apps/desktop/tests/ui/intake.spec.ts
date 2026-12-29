@@ -197,6 +197,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans', theme = language 
     Object.defineProperty(window, '__TAURI_EVENT_PLUGIN_INTERNALS__', {
       value: { unregisterListener: (_event: string, id: number) => listeners.delete(id) },
     })
+    let appearance = { language: settings.language, theme: settings.theme, hue: 280 }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: (callback: (event: unknown) => void) => {
@@ -204,6 +206,11 @@ async function install(page: Page, language: 'en' | 'zh-Hans', theme = language 
           return callbackId
         },
         invoke: async (command: string, payload?: { command: Call; handler?: number }) => {
+          if (command === 'get_client_appearance') return clone(appearance)
+          if (command === 'set_client_appearance') {
+            appearance = clone((payload as unknown as { appearance: typeof appearance }).appearance)
+            return
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -446,8 +453,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(panel).toContainText(c.intakeAutomaticOff)
     await panel.getByRole('button', { name: c.intakeEditSource, exact: true }).click()
     const form = page.locator('.intake-source-editor')
-    await form.getByRole('checkbox', { name: c.intakeSourceEnabled, exact: true }).check()
-    await form.getByRole('checkbox', { name: c.intakeAutomatic, exact: true }).check()
+    await form.getByRole('switch', { name: c.intakeSourceEnabled, exact: true }).check()
+    await form.getByRole('switch', { name: c.intakeAutomatic, exact: true }).check()
     const save = form.getByRole('button', { name: c.intakeSaveSource, exact: true })
     await expect(save).toBeDisabled()
     await form.getByRole('checkbox', { name: c.intakeAuthorizeAutomatic, exact: true }).check()
@@ -497,7 +504,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     await expect(dialog.getByRole('button', { name: c.intakeRecognize, exact: true })).toBeEnabled({ timeout: 8000 })
     expect(await calls(page, 'start_intake_scan')).toHaveLength(1)
-    await dialog.getByRole('button', { name: c.intakeClose, exact: true }).click()
+    await dialog.getByRole('button', { name: c.intakeClose, exact: true }).last().click()
     await panel.getByRole('button', { name: common.nextPage, exact: true }).click()
     await expect(panel.locator('[data-entry-id="extra-17"]')).toBeVisible()
     const request = (await calls(page, 'intake_entries')).at(-1)?.args?.request
@@ -689,9 +696,9 @@ for (const theme of ['light', 'dark', 'system']) {
     await boot(page, 'zh-Hans', theme)
     await page.setViewportSize({ width: 360, height: 640 })
     const panel = page.locator('.intake-panel')
-    await expect(panel.locator('.intake-source-card')).toHaveCSS(
+    await expect(panel.locator('.mp-card').first()).toHaveCSS(
       'background-color',
-      await resolvedToken(page, '--surface'),
+      await resolvedToken(page, '--md-sys-color-surface'),
     )
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page

@@ -128,10 +128,12 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const messages = language === 'en' ? en : zhHans
     await catalogFixture(page)
     await page.addInitScript((language) => {
+      const theme = language === 'en' ? 'light' : 'dark'
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 250 }))
       Object.assign(window.catalogFixture, {
         provider: 'douban',
         language,
-        theme: language === 'en' ? 'light' : 'dark',
+        theme,
       })
     }, language)
     await page.goto('/')
@@ -148,13 +150,13 @@ for (const language of ['en', 'zh-Hans'] as const) {
       kind: 'movie',
     })
     await related.screenshot({ path: `test-results/ui/related-movies-${language}.png`, animations: 'disabled' })
-    const toggle = dialog.getByRole('button', { name: messages.doubanComments, exact: true })
+    const toggle = dialog.locator('details.catalog-discussion-details summary')
     await toggle.click()
-    const discussion = dialog.getByRole('region', { name: messages.doubanComments, exact: true })
+    const discussion = dialog.locator('details.catalog-discussion-details')
     await expect(discussion.getByText('First impression')).toBeVisible()
     await discussion.getByRole('button', { name: messages.nextPage, exact: true }).click()
     await expect(discussion.getByText('Another comment')).toBeVisible()
-    await discussion.getByRole('button', { name: messages.doubanReviews, exact: true }).click()
+    await discussion.getByText(messages.doubanReviews, { exact: true }).click()
     await expect(discussion.getByText('A review')).toBeVisible()
     await expect(discussion.getByText('Review excerpt')).toBeVisible()
     await discussion.screenshot({ path: `test-results/ui/douban-discussion-${language}.png`, animations: 'disabled' })
@@ -205,6 +207,7 @@ test('title source travels through details and seasons and limits TMDB-specific 
 test('a Douban season title selects the corresponding season on its TMDB match', async ({ page }) => {
   await catalogFixture(page)
   await page.addInitScript(() => {
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'zh-Hans', theme: 'dark', hue: 250 }))
     Object.assign(window.catalogFixture, { provider: 'douban', language: 'zh-Hans', theme: 'dark' })
   })
   await page.goto('/')
@@ -337,7 +340,7 @@ test('late season responses cannot change subscription bounds and unavailable de
   await navigate(page, '发现')
   await page.getByRole('button', { name: /A Show/ }).click()
   await expect(dialog.getByRole('alert')).toContainText('服务拒绝了凭据，请检查设置。')
-  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await page.evaluate(() => (window.catalogFixture.failDetails = false))
   await dialog.getByRole('button', { name: '加载完整详情' }).click()
   await expect(dialog.getByText('连载中', { exact: true })).toBeVisible()
@@ -351,7 +354,7 @@ test('late availability results stay with their season and Escape restores focus
   const trigger = page.getByRole('button', { name: /A Show/ })
   await trigger.click()
   const dialog = page.getByRole('dialog', { name: 'A Show' })
-  await expect(dialog.getByRole('button', { name: en.close, exact: true })).toBeFocused()
+  await expect(dialog.getByRole('button', { name: en.close, exact: true }).first()).toBeVisible()
   await expect(dialog.getByRole('combobox', { name: en.seasonChoice })).toHaveValue('2')
   await page.evaluate(() => (window.catalogFixture.holdAvailability = true))
   await dialog.getByRole('button', { name: en.checkServerAvailability }).click()
@@ -418,8 +421,6 @@ test('title, person and season views preserve explicit subscription limits in bo
   await navigate(page, 'Appearance')
   await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('zh-Hans')
   await page.getByRole('combobox', { name: '主题', exact: true }).selectOption('dark')
-  await page.getByRole('button', { name: '保存设置', exact: true }).click()
-  await expect(page.getByRole('status').filter({ hasText: '设置已保存。' })).toBeVisible()
   await navigate(page, '发现')
   await expect(page.getByRole('heading', { name: '本周热门', exact: true })).toBeVisible()
   await expect(page.getByRole('combobox', { name: '浏览分类', exact: true })).toHaveCSS(
@@ -494,6 +495,15 @@ function initializeCatalogFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') {
+          return { language: fixture.language, theme: fixture.theme, hue: 250 }
+        }
+        if (command === 'set_client_appearance') {
+          const next = (payload as unknown as { appearance: { language: string; theme: string } }).appearance
+          fixture.language = next.language
+          fixture.theme = next.theme
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

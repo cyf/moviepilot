@@ -408,6 +408,12 @@ async function install(page: Page, language: 'en' | 'zh-Hans', seeded = false) {
         }
       }
       Object.defineProperty(window, 'isTauri', { value: true })
+      const appearance = {
+        language,
+        theme: language === 'en' ? 'light' : 'dark',
+        hue: 250,
+      }
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
       const callbacks = new Map<number, (event: unknown) => void>()
       const listeners = new Map<number, string>()
       let callbackId = 0
@@ -429,6 +435,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans', seeded = false) {
             name: string,
             payload: { command?: Call; event?: string; handler?: number; eventId?: number },
           ) => {
+            if (name === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+            if (name === 'set_client_appearance') return
             if (name === 'server_selection') {
               const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
               const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -492,7 +500,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       .getByRole('button', { name: c.searchAction, exact: true })
       .click()
     await page.locator('.recording-result').click()
-    const details = page.getByRole('dialog', { name: c.musicRecordingDetails, exact: true })
+    const details = page.getByRole('dialog', { name: '独立录音', exact: true })
     await details.getByRole('button', { name: c.recordingSubscriptionCreate, exact: true }).click()
     const acquisition = page.getByRole('dialog', { name: c.recordingAcquisition, exact: true })
     const editor = acquisition.getByRole('form', { name: c.recordingSubscriptionCreate, exact: true })

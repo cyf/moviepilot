@@ -4,6 +4,7 @@ import type { CommandPayload } from './fixtures'
 import { navigate } from './navigate'
 
 function initializeDiagnostics({ language, theme }: { language: 'en' | 'zh-Hans'; theme: 'light' | 'dark' }) {
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 250 }))
   Object.defineProperty(window, 'isTauri', { value: true })
   const logEntries = [
     {
@@ -39,6 +40,12 @@ function initializeDiagnostics({ language, theme }: { language: 'en' | 'zh-Hans'
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') {
+          return { language, theme, hue: 250 }
+        }
+        if (command === 'set_client_appearance') {
+          return null
+        }
         if (command === 'server_selection') {
           const settings = {
             tmdb_url: 'https://api.themoviedb.org/3',

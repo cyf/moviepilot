@@ -82,7 +82,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       .getByRole('button', { name: zh ? '取消' : 'Cancel', exact: true })
       .click()
     await calendar.getByRole('button', { name: c.calendarDetails, exact: true }).click()
-    await expect(page.getByRole('dialog').getByRole('heading', { name: 'A Show', exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'A Show', exact: true }).first()).toBeVisible()
     await page
       .getByRole('dialog')
       .getByRole('button', { name: zh ? '关闭' : 'Close', exact: true })
@@ -162,10 +162,17 @@ function initializeCalendarFixture({ language, zh }: { language: 'en' | 'zh-Hans
   }
   Object.assign(window, { calendarFixture: fixture })
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -340,10 +347,13 @@ function initializeCalendarFixture1() {
   Object.defineProperty(window, 'isTauri', { value: true })
   const f = { release: null as (() => void) | null, requests: [] }
   Object.assign(window, { calendarFixture: f })
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'en', theme: 'light', hue: 250 }))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (cmd: string, payload: CommandPayload) => {
+        if (cmd === 'get_client_appearance') return { language: 'en', theme: 'light', hue: 250 }
+        if (cmd === 'set_client_appearance') return
         if (cmd === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

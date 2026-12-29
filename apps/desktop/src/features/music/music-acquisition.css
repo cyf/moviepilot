@@ -85,7 +85,10 @@
   padding-inline-start: 18px;
 }
 
-.music-acquire-review-actions > .fui-Button {
+.music-acquire-review-actions > md-filled-button,
+.music-acquire-review-actions > md-filled-tonal-button,
+.music-acquire-review-actions > md-outlined-button,
+.music-acquire-review-actions > md-text-button {
   margin-inline-start: auto;
 }
 
@@ -122,6 +125,7 @@
   display: grid;
   justify-items: start;
   gap: 6px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -129,9 +133,10 @@
 .music-acquire-history-progress,
 .music-acquire-history-snapshot {
   width: 100%;
+  min-width: 0;
 }
 
-.music-acquire-target-link.fui-Button {
+.music-acquire-target-link {
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
@@ -140,9 +145,11 @@
   overflow-wrap: anywhere;
 }
 
-.music-acquire-history-progress .fui-ProgressBar {
+.music-acquire-history-progress md-linear-progress,
+.music-acquire-history-progress .mp-progress {
   flex: 1 1 0;
   min-width: 24px;
+  width: 100%;
 }
 
 .music-acquire-history-progress > .music-acquire-meta {
@@ -156,7 +163,7 @@
 .music-acquire-history-snapshot summary {
   width: fit-content;
   padding-block: 4px;
-  color: var(--colorBrandForeground1);
+  color: var(--md-sys-color-primary);
   cursor: pointer;
 }
 

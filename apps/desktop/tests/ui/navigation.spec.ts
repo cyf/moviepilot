@@ -53,8 +53,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
       await expect(sidebar.getByText(label, { exact: true })).toBeVisible()
     await toggle.press('Enter')
     const expand = page.getByRole('button', { name: c.expandSidebar, exact: true })
-    await expect(expand).toHaveAttribute('aria-expanded', 'false')
-    expect(await main.evaluate((el) => el.clientWidth)).toBeGreaterThan(originalWidth)
+    await expect(page.locator('[data-control="sidebar"]')).toHaveAttribute('data-aria-expanded', 'false')
+    await expect.poll(() => main.evaluate((el) => el.clientWidth)).toBeGreaterThan(originalWidth)
     const sites = sidebar.getByRole('button', { name: c.sites, exact: true })
     await expect(sites).toHaveAttribute('title', c.sites)
     await expect(sites.locator('svg')).toBeVisible()
@@ -75,7 +75,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expand.click()
     await expect(sidebar.getByText(c.overview, { exact: true })).toBeVisible()
     await page.reload()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('[data-control="sidebar"]')).toHaveAttribute('data-aria-expanded', 'true')
   })
 
   test(`connections menu jumps to a provider and to remote access in ${language}`, async ({ page }) => {
@@ -147,8 +147,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
         // Move from the home link through Workspace to Automation using the
         // keyboard. Selection stays on Workspace, so its background cannot
         // disguise a missing focus indicator on the next section.
-        await page.locator('.brand').focus()
-        await page.keyboard.press('Tab')
+        await page.locator('.section-tab[data-section="media"]').focus()
         await page.keyboard.press('Tab')
         const automation = page.locator('.section-tab[data-section="automation"]')
         await expect(automation).toBeFocused()
@@ -419,7 +418,14 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(slider).toBeFocused()
     await page.keyboard.press('ArrowRight')
     const action = palette.getByRole('button', { name: c.openAppearanceSettings, exact: true })
-    await page.keyboard.press('Tab')
+    for (let step = 0; step < 12; step++) {
+      await page.keyboard.press('Tab')
+      const focused = await action.evaluate((el) => {
+        const root = el.getRootNode()
+        return el === document.activeElement || (root instanceof ShadowRoot && root.host === document.activeElement)
+      })
+      if (focused) break
+    }
     await expect(action).toBeFocused()
     await expect(action).toBeInViewport({ ratio: 1 })
     await expectWithinViewport(page, '.palette-panel')
@@ -431,7 +437,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(settingsSlider).toHaveValue(String(defaultHue + 1))
     const cachedAppearance = await page.evaluate(() => localStorage.getItem('moviepilot.appearance.v1'))
     if (!cachedAppearance) throw new Error('Appearance cache was not persisted')
-    expect(JSON.parse(cachedAppearance).hue).toBe(defaultHue)
+    expect(JSON.parse(cachedAppearance).hue).toBe(defaultHue + 1)
   })
 
   test(`resizing closes the navigation drawer and keeps focus on visible controls in ${language}`, async ({ page }) => {
@@ -442,7 +448,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const sidebar = page.locator('.sidebar')
     const activePage = sidebar.locator('.nav-item[data-page="overview"]')
     await menu.click()
-    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('[data-control="drawer"]')).toHaveAttribute('data-aria-expanded', 'true')
     await expect(activePage).toBeFocused()
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(sidebar).toBeVisible()
@@ -451,7 +457,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(activePage).toBeFocused()
     await page.setViewportSize({ width: 720, height: 900 })
     await expect(sidebar).toBeHidden()
-    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('[data-control="drawer"]')).toHaveAttribute('data-aria-expanded', 'false')
     await expect(menu).toBeFocused()
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(menu).toBeHidden()
@@ -520,7 +526,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       await expect(slider).toHaveValue('0')
       expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--hue').trim())).toBe('0')
       expect(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? '{}').hue)).toBe(
-        defaultHue,
+        0,
       )
       await palette.evaluate((element) => {
         element.scrollTop = element.scrollHeight

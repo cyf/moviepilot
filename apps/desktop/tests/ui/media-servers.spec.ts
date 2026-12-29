@@ -218,11 +218,22 @@ function initializeServerFixture(mode: boolean | 'en' | 'zh-Hans' = false) {
     requests: [],
     refreshes: [],
   }
+  let appearance = {
+    language: zspace ? mode : 'en',
+    theme: mode === 'zh-Hans' ? 'dark' : 'light',
+    hue: 250,
+  }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { serverFixture: state })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

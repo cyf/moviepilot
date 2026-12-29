@@ -17,8 +17,7 @@ test('inbox keeps delivery controls separate and fits a narrow window', async ({
   await page.setViewportSize({ width: 560, height: 780 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
-    sessionStorage.setItem('uiLanguage', 'zh-Hans')
-    sessionStorage.setItem('uiTheme', 'dark')
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'zh-Hans', theme: 'dark', hue: 250 }))
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '总览' })).toBeVisible()
@@ -67,8 +66,10 @@ for (const language of ['en', 'zh-Hans'] as const) {
       chinese = language === 'zh-Hans',
       save = chinese ? '保存设置' : 'Save changes'
     await page.addInitScript((language) => {
-      sessionStorage.setItem('uiLanguage', language)
-      sessionStorage.setItem('uiTheme', language === 'en' ? 'light' : 'dark')
+      localStorage.setItem(
+        'moviepilot.appearance.v1',
+        JSON.stringify({ language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }),
+      )
     }, language)
     await page.goto('/')
     await openChannels(page, language)
@@ -85,11 +86,11 @@ for (const language of ['en', 'zh-Hans'] as const) {
         await expect(dialog).toBeVisible()
         expect(
           await dialog
-            .getByLabel(c.notificationWebhookUrl, { exact: true })
+            .getByRole('textbox', { name: c.notificationWebhookUrl, exact: true })
             .evaluate((element: HTMLInputElement) => element.validity.valueMissing),
         ).toBe(true)
         await dialog
-          .getByLabel(c.notificationWebhookUrl, { exact: true })
+          .getByRole('textbox', { name: c.notificationWebhookUrl, exact: true })
           .fill('https://oapi.dingtalk.com/robot/send?access_token=PRIVATE_HOOK')
       } else if (kind === 'feishu') {
         await expect(dialog.getByRole('textbox', { name: c.notificationApi, exact: true })).toHaveValue(
@@ -99,42 +100,42 @@ for (const language of ['en', 'zh-Hans'] as const) {
           .getByRole('combobox', { name: c.notificationFeishuRecipientType, exact: true })
           .selectOption('user_id')
         await dialog.getByRole('textbox', { name: c.notificationFeishuTarget, exact: true }).fill('user42')
-        await dialog.getByLabel(c.notificationAppId, { exact: true }).fill('PRIVATE_APP_ID')
+        await dialog.getByRole('textbox', { name: c.notificationAppId, exact: true }).fill('PRIVATE_APP_ID')
         await dialog.getByRole('button', { name: save, exact: true }).click()
         await expect(dialog).toBeVisible()
-        await expect(dialog.getByLabel(c.notificationAppSecret, { exact: true })).toHaveValue('')
-        await dialog.getByLabel(c.notificationAppSecret, { exact: true }).fill('PRIVATE_APP_SECRET')
+        await expect(dialog.getByLabel(c.notificationAppSecret)).toHaveValue('')
+        await dialog.getByLabel(c.notificationAppSecret).fill('PRIVATE_APP_SECRET')
         await page.screenshot({ path: `test-results/ui/feishu-${language}.png`, animations: 'disabled' })
       } else if (kind === 'synology_chat') {
         await expect(dialog.getByText(c.notificationSynologyHint, { exact: true })).toBeVisible()
         await expect(dialog.getByRole('textbox', { name: c.notificationSynologyTarget, exact: true })).toHaveValue('')
         await dialog
-          .getByLabel(c.notificationWebhookUrl, { exact: true })
+          .getByRole('textbox', { name: c.notificationWebhookUrl, exact: true })
           .fill('https://nas.test/webapi/entry.cgi?token=PRIVATE_HOOK')
-        await dialog.getByLabel(c.notificationToken, { exact: true }).fill('PRIVATE_SYNOLOGY_TOKEN')
+        await dialog.getByLabel(c.notificationToken).fill('PRIVATE_SYNOLOGY_TOKEN')
       } else if (kind === 'qq') {
         await expect(dialog.getByText(c.notificationQqHint, { exact: true })).toBeVisible()
         await expect(dialog.getByRole('textbox', { name: c.notificationApi, exact: true })).toHaveValue(
           'https://api.sgroup.qq.com',
         )
         await dialog.getByRole('textbox', { name: c.notificationQqTarget, exact: true }).fill('group:GROUP_42')
-        await dialog.getByLabel(c.notificationAppId, { exact: true }).fill('PRIVATE_QQ_APP_ID')
+        await dialog.getByRole('textbox', { name: c.notificationAppId, exact: true }).fill('PRIVATE_QQ_APP_ID')
         await dialog.getByRole('button', { name: save, exact: true }).click()
         await expect(dialog).toBeVisible()
-        await expect(dialog.getByLabel(c.notificationAppSecret, { exact: true })).toHaveValue('')
-        await dialog.getByLabel(c.notificationAppSecret, { exact: true }).fill('PRIVATE_QQ_APP_SECRET')
+        await expect(dialog.getByLabel(c.notificationAppSecret)).toHaveValue('')
+        await dialog.getByLabel(c.notificationAppSecret).fill('PRIVATE_QQ_APP_SECRET')
       } else if (kind === 'wechat') {
         await expect(dialog.getByText(c.notificationWechatHint, { exact: true })).toBeVisible()
         await expect(dialog.getByRole('textbox', { name: c.notificationApi, exact: true })).toHaveValue(
           'https://qyapi.weixin.qq.com',
         )
         await dialog.getByRole('textbox', { name: c.notificationWechatTarget, exact: true }).fill('')
-        await dialog.getByLabel(c.notificationWechatCorpId, { exact: true }).fill('PRIVATE_CORP_ID')
-        await dialog.getByLabel(c.notificationAppId, { exact: true }).fill('PRIVATE_AGENT_ID')
+        await dialog.getByLabel(c.notificationWechatCorpId).fill('PRIVATE_CORP_ID')
+        await dialog.getByLabel(c.notificationAppId).fill('PRIVATE_AGENT_ID')
         await dialog.getByRole('button', { name: save, exact: true }).click()
         await expect(dialog).toBeVisible()
-        await expect(dialog.getByLabel(c.notificationAppSecret, { exact: true })).toHaveValue('')
-        await dialog.getByLabel(c.notificationAppSecret, { exact: true }).fill('PRIVATE_WECHAT_SECRET')
+        await expect(dialog.getByLabel(c.notificationAppSecret)).toHaveValue('')
+        await dialog.getByLabel(c.notificationAppSecret).fill('PRIVATE_WECHAT_SECRET')
       } else if (kind === 'wechat_claw_bot') {
         await expect(dialog.getByText(c.notificationWechatClawBotHint, { exact: true })).toBeVisible()
         await expect(dialog.getByRole('textbox', { name: c.notificationApi, exact: true })).toHaveValue(
@@ -143,13 +144,13 @@ for (const language of ['en', 'zh-Hans'] as const) {
         await dialog
           .getByRole('textbox', { name: c.notificationWechatClawBotTarget, exact: true })
           .fill('user:wx-user-42')
-        await dialog.getByLabel(c.notificationWechatClawBotToken, { exact: true }).fill('PRIVATE_CLAWBOT_TOKEN')
-        await dialog.getByLabel(c.notificationAppId, { exact: true }).fill('PRIVATE_ACCOUNT_ID')
+        await dialog.getByLabel(c.notificationWechatClawBotToken).fill('PRIVATE_CLAWBOT_TOKEN')
+        await dialog.getByLabel(c.notificationAppId).fill('PRIVATE_ACCOUNT_ID')
       } else {
         await expect(dialog.getByText(c.notificationVoceHint, { exact: true })).toBeVisible()
         await dialog.getByRole('textbox', { name: c.notificationApi, exact: true }).fill('https://voce.test/prefix')
         await dialog.getByRole('textbox', { name: c.notificationVoceTarget, exact: true }).fill('UID#42')
-        await dialog.getByLabel(c.notificationApiKey, { exact: true }).fill('PRIVATE_VOCE_KEY')
+        await dialog.getByLabel(c.notificationApiKey).fill('PRIVATE_VOCE_KEY')
       }
       await dialog.getByRole('button', { name: save, exact: true }).click()
       await expect(dialog).not.toBeVisible()
@@ -163,8 +164,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(dialog.getByRole('combobox', { name: c.notificationFeishuRecipientType, exact: true })).toHaveValue(
       'user_id',
     )
-    await expect(dialog.getByLabel(c.notificationAppId, { exact: true })).toHaveValue('')
-    await expect(dialog.getByLabel(c.notificationAppSecret, { exact: true })).toHaveValue('')
+    await expect(dialog.getByLabel(c.notificationAppId)).toHaveValue('')
+    await expect(dialog.getByLabel(c.notificationAppSecret)).toHaveValue('')
     await dialog.getByRole('combobox', { name: c.notificationFeishuRecipientType, exact: true }).selectOption('open_id')
     await dialog.getByRole('textbox', { name: c.notificationFeishuTarget, exact: true }).fill('ou_42')
     await dialog.getByRole('button', { name: save, exact: true }).click()
@@ -238,7 +239,7 @@ test('notification channels keep secrets private and explain provider-specific s
   await page.getByRole('button', { name: '暂停', exact: true }).click()
   await expect(page.getByRole('button', { name: '发送测试通知', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: '删除 My Slack', exact: true }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '删除', exact: true }).click()
   await expect(page.getByText(notificationZhHans.notificationNoChannels, { exact: true })).toBeVisible()
 })
 
@@ -251,7 +252,7 @@ test('delivery review confirms side effects, retains history on errors and survi
   await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(dialog).not.toBeVisible()
   await page.getByRole('button', { name: 'Send test', exact: true }).click()
-  const confirm = page.getByRole('alertdialog')
+  const confirm = page.getByRole('dialog')
   await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
   expect(await page.evaluate(() => window.notificationFixture.deliveries.length)).toBe(0)
   await page.getByRole('button', { name: 'Send test', exact: true }).click()
@@ -337,6 +338,16 @@ function initializeNotificationFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') {
+          try {
+            const raw = localStorage.getItem('moviepilot.appearance.v1')
+            if (raw) return JSON.parse(raw)
+          } catch {}
+          return { language: 'en', theme: 'light', hue: 250 }
+        }
+        if (command === 'set_client_appearance') {
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

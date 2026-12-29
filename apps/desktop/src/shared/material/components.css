@@ -24,8 +24,7 @@
 .mp-field-label-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 2px;
   font-family: var(--md-ref-typeface-plain);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -35,7 +34,6 @@
 
 .mp-field-required {
   color: var(--md-sys-color-error);
-  margin-inline-start: 2px;
 }
 
 .mp-outlined-field {

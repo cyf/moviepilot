@@ -40,7 +40,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       window.nfoFixture.stale = true
     })
     await dialog.getByRole('button', { name: c.nfoImportConfirm.replace('{count}', '1'), exact: true }).click()
-    await expect(dialog.getByRole('alert')).toHaveText(c.errorNfoChanged)
+    await expect(dialog.getByRole('alert').first()).toHaveText(c.errorNfoChanged)
     await dialog.screenshot({ path: `test-results/ui/nfo-import-${language}.png` })
     await dialog.getByRole('button', { name: c.cancel, exact: true }).click()
     await panel.getByRole('button', { name: c.nfoImportReview, exact: true }).click()
@@ -48,14 +48,14 @@ for (const language of ['en', 'zh-Hans'] as const) {
       window.nfoFixture.stale = false
     })
     await dialog.getByRole('button', { name: c.nfoImportConfirm.replace('{count}', '2'), exact: true }).click()
-    await expect(dialog.getByRole('status')).toHaveText(c.nfoImportDone.replace('{count}', '2'))
+    await expect(dialog.getByRole('status').first()).toHaveText(c.nfoImportDone.replace('{count}', '2'))
     const saved = await page.evaluate(() => {
       const request = window.nfoFixture.requests.filter((request) => request.type === 'execute_nfo_import').at(-1)
       if (!request) throw new Error('Expected an NFO execution request')
       return request.args
     })
     expect(saved.file_ids.sort()).toEqual(['f0', 'f1'])
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await expect(panel.getByText(c.nfoImportHistory, { exact: true })).toBeVisible()
     await panel.getByRole('checkbox', { name: c.nfoImportOnlyUnidentified, exact: true }).uncheck()
     await panel.getByRole('checkbox', { name: /C:\/Media\/known.mkv/ }).check()
@@ -163,10 +163,17 @@ function initializeNfoFixture({ language }: { language: 'en' | 'zh-Hans' }) {
     media_server_kind: 'jellyfin',
     path_mappings: [],
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

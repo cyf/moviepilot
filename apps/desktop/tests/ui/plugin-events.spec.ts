@@ -47,7 +47,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       state.hold = false
       state.release?.()
     })
-    await expect(review.locator('.badge')).toHaveText(c.pluginDelivery_queued)
+    await expect(review.locator('.mp-badge')).toHaveText(c.pluginDelivery_queued)
     expect((await page.evaluate(() => window.pluginEventFixture.decisions)).at(-1)).toMatchObject({
       id: 'review',
       revision: 'external-change',
@@ -56,7 +56,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     await queued.getByRole('button', { name: c.pluginEventSkip, exact: true }).click()
     await confirmation.getByRole('button', { name: c.pluginEventSkip, exact: true }).click()
-    await expect(queued.locator('.badge')).toHaveText(c.pluginDelivery_skipped)
+    await expect(queued.locator('.mp-badge')).toHaveText(c.pluginDelivery_skipped)
     await page.evaluate(() => {
       const item = window.pluginEventFixture.items[0]
       item.state = 'review'
@@ -67,7 +67,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await review.getByRole('button', { name: c.pluginEventAcknowledge, exact: true }).click()
     await expect(confirmation).toContainText(c.pluginEventAcknowledgeConfirm)
     await confirmation.getByRole('button', { name: c.pluginEventAcknowledge, exact: true }).click()
-    await expect(review.locator('.badge')).toHaveText(c.pluginDelivery_acknowledged)
+    await expect(review.locator('.mp-badge')).toHaveText(c.pluginDelivery_acknowledged)
     await page.evaluate(() => (window.pluginEventFixture.failLoad = true))
     await panel.getByRole('button', { name: c.pluginEventReload, exact: true }).click()
     await expect(panel.getByRole('alert')).toHaveText(c.errorDatabase)
@@ -109,6 +109,8 @@ declare global {
 
 function initializePluginEventFixture(language: 'en' | 'zh-Hans') {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const timestamp = '2026-10-21T10:00:00Z'
   const base = {
     plugin_id: 'event-plugin',
@@ -171,6 +173,8 @@ function initializePluginEventFixture(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') return null
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

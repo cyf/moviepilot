@@ -765,8 +765,6 @@ test('review a failed run, preserve completed actions, and retain localized exec
   await navigate(page, 'Appearance')
   await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('zh-Hans')
   await page.getByRole('combobox', { name: '主题', exact: true }).selectOption('dark')
-  await page.getByRole('button', { name: '保存设置', exact: true }).click()
-  await expect(page.getByRole('status').filter({ hasText: '设置已保存。' })).toBeVisible()
   await navigate(page, '工作流')
   await expect(page.getByText('自动触发已暂停', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '查看执行', exact: true }).click()
@@ -791,6 +789,8 @@ declare global {
 
 function initializeWorkflowFixture(existing: boolean) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language: 'en', theme: 'light', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
   const node = (id: string, kind: 'notify' | 'refresh_media_server' = 'notify'): WorkflowNode => ({
     id,
@@ -836,6 +836,13 @@ function initializeWorkflowFixture(existing: boolean) {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return { language: state.language, theme: state.theme, hue: 250 }
+        if (command === 'set_client_appearance') {
+          const next = Reflect.get(payload, 'appearance')
+          state.language = next.language
+          state.theme = next.theme
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -22,6 +22,12 @@ async function boot(page: Page, language: 'en' | 'zh-Hans', deferSettingsRefresh
   const options = { language, deferSettingsRefresh }
   await page.addInitScript(({ language, deferSettingsRefresh }) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const fixture = {
       calls: [] as Array<{ type: string; args?: Record<string, unknown> }>,
       failSearch: false,
@@ -86,6 +92,8 @@ async function boot(page: Page, language: 'en' | 'zh-Hans', deferSettingsRefresh
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: { type: string; args?: Record<string, unknown> } }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -279,7 +287,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     ).toEqual({ query: '旅行 & live', page: 2 })
     await panel.getByRole('button', { name: c.previousPage, exact: true }).click()
     await panel.locator('.recording-result').first().click()
-    const detail = page.getByRole('dialog', { name: c.musicRecordingDetails, exact: true })
+    const detail = page.getByRole('dialog', { name: '旅行的意义', exact: true })
     await expect(detail).toBeVisible()
     await expect(detail).toContainText('TWABC0600001')
     await expect(detail).toContainText('2006-02')
@@ -343,7 +351,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       window.recordingFixture.failDetail = true
     })
     await panel.locator('.recording-result').first().click()
-    const detail = page.getByRole('dialog', { name: c.musicRecordingDetails, exact: true })
+    const detail = page.getByRole('dialog', { name: '旅行的意义', exact: true })
     await expect(detail.getByRole('alert')).toBeVisible()
     await expect(detail.locator('.recording-release')).toHaveCount(1)
     await page.evaluate(() => {
@@ -367,7 +375,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect.poll(() => page.evaluate(() => !!window.recordingFixture.pending)).toBe(true)
     await page.keyboard.press('Escape')
     await panel.locator('.recording-result').nth(1).click()
-    await expect(detail.getByRole('heading', { name: 'Another recording', exact: true })).toBeVisible()
+    const secondDetail = page.getByRole('dialog', { name: 'Another recording', exact: true })
+    await expect(secondDetail.getByRole('heading', { name: 'Another recording', exact: true })).toBeVisible()
     await page.evaluate(() => {
       window.recordingFixture.pending?.()
     })
@@ -376,9 +385,9 @@ for (const language of ['en', 'zh-Hans'] as const) {
         page.evaluate(() => window.recordingFixture.settled.filter((type) => type === 'music_recording').length),
       )
       .toBe(4)
-    await expect(detail.getByRole('heading', { name: 'Another recording', exact: true })).toBeVisible()
-    await expect(detail.locator('.recording-facts')).toContainText(c.musicUnknown)
-    await detail.getByRole('button', { name: '陈绮贞 & Guest', exact: true }).click()
+    await expect(secondDetail.getByRole('heading', { name: 'Another recording', exact: true })).toBeVisible()
+    await expect(secondDetail.locator('.recording-facts')).toContainText(c.musicUnknown)
+    await secondDetail.getByRole('button', { name: '陈绮贞 & Guest', exact: true }).click()
     await expect(page.getByRole('dialog', { name: c.musicArtistDetails, exact: true })).toBeVisible()
     await expect(
       page
@@ -416,7 +425,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       panel.getByRole('heading', { name: c.musicResults.replace('{query}', 'first'), exact: true }),
     ).toBeVisible()
     await panel.locator('.recording-result').first().click()
-    const detail = page.getByRole('dialog', { name: c.musicRecordingDetails, exact: true })
+    const detail = page.getByRole('dialog', { name: '旅行的意义', exact: true })
     await expect(detail.locator('.recording-release')).toHaveCount(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
     const bounds = await detail.boundingBox()

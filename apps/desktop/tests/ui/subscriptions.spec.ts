@@ -61,10 +61,17 @@ test('configure episode upgrades and RSS, then reconcile a submission in both la
     Object.defineProperty(window, '__TAURI_EVENT_PLUGIN_INTERNALS__', {
       value: { unregisterListener: () => {} },
     })
+    let appearance = { language: 'en', theme: 'system', hue: 250 }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: () => 1,
         invoke: async (cmd: string, payload: CommandPayload) => {
+          if (cmd === 'get_client_appearance') return copy(appearance)
+          if (cmd === 'set_client_appearance') {
+            appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+            return
+          }
           if (cmd === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -263,7 +270,7 @@ test('configure episode upgrades and RSS, then reconcile a submission in both la
   await expect(dialog.getByRole('combobox', { name: 'Stop upgrades at resolution', exact: true })).toHaveValue('2160')
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.getByRole('tab', { name: 'RSS feeds', exact: true }).click()
+  await page.locator('md-primary-tab', { hasText: 'RSS feeds' }).click()
   await page.getByRole('button', { name: 'Add RSS feed', exact: true }).click()
   await page.getByRole('textbox', { name: 'Feed name', exact: true }).fill('My private feed')
   await page
@@ -289,7 +296,7 @@ test('configure episode upgrades and RSS, then reconcile a submission in both la
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await page.getByRole('button', { name: 'Process feeds', exact: true }).click()
   await expect(page.getByText('Never', { exact: false })).toHaveCount(0)
-  await page.getByRole('tab', { name: /Acquisition history/ }).click()
+  await page.locator('md-primary-tab', { hasText: /Acquisition history/ }).click()
   await expect(page.getByText('Needs review', { exact: true })).toHaveCount(2)
   await page.screenshot({ path: 'test-results/ui/acquisitions-en.png', animations: 'disabled' })
   page.once('dialog', (dialog) => dialog.accept())
@@ -353,10 +360,10 @@ test('configure episode upgrades and RSS, then reconcile a submission in both la
     path: 'test-results/ui/subscription-completion-reconcile-zh-Hans.png',
     animations: 'disabled',
   })
-  await page.getByRole('tab', { name: 'RSS 订阅源', exact: true }).click()
+  await page.locator('md-primary-tab', { hasText: 'RSS 订阅源' }).click()
   await expect(page.getByRole('button', { name: '处理订阅源', exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/ui/rss-zh-Hans-dark.png', animations: 'disabled' })
-  await page.getByRole('tab', { name: '资源获取记录', exact: true }).click()
+  await page.locator('md-primary-tab', { hasText: '资源获取记录' }).click()
   await expect(page.getByText('允许重试', { exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/ui/acquisitions-zh-Hans-dark.png', animations: 'disabled' })
   expect(errors).toEqual([])

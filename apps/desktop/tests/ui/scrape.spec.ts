@@ -85,10 +85,17 @@ test('preview sidecars, preserve existing metadata, and resume a failed scrape a
         },
       ],
     }
+    let appearance = { language: 'zh-Hans', theme: 'dark', hue: 250 }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: () => 1,
         invoke: async (cmd: string, payload: CommandPayload) => {
+          if (cmd === 'get_client_appearance') return structuredClone(appearance)
+          if (cmd === 'set_client_appearance') {
+            appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+            return
+          }
           if (cmd === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -164,7 +171,7 @@ test('preview sidecars, preserve existing metadata, and resume a failed scrape a
   await page.getByRole('button', { name: '刮削 A Show 的元数据', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: '刮削元数据', exact: true })).toBeVisible()
-  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await dialog.getByRole('checkbox', { name: '同时生成剧集与季的元数据', exact: true }).check()
   await dialog.getByRole('textbox', { name: '剧集根目录', exact: true }).fill('C:\\Media\\A Show')
   await dialog.getByRole('button', { name: '预览元数据文件', exact: true }).click()
@@ -184,7 +191,7 @@ test('preview sidecars, preserve existing metadata, and resume a failed scrape a
   await expect(dialog.locator('episodedetails')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/ui/scrape-preview-zh-Hans-dark.png', animations: 'disabled' })
   await dialog.getByRole('button', { name: '保存元数据文件', exact: true }).click()
-  await expect(dialog.getByRole('alert')).toContainText('来源图片不是有效的 JPEG/PNG')
+  await expect(dialog.getByRole('alert').first()).toContainText('来源图片不是有效的 JPEG/PNG')
   await dialog.getByRole('button', { name: '关闭', exact: true }).click()
   await expect(page.getByRole('heading', { name: '待处理的元数据预览', exact: true })).toBeVisible()
   await navigate(page, '外观')
@@ -192,11 +199,11 @@ test('preview sidecars, preserve existing metadata, and resume a failed scrape a
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light')
   await navigate(page, 'Library')
   await page.getByRole('button', { name: 'Review / resume', exact: true }).click()
-  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await expect(dialog.getByText('Metadata language: 简体中文', { exact: true })).toBeVisible()
   await expect(dialog.getByText('Preserve existing', { exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Save sidecars', exact: true }).click()
-  await expect(dialog.getByRole('status')).toContainText('Metadata sidecars saved')
+  await expect(dialog.getByRole('status').first()).toContainText('Metadata sidecars saved')
   await expect(
     dialog.getByText('2 sidecars saved · 0 replaced with backup · 1 existing sidecars preserved', {
       exact: true,

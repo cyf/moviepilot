@@ -210,7 +210,7 @@ test('cached appearance applies while the application module is still loading', 
   })
   let requested = false
   await page.route(
-    (url) => url.pathname === '/src/app/App.tsx',
+    (url) => url.pathname === '/src/app/Desktop.tsx' || url.pathname === '/src/app/App.tsx',
     async (route) => {
       requested = true
       await moduleReady
@@ -243,6 +243,7 @@ test('saved appearance precedes the first screen and saving captures only submit
       firstScreen: null,
     }
     window.appearanceFixture = fixture
+    let clientAppearance = { language: 'zh-Hans', theme: 'dark', hue: 250 }
     new MutationObserver(() => {
       if (document.querySelector('.app-shell') && !fixture.firstScreen) {
         fixture.firstScreen = { language: document.documentElement.lang, theme: document.documentElement.dataset.theme }
@@ -252,6 +253,17 @@ test('saved appearance precedes the first screen and saving captures only submit
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: CommandPayload) => {
+          if (command === 'get_client_appearance') {
+            await new Promise<void>((resolve) => {
+              fixture.releaseBoot = resolve
+            })
+            return clientAppearance
+          }
+          if (command === 'set_client_appearance') {
+            clientAppearance = (payload as unknown as { appearance: typeof clientAppearance }).appearance
+            fixture.submitted = structuredClone(clientAppearance) as unknown as Settings
+            return
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -265,9 +277,6 @@ test('saved appearance precedes the first screen and saving captures only submit
           if (command === 'plugin:event|unlisten') return
           switch (payload.command.type) {
             case 'get_settings':
-              await new Promise<void>((resolve) => {
-                fixture.releaseBoot = resolve
-              })
               return {
                 tmdb_url: 'https://api.themoviedb.org/3',
                 prowlarr_url: '',
@@ -286,9 +295,6 @@ test('saved appearance precedes the first screen and saving captures only submit
               return { subscriptions: 0, library_items: 0, active_jobs: 0, recent_jobs: [] }
             case 'save_settings':
               fixture.submitted = structuredClone(payload.command.args.settings)
-              await new Promise<void>((resolve) => {
-                fixture.releaseSave = resolve
-              })
               return null
             default:
               return []
@@ -315,27 +321,12 @@ test('saved appearance precedes the first screen and saving captures only submit
   await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light')
   expect(await page.evaluate(storedAppearance)).toEqual({
-    language: 'zh-Hans',
-    theme: 'dark',
-    hue: defaultHue,
-  })
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await expect.poll(() => page.evaluate(() => typeof window.appearanceFixture.releaseSave)).toBe('function')
-  // Further edits while the IPC request is pending remain an unsaved preview.
-  await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('zh-Hans')
-  await page.getByRole('combobox', { name: '主题', exact: true }).selectOption('system')
-  await page.evaluate(() => {
-    const release = window.appearanceFixture.releaseSave
-    if (!release) throw new Error('Expected the appearance save request to be pending')
-    release()
-  })
-  await expect(page.getByRole('status').filter({ hasText: '设置已保存。' })).toBeVisible()
-  expect(await page.evaluate(storedAppearance)).toEqual({
     language: 'en',
     theme: 'light',
     hue: defaultHue,
   })
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'system')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
 for (const storage of ['corrupt', 'unavailable']) {

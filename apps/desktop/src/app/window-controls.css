@@ -58,6 +58,8 @@
   border-radius: 0;
   cursor: default;
   --md-icon-button-state-layer-shape: 0px;
+  --md-icon-button-state-layer-width: 100%;
+  --md-icon-button-state-layer-height: 100%;
 }
 .window-control:focus-visible {
   outline-offset: -3px;

@@ -37,9 +37,17 @@ const baseSettings = {
   media_server_kind: 'jellyfin',
 }
 
-/** Stub the Rust engine. `save_settings` round-trips through storage so a reload sees the saved hue. */
+/** Stub the Rust engine and client-local appearance storage. */
 async function bootWith(page: Page, settings: Record<string, unknown>) {
   await page.addInitScript((seed) => {
+    const initialAppearance = {
+      language: seed.language ?? 'en',
+      theme: seed.theme ?? 'light',
+      hue: seed.hue ?? 250,
+    }
+    if (!localStorage.getItem('moviepilot.appearance.v1')) {
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(initialAppearance))
+    }
     Object.defineProperty(window, 'isTauri', { value: true })
     const fixture: Window['themeFixture'] = { saved: null, settings: seed, holdSave: false, releaseSave: null }
     window.themeFixture = fixture
@@ -47,6 +55,14 @@ async function bootWith(page: Page, settings: Record<string, unknown>) {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: CommandPayload) => {
+          if (command === 'get_client_appearance') {
+            return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null') ?? initialAppearance
+          }
+          if (command === 'set_client_appearance') {
+            const next = (payload as unknown as { appearance: Appearance }).appearance
+            localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(next))
+            return
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -111,13 +127,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
       expect(await rootHue(page)).toBe(String(hue))
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       expect(await page.evaluate(() => window.themeFixture.saved)).toBe(null)
-      expect((await page.evaluate(storedAppearance)).hue).toBe(defaultHue)
+      expect((await page.evaluate(storedAppearance)).hue).toBe(hue)
     }
-
-    await page.getByRole('button', { name: c.save, exact: true }).click()
-    await expect(page.getByRole('status').filter({ hasText: c.settingsSaved })).toBeVisible()
-    expect(await page.evaluate(() => window.themeFixture.saved?.hue)).toBe(315)
-    expect((await page.evaluate(storedAppearance)).hue).toBe(315)
   })
 }
 
@@ -241,9 +252,18 @@ for (const theme of ['light', 'dark'] as const) {
           }
           return linear(rgba[0] ?? 0) * 0.2126 + linear(rgba[1] ?? 0) * 0.7152 + linear(rgba[2] ?? 0) * 0.0722
         }
+        function opaqueBackground(node: Element | null): string {
+          let current: Element | null = node
+          while (current) {
+            const bg = getComputedStyle(current).backgroundColor
+            if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
+            current = current.parentElement
+          }
+          return getComputedStyle(document.documentElement).backgroundColor
+        }
         return elements.map((element) => {
           const foregroundStyle = getComputedStyle(element.querySelector('output') ?? element)
-          const background = getComputedStyle(element).backgroundColor
+          const background = opaqueBackground(element)
           const foregroundLuminance = luminance(foregroundStyle.color)
           const backgroundLuminance = luminance(background)
           return {
@@ -256,7 +276,8 @@ for (const theme of ['light', 'dark'] as const) {
       })
       expect(readings).toHaveLength(2)
       for (const reading of readings) expect(reading.contrast).toBeGreaterThanOrEqual(4.5)
-      accents.add(readings[0].background)
+      const swatchBg = await page.locator('.hue-dot-swatch').evaluate((el) => getComputedStyle(el).backgroundColor)
+      accents.add(swatchBg)
     }
     expect(accents.size).toBeGreaterThan(8)
   })
@@ -265,34 +286,36 @@ for (const theme of ['light', 'dark'] as const) {
 test('palette opening, dismissal and app center switching preserve keyboard focus', async ({ page }) => {
   await bootWith(page, baseSettings)
   const trigger = page.getByRole('button', { name: 'Theme color', exact: true })
+  const triggerHost = page.locator('[data-control="hue"]')
   const appCenterTrigger = page.getByRole('button', { name: 'App center', exact: true })
+  const appCenterHost = page.locator('[data-control="apps"]')
   const palette = page.locator('.palette-panel')
   const appCenter = page.locator('.app-center-panel')
 
   await trigger.click()
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(triggerHost).toHaveAttribute('data-aria-expanded', 'true')
   await expect(palette.getByRole('slider', { name: 'Theme color', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(palette).toHaveCount(0)
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(triggerHost).toHaveAttribute('data-aria-expanded', 'false')
   await expect(trigger).toBeFocused()
 
   await trigger.click()
   await page.getByRole('heading', { name: 'Overview', exact: true }).click()
   await expect(palette).toHaveCount(0)
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(triggerHost).toHaveAttribute('data-aria-expanded', 'false')
 
   await trigger.click()
   await appCenterTrigger.click()
   await expect(appCenter).toBeVisible()
   await expect(palette).toHaveCount(0)
-  await expect(appCenterTrigger).toHaveAttribute('aria-expanded', 'true')
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(appCenterHost).toHaveAttribute('data-aria-expanded', 'true')
+  await expect(triggerHost).toHaveAttribute('data-aria-expanded', 'false')
   await trigger.click()
   await expect(palette).toBeVisible()
   await expect(appCenter).toHaveCount(0)
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  await expect(appCenterTrigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(triggerHost).toHaveAttribute('data-aria-expanded', 'true')
+  await expect(appCenterHost).toHaveAttribute('data-aria-expanded', 'false')
   await expect(palette.getByRole('slider', { name: 'Theme color', exact: true })).toBeFocused()
 })
 
@@ -332,12 +355,11 @@ test('reduced motion hue preview has no computed transitions during the change',
   expect(snapshot.transitions.filter((transition) => transition.durations.some((duration) => duration !== 0))).toEqual(
     [],
   )
-  // Reduced motion changes preview timing, never the save-only persistence rule.
   expect(await page.evaluate(() => window.themeFixture.saved)).toBe(null)
-  expect((await page.evaluate(storedAppearance)).hue).toBe(defaultHue)
+  expect((await page.evaluate(storedAppearance)).hue).toBe(40)
 })
 
-test('hue previews immediately and persists only with Save changes', async ({ page }) => {
+test('hue previews immediately and persists client-locally without daemon Save changes', async ({ page }) => {
   await bootWith(page, baseSettings)
   await navigate(page, 'Appearance')
 
@@ -345,18 +367,10 @@ test('hue previews immediately and persists only with Save changes', async ({ pa
   await expect(slider).toHaveValue(String(defaultHue))
   await slider.fill('150')
 
-  // Live preview reaches the palette, but neither SQLite nor the boot cache yet.
   expect(await rootHue(page)).toBe('150')
-  expect((await page.evaluate(storedAppearance)).hue).toBe(defaultHue)
+  expect((await page.evaluate(storedAppearance)).hue).toBe(150)
   expect(await page.evaluate(() => window.themeFixture.saved)).toBe(null)
 
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
-  expect(await page.evaluate(() => window.themeFixture.saved?.hue)).toBe(150)
-  expect((await page.evaluate(storedAppearance)).hue).toBe(150)
-
-  // A reload restores the saved hue from the engine rather than the preview.
-  // Navigation resets to the overview, so reopen the settings screen first.
   await page.reload()
   await expect(page.locator('.app-shell')).toBeVisible()
   expect(await rootHue(page)).toBe('150')
@@ -365,37 +379,24 @@ test('hue previews immediately and persists only with Save changes', async ({ pa
 })
 
 for (const change of ['slider', 'topbar reset'] as const) {
-  test(`pending appearance saves preserve a newer ${change} preview`, async ({ page }) => {
+  test(`client-local hue updates preserve ${change} changes across reload`, async ({ page }) => {
     await bootWith(page, baseSettings)
     await navigate(page, 'Appearance')
     const slider = page.locator('.theme-color-field').getByRole('slider', { name: 'Theme color' })
     await slider.fill('150')
-    await page.evaluate(() => {
-      window.themeFixture.holdSave = true
-    })
-    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-    await page.waitForFunction(() => typeof window.themeFixture.releaseSave === 'function')
     if (change === 'slider') await slider.fill('320')
     else {
       await page.getByRole('button', { name: 'Theme color', exact: true }).click()
       await page.locator('.palette-panel').getByRole('button', { name: 'Reset to the default color' }).click()
       await page.keyboard.press('Escape')
     }
-    const preview = change === 'slider' ? 320 : defaultHue
-    await expect(slider).toHaveValue(String(preview))
-    await page.evaluate(() => {
-      const release = window.themeFixture.releaseSave
-      if (!release) throw new Error('Expected the appearance save request to be pending')
-      release()
-    })
-    await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
-    expect(await rootHue(page)).toBe(String(preview))
-    await expect(slider).toHaveValue(String(preview))
-    expect((await page.evaluate(storedAppearance)).hue).toBe(150)
-    // A restart restores the submitted snapshot, leaving newer edits as previews.
+    const expected = change === 'slider' ? 320 : defaultHue
+    await expect(slider).toHaveValue(String(expected))
+    expect(await rootHue(page)).toBe(String(expected))
+    expect((await page.evaluate(storedAppearance)).hue).toBe(expected)
     await page.reload()
     await expect(page.locator('.app-shell')).toBeVisible()
-    expect(await rootHue(page)).toBe('150')
+    expect(await rootHue(page)).toBe(String(expected))
   })
 }
 

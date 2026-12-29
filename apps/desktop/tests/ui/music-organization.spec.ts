@@ -29,6 +29,12 @@ declare global {
 async function installFixture(page: Page, language: 'en' | 'zh-Hans') {
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const stored = sessionStorage.getItem('music-organization-plans')
     const fixture: Window['musicOrganizationFixture'] = {
       calls: [],
@@ -220,6 +226,8 @@ async function installFixture(page: Page, language: 'en' | 'zh-Hans') {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: Call }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -468,9 +476,11 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const dialog = await open(page, c)
     const review = await preview(dialog, c)
     const history = dialog.getByRole('region', { name: c.musicOrganizationHistory, exact: true })
-    const row = history.getByRole('button', {
-      name: c.musicOrganizationOpenPlan.replace('{id}', 'plan-1'),
-      exact: true,
+    const row = history.locator('li').filter({
+      has: page.getByRole('button', {
+        name: c.musicOrganizationOpenPlan.replace('{id}', 'plan-1'),
+        exact: true,
+      }),
     })
     await expect(row).toContainText(c.musicOrganizationState_preview)
     await page.evaluate(() => {

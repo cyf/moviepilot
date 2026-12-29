@@ -73,8 +73,8 @@ export function Editions({
             return (
               <li key={edition.id}>
                 <MdButton
-                  className="music-edition-row"
-                  variant={active ? 'tonal' : 'outlined'}
+                  className={active ? 'music-edition-row active' : 'music-edition-row'}
+                  variant="outlined"
                   aria-pressed={active}
                   aria-label={t('musicSelectEdition', { name: description })}
                   onClick={() => select(edition)}

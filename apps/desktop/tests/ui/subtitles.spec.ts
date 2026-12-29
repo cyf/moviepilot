@@ -25,13 +25,15 @@ for (const language of ['en', 'zh-Hans'] as const) {
       .getByRole('button', { name: c.subtitleDownloadFile.replace('{name}', 'A.Film.2026.en.srt'), exact: true })
       .click()
     expect((await download).suggestedFilename()).toBe('A.Film.2026.en.srt')
-    await expect(panel.getByRole('status')).toContainText(c.subtitleDownloaded.replace('{name}', 'A.Film.2026.en.srt'))
+    await expect(panel.getByRole('status').first()).toContainText(
+      c.subtitleDownloaded.replace('{name}', 'A.Film.2026.en.srt'),
+    )
     expect(await page.evaluate(() => window.subtitleFixture.calls.at(-1)?.args)).toEqual({
       file_id: 42,
     })
     await query.fill('missing')
     await panel.getByRole('button', { name: c.subtitleSearchAction, exact: true }).click()
-    await expect(panel.getByRole('alert')).toHaveText(c.errorSubtitleArchive)
+    await expect(panel.getByRole('alert').first()).toHaveText(c.errorSubtitleArchive)
     await panel.screenshot({
       path: `test-results/ui/subtitles-${language}.png`,
       animations: 'disabled',
@@ -80,6 +82,8 @@ function initializeSubtitles({
   configured: boolean
   pageSize: number
 }) {
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, 'isTauri', { value: true })
   const settings: FixtureSettings = {
     tmdb_url: 'https://api.themoviedb.org/3',
@@ -116,6 +120,11 @@ function initializeSubtitles({
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

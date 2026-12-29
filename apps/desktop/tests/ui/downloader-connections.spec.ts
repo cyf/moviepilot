@@ -26,22 +26,20 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await panel.getByRole('button', { name: c.downloaderAdd, exact: true }).click()
     const editor = page.getByRole('dialog', { name: c.downloaderAdd, exact: true })
     const form = editor.locator('form')
-    await form.getByRole('textbox', { name: c.downloaderConnectionName, exact: true }).fill('Archive 归档')
+    await form.getByRole('textbox', { name: c.downloaderConnectionName }).fill('Archive 归档')
     await form.getByRole('combobox', { name: c.downloader, exact: true }).selectOption('transmission')
-    await form.getByRole('textbox', { name: c.serviceUrl, exact: true }).fill('http://archive.invalid:9091')
+    await form.getByRole('textbox', { name: c.serviceUrl }).fill('http://archive.invalid:9091')
     await form.getByRole('button', { name: c.addMapping, exact: true }).click()
-    await form.getByRole('textbox', { name: c.remotePath, exact: true }).fill('/incoming')
-    await form.getByRole('textbox', { name: c.localPath, exact: true }).fill('D:/Mounted/电影')
-    await form.getByRole('textbox', { name: c.localPath, exact: true }).blur()
+    await form.getByRole('textbox', { name: c.remotePath }).fill('/incoming')
+    await form.getByRole('textbox', { name: c.localPath }).fill('D:/Mounted/电影')
+    await form.getByRole('textbox', { name: c.localPath }).blur()
     await editor.screenshot({ path: `test-results/ui/downloader-editor-${language}.png`, animations: 'disabled' })
     await page.evaluate(() => (window.connectionsFixture.fail = true))
-    await form.getByRole('button', { name: c.save, exact: true }).click()
+    await editor.getByRole('button', { name: c.save, exact: true }).click()
     await expect(editor.getByRole('alert')).toContainText(c.errorDownloaderChanged)
-    await expect(form.getByRole('textbox', { name: c.downloaderConnectionName, exact: true })).toHaveValue(
-      'Archive 归档',
-    )
+    await expect(form.getByRole('textbox', { name: c.downloaderConnectionName })).toHaveValue('Archive 归档')
     await page.evaluate(() => (window.connectionsFixture.fail = false))
-    await form.getByRole('button', { name: c.save, exact: true }).click()
+    await editor.getByRole('button', { name: c.save, exact: true }).click()
     await expect(form).toHaveCount(0)
     await expect(panel.getByRole('heading', { name: 'Archive 归档', exact: true })).toBeVisible()
     await page.screenshot({ path: `test-results/ui/downloaders-${language}.png`, animations: 'disabled' })
@@ -51,7 +49,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await archive.getByRole('button', { name: c.downloaderActions.replace('{name}', 'Archive 归档') }).click()
     await page.getByRole('menuitem', { name: c.remove, exact: true }).click()
     await page
-      .getByRole('alertdialog', { name: c.downloaderDeleteConfirm.replace('{name}', 'Archive 归档') })
+      .getByRole('dialog', { name: c.downloaderDeleteConfirm.replace('{name}', 'Archive 归档') })
       .getByRole('button', { name: c.remove, exact: true })
       .click()
     await expect(archive).toHaveCount(0)
@@ -109,6 +107,10 @@ declare global {
 
 function initializeConnectionsFixture(language: 'en' | 'zh-Hans') {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem(
+    'moviepilot.appearance.v1',
+    JSON.stringify({ language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }),
+  )
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
   const config = (id: string, name: string) => ({
     id,
@@ -175,6 +177,12 @@ function initializeConnectionsFixture(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

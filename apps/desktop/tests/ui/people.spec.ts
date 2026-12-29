@@ -191,6 +191,9 @@ function initializePeopleFixture(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+        if (command === 'set_client_appearance') return
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

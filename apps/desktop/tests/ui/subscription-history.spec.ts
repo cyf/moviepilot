@@ -84,7 +84,7 @@ test('completion history applies filter snapshots, ignores late pages and preser
   await page.addInitScript(initializeHistoryFixture1)
   await page.goto('/')
   await navigate(page, 'Subscriptions')
-  await page.getByRole('tab', { name: 'Completed subscriptions', exact: true }).click()
+  await page.locator('md-primary-tab', { hasText: 'Completed subscriptions' }).click()
   const history = page.getByRole('region', { name: 'Completed subscriptions', exact: true })
   await expect(history.getByRole('button', { name: 'Snapshot title', exact: true })).toBeVisible()
   await history.getByRole('textbox', { name: 'Search completed titles', exact: true }).fill('Draft only')
@@ -173,11 +173,18 @@ function initializeCompletionFixture({ language, chinese }: { language: 'en' | '
     fail: false,
     saved: null,
   }
+  let appearance = { language, theme: chinese ? 'dark' : 'light', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { completionFixture: fixture })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

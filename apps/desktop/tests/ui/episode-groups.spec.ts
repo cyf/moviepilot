@@ -60,12 +60,19 @@ function initialize(language: 'en' | 'zh-Hans') {
     pending: {} as Record<string, (() => void)[]>,
     sequence: 0,
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { episodeGroupFixture: state })
   Object.defineProperty(window, 'isTauri', { value: true })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (name: string, payload: CommandPayload) => {
+        if (name === 'get_client_appearance') return copy(appearance)
+        if (name === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (name === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -336,7 +343,10 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await dialog.getByRole('button', { name: c.subscribeSeason, exact: true }).click()
     await expect(dialog.getByRole('combobox', { name: c.episodeOrder, exact: true })).toHaveValue('dvd-order')
     await expect(dialog.getByRole('spinbutton', { name: c.endEpisode, exact: true })).toHaveValue('1')
-    await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--colorNeutralBackground1', dialog))
+    await expect(dialog).toHaveCSS(
+      'background-color',
+      await resolvedToken(page, '--md-sys-color-surface-container-high', dialog),
+    )
     await dialog.getByRole('button', { name: c.addSubscription, exact: true }).click()
     const card = page.locator('.subscription-card')
     await expect(card).toContainText(c.episodeOrderGroup.replace('{group}', 'dvd-order'))

@@ -89,7 +89,9 @@ export function useWindowChrome(scope: ComponentScope) {
     const target = event.target
     if (
       !(target instanceof Element) ||
-      target.closest('button, a, input, select, textarea, label, [role="button"], .float-panel, [data-no-drag]')
+      target.closest(
+        'button, a, input, select, textarea, label, [role="button"], md-icon-button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-elevated-button, md-filled-icon-button, md-filled-tonal-icon-button, md-outlined-icon-button, md-slider, md-checkbox, md-switch, md-radio, .float-panel, [data-no-drag]',
+      )
     )
       return
     // The second native press toggles maximize; handling dblclick as well

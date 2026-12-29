@@ -76,7 +76,7 @@ test('site credentials, connection revisions, tests and controls work in both la
   const writes = await page.evaluate(() => window.sitesFixture.requests.filter((c) => c.type === 'save_site'))
   expect(writes.at(-1).args.credential).toBe('')
   await page.getByRole('button', { name: '删除 My tracker', exact: true }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '删除', exact: true }).click()
   await expect(page.getByText('暂无站点', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -348,6 +348,7 @@ declare global {
 
 function initializeSitesFixture() {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'en', theme: 'light', hue: 250 }))
   const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
   const fixture = {
     requests: [] as FixtureCommand[],
@@ -369,6 +370,12 @@ function initializeSitesFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

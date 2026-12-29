@@ -94,10 +94,17 @@ test('scan, identify explicit episodes, and reconcile missing files in both lang
       files: FixtureLibraryFile[] = [],
       report: LibraryScanReport | null = null,
       scans = 0
+    let appearance = { language: 'en', theme: 'light', hue: 250 }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: () => 1,
         invoke: async (cmd: string, payload: CommandPayload) => {
+          if (cmd === 'get_client_appearance') return copy(appearance)
+          if (cmd === 'set_client_appearance') {
+            appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+            return
+          }
           if (cmd === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -210,13 +217,13 @@ test('scan, identify explicit episodes, and reconcile missing files in both lang
   await page.getByRole('button', { name: 'Identify file', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await expect(dialog.getByRole('textbox', { name: 'Episode numbers in this file', exact: true })).toHaveValue('2,4')
   await dialog.getByRole('button', { name: 'Search', exact: true }).click()
   await dialog.getByRole('button', { name: 'A Show 2026', exact: true }).click()
   await dialog.getByRole('textbox', { name: 'Episode numbers in this file', exact: true }).fill('0')
   await dialog.getByRole('button', { name: 'Confirm title match', exact: true }).click()
-  await expect(dialog.getByRole('alert')).toContainText('Choose a season')
+  await expect(dialog.getByRole('alert').first()).toContainText('Choose a season')
   await dialog.getByRole('textbox', { name: 'Episode numbers in this file', exact: true }).fill('2,4')
   await dialog.getByRole('button', { name: 'Confirm title match', exact: true }).click()
   await expect(dialog).not.toBeVisible()
@@ -263,7 +270,7 @@ test('scan, identify explicit episodes, and reconcile missing files in both lang
   await expect(subtitleDialog.getByText('Unsorted/Film.mkv', { exact: true })).toBeVisible()
   await subtitleDialog.getByRole('button', { name: 'Search subtitles', exact: true }).click()
   await subtitleDialog.getByRole('button', { name: 'Save subtitle Film.en.srt to library', exact: true }).click()
-  await expect(subtitleDialog.getByRole('status')).toContainText('Saved Film.en.srt.')
+  await expect(subtitleDialog.getByRole('status').first()).toContainText('Saved Film.en.srt.')
   const lastSubtitleQuery = () =>
     page.evaluate(() => (window as unknown as { lastSubtitleQuery: string }).lastSubtitleQuery)
   expect(await lastSubtitleQuery()).toBe('tt0000043')
@@ -300,7 +307,7 @@ test('scan, identify explicit episodes, and reconcile missing files in both lang
   const chineseSubtitles = page.getByRole('dialog', { name: '搜索字幕', exact: true })
   await chineseSubtitles.getByRole('button', { name: '搜索字幕', exact: true }).click()
   await chineseSubtitles.getByRole('button', { name: '将字幕 Film.en.srt 保存到媒体库', exact: true }).click()
-  await expect(chineseSubtitles.getByRole('status')).toContainText('已保存 Film.en.srt。')
+  await expect(chineseSubtitles.getByRole('status').first()).toContainText('已保存 Film.en.srt。')
   await chineseSubtitles.screenshot({
     path: 'test-results/ui/remote-library-subtitle-zh-Hans-light.png',
     animations: 'disabled',

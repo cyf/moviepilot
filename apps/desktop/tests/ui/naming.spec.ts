@@ -84,6 +84,8 @@ declare global {
 
 function initializeNamingFixture() {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language: 'en', theme: 'light', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const fixture = {
     settings: {
       tmdb_url: 'https://api.themoviedb.org/3',
@@ -107,6 +109,11 @@ function initializeNamingFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') {
+          Object.assign(appearance, Reflect.get(payload, 'appearance'))
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

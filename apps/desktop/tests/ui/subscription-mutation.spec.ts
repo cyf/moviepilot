@@ -147,6 +147,8 @@ async function setup(page: Page, language: keyof typeof labels) {
     Object.defineProperty(window, '__TAURI_EVENT_PLUGIN_INTERNALS__', {
       value: { unregisterListener: () => {} },
     })
+    let appearance = { language, theme: 'system', hue: 250 }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: (callback: (event: unknown) => void) => {
@@ -154,6 +156,11 @@ async function setup(page: Page, language: keyof typeof labels) {
           return callbackId
         },
         invoke: async (command: string, payload: { command: CommandRequest; handler: number }) => {
+          if (command === 'get_client_appearance') return copy(appearance)
+          if (command === 'set_client_appearance') {
+            appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+            return
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

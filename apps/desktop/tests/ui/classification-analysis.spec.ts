@@ -23,7 +23,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await impact.locator('summary').first().click()
     await impact.getByRole('spinbutton', { name: c.impactLimit, exact: true }).fill('10')
     await impact.getByRole('button', { name: c.impactRun, exact: true }).click()
-    await expect(impact.getByRole('status')).toHaveText(
+    await expect(impact.getByRole('status').first()).toHaveText(
       c.impactSummary.replace('{compared}', '3').replace('{changed}', '1').replace('{failed}', '0'),
     )
     await expect(impact.getByText(c.impactTruncated, { exact: true })).toBeVisible()
@@ -42,7 +42,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(impact.getByRole('status')).toHaveCount(0)
     await impact.getByRole('checkbox', { name: c.impactFetch, exact: true }).check()
     await impact.getByRole('button', { name: c.impactRun, exact: true }).click()
-    await expect(impact.getByRole('status')).toBeVisible()
+    await expect(impact.getByRole('status').first()).toBeVisible()
     await navigate(page, c.library)
     const panel = page.getByRole('region', { name: c.reclassTitle, exact: true })
     await panel.locator('summary').first().click()
@@ -64,21 +64,21 @@ for (const language of ['en', 'zh-Hans'] as const) {
     ).toBeInViewport()
     await dialog.screenshot({ path: `test-results/ui/library-classification-${language}.png`, animations: 'disabled' })
     await dialog.getByRole('button', { name: c.reclassConfirm.replace('{count}', '1'), exact: true }).click()
-    await expect(dialog.getByRole('alert')).toHaveText(c.errorReclassChanged)
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await expect(dialog.getByRole('alert').first()).toHaveText(c.errorReclassChanged)
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await panel.getByRole('button', { name: c.reclassReview, exact: true }).click()
     await dialog.getByRole('checkbox').nth(1).uncheck()
     await dialog.getByRole('button', { name: c.reclassConfirm.replace('{count}', '1'), exact: true }).click()
-    await expect(dialog.getByRole('status')).toHaveText(c.reclassDone.replace('{count}', '1'))
+    await expect(dialog.getByRole('status').first()).toHaveText(c.reclassDone.replace('{count}', '1'))
     const writes = await page.evaluate(() =>
       window.classificationAnalysisFixture.calls.filter((r) => r.type === 'execute_library_classification'),
     )
     expect(writes[1].args.item_ids).toEqual(['one'])
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await expect(panel.getByText(c.reclassHistory, { exact: true })).toBeVisible()
     await panel.getByRole('button', { name: c.batchScrapeSelectPage, exact: true }).click()
     await panel.getByRole('button', { name: c.reclassPreview.replace('{count}', '3'), exact: true }).click()
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     page.once('dialog', (d) => void d.accept())
     await panel.getByRole('button', { name: c.reclassDiscard, exact: true }).click()
     await expect(panel.getByText(c.reclassSaved, { exact: true })).toHaveCount(0)
@@ -169,10 +169,17 @@ function initializeClassificationAnalysisFixture({ language }: { language: 'en' 
     media_server_url: '',
     media_server_kind: 'jellyfin',
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

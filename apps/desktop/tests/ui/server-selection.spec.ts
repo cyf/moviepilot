@@ -234,7 +234,7 @@ for (const [language, theme] of [
     await controls.getByRole('button', { name: t.maximizeWindow }).click()
     await controls.getByRole('button', { name: t.minimizeWindow }).click()
     const close = controls.getByRole('button', { name: t.closeWindow })
-    await expect(close).toHaveAttribute('title', t.startupQuit)
+    await expect(controls.locator('.window-close')).toHaveAttribute('title', t.startupQuit)
     await close.click()
     expect(
       await page.evaluate(() => window.serverFixture.windowCalls.filter((call) => !call.includes('|is_'))),
@@ -329,7 +329,7 @@ for (const [language, theme] of [
           const bounds = element.getBoundingClientRect()
           return (
             document.documentElement.scrollWidth <= window.innerWidth &&
-            [...element.querySelectorAll('.fui-Input, .startup-actions button')].every((control) => {
+            [...element.querySelectorAll('.mp-outlined-field, .startup-actions > *')].every((control) => {
               const rect = control.getBoundingClientRect()
               return rect.left >= bounds.left && rect.right <= bounds.right
             })
@@ -429,7 +429,7 @@ for (const [language, theme] of [
               document.documentElement.scrollWidth <= window.innerWidth &&
               bounds.left >= 0 &&
               bounds.right <= window.innerWidth &&
-              [...card.querySelectorAll('[role="alert"], .startup-actions button')].every((element) => {
+              [...card.querySelectorAll('[role="alert"], .startup-actions > *')].every((element) => {
                 const rect = element.getBoundingClientRect()
                 return rect.left >= bounds.left && rect.right <= bounds.right
               })

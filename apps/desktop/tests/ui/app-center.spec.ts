@@ -67,11 +67,15 @@ test('app center searches localized pages and routes to an existing page', async
 
 test('app center localizes labels and reports disabled plugin entries', async ({ page }) => {
   await page.addInitScript(() => {
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language: 'zh-Hans', theme: 'dark', hue: 250 }))
     Object.defineProperty(window, 'isTauri', { value: true })
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: CommandPayload) => {
+          if (command === 'get_client_appearance') {
+            return { language: 'zh-Hans', theme: 'dark', hue: 250 }
+          }
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

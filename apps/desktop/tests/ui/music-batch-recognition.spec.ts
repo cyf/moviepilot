@@ -32,6 +32,12 @@ declare global {
 async function install(page: Page, language: 'en' | 'zh-Hans') {
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const date = '2026-10-26T04:00:00Z'
     const album: MusicAlbum = {
       id: 'group-night',
@@ -221,6 +227,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: Call }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -391,7 +399,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await install(page, language)
     await page.goto('/')
     const dialog = await selected(page, c)
-    await expect(dialog).toHaveCSS('color', await resolvedToken(page, '--text'))
+    await expect(dialog).toHaveCSS('color', await resolvedToken(page, '--md-sys-color-on-surface'))
     expect(await calls(page, 'recognize_music_batch')).toHaveLength(0)
     await expect(dialog.getByRole('checkbox')).toHaveCount(0)
     await dialog.getByRole('button', { name: c.musicBatchStart, exact: true }).click()

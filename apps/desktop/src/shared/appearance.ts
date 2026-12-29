@@ -1,6 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
-import { applyMaterialTheme, isDarkMode } from '@/app/theme'
-import { desktop } from '@/shared/api/client'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 
 export const supportedLocales = ['en', 'zh-Hans'] as const
 export const supportedThemes = ['system', 'light', 'dark'] as const
@@ -45,42 +43,10 @@ export function rememberAppearance(value: Appearance): void {
   }
 }
 
-let activeTheme: Theme = 'system'
-let activeHue: number = defaultHue
-let systemListenerAttached = false
-
-function attachSystemThemeListener() {
-  if (systemListenerAttached || typeof window === 'undefined' || typeof matchMedia !== 'function') return
-  systemListenerAttached = true
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (activeTheme === 'system') {
-      applyMaterialTheme(activeHue, isDarkMode('system'))
-    }
-  })
-}
-
-export function applyAppearance(value: Appearance): void {
-  const normalized = normalizeAppearance(value)
-  activeTheme = normalized.theme
-  activeHue = normalized.hue
-  attachSystemThemeListener()
-  document.documentElement.dataset.theme = normalized.theme
-  document.documentElement.lang = normalized.language
-  document.documentElement.style.setProperty('--hue', String(normalized.hue))
-  applyMaterialTheme(normalized.hue, isDarkMode(normalized.theme))
-}
-
-export function applyHue(hue: number): void {
-  const normalized = normalizeHue(hue)
-  activeHue = normalized
-  document.documentElement.style.setProperty('--hue', String(normalized))
-  applyMaterialTheme(normalized, isDarkMode(activeTheme))
-}
-
 export async function syncClientAppearance(value: Appearance): Promise<void> {
   const normalized = normalizeAppearance(value)
   rememberAppearance(normalized)
-  if (!desktop) return
+  if (!isTauri()) return
   try {
     await invoke('set_client_appearance', { appearance: normalized })
   } catch {
@@ -90,7 +56,7 @@ export async function syncClientAppearance(value: Appearance): Promise<void> {
 
 export async function loadClientAppearance(): Promise<Appearance> {
   const local = readAppearance()
-  if (!desktop) return local
+  if (!isTauri()) return local
   try {
     const remote = await invoke<{ language?: unknown; theme?: unknown; hue?: unknown } | null>('get_client_appearance')
     if (remote && typeof remote === 'object') {

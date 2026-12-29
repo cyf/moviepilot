@@ -26,8 +26,8 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await editor.getByRole('textbox', { name: c.mcpClientHeaderName, exact: true }).fill('Authorization')
     await editor.getByLabel(c.mcpClientSecretValue, { exact: true }).fill('Bearer fixture-only-secret')
     await editor.getByRole('button', { name: c.mcpClientSave, exact: true }).click()
-    const server = panel.getByRole('article')
-    const tools = server.getByRole('button', { name: c.mcpClientTools.replace('{count}', '1'), exact: true })
+    const server = panel.locator('.connection-client')
+    const tools = server.getByText(c.mcpClientTools.replace('{count}', '1'), { exact: true })
     await expect(server.getByRole('heading', { name: 'Fixture external', exact: true })).toBeVisible()
     await expect(panel.getByText(`${c.mcpClientHeaderName}: Authorization`, { exact: true })).toBeVisible()
     await expect(panel).not.toContainText('fixture-only-secret')
@@ -101,7 +101,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(access.getByText('old_remote_alias', { exact: true })).toBeVisible()
     await panel.getByRole('button', { name: c.mcpClientsTitle, exact: true }).click()
     await server.getByRole('button', { name: c.remove, exact: true }).click()
-    await page.getByRole('alertdialog').getByRole('button', { name: c.remove, exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: c.remove, exact: true }).click()
     await expect(panel.getByText(c.mcpClientEmpty, { exact: true })).toBeVisible()
     await navigate(page, c.assistant)
     await assistant.getByRole('button', { name: 'External conversation', exact: false }).click()
@@ -120,6 +120,8 @@ declare global {
 
 function initializeMcpClientsFixture({ language }: { language: 'en' | 'zh-Hans' }) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
   const state = {
     clients: [] as McpClient[],
@@ -146,6 +148,8 @@ function initializeMcpClientsFixture({ language }: { language: 'en' | 'zh-Hans' 
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') return null
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

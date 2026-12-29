@@ -315,6 +315,8 @@ function ServerChooser({
                 value="local"
                 checked={target === 'local'}
                 disabled={busy}
+                aria-label={t('serverLocal')}
+                aria-describedby={localDescriptionId}
                 onSelect={() => selectTarget('local')}
                 label={
                   <span className="server-option-label">
@@ -333,6 +335,8 @@ function ServerChooser({
                 value="remote"
                 checked={target === 'remote'}
                 disabled={busy}
+                aria-label={t('serverRemote')}
+                aria-describedby={remoteDescriptionId}
                 onSelect={() => selectTarget('remote')}
                 label={
                   <span className="server-option-label">

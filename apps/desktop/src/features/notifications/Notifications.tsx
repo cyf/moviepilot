@@ -127,8 +127,19 @@ function Delivery({
   const request = useRef(0)
   const running = useRef(false)
   const backdropRef = useRef<HTMLDivElement>(null)
+  const drawerTriggerRef = useRef<HTMLElement | null>(null)
   const errorText = error ? errorMessage(error) : ''
   const drawerTitle = t(panel === 'history' ? 'notificationHistory' : 'notificationChannels')
+
+  useEffect(() => {
+    if (!panel) return
+    drawerTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    return () => {
+      const target = drawerTriggerRef.current
+      drawerTriggerRef.current = null
+      if (target?.isConnected) target.focus()
+    }
+  }, [panel])
 
   useEffect(() => {
     const backdrop = backdropRef.current

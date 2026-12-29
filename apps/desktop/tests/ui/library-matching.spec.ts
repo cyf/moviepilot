@@ -53,12 +53,12 @@ for (const language of ['en', 'zh-Hans'] as const) {
     ).toBeInViewport()
     await dialog.screenshot({ path: `test-results/ui/library-matching-${language}.png`, animations: 'disabled' })
     await dialog.getByRole('button', { name: c.onlineMatchConfirm.replace('{count}', '2'), exact: true }).click()
-    await expect(dialog.getByRole('alert')).toHaveText(c.errorLibraryMatchChanged)
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await expect(dialog.getByRole('alert').first()).toHaveText(c.errorLibraryMatchChanged)
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await panel.getByRole('button', { name: c.onlineMatchReview, exact: true }).click()
     await tvChoice.selectOption('71')
     await dialog.getByRole('button', { name: c.onlineMatchConfirm.replace('{count}', '2'), exact: true }).click()
-    await expect(dialog.getByRole('status')).toHaveText(c.onlineMatchDone.replace('{count}', '2'))
+    await expect(dialog.getByRole('status').first()).toHaveText(c.onlineMatchDone.replace('{count}', '2'))
     const calls = await page.evaluate(() =>
       window.matchingFixture.calls.filter((c) => c.type === 'execute_library_matches'),
     )
@@ -66,11 +66,11 @@ for (const language of ['en', 'zh-Hans'] as const) {
       { file_id: 'movie', media_id: 42, season: null, episodes: [] },
       { file_id: 'tv', media_id: 71, season: 0, episodes: [2, 4] },
     ])
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     await expect(panel.getByText(c.onlineMatchHistory, { exact: true })).toBeVisible()
     await panel.getByRole('button', { name: c.batchScrapeSelectPage, exact: true }).click()
     await panel.getByRole('button', { name: c.onlineMatchPreview.replace('{count}', '5'), exact: true }).click()
-    await dialog.getByRole('button', { name: c.close, exact: true }).click()
+    await dialog.getByRole('button', { name: c.close, exact: true }).last().click()
     page.once('dialog', (d) => void d.accept())
     await panel.getByRole('button', { name: c.onlineMatchDiscard, exact: true }).click()
     await expect(panel.getByText(c.onlineMatchSaved, { exact: true })).toHaveCount(0)
@@ -153,10 +153,17 @@ function initializeMatchingFixture({ language }: { language: 'en' | 'zh-Hans' })
     media_server_url: '',
     media_server_kind: 'jellyfin',
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return copy(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = copy((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

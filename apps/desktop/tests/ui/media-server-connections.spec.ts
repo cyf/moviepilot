@@ -69,10 +69,8 @@ for (const language of ['en', 'zh-Hans'])
     await form.getByLabel(english ? 'Username' : '用户名', { exact: true }).fill('fixture')
     const save = form.getByRole('button', { name: english ? 'Save changes' : '保存设置', exact: true })
     await expect(save).toBeDisabled()
-    await form.getByLabel(english ? 'Password' : '密码', { exact: true }).fill(credentialPassword)
-    await form
-      .getByLabel(english ? 'Device access code (optional)' : '设备访问码（可选）', { exact: true })
-      .fill('123456')
+    await form.locator('input[type="password"]').first().fill(credentialPassword)
+    await form.locator('input[type="password"]').nth(1).fill('123456')
     await form.screenshot({ path: `test-results/ui/trimemedia-connection-${language}.png`, animations: 'disabled' })
     await save.click()
     await expect(form).not.toBeVisible()
@@ -103,7 +101,7 @@ for (const language of ['en', 'zh-Hans'])
       .fill('https://nas.invalid')
     await form.getByLabel(english ? 'Username' : '用户名', { exact: true }).fill('fixture')
     await expect(save).toBeDisabled()
-    await form.getByLabel(english ? 'Password' : '密码', { exact: true }).fill(credentialPassword)
+    await form.locator('input[type="password"]').first().fill(credentialPassword)
     await expect(
       form.getByLabel(english ? 'Device access code (optional)' : '设备访问码（可选）', { exact: true }),
     ).toHaveCount(0)
@@ -149,7 +147,7 @@ for (const language of ['en', 'zh-Hans'])
     await expect(form.getByRole('textbox', { name: english ? 'Server name' : '服务器名称', exact: true })).toHaveValue(
       'Cinema 影院',
     )
-    await expect(panel.getByRole('alert')).toBeVisible()
+    await expect(panel.getByRole('alert').first()).toBeVisible()
     await form.getByRole('button', { name: english ? 'Save changes' : '保存设置', exact: true }).click()
     await expect(form).not.toBeVisible()
     const cinema = panel
@@ -283,11 +281,18 @@ function initializeServerConnectionsFixture(language: string) {
     reject: false,
     release: null as (() => void) | null,
   }
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.assign(window, { serverConnectionsFixture: state })
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

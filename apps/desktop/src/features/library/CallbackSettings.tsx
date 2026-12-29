@@ -22,7 +22,7 @@ function CallbackMessage({ children, intent }: { children: string; intent: 'warn
   if (!children) return null
   return (
     <MdBanner tone={intent}>
-      <span role={intent === 'error' ? 'alert' : intent === 'success' ? 'status' : 'note'}>{children}</span>
+      <span>{children}</span>
     </MdBanner>
   )
 }

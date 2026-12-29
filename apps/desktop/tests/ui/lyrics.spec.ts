@@ -74,6 +74,12 @@ declare global {
 
 function initializeLyrics(language: 'en' | 'zh-Hans') {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = {
+    language,
+    theme: language === 'en' ? 'light' : 'dark',
+    hue: 250,
+  }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const settings: FixtureSettings = {
     tmdb_url: 'https://api.themoviedb.org/3',
     prowlarr_url: '',
@@ -92,6 +98,8 @@ function initializeLyrics(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') return
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

@@ -46,6 +46,12 @@ declare global {
 async function installFixture(page: Page, language: 'en' | 'zh-Hans') {
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const saved = window.sessionStorage.getItem('music-recognition-binding')
     const restored = saved ? (JSON.parse(saved) as MusicFileBinding) : null
     const fixture: Window['musicRecognitionFixture'] = {
@@ -244,6 +250,8 @@ async function installFixture(page: Page, language: 'en' | 'zh-Hans') {
       value: {
         transformCallback: () => 1,
         invoke: async (command: string, payload: { command: Call }) => {
+          if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+          if (command === 'set_client_appearance') return
           if (command === 'server_selection') {
             const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
             const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -442,7 +450,7 @@ async function open(page: Page, c: Copy) {
   return dialog
 }
 async function chooseProposal(dialog: Locator) {
-  await dialog.locator('button[data-track-id="release-track-one"]').click()
+  await dialog.locator('[data-track-id="release-track-one"]').click()
 }
 async function review(dialog: Locator, c: Copy) {
   return dialog.getByRole('region', { name: c.musicRecognitionReview, exact: true })
@@ -470,7 +478,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await dialog.getByRole('button', { name: c.musicRecognitionFingerprint, exact: true }).click()
     const results = dialog.getByRole('region', { name: c.musicRecognitionFingerprintResults, exact: true })
     await results.getByRole('button', { name: /edition-cn/ }).click()
-    const match = dialog.getByText(c.musicRecognitionFingerprintMatch, { exact: true })
+    const match = dialog.getByText(c.musicRecognitionFingerprintMatch)
     await expect(match).toBeVisible()
     expect((await calls(page, 'music_recognition_candidates')).at(-1)?.args).toEqual({
       file_id: 'file-night',
@@ -499,7 +507,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.goto('/')
     let dialog = await open(page, c)
     await expect(page.locator('html')).toHaveAttribute('data-theme', language === 'en' ? 'light' : 'dark')
-    await expect(dialog).toHaveCSS('color', await resolvedToken(page, '--text'))
+    await expect(dialog).toHaveCSS('color', await resolvedToken(page, '--md-sys-color-on-surface'))
     await expect(dialog.getByText(c.musicRecognitionUnbound, { exact: true })).toBeVisible()
     expect(await calls(page, 'confirm_music_recognition')).toHaveLength(0)
     await chooseProposal(dialog)
@@ -536,14 +544,9 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const artistCatalog = dialog.getByRole('region', { name: c.musicArtistCatalog, exact: true })
     await artistCatalog.getByRole('button', { name: /夜曲 Album/ }).click()
     await dialog
-      .getByRole('radio', {
-        name: c.musicRecognitionChooseTrack
-          .replace('{disc}', '2')
-          .replace('{number}', '4')
-          .replace('{title}', '夜曲 (Live)'),
-        exact: true,
-      })
-      .check()
+      .getByRole('region', { name: c.musicDiscTracks.replace('{number}', '2'), exact: true })
+      .locator('label.mp-choice-row', { hasText: '4 · 夜曲 (Live)' })
+      .click()
     await dialog.getByRole('button', { name: c.musicRecognitionPreview, exact: true }).click()
     const corrected = await review(dialog, c)
     await expect(corrected.locator('[data-field="version"]')).toContainText(c.musicRecognitionConflict)
@@ -739,7 +742,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     await dialog.getByRole('button', { name: c.musicRecognitionTagged, exact: true }).click()
     await expect(dialog.getByRole('alert')).toContainText(c.errorAuthentication)
-    await expect(dialog.locator('button[data-track-id="release-track-one"]')).toBeVisible()
+    await expect(dialog.locator('[data-track-id="release-track-one"]')).toBeVisible()
     await page.evaluate(() => {
       delete window.musicRecognitionFixture.fail.music_recognition_candidates
     })

@@ -52,15 +52,16 @@ export function Settings({
       <div className="settings-layout">
         <div className="settings-tabs" role="tablist" aria-label={t('settings')}>
           {settingsGroups.map((id) => (
-            <MdButton
+            <button
               key={id}
-              variant={group === id ? 'tonal' : 'text'}
-              className="settings-tab-btn"
+              type="button"
+              role="tab"
               aria-selected={group === id}
+              className="settings-tab-btn"
               onClick={() => setGroup(id)}
             >
               {t(id)}
-            </MdButton>
+            </button>
           ))}
         </div>
         <MdCard variant="outlined" padding="lg" className="surface settings-panel" aria-label={t(group)}>

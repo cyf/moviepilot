@@ -58,7 +58,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       .click()
     await expect(dialog.getByRole('heading', { name: 'Series 7', exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: zh ? '返回影视详情' : 'Back to title', exact: true }).click()
-    await expect(dialog.getByRole('heading', { name: 'Film 121', exact: true })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Film 121', exact: true }).first()).toBeVisible()
     await dialog.getByRole('button', { name: zh ? '订阅' : 'Subscribe', exact: true }).click()
     await dialog.getByRole('button', { name: zh ? '创建订阅' : 'Create subscription', exact: true }).click()
     expect(await page.evaluate(() => window.collectionFixture.subscriptions.at(-1).media.id)).toBe(121)
@@ -142,10 +142,17 @@ function initializeCollectionFixture(language: 'en' | 'zh-Hans') {
     backdrop: null,
     rating: 8,
   })
+  let appearance = { language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   Object.defineProperty(window, '__TAURI_INTERNALS__', {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return structuredClone(appearance)
+        if (command === 'set_client_appearance') {
+          appearance = structuredClone((payload as unknown as { appearance: typeof appearance }).appearance)
+          return
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

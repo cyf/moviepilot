@@ -15,7 +15,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.goto('/')
     const openSites = () => navigate(page, c.sites)
     await openSites()
-    const panel = page.getByRole('region', { name: c.siteStats, exact: true })
+    const panel = page.locator('.site-stats-overview')
     const aggregate = panel.getByRole('region', { name: c.siteStatsAggregate, exact: true })
     await expect(aggregate).toBeVisible()
     const aggregateMetric = (label: string) =>
@@ -31,7 +31,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
         exact: true,
       }),
     ).toBeVisible()
-    await panel.getByRole('button', { name: c.siteStatsSchedule, exact: true }).click()
+    await panel.locator('summary', { hasText: c.siteStatsSchedule }).click()
     await expect(panel.getByRole('checkbox', { name: c.siteStatsScheduled, exact: true })).not.toBeChecked()
     await panel.getByRole('checkbox', { name: 'Nexus', exact: true }).check()
     await panel.getByRole('checkbox', { name: c.siteStatsScheduled, exact: true }).check()
@@ -119,7 +119,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await dialog.getByRole('button', { name: c.close, exact: true }).click()
     await page.reload()
     await openSites()
-    await panel.getByRole('button', { name: c.siteStatsSchedule, exact: true }).click()
+    await panel.locator('summary', { hasText: c.siteStatsSchedule }).click()
     await expect(panel.getByRole('checkbox', { name: c.siteStatsScheduled, exact: true })).toBeChecked()
     await expect(panel.getByRole('spinbutton', { name: c.siteStatsInterval, exact: true })).toHaveValue('60')
     await card.getByRole('button', { name: c.siteEdit.replace('{name}', 'Nexus'), exact: true }).click()
@@ -170,6 +170,10 @@ declare global {
 
 function initializeSiteStatsFixture({ language }: { language: 'en' | 'zh-Hans' }) {
   Object.defineProperty(window, 'isTauri', { value: true })
+  localStorage.setItem(
+    'moviepilot.appearance.v1',
+    JSON.stringify({ language, theme: language === 'en' ? 'light' : 'dark', hue: 250 }),
+  )
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
   const sites =
     JSON.parse(sessionStorage.getItem('site.stats.sites') ?? 'null') ??
@@ -267,6 +271,12 @@ function initializeSiteStatsFixture({ language }: { language: 'en' | 'zh-Hans' }
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance')
+          return JSON.parse(localStorage.getItem('moviepilot.appearance.v1') ?? 'null')
+        if (command === 'set_client_appearance') {
+          localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(Reflect.get(payload, 'appearance')))
+          return Reflect.get(payload, 'appearance')
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

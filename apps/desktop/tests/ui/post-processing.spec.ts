@@ -87,7 +87,7 @@ test('configure automatic processing and review saved plans in both languages an
   await expect(panel.getByText('部分文件已整理，请继续原方案或手动完成。', { exact: true })).toBeVisible()
   await panel.getByRole('button', { name: '查看处理详情', exact: true }).click()
   dialog = page.getByRole('dialog', { name: '查看处理详情', exact: true })
-  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(dialog).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await expect(dialog.getByText('视频：1 · 字幕：1', { exact: true })).toBeVisible()
   await expect(dialog.getByRole('heading', { name: '字幕', exact: true })).toBeVisible()
   await expect(
@@ -143,6 +143,8 @@ declare global {
 
 function initializeProcessingFixture() {
   Object.defineProperty(window, 'isTauri', { value: true })
+  const appearance = { language: 'en', theme: 'light', hue: 250 }
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
   const policy = { enabled: false, scrape: false, artwork: false, tv_series_directory: 'TV/{{title}}' }
   const state = {
     settings: {
@@ -181,6 +183,11 @@ function initializeProcessingFixture() {
     value: {
       transformCallback: () => 1,
       invoke: async (command: string, payload: CommandPayload) => {
+        if (command === 'get_client_appearance') return appearance
+        if (command === 'set_client_appearance') {
+          Object.assign(appearance, Reflect.get(payload, 'appearance'))
+          return null
+        }
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })

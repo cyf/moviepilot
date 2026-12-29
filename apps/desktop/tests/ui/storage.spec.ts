@@ -89,6 +89,10 @@ async function install(page: Page, language: 'en' | 'zh-Hans', includeArchive = 
   }
   await page.addInitScript(
     ({ settings, includeArchive }) => {
+      localStorage.setItem(
+        'moviepilot.appearance.v1',
+        JSON.stringify({ language: settings.language, theme: settings.theme, hue: settings.hue }),
+      )
       const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
       const roots: StorageRoot[] = [
         {
@@ -201,6 +205,12 @@ async function install(page: Page, language: 'en' | 'zh-Hans', includeArchive = 
         value: {
           transformCallback: () => 1,
           invoke: async (command: string, payload?: { command: Call }) => {
+            if (command === 'get_client_appearance') {
+              return { language: settings.language, theme: settings.theme, hue: settings.hue }
+            }
+            if (command === 'set_client_appearance') {
+              return null
+            }
             if (command === 'server_selection') {
               const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
               const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -942,7 +952,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await install(page, language)
     const table = page.locator('.storage-table')
     await expect(table.getByText('.secret', { exact: true })).toHaveCount(0)
-    await page.getByLabel(m.storageShowHidden).check()
+    await page.getByRole('checkbox', { name: m.storageShowHidden }).check()
     await expect(table.getByText('.secret', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: '目录', exact: true }).click()
     await expect(table.getByText('episode.mkv')).toBeVisible()
@@ -956,7 +966,10 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await page.getByLabel(m.storageRoot, { exact: true }).selectOption('download:b:0')
     await expect(table.getByText('B-file.mkv')).toBeVisible()
     await expect(table.getByText('A-file.mkv')).toHaveCount(0)
-    await expect(page.locator('.storage-panel')).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+    await expect(page.locator('.storage-panel')).toHaveCSS(
+      'background-color',
+      await resolvedToken(page, '--md-sys-color-surface-container-low'),
+    )
   })
 
   test(`${language}: SMB uses a share URL and the saved root`, async ({ page }) => {
@@ -1107,9 +1120,9 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const table = page.locator('.storage-table')
     await expect(table.getByText('remote.txt', { exact: true })).toBeVisible()
     await expect(table.getByText('.remote-secret', { exact: true })).toHaveCount(0)
-    await page.getByLabel(m.storageShowHidden).check()
+    await page.getByRole('checkbox', { name: m.storageShowHidden }).check()
     await expect(table.getByText('.remote-secret', { exact: true })).toBeVisible()
-    await page.getByLabel(m.storageShowHidden).uncheck()
+    await page.getByRole('checkbox', { name: m.storageShowHidden }).uncheck()
     await expect(table.getByText('.remote-secret', { exact: true })).toHaveCount(0)
     await expect(page.getByRole('button', { name: m.storageNewFolder, exact: true })).toBeEnabled()
     const row = table.getByRole('row').filter({ has: page.getByText('remote.txt', { exact: true }) })
@@ -1172,7 +1185,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       await expect(dialog.locator('img')).toHaveAttribute('src', new RegExp(`^data:${mime};base64,`))
       await expect.poll(() => dialog.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1)
       await expect(dialog).toContainText('1 × 1')
-      await dialog.getByRole('button', { name: m.close, exact: true }).click()
+      await dialog.getByRole('button', { name: m.close, exact: true }).last().click()
       await expect(dialog).toBeHidden()
     }
     const requests = await page.evaluate(() =>
@@ -1231,7 +1244,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
         .filter({ has: page.getByText('poster.jpg', { exact: true }) })
       await row.getByRole('button', { name: m.storagePreview }).click()
       await expect.poll(() => page.evaluate(() => window.storageFixture.pendingPreviews.length)).toBe(1)
-      await expect(row.getByRole('button', { name: m.storagePreview })).toHaveAttribute('aria-busy', 'true')
+      await expect(row.getByRole('button', { name: m.storagePreview })).toBeDisabled()
       await page.getByLabel(m.storageRoot, { exact: true }).selectOption('library')
       await expect(page.locator('.storage-table').getByText('movie.mkv', { exact: true })).toBeVisible()
       await page.evaluate((error) => {
@@ -1266,7 +1279,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     const dialog = page.getByRole('dialog', { name: m.storagePreviewTitle })
     await expect(dialog.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
-    await dialog.getByRole('button', { name: m.close, exact: true }).click()
+    await dialog.getByRole('button', { name: m.close, exact: true }).last().click()
     await page.evaluate(() => {
       const earlier = window.storageFixture.pendingPreviews.pop()
       if (!earlier) throw new Error('Expected the earlier preview')
@@ -1323,7 +1336,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
         },
       },
     ])
-    await dialog.getByRole('button', { name: m.close, exact: true }).click()
+    await dialog.getByRole('button', { name: m.close, exact: true }).last().click()
     await expect(dialog).toBeHidden()
   })
 
@@ -1405,12 +1418,12 @@ for (const language of ['en', 'zh-Hans'] as const) {
       }),
     ).toBeVisible()
     await expect(dialog.getByRole('button', { name: m.storageDelete, exact: true })).toBeDisabled()
-    await dialog.getByRole('button', { name: m.cancel, exact: true }).click()
+    await dialog.getByRole('button', { name: m.cancel, exact: true }).last().click()
     expect(
       await page.evaluate(() => window.storageFixture.calls.some((call) => call.type === 'delete_storage_entry')),
     ).toBe(false)
     await row().getByRole('button', { name: m.storageDelete }).click()
-    await dialog.getByLabel(m.storageDeleteConfirm).check()
+    await dialog.getByRole('checkbox', { name: m.storageDeleteConfirm }).check()
     await dialog.getByRole('button', { name: m.storageDelete, exact: true }).click()
     await expect(page.getByRole('button', { name: m.cancelJob, exact: true })).toBeVisible()
     await page.evaluate(() => {
@@ -1431,7 +1444,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       .filter({ has: page.getByText('movie.mkv', { exact: true }) })
     await row.getByRole('button', { name: m.storageDelete }).click()
     const dialog = page.getByRole('dialog')
-    await dialog.getByLabel(m.storageDeleteConfirm).check()
+    await dialog.getByRole('checkbox', { name: m.storageDeleteConfirm }).check()
     await page.evaluate(() => {
       window.storageFixture.failures.delete_storage_entry = 'storage_changed'
     })
@@ -1442,7 +1455,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       delete window.storageFixture.failures.delete_storage_entry
     })
     await dialog.getByRole('button', { name: m.storageReviewAgain }).click()
-    await dialog.getByLabel(m.storageDeleteConfirm).check()
+    await dialog.getByRole('checkbox', { name: m.storageDeleteConfirm }).check()
     await dialog.getByRole('button', { name: m.storageDelete, exact: true }).click()
     await page.getByRole('button', { name: m.cancelJob, exact: true }).click()
     await expect(page.locator('.storage-job')).toContainText(m.statusCancelled)

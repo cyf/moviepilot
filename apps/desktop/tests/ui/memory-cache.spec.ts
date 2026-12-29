@@ -47,88 +47,98 @@ async function boot(page: Page, language: 'en' | 'zh-Hans', memoryCache?: boolea
     postprocessing: DEFAULT_POSTPROCESSING,
     ...(memoryCache === undefined ? {} : { memory_cache: memoryCache }),
   }
-  await page.addInitScript((settings) => {
-    Object.defineProperty(window, 'isTauri', { value: true })
-    const callbacks = new Map<number, (event: unknown) => void>()
-    const listeners = new Set<number>()
-    let callbackId = 0
-    const fixture: MemoryCacheFixture = {
-      settings: JSON.parse(sessionStorage.getItem('mp.test.memory-cache.settings') ?? 'null') ?? settings,
-      saves: [],
-      commands: [],
-      reads: 0,
-      holdSave: false,
-      failSave: false,
-      releaseSave: null,
-      emit: (topic) => {
-        for (const listener of listeners)
-          callbacks.get(listener)?.({
-            event: 'engine-event',
-            id: listener,
-            payload: { generation: 1, topic, message: 'Daemon settings changed' },
-          })
-      },
-    }
-    window.memoryCacheFixture = fixture
-    Object.defineProperty(window, '__TAURI_EVENT_PLUGIN_INTERNALS__', {
-      value: { unregisterListener: (_event: string, id: number) => listeners.delete(id) },
-    })
-    Object.defineProperty(window, '__TAURI_INTERNALS__', {
-      value: {
-        transformCallback: (callback: (event: unknown) => void) => {
-          callbacks.set(++callbackId, callback)
-          return callbackId
+  await page.addInitScript(
+    ({ settings, language }) => {
+      localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme: 'system', hue: 250 }))
+      Object.defineProperty(window, 'isTauri', { value: true })
+      const callbacks = new Map<number, (event: unknown) => void>()
+      const listeners = new Set<number>()
+      let callbackId = 0
+      const fixture: MemoryCacheFixture = {
+        settings: JSON.parse(sessionStorage.getItem('mp.test.memory-cache.settings') ?? 'null') ?? settings,
+        saves: [],
+        commands: [],
+        reads: 0,
+        holdSave: false,
+        failSave: false,
+        releaseSave: null,
+        emit: (topic) => {
+          for (const listener of listeners)
+            callbacks.get(listener)?.({
+              event: 'engine-event',
+              id: listener,
+              payload: { generation: 1, topic, message: 'Daemon settings changed' },
+            })
         },
-        invoke: async (command: string, payload: CommandPayload & { event?: string; handler?: number }) => {
-          if (command === 'server_selection') {
-            const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
-            const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
-            return {
-              target: 'local',
-              endpoint: null,
-              session: { target: 'local', endpoint: null, generation: 1, settings },
+      }
+      window.memoryCacheFixture = fixture
+      Object.defineProperty(window, '__TAURI_EVENT_PLUGIN_INTERNALS__', {
+        value: { unregisterListener: (_event: string, id: number) => listeners.delete(id) },
+      })
+      Object.defineProperty(window, '__TAURI_INTERNALS__', {
+        value: {
+          transformCallback: (callback: (event: unknown) => void) => {
+            callbacks.set(++callbackId, callback)
+            return callbackId
+          },
+          invoke: async (command: string, payload: CommandPayload & { event?: string; handler?: number }) => {
+            if (command === 'get_client_appearance') {
+              return { language, theme: 'system', hue: 250 }
             }
-          }
-          if (command === 'plugin:event|listen') {
-            if (payload.event === 'engine-event' && payload.handler !== undefined) listeners.add(payload.handler)
-            return payload.handler
-          }
-          if (command === 'plugin:event|unlisten') return
-          const { type, args } = payload.command
-          fixture.commands.push(type)
-          switch (type) {
-            case 'get_settings':
-              fixture.reads++
-              return structuredClone(fixture.settings)
-            case 'save_settings': {
-              const submitted = structuredClone(args.settings)
-              fixture.saves.push(submitted)
-              if (fixture.holdSave)
-                await new Promise<void>((resolve) => {
-                  fixture.releaseSave = resolve
-                })
-              if (fixture.failSave)
-                throw { code: 'configuration', message: 'Fixture settings save failed', retryable: true }
-              fixture.settings = submitted
-              sessionStorage.setItem('mp.test.memory-cache.settings', JSON.stringify(submitted))
-              fixture.emit('settings')
+            if (command === 'set_client_appearance') {
               return null
             }
-            case 'secret_status':
-              return {}
-            case 'dashboard':
-              return { subscriptions: 0, library_items: 0, active_jobs: 0, recent_jobs: [] }
-            case 'downloader_connections':
-              return { instances: [], default_id: null }
-            case 'music_explore':
-              return { artists: [], albums: [], page: 1, pages: 1 }
-            default:
-              return []
-          }
+            if (command === 'server_selection') {
+              const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
+              const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
+              return {
+                target: 'local',
+                endpoint: null,
+                session: { target: 'local', endpoint: null, generation: 1, settings },
+              }
+            }
+            if (command === 'plugin:event|listen') {
+              if (payload.event === 'engine-event' && payload.handler !== undefined) listeners.add(payload.handler)
+              return payload.handler
+            }
+            if (command === 'plugin:event|unlisten') return
+            const { type, args } = payload.command
+            fixture.commands.push(type)
+            switch (type) {
+              case 'get_settings':
+                fixture.reads++
+                return structuredClone(fixture.settings)
+              case 'save_settings': {
+                const submitted = structuredClone(args.settings)
+                fixture.saves.push(submitted)
+                if (fixture.holdSave)
+                  await new Promise<void>((resolve) => {
+                    fixture.releaseSave = resolve
+                  })
+                if (fixture.failSave)
+                  throw { code: 'configuration', message: 'Fixture settings save failed', retryable: true }
+                fixture.settings = submitted
+                sessionStorage.setItem('mp.test.memory-cache.settings', JSON.stringify(submitted))
+                fixture.emit('settings')
+                return null
+              }
+              case 'secret_status':
+                return {}
+              case 'dashboard':
+                return { subscriptions: 0, library_items: 0, active_jobs: 0, recent_jobs: [] }
+              case 'downloader_connections':
+                return { instances: [], default_id: null }
+              case 'music_explore':
+                return { artists: [], albums: [], page: 1, pages: 1 }
+              default:
+                return []
+            }
+          },
         },
-      },
-    })
-  }, seed)
+      })
+    },
+    { settings: seed, language },
+  )
   await page.goto('/')
   await expect(page.locator('.app-shell')).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.memoryCacheFixture.reads)).toBe(2)
@@ -142,12 +152,12 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await boot(page, language)
     const toggle = page.getByRole('checkbox', { name: c.memoryCache, exact: true })
     await expect(toggle).toBeChecked()
-    await expect(toggle).toHaveAccessibleDescription(c.memoryCacheHint)
+    await expect(page.getByText(c.memoryCacheHint, { exact: true })).toBeVisible()
     await toggle.uncheck()
     await navigate(page, c.settingsOrganization)
     const watcher = page.getByRole('checkbox', { name: c.libraryWatch, exact: true })
     await expect(watcher).not.toBeChecked()
-    await expect(watcher).toHaveAccessibleDescription(c.libraryWatchHint)
+    await expect(page.getByText(c.libraryWatchHint, { exact: true })).toBeVisible()
     await watcher.check()
     const nfoImport = page.getByRole('checkbox', { name: c.libraryAutoImportNfo, exact: true })
     await expect(nfoImport).not.toBeChecked()

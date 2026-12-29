@@ -322,7 +322,39 @@ function ProcessingDetails({
 }) {
   const [confirmation, setConfirmation] = useState<'resume' | 'rebuild'>()
   const [version, setVersion] = useState<PostprocessOlderVersion>()
+  const confirmationTriggerRef = useRef<HTMLElement | null>(null)
+  const cancelConfirmationRef = useRef<HTMLElement | null>(null)
   const olderVersions = detail?.older_versions ?? []
+
+  const inlineKind = version ? 'version' : confirmation
+  useEffect(() => {
+    if (!inlineKind) return
+    confirmationTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    requestAnimationFrame(() => {
+      const target = cancelConfirmationRef.current?.querySelector('md-text-button, button')
+      if (target instanceof HTMLElement) target.focus()
+    })
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      const trigger = confirmationTriggerRef.current
+      if (inlineKind === 'version') setVersion(undefined)
+      else setConfirmation(undefined)
+      requestAnimationFrame(() => {
+        if (inlineKind === 'version') {
+          if (trigger?.isConnected) trigger.focus()
+        } else {
+          const remounted = document.querySelector(`[data-postprocess-action="${inlineKind}"]`)
+          if (remounted instanceof HTMLElement) remounted.focus()
+        }
+      })
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [inlineKind])
   const review = detail?.task.state === 'review'
   const canSkip = review || detail?.task.state === 'queued'
   const retryLabel = confirmation === 'rebuild' ? 'postprocessRebuild' : 'postprocessResume'
@@ -340,9 +372,11 @@ function ProcessingDetails({
         <br />
         <span>{t('postprocessKeepVersion', { path: version.replacement })}</span>
       </p>
-      <MdButton variant="text" onClick={() => setVersion(undefined)}>
-        {t('cancel')}
-      </MdButton>
+      <span ref={cancelConfirmationRef}>
+        <MdButton variant="text" onClick={() => setVersion(undefined)}>
+          {t('cancel')}
+        </MdButton>
+      </span>
       <MdButton
         variant="filled"
         disabled={busy}
@@ -359,9 +393,11 @@ function ProcessingDetails({
       <p className="postprocess-confirmation-text">
         {t(confirmation === 'rebuild' ? 'postprocessRebuildConfirm' : 'postprocessResumeConfirm')}
       </p>
-      <MdButton variant="text" onClick={() => setConfirmation(undefined)}>
-        {t('cancel')}
-      </MdButton>
+      <span ref={cancelConfirmationRef}>
+        <MdButton variant="text" onClick={() => setConfirmation(undefined)}>
+          {t('cancel')}
+        </MdButton>
+      </span>
       <MdButton
         variant="filled"
         disabled={busy || !enabled}
@@ -382,6 +418,7 @@ function ProcessingDetails({
         <>
           <MdButton
             variant="outlined"
+            data-postprocess-action="rebuild"
             icon={<RotateCw size={16} />}
             disabled={busy || !enabled}
             onClick={() => setConfirmation('rebuild')}

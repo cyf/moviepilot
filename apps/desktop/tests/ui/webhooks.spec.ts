@@ -17,6 +17,8 @@ declare global {
 }
 
 function initialize(language: 'en' | 'zh-Hans') {
+  const theme = language === 'en' ? 'light' : 'dark'
+  localStorage.setItem('moviepilot.appearance.v1', JSON.stringify({ language, theme, hue: 220 }))
   Object.defineProperty(window, 'isTauri', { value: true })
   const state: WebhookFixture = {
     workflow: {
@@ -50,6 +52,12 @@ function initialize(language: 'en' | 'zh-Hans') {
     value: {
       transformCallback: () => 1,
       invoke: async (name: string, payload: CommandPayload) => {
+        if (name === 'get_client_appearance') {
+          return { language, theme, hue: 220 }
+        }
+        if (name === 'set_client_appearance') {
+          return null
+        }
         if (name === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
@@ -151,7 +159,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     expect(await page.evaluate(() => window.webhookFixture.workflow.trigger.kind)).toBe('webhook')
     const panel = page.locator('.workflow-webhooks')
     await panel.locator(':scope > summary').click()
-    const token = panel.getByLabel(c.webhookToken, { exact: true })
+    const token = panel.getByLabel(c.webhookToken)
     await panel.getByRole('button', { name: c.webhookGenerate, exact: true }).click()
     await expect(token).toHaveValue(/^[0-9a-f]{64}$/)
     await expect(token).toHaveAttribute('type', 'text')
@@ -209,7 +217,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await navigate(page, c.workflows)
     const panel = page.locator('.workflow-webhooks')
     await panel.locator(':scope > summary').click()
-    const name = panel.getByLabel(c.webhookName, { exact: true })
+    const name = panel.getByRole('textbox', { name: c.webhookName, exact: true })
     await name.fill('Draft endpoint')
     await panel.getByRole('button', { name: c.webhookSave, exact: true }).click()
     await expect(panel.getByRole('alert')).toHaveText(c.webhookChanged)

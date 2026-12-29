@@ -17,6 +17,12 @@ declare global {
 async function install(page: Page, language: 'en' | 'zh-Hans') {
   await page.addInitScript((language) => {
     Object.defineProperty(window, 'isTauri', { value: true })
+    const appearance = {
+      language,
+      theme: language === 'en' ? 'light' : 'dark',
+      hue: 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(appearance))
     const items: MusicRecognitionCacheItem[] = [
       {
         key: '[music:v1]recognized',
@@ -61,6 +67,8 @@ async function install(page: Page, language: 'en' | 'zh-Hans') {
     ;(window as unknown as { __TAURI_INTERNALS__: unknown }).__TAURI_INTERNALS__ = {
       transformCallback: () => 1,
       invoke: async (command: string, payload: { command: Call }) => {
+        if (command === 'get_client_appearance') return JSON.parse(JSON.stringify(appearance))
+        if (command === 'set_client_appearance') return
         if (command === 'server_selection') {
           const bridge = Reflect.get(window, '__TAURI_INTERNALS__')
           const settings = await bridge.invoke('execute', { command: { type: 'get_settings' } })
