@@ -24,6 +24,7 @@ mod identifiers;
 mod media;
 mod media_server;
 mod messages;
+mod mfa;
 mod modules;
 mod music;
 mod plugin;
@@ -733,6 +734,7 @@ pub(super) fn routes() -> Router<Transport> {
         )
         .route("/api/v1/system/img/{proxy}", get(handle_api_image))
         .route("/api/v1/system/cache/image", get(handle_api_image))
+        .merge(mfa::router())
 }
 
 async fn handle_api_ping(State(state): State<Transport>, headers: HeaderMap) -> Response {

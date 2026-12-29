@@ -9,6 +9,12 @@ use uuid::Uuid;
 mod tokens;
 pub use tokens::{Access, AccessToken, IssuedToken, Principal};
 
+mod mfa;
+pub use mfa::{
+    generate_totp_at, MfaChallengeOutcome, MfaRecoveryCodes, MfaSetup, MfaStatus,
+    MfaVerificationMethod,
+};
+
 mod permissions;
 
 const ACCOUNTS: &str = "accounts";
