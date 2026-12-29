@@ -275,11 +275,19 @@ async fn transfer_history_cleanup_and_discard_routes_work_end_to_end() {
         .unwrap();
     engine
         .db
-        .put("plans", "plan-corrupt", &json!({"id": "plan-corrupt"}))
+        .put(
+            "postprocess_plans",
+            "plan-corrupt",
+            &json!({"id": "plan-corrupt"}),
+        )
         .unwrap();
     engine
         .db
-        .put("plans", "scrape-plan-1", &json!({"id": "scrape-plan-1"}))
+        .put(
+            "scrape_plans",
+            "scrape-plan-1",
+            &json!({"id": "scrape-plan-1"}),
+        )
         .unwrap();
     let corrupt_task = PostprocessTask {
         id: corrupt_id.into(),
@@ -327,12 +335,12 @@ async fn transfer_history_cleanup_and_discard_routes_work_end_to_end() {
         .is_none());
     assert!(engine
         .db
-        .get::<Value>("plans", "plan-corrupt")
+        .get::<Value>("postprocess_plans", "plan-corrupt")
         .unwrap()
         .is_none());
     assert!(engine
         .db
-        .get::<Value>("plans", "scrape-plan-1")
+        .get::<Value>("scrape_plans", "scrape-plan-1")
         .unwrap()
         .is_none());
     // History record itself is preserved

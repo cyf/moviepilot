@@ -229,30 +229,41 @@ pub(super) async fn discard_corrupt(
         if !history_record_exists(&engine, &id)? {
             return Ok((false, "Transfer history record not found.", false));
         }
-        let Some(record) = engine.db.get::<PostprocessTask>("postprocess", &id)? else {
-            return Ok((true, "Transfer task already cleared.", true));
-        };
-        if record.state == PostprocessState::Running {
-            return Ok((
-                false,
-                "Transfer task is currently running and cannot be discarded.",
-                true,
-            ));
+        enum DiscardOutcome {
+            AlreadyCleared,
+            Running,
+            Discarded,
         }
-        engine.db.write_once(|tx| {
+        let outcome = engine.db.write_once(|tx| {
+            let Some(record) = tx.get::<PostprocessTask>("postprocess", &id)? else {
+                return Ok(DiscardOutcome::AlreadyCleared);
+            };
+            if record.state == PostprocessState::Running {
+                return Ok(DiscardOutcome::Running);
+            }
             if let Some(plan_id) = record.organization_plan_id.as_deref() {
-                tx.delete("plans", plan_id)?;
+                tx.delete("postprocess_plans", plan_id)?;
             }
             for scrape in &record.scrapes {
                 if let Some(plan_id) = scrape.plan_id.as_deref() {
-                    tx.delete("plans", plan_id)?;
+                    tx.delete("scrape_plans", plan_id)?;
                 }
             }
             tx.delete("postprocess", &id)?;
-            Ok(())
+            Ok(DiscardOutcome::Discarded)
         })?;
-        engine.emit("library", "Corrupt transfer task discarded");
-        Ok((true, "Corrupt transfer task discarded.", true))
+        match outcome {
+            DiscardOutcome::AlreadyCleared => Ok((true, "Transfer task already cleared.", true)),
+            DiscardOutcome::Running => Ok((
+                false,
+                "Transfer task is currently running and cannot be discarded.",
+                true,
+            )),
+            DiscardOutcome::Discarded => {
+                engine.emit("library", "Corrupt transfer task discarded");
+                Ok((true, "Corrupt transfer task discarded.", true))
+            }
+        }
     })
     .await;
     match result {
