@@ -381,6 +381,10 @@ impl Engine {
                 self.cancel_job(&request.id)?;
                 Ok(json!({"accepted":true}))
             }
+            "memory_save" => self.tool_memory_save(args),
+            "memory_search" => self.tool_memory_search(args),
+            "memory_delete" => self.tool_memory_delete(args),
+            "doctor" => self.tool_doctor(args),
             _ => Err(AppError::new("tool_unknown", "Unknown service tool.")),
         }
     }

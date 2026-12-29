@@ -34,6 +34,14 @@ pub fn catalog() -> Vec<ServiceTool> {
             object(json!({"hash":{"type":"string","minLength":1,"maxLength":128},"action":{"type":"string","enum":["pause","resume","recheck"]}}), &["hash","action"])),
         ("moviepilot_cancel_job", "Request cancellation of a cancellable application job. Completed external effects remain journaled.", false,
             object(json!({"id":id}), &["id"])),
+        ("memory_save", "Save or update a persistent memory note (user preference, path, or fact) across conversations.", false,
+            object(json!({"key":{"type":"string","minLength":1,"maxLength":120},"content":{"type":"string","minLength":1,"maxLength":2048},"category":{"type":"string","minLength":1,"maxLength":64}}), &["key","content"])),
+        ("memory_search", "Search saved persistent memory notes by keyword.", true,
+            object(json!({"query":{"type":"string","maxLength":256},"limit":{"type":"integer","minimum":1,"maximum":100,"default":20}}), &[])),
+        ("memory_delete", "Delete a saved persistent memory note by ID or exact key.", false,
+            object(json!({"id_or_key":{"type":"string","minLength":1,"maxLength":128}}), &["id_or_key"])),
+        ("doctor", "Inspect engine health across profile, configured downloaders, sites, storage, media servers, and recent failed tasks without exposing secrets.", true,
+            object(json!({}), &[])),
     ];
     entries
         .into_iter()
