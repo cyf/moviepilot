@@ -1,16 +1,19 @@
-FROM rust:1-alpine AS build
+ARG ALPINE_VERSION=3.23
+
+FROM rust:1-alpine${ALPINE_VERSION} AS build
 RUN apk add --no-cache build-base cmake pkgconfig python3-dev
 WORKDIR /app
 COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
+    RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-C target-feature=-crt-static" \
     cargo "+${RUST_VERSION}" build --locked --release -p moviepilot-cli --bins \
  && mkdir -p /out \
  && cp target/release/mpc target/release/mpd /out/ \
  && strip /out/mpc /out/mpd
 
-FROM alpine:3
-RUN apk add --no-cache ca-certificates python3 tini tzdata
+FROM alpine:${ALPINE_VERSION}
+RUN apk add --no-cache ca-certificates libgcc python3 tini tzdata
 
 ARG MOVIEPILOT_UID=1000
 ARG MOVIEPILOT_GID=1000
