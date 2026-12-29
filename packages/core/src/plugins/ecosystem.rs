@@ -376,12 +376,22 @@ pub fn validate_marketplace_url(raw: &str, allow_loopback: bool) -> Result<url::
     Ok(url)
 }
 
-pub(super) fn marketplace_client() -> Result<reqwest::Client> {
-    reqwest::Client::builder()
-        .no_proxy()
+pub(super) fn marketplace_client(engine: &Engine) -> Result<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(MARKETPLACE_CONNECT_TIMEOUT_SECS))
-        .timeout(Duration::from_secs(MARKETPLACE_TIMEOUT_SECS))
+        .timeout(Duration::from_secs(MARKETPLACE_TIMEOUT_SECS));
+    let settings = engine.settings()?;
+    if let Some(proxy_url) = settings.http_proxy_url.as_deref() {
+        let mut proxy = crate::providers::parse_rss_proxy(proxy_url)?;
+        if let Some(username) = settings.http_proxy_username.as_deref() {
+            let password =
+                zeroize::Zeroizing::new(engine.http_proxy_password(proxy_url, username)?);
+            proxy = proxy.basic_auth(username, &password);
+        }
+        builder = builder.proxy(proxy);
+    }
+    builder
         .build()
         .map_err(|error| AppError::new("plugin_marketplace", format!("HTTP client error: {error}")))
 }
@@ -984,7 +994,7 @@ impl Engine {
             .map(|r| (r.plugin_id, r.rating))
             .collect();
 
-        let client = marketplace_client()?;
+        let client = marketplace_client(self)?;
         let mut plugins = Vec::new();
         let mut errors = Vec::new();
         let mut seen_ids = HashSet::new();
@@ -1105,7 +1115,7 @@ impl Engine {
         let mut source = "local".to_owned();
         if let Some(raw_stat_url) = config.statistic_url.as_deref() {
             let url = validate_marketplace_url(raw_stat_url, config.allow_loopback)?;
-            let client = marketplace_client()?;
+            let client = marketplace_client(self)?;
             let payload = fetch_json_bounded(&client, &url).await?;
             source = "remote".to_owned();
             if let Some(map) = payload.as_object() {

@@ -917,7 +917,7 @@ impl Engine {
             .get::<PluginMarketplaceConfig>(MARKETPLACE_COLLECTION, MARKETPLACE_DOC_ID)?
             .unwrap_or_default();
         let (github_token, github_proxy) = self.github_credentials(&config);
-        let client = marketplace_client()?;
+        let client = marketplace_client(self)?;
 
         let installed_versions: BTreeMap<String, String> = self
             .plugin_catalog()?

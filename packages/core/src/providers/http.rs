@@ -37,10 +37,10 @@ pub(crate) fn rss_client(
     proxy: Option<reqwest::Proxy>,
 ) -> Result<Client> {
     let mut builder = client_builder();
-    if direct {
-        builder = builder.no_proxy();
-    } else if let Some(proxy) = proxy {
-        builder = builder.proxy(proxy);
+    if !direct {
+        if let Some(proxy) = proxy {
+            builder = builder.proxy(proxy);
+        }
     }
     if let Some(timeout) = timeout {
         builder = builder.timeout(timeout);

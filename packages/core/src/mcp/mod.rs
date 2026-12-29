@@ -178,6 +178,7 @@ impl Engine {
 }
 
 async fn check_listener(endpoint: &str, token: &str) -> Result<McpTestResult> {
+    // Strictly probes the local self-hosted MCP listener over cleartext HTTP/2.
     let client = reqwest::Client::builder()
         .no_proxy()
         .http2_prior_knowledge()

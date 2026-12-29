@@ -625,3 +625,121 @@ async fn marketplace_and_statistics_enforce_ssrf_and_merge_mocked_responses() {
     assert_eq!(eco_stat["installs"], 500);
     assert_eq!(eco_stat["user_rating"], 5);
 }
+
+#[tokio::test]
+async fn marketplace_uses_configured_http_proxy_and_falls_back_to_system_proxy() {
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpListener,
+    };
+
+    struct EnvGuard(Vec<(&'static str, Option<std::ffi::OsString>)>);
+    impl EnvGuard {
+        fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
+            let previous = vars
+                .iter()
+                .map(|(key, value)| {
+                    let old = std::env::var_os(key);
+                    match value {
+                        Some(val) => std::env::set_var(key, val),
+                        None => std::env::remove_var(key),
+                    }
+                    (*key, old)
+                })
+                .collect();
+            Self(previous)
+        }
+    }
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            for (key, old) in self.0.iter().rev() {
+                match old {
+                    Some(val) => std::env::set_var(key, val),
+                    None => std::env::remove_var(key),
+                }
+            }
+        }
+    }
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_addr = listener.local_addr().unwrap();
+    let hits = Arc::new(AtomicUsize::new(0));
+    let seen = hits.clone();
+    let payload = json!({
+        "ProxiedPlugin": {
+            "name": "Proxied Plugin",
+            "description": "Served via proxy",
+            "version": "1.0.0",
+            "author": "Tester"
+        }
+    })
+    .to_string();
+    let proxy_task = tokio::spawn(async move {
+        loop {
+            let Ok((mut stream, _)) = listener.accept().await else {
+                break;
+            };
+            let seen = seen.clone();
+            let payload = payload.clone();
+            tokio::spawn(async move {
+                let mut buf = [0u8; 4096];
+                let Ok(n) = stream.read(&mut buf).await else {
+                    return;
+                };
+                let request = String::from_utf8_lossy(&buf[..n]);
+                if request.starts_with("GET http://marketplace.invalid/package.json ") {
+                    seen.fetch_add(1, Ordering::Relaxed);
+                    let response = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        payload.len(),
+                        payload
+                    );
+                    let _ = stream.write_all(response.as_bytes()).await;
+                }
+            });
+        }
+    });
+
+    let (_profile, engine, _base, _token, _http) = setup_engine_and_server().await;
+    let proxy_url = format!("http://{proxy_addr}");
+
+    // 1. Explicit http_proxy_url configured in settings.
+    let mut settings = engine.settings().unwrap();
+    settings.http_proxy_url = Some(proxy_url.clone());
+    engine.save_settings(settings).unwrap();
+
+    let catalog = engine
+        .fetch_online_plugins(Some("http://marketplace.invalid/package.json"), None)
+        .await
+        .unwrap();
+    assert_eq!(catalog.plugins.len(), 1);
+    assert_eq!(catalog.plugins[0].id, "ProxiedPlugin");
+    assert_eq!(hits.load(Ordering::Relaxed), 1);
+
+    // 2. No http_proxy_url configured: falls back to OS system proxy env vars.
+    let mut settings = engine.settings().unwrap();
+    settings.http_proxy_url = None;
+    engine.save_settings(settings).unwrap();
+
+    let _env = EnvGuard::set(&[
+        ("http_proxy", None),
+        ("ALL_PROXY", None),
+        ("all_proxy", None),
+        ("no_proxy", None),
+        ("HTTP_PROXY", Some(proxy_url.as_str())),
+        ("NO_PROXY", Some("127.0.0.1,localhost")),
+    ]);
+    let catalog = engine
+        .fetch_online_plugins(Some("http://marketplace.invalid/package.json"), None)
+        .await
+        .unwrap();
+    assert_eq!(catalog.plugins.len(), 1);
+    assert_eq!(catalog.plugins[0].id, "ProxiedPlugin");
+    assert_eq!(hits.load(Ordering::Relaxed), 2);
+
+    proxy_task.abort();
+}

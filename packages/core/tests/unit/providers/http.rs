@@ -51,3 +51,75 @@ async fn socks5h_routes_the_rss_request_and_resolves_the_origin_at_the_proxy() {
     );
     server.await.unwrap();
 }
+
+struct EnvGuard(Vec<(&'static str, Option<std::ffi::OsString>)>);
+
+impl EnvGuard {
+    fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
+        let previous = vars
+            .iter()
+            .map(|(key, value)| {
+                let old = std::env::var_os(key);
+                match value {
+                    Some(val) => std::env::set_var(key, val),
+                    None => std::env::remove_var(key),
+                }
+                (*key, old)
+            })
+            .collect();
+        Self(previous)
+    }
+}
+
+impl Drop for EnvGuard {
+    fn drop(&mut self) {
+        for (key, old) in self.0.iter().rev() {
+            match old {
+                Some(val) => std::env::set_var(key, val),
+                None => std::env::remove_var(key),
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn direct_rss_client_honors_system_proxy() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_url = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        let mut request = Vec::new();
+        while !request.ends_with(b"\r\n\r\n") {
+            assert!(request.len() < 4096);
+            request.push(stream.read_u8().await.unwrap());
+        }
+        let text = String::from_utf8_lossy(&request);
+        assert!(text.starts_with("GET http://feed.invalid/rss HTTP/1.1\r\n"));
+        stream
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\nDIRECT")
+            .await
+            .unwrap();
+    });
+    // Clear lowercase variants first because Windows environment keys are case-insensitive.
+    let _env = EnvGuard::set(&[
+        ("http_proxy", None),
+        ("ALL_PROXY", None),
+        ("all_proxy", None),
+        ("no_proxy", None),
+        ("HTTP_PROXY", Some(proxy_url.as_str())),
+        ("NO_PROXY", Some("127.0.0.1,localhost")),
+    ]);
+    let client = rss_client(true, Some(Duration::from_secs(3)), None).unwrap();
+    assert_eq!(
+        client
+            .get("http://feed.invalid/rss")
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap(),
+        "DIRECT"
+    );
+    server.await.unwrap();
+}

@@ -656,8 +656,6 @@ fn build_llm_client(engine: &Engine) -> Result<reqwest::Client> {
             proxy = proxy.basic_auth(username, &password);
         }
         builder = builder.proxy(proxy);
-    } else {
-        builder = builder.no_proxy();
     }
     builder.build().map_err(Into::into)
 }

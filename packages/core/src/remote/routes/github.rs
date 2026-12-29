@@ -587,11 +587,7 @@ fn build_github_client(engine: &Engine, config: &StoredGithubConfig) -> Result<r
                 proxy = proxy.basic_auth(username, &password);
             }
             builder = builder.proxy(proxy);
-        } else {
-            builder = builder.no_proxy();
         }
-    } else {
-        builder = builder.no_proxy();
     }
     builder.build().map_err(Into::into)
 }

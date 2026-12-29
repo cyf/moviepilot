@@ -615,3 +615,141 @@ async fn llm_openai_and_anthropic_routes_work_without_leaking_keys() {
         .unwrap();
     assert_eq!(wrong_protocol.status(), StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn github_and_llm_routes_honor_system_proxy_when_unconfigured() {
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpListener,
+    };
+
+    struct EnvGuard(Vec<(&'static str, Option<std::ffi::OsString>)>);
+    impl EnvGuard {
+        fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
+            let previous = vars
+                .iter()
+                .map(|(key, value)| {
+                    let old = std::env::var_os(key);
+                    match value {
+                        Some(val) => std::env::set_var(key, val),
+                        None => std::env::remove_var(key),
+                    }
+                    (*key, old)
+                })
+                .collect();
+            Self(previous)
+        }
+    }
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            for (key, old) in self.0.iter().rev() {
+                match old {
+                    Some(val) => std::env::set_var(key, val),
+                    None => std::env::remove_var(key),
+                }
+            }
+        }
+    }
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_addr = listener.local_addr().unwrap();
+    let github_hits = Arc::new(AtomicUsize::new(0));
+    let llm_hits = Arc::new(AtomicUsize::new(0));
+    let gh_seen = github_hits.clone();
+    let llm_seen = llm_hits.clone();
+
+    let proxy_task = tokio::spawn(async move {
+        loop {
+            let Ok((mut stream, _)) = listener.accept().await else {
+                break;
+            };
+            let gh_seen = gh_seen.clone();
+            let llm_seen = llm_seen.clone();
+            tokio::spawn(async move {
+                let mut buf = [0u8; 4096];
+                let Ok(n) = stream.read(&mut buf).await else {
+                    return;
+                };
+                let request = String::from_utf8_lossy(&buf[..n]);
+                if request.starts_with("CONNECT api.github.com:443 ") {
+                    gh_seen.fetch_add(1, Ordering::Relaxed);
+                    let _ = stream
+                        .write_all(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                        .await;
+                    return;
+                }
+                let body = if request.starts_with("GET http://llm-proxy.invalid/models ") {
+                    llm_seen.fetch_add(1, Ordering::Relaxed);
+                    json!({ "object": "list", "data": [{ "id": "gpt-proxied" }] }).to_string()
+                } else {
+                    return;
+                };
+                let response = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                let _ = stream.write_all(response.as_bytes()).await;
+            });
+        }
+    });
+
+    let (_profile, engine, base, token, _viewer_token, http) = setup_server().await;
+    let proxy_url = format!("http://{proxy_addr}");
+    let _env = EnvGuard::set(&[
+        ("http_proxy", None),
+        ("https_proxy", None),
+        ("ALL_PROXY", None),
+        ("all_proxy", None),
+        ("no_proxy", None),
+        ("HTTP_PROXY", Some(proxy_url.as_str())),
+        ("HTTPS_PROXY", Some(proxy_url.as_str())),
+        ("NO_PROXY", Some("127.0.0.1,localhost")),
+    ]);
+
+    // Default GitHub config has `use_proxy: false` and `https://api.github.com`.
+    // It must still route through the OS system proxy (`HTTPS_PROXY`).
+    let _ = http
+        .get(format!("{base}/api/v1/github/rate-limit"))
+        .bearer_auth(&token)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(github_hits.load(Ordering::Relaxed), 1);
+
+    engine
+        .save_model_provider(
+            ModelConfig {
+                id: String::new(),
+                revision: String::new(),
+                name: "Proxied OpenAI".into(),
+                enabled: true,
+                protocol: ModelProtocol::OpenaiChat,
+                base_url: "http://llm-proxy.invalid".into(),
+                model: "gpt-proxied".into(),
+                credential_required: false,
+                max_output_tokens: 1024,
+                stream: false,
+            },
+            None,
+        )
+        .unwrap();
+
+    let models: Value = http
+        .get(format!("{base}/api/v1/llm/openai/models"))
+        .bearer_auth(&token)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(models["data"][0]["id"], "gpt-proxied");
+    assert_eq!(llm_hits.load(Ordering::Relaxed), 1);
+
+    proxy_task.abort();
+}
