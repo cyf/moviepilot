@@ -19,7 +19,7 @@ name = "mp-install"
 path = "src/install.rs"
 
 [dependencies]
-rpassword = "7"
+rpassword = "8"
 zeroize = "1"
 moviepilot-core = { path = "../../packages/core" }
 moviepilot-runtime = { path = "../../packages/runtime" }
