@@ -15,7 +15,7 @@ scripts:
   mpc: cargo build -p moviepilot-cli --bins && cargo run -p moviepilot-cli --bin mpc --
   "cli:build": cargo build -p moviepilot-cli --release
   "package:headless": node tools/package/build.mjs headless
-  "package:client": node tools/package/build.mjs client
+  "package:desktop": node tools/package/build.mjs desktop
   "package:full": node tools/package/build.mjs full
   lint: biome check --error-on-warnings .
   format: biome format --write --error-on-warnings .

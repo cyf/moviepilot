@@ -65,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [client, full]
+        edition: [desktop, full]
         target:
           - x86_64-pc-windows-msvc
           - aarch64-pc-windows-msvc
@@ -163,7 +163,7 @@ jobs:
           fi
           expected=1
           case "$RUNNER_OS/$EDITION" in
-            Linux/client) expected=0 ;;
+            Linux/desktop) expected=0 ;;
             Linux/full) expected=2 ;;
           esac
           if (( ${#installers[@]} != expected )); then

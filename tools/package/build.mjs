@@ -5,7 +5,7 @@ import { workspaceRoot } from '../workspace/paths.mjs'
 import { buildInstaller } from './install.ts'
 import { structureFromTriple } from './name.mjs'
 
-const types = ['headless', 'client', 'full']
+const types = ['headless', 'desktop', 'full']
 const type = process.argv[2]
 const extra = process.argv.slice(3)
 if (!types.includes(type)) {

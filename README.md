@@ -13,7 +13,7 @@ The desktop app runs on Windows, macOS, and Linux. Each profile runs a single ba
 Prebuilt packages are available on [GitHub Releases](https://github.com/cyf/moviepilot/releases):
 
 - **`full`**: Desktop app + background daemon + CLI (best for running locally).
-- **`client`**: Desktop app only (for connecting to a remote daemon).
+- **`desktop`**: Desktop app only (for connecting to a remote daemon).
 - **`headless`**: Daemon + CLI only (for servers without a GUI; Linux builds include both glibc and musl).
 
 All three editions are available as ZIP archives. Windows and macOS also offer installers, and Linux offers DEB/RPM (glibc) as well as APK for Alpine and IPK for OpenWrt (musl `headless`).
@@ -137,18 +137,18 @@ pnpm desktop
 - `packages/sdk`: Rust plugin SDK (`moviepilot-sdk`)
 - `packages/compat`: Python 3.10+ plugin compatibility bridge ([README](packages/compat/README.md))
 
-| Task                          | Command                                                               |
-| ----------------------------- | --------------------------------------------------------------------- |
-| Run frontend in browser (dev) | `pnpm dev`                                                            |
-| Run full desktop app (dev)    | `pnpm desktop`                                                        |
-| Build CLI & daemon            | `pnpm cli:build`                                                      |
-| List CLI operations           | `mpc operations`                                                      |
-| Run Rust tests                | `cargo test --workspace --exclude moviepilot-desktop`                 |
-| Run UI tests (Playwright)     | `pnpm test:ui`                                                        |
-| Run Windows native smoke test | `pnpm test:desktop`                                                   |
-| Format, lint & typecheck      | `pnpm format`, `pnpm lint`, `pnpm typecheck`                          |
-| Regenerate TS/JSON bindings   | `pnpm bindings`                                                       |
-| Package editions              | `pnpm package:headless` / `pnpm package:client` / `pnpm package:full` |
+| Task                          | Command                                                                |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| Run frontend in browser (dev) | `pnpm dev`                                                             |
+| Run full desktop app (dev)    | `pnpm desktop`                                                         |
+| Build CLI & daemon            | `pnpm cli:build`                                                       |
+| List CLI operations           | `mpc operations`                                                       |
+| Run Rust tests                | `cargo test --workspace --exclude moviepilot-desktop`                  |
+| Run UI tests (Playwright)     | `pnpm test:ui`                                                         |
+| Run Windows native smoke test | `pnpm test:desktop`                                                    |
+| Format, lint & typecheck      | `pnpm format`, `pnpm lint`, `pnpm typecheck`                           |
+| Regenerate TS/JSON bindings   | `pnpm bindings`                                                        |
+| Package editions              | `pnpm package:headless` / `pnpm package:desktop` / `pnpm package:full` |
 
 ## License
 

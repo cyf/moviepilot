@@ -13,7 +13,7 @@ MoviePilot 是一款可自行部署的媒体自动化应用，支持电影、剧
 可在 [GitHub Releases](https://github.com/cyf/moviepilot/releases) 下载预构建包：
 
 - **`full`**：桌面端 + 后台服务 + 命令行（适合本机完整使用）。
-- **`client`**：仅桌面客户端（用于连接远程后台服务）。
+- **`desktop`**：仅桌面客户端（用于连接远程后台服务）。
 - **`headless`**：仅后台服务 + 命令行（适合无桌面环境的服务器；Linux 提供 glibc 和 musl 两种构建）。
 
 三个版本均提供 ZIP 压缩包；Windows 和 macOS 另提供安装程序；Linux 提供 DEB/RPM（glibc），以及适用于 Alpine 的 APK 和 OpenWrt 的 IPK（musl `headless`）。
@@ -137,18 +137,18 @@ pnpm desktop
 - `packages/sdk`：Rust 插件 SDK（`moviepilot-sdk`）
 - `packages/compat`：Python 3.10+ 插件兼容桥（[说明文档](packages/compat/README.md)）
 
-| 任务                           | 命令                                                                  |
-| ------------------------------ | --------------------------------------------------------------------- |
-| 在浏览器中调试前端             | `pnpm dev`                                                            |
-| 启动完整桌面端（开发模式）     | `pnpm desktop`                                                        |
-| 构建命令行与后台服务           | `pnpm cli:build`                                                      |
-| 查看支持的命令行操作           | `mpc operations`                                                      |
-| 运行 Rust 测试                 | `cargo test --workspace --exclude moviepilot-desktop`                 |
-| 运行桌面 UI 测试（Playwright） | `pnpm test:ui`                                                        |
-| 运行 Windows 原生冒烟测试      | `pnpm test:desktop`                                                   |
-| 格式化、代码检查与类型检查     | `pnpm format`、`pnpm lint`、`pnpm typecheck`                          |
-| 重新生成 TS/JSON 绑定          | `pnpm bindings`                                                       |
-| 打包各发行版                   | `pnpm package:headless` / `pnpm package:client` / `pnpm package:full` |
+| 任务                           | 命令                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| 在浏览器中调试前端             | `pnpm dev`                                                             |
+| 启动完整桌面端（开发模式）     | `pnpm desktop`                                                         |
+| 构建命令行与后台服务           | `pnpm cli:build`                                                       |
+| 查看支持的命令行操作           | `mpc operations`                                                       |
+| 运行 Rust 测试                 | `cargo test --workspace --exclude moviepilot-desktop`                  |
+| 运行桌面 UI 测试（Playwright） | `pnpm test:ui`                                                         |
+| 运行 Windows 原生冒烟测试      | `pnpm test:desktop`                                                    |
+| 格式化、代码检查与类型检查     | `pnpm format`、`pnpm lint`、`pnpm typecheck`                           |
+| 重新生成 TS/JSON 绑定          | `pnpm bindings`                                                        |
+| 打包各发行版                   | `pnpm package:headless` / `pnpm package:desktop` / `pnpm package:full` |
 
 ## 许可证
 

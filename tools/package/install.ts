@@ -35,7 +35,7 @@ export function buildInstaller(edition: string, target: string, version: string,
 
 function macInstaller(edition: string, version: string, artifacts: string, output: string, staging: string) {
   const headless = edition === 'headless'
-  const client = edition === 'client'
+  const desktop = edition === 'desktop'
   const run = (program: string, args: string[]) => execFileSync(program, args, { stdio: 'inherit' })
   const root = join(staging, 'root')
   const scripts = join(staging, 'scripts')
@@ -59,10 +59,10 @@ function macInstaller(edition: string, version: string, artifacts: string, outpu
     }
     cpSync(join(staging, 'bridge'), join(root, 'compat', 'bridge'), { recursive: true })
   } else {
-    const apps = client ? root : join(root, 'Applications')
+    const apps = desktop ? root : join(root, 'Applications')
     mkdirSync(apps, { recursive: true })
     run('ditto', [app, join(apps, 'MoviePilot.app')])
-    if (!client) {
+    if (!desktop) {
       const binaries = join(root, 'usr', 'local', 'bin')
       mkdirSync(binaries, { recursive: true })
       for (const name of ['mpc', 'mpd']) {
@@ -70,7 +70,7 @@ function macInstaller(edition: string, version: string, artifacts: string, outpu
       }
     }
     const components = join(staging, 'Components.plist')
-    const bundlePath = client ? 'MoviePilot.app' : 'Applications/MoviePilot.app'
+    const bundlePath = desktop ? 'MoviePilot.app' : 'Applications/MoviePilot.app'
     writeFileSync(
       components,
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -83,7 +83,7 @@ function macInstaller(edition: string, version: string, artifacts: string, outpu
     )
     componentArgs.push('--component-plist', components)
   }
-  if (!client) {
+  if (!desktop) {
     mkdirSync(scripts)
     const installer = headless ? '/usr/local/bin/mp-install' : '/Applications/MoviePilot.app/Contents/MacOS/mp-install'
     const postinstall = join(scripts, 'postinstall')
@@ -98,9 +98,9 @@ function macInstaller(edition: string, version: string, artifacts: string, outpu
     distribution,
     `<?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>MoviePilot${client ? ' Client' : headless ? ' Headless' : ''}</title>
-  <options customize="never" require-scripts="${!client}"/>
-  <domains enable_anywhere="false" enable_localSystem="${!client}" enable_currentUserHome="${client}"/>
+  <title>MoviePilot${desktop ? ' Desktop' : headless ? ' Headless' : ''}</title>
+  <options customize="never" require-scripts="${!desktop}"/>
+  <domains enable_anywhere="false" enable_localSystem="${!desktop}" enable_currentUserHome="${desktop}"/>
   <choices-outline><line choice="payload"/></choices-outline>
   <choice id="payload" visible="false"><pkg-ref id="${identifier}"/></choice>
   <pkg-ref id="${identifier}" version="${version}">payload.pkg</pkg-ref>

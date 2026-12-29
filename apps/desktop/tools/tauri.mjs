@@ -134,7 +134,7 @@ function prepareCompanions() {
         },
       }),
     )
-  } else if (bundle && packageType === 'client') {
+  } else if (bundle && packageType === 'desktop') {
     args.splice(options.length, 0, '--config', JSON.stringify({ bundle: { resources: [] } }))
   }
 }
