@@ -288,6 +288,33 @@ pub(super) fn routes() -> Router<Transport> {
             get(plugin::runtime_capabilities),
         )
         .route("/api/v1/plugin/sidebar_nav", get(plugin::sidebar_nav))
+        .route("/api/v1/plugin/agent_pets", get(plugin::agent_pets))
+        .route(
+            "/api/v1/plugin/runtime/{plugin_id}/data",
+            get(plugin::runtime_data),
+        )
+        .route(
+            "/api/v1/plugin/runtime/{plugin_id}/data/summary",
+            get(plugin::runtime_data_summary),
+        )
+        .route(
+            "/api/v1/plugin/folders",
+            get(plugin::folders).post(plugin::save_folders),
+        )
+        .route(
+            "/api/v1/plugin/folders/{folder_name}",
+            post(plugin::create_folder)
+                .delete(plugin::delete_folder)
+                .patch(plugin::update_folder),
+        )
+        .route(
+            "/api/v1/plugin/folders/{folder_name}/plugins",
+            axum::routing::put(plugin::update_folder_plugins),
+        )
+        .route(
+            "/api/v1/plugin/folders/{folder_name}/plugins/{plugin_id}",
+            axum::routing::put(plugin::assign_folder_plugin).delete(plugin::remove_folder_plugin),
+        )
         .route("/api/v1/plugin/dashboard/meta", get(plugin::dashboard_meta))
         .route(
             "/api/v1/plugin/dashboard/{plugin_id}",
@@ -341,6 +368,14 @@ pub(super) fn routes() -> Router<Transport> {
         .route(
             "/api/v1/history/transfer/{id}/ai-redo",
             post(history::retry_transfer),
+        )
+        .route(
+            "/api/v1/history/transfer/{id}/cleanup-resolved",
+            post(history::cleanup_resolved),
+        )
+        .route(
+            "/api/v1/history/transfer/{id}/discard-corrupt",
+            post(history::discard_corrupt),
         )
         .route(
             "/api/v1/transfer/queue",
