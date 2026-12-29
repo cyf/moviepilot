@@ -120,6 +120,7 @@ struct BotState {
     reply_delay: Option<Duration>,
     replies: Vec<Reply>,
     offsets: Vec<Option<i64>>,
+    commands_history: Vec<Vec<Value>>,
     next_update: i64,
     next_message: i64,
     uncertain_next: bool,
@@ -144,6 +145,7 @@ impl Fixture {
         settings.tmdb_url = server.uri();
         settings.prowlarr_url = server.uri();
         settings.qbittorrent_url = server.uri();
+        settings.musicbrainz_url = format!("{}/ws/2", server.uri());
         settings.download_directory = Some("/downloads/Fixture".into());
         settings.library_path = root.path().join("Library").to_string_lossy().into_owned();
         engine.save_settings(settings).unwrap();
@@ -282,6 +284,17 @@ impl Fixture {
             .respond_with(
                 ResponseTemplate::new(200).set_body_json(json!({"ok":true,"result":true})),
             )
+            .mount(server)
+            .await;
+        let syncing = state.clone();
+        Mock::given(method("POST"))
+            .and(path(format!("/bot{TOKEN}/setMyCommands")))
+            .respond_with(move |request: &Request| {
+                let body: Value = serde_json::from_slice(&request.body).unwrap();
+                let commands = body["commands"].as_array().cloned().unwrap_or_default();
+                syncing.lock().unwrap().commands_history.push(commands);
+                ResponseTemplate::new(200).set_body_json(json!({"ok":true,"result":true}))
+            })
             .mount(server)
             .await;
     }
@@ -1456,4 +1469,492 @@ async fn manual_resource_selection_does_not_create_a_fallback_subscription() {
     assert_eq!(fixture.engine.download_history().unwrap().tasks.len(), 1);
     assert!(fixture.engine.subscriptions().unwrap().is_empty());
     fixture.assert_private_inputs_are_not_persisted();
+}
+
+const MUSIC_ALBUM_ID: &str = "33333333-3333-4333-8333-333333333333";
+const MUSIC_EDITION_ID: &str = "22222222-2222-4222-8222-222222222222";
+const MUSIC_ARTIST_ID: &str = "11111111-1111-4111-8111-111111111111";
+const MUSIC_RECORDING_ID: &str = "44444444-4444-4444-8444-444444444444";
+
+async fn mount_music_mocks(server: &MockServer) {
+    let credits =
+        json!([{"name":"Fixture Artist","artist":{"id":MUSIC_ARTIST_ID,"name":"Fixture Artist"}}]);
+    Mock::given(method("GET"))
+        .and(path("/ws/2/release-group"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "count": 1,
+            "offset": 0,
+            "release-groups": [{
+                "id": MUSIC_ALBUM_ID,
+                "title": "Fixture Album",
+                "primary-type": "Album",
+                "first-release-date": "2024-05-01",
+                "artist-credit": credits
+            }]
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/ws/2/artist"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "count": 0,
+            "offset": 0,
+            "artists": []
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/ws/2/recording"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "count": 1,
+            "offset": 0,
+            "recordings": [{
+                "id": MUSIC_RECORDING_ID,
+                "title": "Fixture Song",
+                "length": 215000,
+                "first-release-date": "2024-05-01",
+                "artist-credit": credits
+            }]
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/ws/2/release-group/{MUSIC_ALBUM_ID}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "id": MUSIC_ALBUM_ID,
+            "title": "Fixture Album",
+            "primary-type": "Album",
+            "first-release-date": "2024-05-01",
+            "artist-credit": credits,
+            "releases": [{
+                "id": MUSIC_EDITION_ID,
+                "title": "Fixture Album",
+                "status": "Official",
+                "date": "2024-05-01"
+            }]
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/ws/2/release/{MUSIC_EDITION_ID}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "id": MUSIC_EDITION_ID,
+            "title": "Fixture Album",
+            "date": "2024-05-01",
+            "status": "Official",
+            "release-group": {"id": MUSIC_ALBUM_ID},
+            "artist-credit": credits,
+            "media": [{
+                "position": 1,
+                "format": "CD",
+                "track-count": 1,
+                "tracks": [{
+                    "id": MUSIC_RECORDING_ID,
+                    "position": 1,
+                    "number": "1",
+                    "title": "Fixture Song",
+                    "length": 215000,
+                    "artist-credit": credits,
+                    "recording": {"id": MUSIC_RECORDING_ID}
+                }]
+            }]
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/ws/2/recording/{MUSIC_RECORDING_ID}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "id": MUSIC_RECORDING_ID,
+            "title": "Fixture Song",
+            "length": 215000,
+            "first-release-date": "2024-05-01",
+            "artist-credit": credits
+        })))
+        .mount(server)
+        .await;
+}
+
+fn copy_plugin_dir(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_plugin_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+async fn install_cloud_notify_plugin(
+    engine: &Arc<Engine>,
+    root: &std::path::Path,
+    enabled_config: bool,
+) -> (String, String) {
+    let shim = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../compat");
+    std::env::set_var("MOVIEPILOT_PYTHON_SHIM", &shim);
+    let package = root.join("plugin_src_cloud_notify");
+    if !package.exists() {
+        copy_plugin_dir(&shim.join("tests/fixtures/cloud_notify"), &package);
+    }
+    let preview = engine
+        .preview_plugin(package.to_string_lossy().into())
+        .await
+        .unwrap();
+    let installed = engine.install_plugin(&preview.token).await.unwrap();
+    let enabled = engine
+        .set_plugin_enabled(&installed.id, &installed.revision, true)
+        .await
+        .unwrap();
+    let current = engine.plugin_configuration("cloud_notify").await.unwrap();
+    let mut values = current.values.clone();
+    values.insert("ENABLED".into(), json!(enabled_config));
+    values.insert("TOKEN".into(), json!("fixture-token"));
+    engine
+        .save_plugin_configuration(PluginConfigurationUpdate {
+            plugin_id: current.plugin_id,
+            installation_revision: current.installation_revision,
+            revision: current.revision,
+            values,
+            secrets: std::collections::BTreeMap::new(),
+        })
+        .await
+        .unwrap();
+    (enabled.id, enabled.revision)
+}
+
+#[tokio::test]
+async fn music_search_and_subscribe_album_and_recording_flows() {
+    let fixture = Fixture::new().await;
+    mount_music_mocks(&fixture.server).await;
+
+    // 1. /music_search returns both album and recording; selecting album shows MusicItem -> Subscribe -> Confirm
+    fixture.text(CHAT, USER, "/music_search Fixture");
+    fixture.cycle().await;
+    let search_text = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(search_text.contains("Fixture Album"));
+    assert!(search_text.contains("Fixture Song"));
+    fixture.choose("select", Some("Fixture Album")).await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Fixture Album"));
+    fixture.choose("subscribe", Some("Subscribe")).await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Confirm this music subscription"));
+    fixture
+        .choose("confirm", Some("Confirm subscription"))
+        .await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Music subscription saved"));
+    assert_eq!(fixture.engine.music_subscriptions().unwrap().len(), 1);
+
+    // 2. Duplicate album subscription via /music_subscribe is rejected cleanly
+    fixture.text(CHAT, USER, "/music_subscribe Fixture");
+    fixture.cycle().await;
+    fixture.choose("select", Some("Fixture Album")).await;
+    fixture
+        .choose("confirm", Some("Confirm subscription"))
+        .await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("already saved"));
+    assert_eq!(fixture.engine.music_subscriptions().unwrap().len(), 1);
+
+    // 3. /music_recording searches recordings and allows subscribing to a recording
+    fixture.text(CHAT, USER, "/music_recording Fixture Song");
+    fixture.cycle().await;
+    let rec_text = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(rec_text.contains("Fixture Song"));
+    fixture.choose("select", Some("Fixture Song")).await;
+    fixture.choose("subscribe", Some("Subscribe")).await;
+    fixture
+        .choose("confirm", Some("Confirm subscription"))
+        .await;
+    assert_eq!(
+        fixture
+            .engine
+            .music_recording_subscriptions()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn music_subscribes_search_now_and_delete_flow() {
+    let fixture = Fixture::new().await;
+    mount_music_mocks(&fixture.server).await;
+
+    fixture.text(CHAT, USER, "/music_subscribe Fixture");
+    fixture.cycle().await;
+    fixture.choose("select", Some("Fixture Album")).await;
+    fixture
+        .choose("confirm", Some("Confirm subscription"))
+        .await;
+    assert_eq!(fixture.engine.music_subscriptions().unwrap().len(), 1);
+
+    // Manage via /music_subscribes: select -> Search now
+    fixture.text(CHAT, USER, "/music_subscribes");
+    fixture.cycle().await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Fixture Album"));
+    fixture.choose("select", Some("Fixture Album")).await;
+    fixture.choose("search", Some("Search now")).await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Music subscription search started"));
+
+    // Manage via /music_subscribes: select -> Delete -> Confirm
+    fixture.text(CHAT, USER, "/music_subscribes");
+    fixture.cycle().await;
+    fixture.choose("select", Some("Fixture Album")).await;
+    fixture.choose("delete", Some("Delete subscription")).await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Confirm deletion of this music subscription"));
+    fixture.choose("confirm", Some("Confirm deletion")).await;
+    assert!(fixture.reply().body["text"]
+        .as_str()
+        .unwrap()
+        .contains("Music subscription deleted"));
+    assert!(fixture.engine.music_subscriptions().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn music_status_reports_library_and_subscription_counts() {
+    let fixture = Fixture::new().await;
+    mount_music_mocks(&fixture.server).await;
+
+    fixture.text(CHAT, USER, "/music_subscribe Fixture");
+    fixture.cycle().await;
+    fixture.choose("select", Some("Fixture Album")).await;
+    fixture
+        .choose("confirm", Some("Confirm subscription"))
+        .await;
+
+    fixture.text(CHAT, USER, "/music_status");
+    fixture.cycle().await;
+    let status = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(status.contains("Music Status"));
+    assert!(status.contains("Album subscriptions: 1"));
+    assert!(status.contains("Recording subscriptions: 0"));
+}
+
+#[tokio::test]
+async fn plugin_commands_sync_help_dispatch_and_disable_safety() {
+    let fixture = Fixture::new().await;
+    let (plugin_id, _rev) =
+        install_cloud_notify_plugin(&fixture.engine, fixture.root.path(), true).await;
+
+    // /help includes music commands and the enabled active plugin's /cloudnotify command;
+    // setMyCommands syncs cloudnotify as well.
+    fixture.text(CHAT, USER, "/help");
+    fixture.cycle().await;
+    let help = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(help.contains("/music_search"));
+    assert!(help.contains("/cloudnotify"));
+    let synced = fixture
+        .bot
+        .lock()
+        .unwrap()
+        .commands_history
+        .last()
+        .cloned()
+        .unwrap_or_default();
+    assert!(synced
+        .iter()
+        .any(|c| c["command"].as_str() == Some("cloudnotify")));
+    assert!(synced
+        .iter()
+        .any(|c| c["command"].as_str() == Some("music_search")));
+
+    // Dispatching /cloudnotify runs the plugin's PluginAction handler (cloud_notify doesn't
+    // register PluginAction, so let's verify unknown command rejection vs plugin error handling,
+    // and test a custom plugin with a PluginAction handler!).
+    fixture.text(CHAT, USER, "/unknown_command_xyz");
+    fixture.cycle().await;
+    assert_eq!(
+        fixture
+            .engine
+            .telegram_history(0)
+            .unwrap()
+            .items
+            .first()
+            .unwrap()
+            .state,
+        TelegramActionState::Rejected
+    );
+
+    // Disable plugin -> /help and setMyCommands no longer include /cloudnotify, and /cloudnotify is rejected
+    let info = fixture
+        .engine
+        .plugin_catalog()
+        .unwrap()
+        .into_iter()
+        .find(|p| p.id == plugin_id)
+        .unwrap();
+    fixture
+        .engine
+        .set_plugin_enabled(&plugin_id, &info.revision, false)
+        .await
+        .unwrap();
+    fixture.text(CHAT, USER, "/help");
+    fixture.cycle().await;
+    let help_after = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(!help_after.contains("/cloudnotify"));
+
+    fixture.text(CHAT, USER, "/cloudnotify");
+    fixture.cycle().await;
+    assert_eq!(
+        fixture
+            .engine
+            .telegram_history(0)
+            .unwrap()
+            .items
+            .first()
+            .unwrap()
+            .state,
+        TelegramActionState::Rejected
+    );
+}
+
+#[tokio::test]
+async fn plugin_command_dispatch_succeeds_and_errors_are_handled_safely() {
+    let fixture = Fixture::new().await;
+    let shim = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../compat");
+    std::env::set_var("MOVIEPILOT_PYTHON_SHIM", &shim);
+    let package = fixture.root.path().join("chat_cmd_plugin");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(
+        package.join("manifest.json"),
+        serde_json::to_string_pretty(&json!({
+            "id": "chat_cmd_plugin",
+            "name": "Chat Command Fixture",
+            "version": "1.0.0",
+            "session_protocol": 1,
+            "runtime": {
+                "kind": "python",
+                "entry": "__init__.py",
+                "class": "ChatCmdPlugin"
+            },
+            "contributions": {
+                "commands": true
+            },
+            "permissions": {
+                "operations": ["plugin_data_get", "plugin_data_save"]
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    std::fs::write(
+        package.join("__init__.py"),
+        r#"
+from app.core.event import Event, eventmanager
+from app.plugins import _PluginBase
+from app.schemas.types import EventType
+
+class ChatCmdPlugin(_PluginBase):
+    plugin_name = "Chat Command Fixture"
+    plugin_version = "1.0.0"
+
+    def init_plugin(self, config=None):
+        pass
+
+    def get_state(self):
+        return True
+
+    def get_form(self):
+        return [], {}
+
+    def get_page(self):
+        return []
+
+    def get_api(self):
+        return []
+
+    def stop_service(self):
+        pass
+
+    def get_command(self):
+        return [
+            {
+                "cmd": "/pingplugin",
+                "event": EventType.PluginAction,
+                "desc": "Ping fixture plugin",
+                "data": {"action": "ping"},
+            },
+            {
+                "cmd": "/failplugin",
+                "event": EventType.PluginAction,
+                "desc": "Fail fixture plugin",
+                "data": {"action": "fail"},
+            },
+        ]
+
+    @eventmanager.register(EventType.PluginAction)
+    def on_action(self, event: Event):
+        action = (event.event_data or {}).get("action")
+        if action == "fail":
+            raise RuntimeError("SECRET_INTERNAL_TRACEBACK_DO_NOT_LEAK")
+        self.save_data("last_args", (event.event_data or {}).get("args", ""))
+"#,
+    )
+    .unwrap();
+
+    let preview = fixture
+        .engine
+        .preview_plugin(package.to_string_lossy().into())
+        .await
+        .unwrap();
+    let installed = fixture.engine.install_plugin(&preview.token).await.unwrap();
+    fixture
+        .engine
+        .set_plugin_enabled(&installed.id, &installed.revision, true)
+        .await
+        .unwrap();
+
+    // Successful dispatch
+    fixture.text(CHAT, USER, "/pingplugin hello world");
+    fixture.cycle().await;
+    let reply_text = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(
+        reply_text.contains("Executed /pingplugin (Chat Command Fixture)"),
+        "unexpected reply: {reply_text:?}"
+    );
+    let saved: Option<Value> = fixture
+        .engine
+        .db
+        .get("plugin_data:chat_cmd_plugin", "last_args")
+        .unwrap()
+        .map(|v: Value| v["value"].clone());
+    assert_eq!(saved, Some(json!("hello world")));
+
+    // Failing plugin command is marked Failed and does not leak raw exception details
+    fixture.text(CHAT, USER, "/failplugin");
+    fixture.cycle().await;
+    let err_reply = fixture.reply().body["text"].as_str().unwrap().to_owned();
+    assert!(!err_reply.contains("SECRET_INTERNAL_TRACEBACK_DO_NOT_LEAK"));
+    assert_eq!(
+        fixture
+            .engine
+            .telegram_history(0)
+            .unwrap()
+            .items
+            .first()
+            .unwrap()
+            .state,
+        TelegramActionState::Failed
+    );
 }

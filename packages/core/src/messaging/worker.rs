@@ -9,6 +9,7 @@ use super::{
     types::*,
 };
 use crate::{service::now, AppError, Engine, Result};
+use sha2::{Digest, Sha256};
 use std::{sync::Arc, time::Duration};
 
 fn changed() -> AppError {
@@ -31,7 +32,11 @@ fn safe_code(error: &AppError) -> String {
 fn error_text(language: &str, error: &AppError) -> String {
     let text = match error.code.as_str() {
         "telegram_session" | "expired_search" | "telegram_selection_changed" => phrase(language,"This choice has expired or changed. Start a new search.","此选项已过期或发生变化，请重新搜索。"),
-        "duplicate" | "download_duplicate" | "subscription_exists" => phrase(language,"This item is already saved or downloading. Review downloads or subscriptions in the app.","此项目已保存或正在下载，请在应用中检查下载或订阅。"),
+        "duplicate"
+        | "download_duplicate"
+        | "subscription_exists"
+        | "music_subscription_duplicate"
+        | "music_recording_subscription_duplicate" => phrase(language,"This item is already saved or downloading. Review downloads or subscriptions in the app.","此项目已保存或正在下载，请在应用中检查下载或订阅。"),
         "telegram_request" => phrase(language,"Use a displayed choice or /help. Start a title search before choosing a number.","请使用显示的选项或 /help，输入序号前请先搜索名称。"),
         "authentication" | "credentials" => phrase(language,"An integration rejected its credentials. Review the configured connection in the app, then start a new search.","集成服务凭据不可用，请在应用中检查连接配置后重新搜索。"),
         "timeout" | "connection" => phrase(language,"The service could not be reached. Check its connection in the app, then start a new search.","无法连接服务，请在应用中检查连接后重新搜索。"),
@@ -151,6 +156,24 @@ impl Engine {
             .ok_or_else(changed)?
             .bot_username
             .clone();
+        if let Ok(commands) = self.telegram_bot_commands().await {
+            if let Ok(encoded) = serde_json::to_vec(&commands) {
+                let digest = hex::encode(Sha256::digest(&encoded));
+                if runtime.commands_digest.as_deref() != Some(digest.as_str()) {
+                    match connection.transport.set_my_commands(&commands).await {
+                        Ok(()) => {
+                            connection.guard(self, || {
+                                runtime.commands_digest = Some(digest);
+                                self.db.put("telegram_runtime", "main", runtime)
+                            })?;
+                        }
+                        Err(error) => {
+                            tracing::warn!(code = %safe_code(&error), "Telegram setMyCommands sync deferred");
+                        }
+                    }
+                }
+            }
+        }
         self.telegram_send_pending(connection).await?;
         let mut processed = self.telegram_process_pending(connection, &bot).await?;
         if runtime.webhook_checked_at.is_some_and(|checked| {
@@ -258,6 +281,10 @@ impl Engine {
                         "duplicate"
                             | "subscription_exists"
                             | "subscription_changed"
+                            | "music_subscription_duplicate"
+                            | "music_recording_subscription_duplicate"
+                            | "music_subscription_changed"
+                            | "music_recording_subscription_changed"
                             | "download_destination_changed"
                             | "download_connection_changed"
                             | "telegram_selection_changed"

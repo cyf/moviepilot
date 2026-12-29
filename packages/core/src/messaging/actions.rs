@@ -1,17 +1,29 @@
 //! Conversation actions reuse native metadata, coverage and download services.
 use super::{
     config::TelegramConnection,
-    session::{DestinationChoice, ResourceChoice},
+    conversation::phrase,
+    session::{
+        DestinationChoice, MusicCandidate, MusicSubscribeTarget, MusicSubscriptionEntry,
+        ResourceChoice,
+    },
+    telegram::TelegramBotCommand,
 };
 use crate::{
     automation,
     downloads::source,
     filters::rules,
     models::*,
+    music::{
+        recording_subscriptions::{
+            MusicRecordingSubscriptionConfig, MusicRecordingSubscriptionRequest,
+        },
+        subscriptions::{MusicSubscriptionConfig, MusicSubscriptionRequest},
+    },
     providers::CatalogProvider,
     service::{lock, now},
     AppError, Engine, Result,
 };
+use serde_json::{json, Value};
 use std::{
     collections::HashSet,
     sync::{
@@ -504,5 +516,529 @@ impl Engine {
         connection.guard(self, || {
             self.start_subscription_search_reviewed(&subscription.id, &subscription.revision)
         })
+    }
+
+    pub(super) async fn telegram_music_search(
+        &self,
+        query: &str,
+        include_albums: bool,
+        include_recordings: bool,
+    ) -> Result<Vec<MusicCandidate>> {
+        let trimmed = query.trim();
+        if trimmed.is_empty() || trimmed.len() > 200 {
+            return Err(AppError::new(
+                "telegram_request",
+                "Provide a non-empty music search query.",
+            ));
+        }
+        let mut candidates = Vec::new();
+        match (include_albums, include_recordings) {
+            (true, true) => {
+                let (albums_res, recordings_res) = tokio::join!(
+                    self.music_search(trimmed, 1),
+                    self.music_recordings(trimmed, 1)
+                );
+                match (albums_res, recordings_res) {
+                    (Err(err), Err(_)) => return Err(err),
+                    (albums, recordings) => {
+                        if let Ok(page) = albums {
+                            for album in page.albums {
+                                candidates.push(MusicCandidate::Album(album));
+                            }
+                        }
+                        if let Ok(page) = recordings {
+                            for recording in page.recordings {
+                                candidates.push(MusicCandidate::Recording(recording));
+                            }
+                        }
+                    }
+                }
+            }
+            (true, false) => {
+                let page = self.music_search(trimmed, 1).await?;
+                for album in page.albums {
+                    candidates.push(MusicCandidate::Album(album));
+                }
+            }
+            (false, true) => {
+                let page = self.music_recordings(trimmed, 1).await?;
+                for recording in page.recordings {
+                    candidates.push(MusicCandidate::Recording(recording));
+                }
+            }
+            (false, false) => {}
+        }
+        candidates.truncate(100);
+        Ok(candidates)
+    }
+
+    pub(super) async fn telegram_music_target(
+        &self,
+        candidate: &MusicCandidate,
+    ) -> Result<MusicSubscribeTarget> {
+        match candidate {
+            MusicCandidate::Album(album) => {
+                let target = self
+                    .create_music_acquisition_target(&album.id, None)
+                    .await?;
+                Ok(MusicSubscribeTarget::Album(Box::new(target)))
+            }
+            MusicCandidate::Recording(recording) => {
+                let target = self
+                    .music_recording_acquisition_target(&recording.id)
+                    .await?;
+                Ok(MusicSubscribeTarget::Recording(Box::new(target)))
+            }
+        }
+    }
+
+    pub(super) fn telegram_music_subscribe(
+        &self,
+        connection: &TelegramConnection,
+        target: &MusicSubscribeTarget,
+    ) -> Result<String> {
+        connection.guard(self, || match target {
+            MusicSubscribeTarget::Album(target) => {
+                let sub = self.save_music_subscription(MusicSubscriptionRequest {
+                    id: None,
+                    expected_revision: None,
+                    target_id: target.id.clone(),
+                    config: MusicSubscriptionConfig {
+                        enabled: true,
+                        min_seeders: 1,
+                        ..Default::default()
+                    },
+                })?;
+                Ok(sub.id)
+            }
+            MusicSubscribeTarget::Recording(target) => {
+                let sub =
+                    self.save_music_recording_subscription(MusicRecordingSubscriptionRequest {
+                        id: None,
+                        expected_revision: None,
+                        target_id: target.id.clone(),
+                        config: MusicRecordingSubscriptionConfig {
+                            enabled: true,
+                            min_seeders: 1,
+                            ..Default::default()
+                        },
+                    })?;
+                Ok(sub.id)
+            }
+        })
+    }
+
+    pub(super) fn telegram_music_subscriptions(&self) -> Result<Vec<MusicSubscriptionEntry>> {
+        let mut entries: Vec<MusicSubscriptionEntry> = self
+            .music_subscriptions()?
+            .into_iter()
+            .map(|sub| MusicSubscriptionEntry::Album(Box::new(sub)))
+            .chain(
+                self.music_recording_subscriptions()?
+                    .into_iter()
+                    .map(|sub| MusicSubscriptionEntry::Recording(Box::new(sub))),
+            )
+            .collect();
+        entries.sort_by(|a, b| a.title().cmp(b.title()).then_with(|| a.id().cmp(b.id())));
+        entries.truncate(1000);
+        Ok(entries)
+    }
+
+    pub(super) fn telegram_music_subscription_refresh(
+        &self,
+        entry: &MusicSubscriptionEntry,
+    ) -> Result<Option<MusicSubscriptionEntry>> {
+        match entry {
+            MusicSubscriptionEntry::Album(sub) => Ok(self
+                .music_subscriptions()?
+                .into_iter()
+                .find(|saved| saved.id == sub.id)
+                .map(|saved| MusicSubscriptionEntry::Album(Box::new(saved)))),
+            MusicSubscriptionEntry::Recording(sub) => Ok(self
+                .music_recording_subscriptions()?
+                .into_iter()
+                .find(|saved| saved.id == sub.id)
+                .map(|saved| MusicSubscriptionEntry::Recording(Box::new(saved)))),
+        }
+    }
+
+    pub(super) fn telegram_music_subscription_search(
+        self: &Arc<Self>,
+        connection: &TelegramConnection,
+        entry: &MusicSubscriptionEntry,
+    ) -> Result<Job> {
+        connection.guard(self, || match entry {
+            MusicSubscriptionEntry::Album(sub) => self.start_music_subscription_search(&sub.id),
+            MusicSubscriptionEntry::Recording(sub) => {
+                self.start_music_recording_subscription_search(&sub.id)
+            }
+        })
+    }
+
+    pub(super) fn telegram_music_subscription_delete(
+        &self,
+        connection: &TelegramConnection,
+        entry: &MusicSubscriptionEntry,
+    ) -> Result<()> {
+        connection.guard(self, || match entry {
+            MusicSubscriptionEntry::Album(sub) => {
+                self.delete_music_subscription(&sub.id, &sub.revision)
+            }
+            MusicSubscriptionEntry::Recording(sub) => {
+                self.delete_music_recording_subscription(&sub.id, &sub.revision)
+            }
+        })
+    }
+
+    pub(super) fn telegram_music_status(&self, language: &str) -> Result<String> {
+        let library = self.music_library(1)?;
+        let groups = self.music_library_groups(1)?;
+        let album_subs = self.music_subscription_progress()?;
+        let recording_subs = self.music_recording_subscription_progresses()?;
+        let album_acquisitions = self.music_acquisitions(1)?;
+        let recording_acquisitions = self.music_recording_acquisitions(1)?;
+        let lines = [
+            phrase(language, "Music Status", "音乐状态").to_owned(),
+            format!(
+                "{}: {} {} · {} {}",
+                phrase(language, "Library", "音乐库"),
+                library.total,
+                phrase(language, "tracks", "首曲目"),
+                groups.total,
+                phrase(language, "albums", "张专辑")
+            ),
+            format!(
+                "{}: {} · {}: {}",
+                phrase(language, "Album subscriptions", "专辑订阅"),
+                album_subs.len(),
+                phrase(language, "Recording subscriptions", "单曲订阅"),
+                recording_subs.len()
+            ),
+            format!(
+                "{}: {} · {}: {}",
+                phrase(language, "Album acquisitions", "专辑获取任务"),
+                album_acquisitions.total,
+                phrase(language, "Recording acquisitions", "单曲获取任务"),
+                recording_acquisitions.total
+            ),
+        ];
+        Ok(lines.join("\n"))
+    }
+
+    pub(super) async fn telegram_plugin_commands(
+        self: &Arc<Self>,
+    ) -> Result<Vec<PluginChatCommand>> {
+        let mut commands = Vec::new();
+        let mut seen = HashSet::new();
+        for info in self.plugin_catalog()? {
+            if !info.enabled
+                || info.error_code.is_some()
+                || !info
+                    .manifest
+                    .as_ref()
+                    .is_some_and(|m| m.uses_session() && m.contributions.commands)
+            {
+                continue;
+            }
+            let plugin_name = info
+                .manifest
+                .as_ref()
+                .map(|m| m.name.clone())
+                .unwrap_or_else(|| info.id.clone());
+            if self
+                .ensure_python_plugin_initialized(&info.id)
+                .await
+                .is_err()
+            {
+                continue;
+            }
+            let active = matches!(
+                self.invoke_plugin(&info.id, "plugin.state", json!({}))
+                    .await,
+                Ok(Value::Bool(true))
+            );
+            if !active {
+                continue;
+            }
+            let Ok(Value::Array(items)) = self
+                .invoke_plugin(&info.id, "plugin.commands", json!({}))
+                .await
+            else {
+                continue;
+            };
+            for item in items {
+                let Some(raw_cmd) = item.get("cmd").and_then(Value::as_str) else {
+                    continue;
+                };
+                let trimmed = raw_cmd.trim();
+                if trimmed.is_empty()
+                    || trimmed.len() > 64
+                    || trimmed.chars().any(char::is_whitespace)
+                {
+                    continue;
+                }
+                let normalized = if trimmed.starts_with('/') {
+                    trimmed.to_ascii_lowercase()
+                } else {
+                    format!("/{}", trimmed.to_ascii_lowercase())
+                };
+                if is_builtin_command(&normalized) || !seen.insert(normalized.clone()) {
+                    continue;
+                }
+                let event = item
+                    .get("event")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned);
+                let func = item
+                    .get("func")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty() && s.len() <= 256)
+                    .map(str::to_owned);
+                if event.is_none() && func.is_none() {
+                    continue;
+                }
+                let description = item
+                    .get("desc")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .unwrap_or("")
+                    .to_owned();
+                let data = item.get("data").cloned().unwrap_or_else(|| json!({}));
+                commands.push(PluginChatCommand {
+                    plugin_id: info.id.clone(),
+                    plugin_name: plugin_name.clone(),
+                    command: normalized,
+                    description,
+                    event,
+                    func,
+                    data,
+                });
+            }
+        }
+        Ok(commands)
+    }
+
+    pub(super) async fn telegram_dispatch_plugin_command(
+        self: &Arc<Self>,
+        cmd: &PluginChatCommand,
+        args: &str,
+        chat_id: &str,
+        user_id: &str,
+        language: &str,
+    ) -> Result<String> {
+        let info = self
+            .plugin_catalog()?
+            .into_iter()
+            .find(|p| p.id == cmd.plugin_id)
+            .ok_or_else(|| AppError::new("plugin_disabled", "Plugin is not installed."))?;
+        if !info.enabled || info.error_code.is_some() {
+            return Err(AppError::new(
+                "plugin_disabled",
+                "Enable the plugin before running its command.",
+            ));
+        }
+        self.ensure_python_plugin_initialized(&cmd.plugin_id)
+            .await?;
+        let active = matches!(
+            self.invoke_plugin(&cmd.plugin_id, "plugin.state", json!({}))
+                .await,
+            Ok(Value::Bool(true))
+        );
+        if !active {
+            return Err(AppError::new(
+                "plugin_disabled",
+                "Activate the plugin before running its command.",
+            ));
+        }
+        let mut payload = match &cmd.data {
+            Value::Object(map) => map.clone(),
+            _ => serde_json::Map::new(),
+        };
+        payload
+            .entry("command".to_string())
+            .or_insert_with(|| json!(cmd.command));
+        payload
+            .entry("args".to_string())
+            .or_insert_with(|| json!(args.trim()));
+        payload
+            .entry("text".to_string())
+            .or_insert_with(|| json!(args.trim()));
+        payload
+            .entry("chat_id".to_string())
+            .or_insert_with(|| json!(chat_id));
+        payload
+            .entry("user_id".to_string())
+            .or_insert_with(|| json!(user_id));
+        payload
+            .entry("channel".to_string())
+            .or_insert_with(|| json!("Telegram"));
+
+        let result = if let Some(event) = &cmd.event {
+            self.invoke_plugin(
+                &cmd.plugin_id,
+                "plugin.event",
+                json!({
+                    "event": event,
+                    "data": Value::Object(payload),
+                }),
+            )
+            .await?
+        } else if let Some(func) = &cmd.func {
+            self.invoke_plugin(
+                &cmd.plugin_id,
+                "plugin.call",
+                json!({
+                    "handle": func,
+                    "args": [],
+                    "kwargs": Value::Object(payload),
+                }),
+            )
+            .await?
+        } else {
+            return Err(AppError::new(
+                "plugin_command",
+                "Plugin command has no dispatch target.",
+            ));
+        };
+
+        let reply = match &result {
+            Value::String(text) if !text.trim().is_empty() => text.trim().to_owned(),
+            Value::Object(map) => map
+                .get("message")
+                .or_else(|| map.get("text"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .unwrap_or_else(|| default_plugin_reply(cmd, language)),
+            _ => default_plugin_reply(cmd, language),
+        };
+        Ok(reply)
+    }
+
+    pub(super) async fn telegram_bot_commands(self: &Arc<Self>) -> Result<Vec<TelegramBotCommand>> {
+        let mut commands = vec![
+            TelegramBotCommand {
+                command: "help".into(),
+                description: "Show available commands".into(),
+            },
+            TelegramBotCommand {
+                command: "search".into(),
+                description: "Search movies and TV shows".into(),
+            },
+            TelegramBotCommand {
+                command: "subscribe".into(),
+                description: "Subscribe to a movie or TV show".into(),
+            },
+            TelegramBotCommand {
+                command: "upgrade".into(),
+                description: "Subscribe with quality upgrades".into(),
+            },
+            TelegramBotCommand {
+                command: "subscribes".into(),
+                description: "Manage movie and TV subscriptions".into(),
+            },
+            TelegramBotCommand {
+                command: "downloading".into(),
+                description: "View active downloads".into(),
+            },
+            TelegramBotCommand {
+                command: "music_search".into(),
+                description: "Search music albums and recordings".into(),
+            },
+            TelegramBotCommand {
+                command: "music_recording".into(),
+                description: "Search music recordings".into(),
+            },
+            TelegramBotCommand {
+                command: "music_subscribe".into(),
+                description: "Subscribe to an album or recording".into(),
+            },
+            TelegramBotCommand {
+                command: "music_subscribes".into(),
+                description: "Manage music subscriptions".into(),
+            },
+            TelegramBotCommand {
+                command: "music_status".into(),
+                description: "View music library and subscription status".into(),
+            },
+            TelegramBotCommand {
+                command: "cancel".into(),
+                description: "Cancel the current conversation".into(),
+            },
+        ];
+        let mut seen: HashSet<String> = commands.iter().map(|c| c.command.clone()).collect();
+        for plugin_cmd in self.telegram_plugin_commands().await? {
+            if commands.len() >= 100 {
+                break;
+            }
+            let bare = plugin_cmd.command.trim_start_matches('/').to_owned();
+            if bare.is_empty()
+                || bare.len() > 32
+                || !bare
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+                || !seen.insert(bare.clone())
+            {
+                continue;
+            }
+            let desc: String = if plugin_cmd.description.is_empty() {
+                plugin_cmd.plugin_name.chars().take(256).collect()
+            } else {
+                plugin_cmd.description.chars().take(256).collect()
+            };
+            if desc.is_empty() {
+                continue;
+            }
+            commands.push(TelegramBotCommand {
+                command: bare,
+                description: desc,
+            });
+        }
+        Ok(commands)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct PluginChatCommand {
+    pub plugin_id: String,
+    pub plugin_name: String,
+    pub command: String,
+    pub description: String,
+    pub event: Option<String>,
+    pub func: Option<String>,
+    pub data: Value,
+}
+
+fn is_builtin_command(command: &str) -> bool {
+    matches!(
+        command,
+        "/help"
+            | "/start"
+            | "/cancel"
+            | "/subscribes"
+            | "/downloading"
+            | "/search"
+            | "/subscribe"
+            | "/upgrade"
+            | "/noai"
+            | "/music_search"
+            | "/music"
+            | "/music_recording"
+            | "/recording"
+            | "/music_subscribe"
+            | "/music_subscribes"
+            | "/music_status"
+    )
+}
+
+fn default_plugin_reply(cmd: &PluginChatCommand, language: &str) -> String {
+    if language.starts_with("zh") {
+        format!("已执行 {}（{}）。", cmd.command, cmd.plugin_name)
+    } else {
+        format!("Executed {} ({}).", cmd.command, cmd.plugin_name)
     }
 }

@@ -2,7 +2,7 @@
 //! that can supply provider IDs, filesystem paths or arbitrary operations.
 use super::{
     config::TelegramConnection,
-    session::{Intent, Session, View},
+    session::{Intent, MusicIntent, Session, View},
     store::Envelope,
     telegram::{TelegramChatKind, TelegramEvent},
 };
@@ -185,6 +185,9 @@ impl Engine {
                         View::Subscription { entry } | View::Delete { entry } => {
                             Some(entry.id.clone())
                         }
+                        View::MusicSubscription { entry } | View::MusicDelete { entry } => {
+                            Some(entry.id().to_owned())
+                        }
                         _ => None,
                     };
                 }
@@ -238,11 +241,16 @@ impl Engine {
                             View::Media { page, .. }
                             | View::Seasons { page, .. }
                             | View::Resources { page, .. }
-                            | View::Destinations { page, .. } => *page * 8,
-                            View::Subscriptions { page, .. } => *page * 6,
+                            | View::Destinations { page, .. }
+                            | View::MusicMedia { page, .. } => *page * 8,
+                            View::Subscriptions { page, .. }
+                            | View::MusicSubscriptions { page, .. } => *page * 6,
                             _ => return Err(request()),
                         };
-                        let limit = if matches!(session.view, View::Subscriptions { .. }) {
+                        let limit = if matches!(
+                            session.view,
+                            View::Subscriptions { .. } | View::MusicSubscriptions { .. }
+                        ) {
                             6
                         } else {
                             8
@@ -263,30 +271,156 @@ impl Engine {
                 let language = self.settings()?.language;
                 let (command, tail) = text.split_once(' ').unwrap_or((&text, ""));
                 let view = match command.to_ascii_lowercase().as_str() {
-                    "/help" | "/start" | "帮助" => done(phrase(&language,
-                        "Send a movie or TV title to search. /search TITLE searches resources; /subscribe TITLE subscribes; /upgrade TITLE enables upgrades. /subscribes manages subscriptions. /downloading shows downloads. /cancel closes the conversation. Choose a displayed button or a page-relative number; 0 auto-selects the best matching resource and may save a subscription for remaining coverage. Every download, subscription or deletion requires its own confirmation.",
-                        "发送电影或电视剧名称开始搜索。/search 名称 搜索资源；/subscribe 名称 创建订阅；/upgrade 名称 创建洗版订阅。/subscribes 管理订阅；/downloading 查看下载；/cancel 取消会话。点击按钮或输入当前页的序号，输入 0 自动选择最优匹配资源，并可能为剩余缺口保存订阅。下载、订阅和删除均需单独确认。")),
-                    "/cancel" | "取消" => done(phrase(&language, "Conversation cancelled.", "已取消会话。")),
+                    "/help" | "/start" | "帮助" => {
+                        let plugin_commands =
+                            self.telegram_plugin_commands().await.unwrap_or_default();
+                        done(self.telegram_help_text(&language, &plugin_commands))
+                    }
+                    "/cancel" | "取消" => {
+                        done(phrase(&language, "Conversation cancelled.", "已取消会话。"))
+                    }
                     "/subscribes" | "订阅列表" => self.telegram_subscription_list()?,
                     "/downloading" | "下载列表" => self.telegram_download_view(&language)?,
-                    _ => {
+                    "/music_subscribes" | "音乐订阅列表" => View::MusicSubscriptions {
+                        entries: self.telegram_music_subscriptions()?,
+                        page: 0,
+                    },
+                    "/music_status" | "音乐状态" => {
+                        done(self.telegram_music_status(&language)?)
+                    }
+                    "/music_search" | "/music" | "音乐搜索" | "搜歌" => {
+                        if tail.trim().is_empty() {
+                            return Err(request());
+                        }
+                        let candidates = self
+                            .telegram_read(connection, self.telegram_music_search(tail, true, true))
+                            .await?;
+                        View::MusicMedia {
+                            intent: MusicIntent::Search,
+                            query: tail.trim().into(),
+                            candidates,
+                            page: 0,
+                        }
+                    }
+                    "/music_recording" | "/recording" | "单曲搜索" => {
+                        if tail.trim().is_empty() {
+                            return Err(request());
+                        }
+                        let candidates = self
+                            .telegram_read(
+                                connection,
+                                self.telegram_music_search(tail, false, true),
+                            )
+                            .await?;
+                        View::MusicMedia {
+                            intent: MusicIntent::Search,
+                            query: tail.trim().into(),
+                            candidates,
+                            page: 0,
+                        }
+                    }
+                    "/music_subscribe" | "音乐订阅" => {
+                        if tail.trim().is_empty() {
+                            return Err(request());
+                        }
+                        let candidates = self
+                            .telegram_read(connection, self.telegram_music_search(tail, true, true))
+                            .await?;
+                        View::MusicMedia {
+                            intent: MusicIntent::Subscribe,
+                            query: tail.trim().into(),
+                            candidates,
+                            page: 0,
+                        }
+                    }
+                    "/search" | "搜索" | "下载" | "/subscribe" | "订阅" | "/upgrade" | "洗版"
+                    | "/noai" => {
                         let (intent, query) = match command.to_ascii_lowercase().as_str() {
                             "/search" | "搜索" | "下载" => (Intent::Research, tail),
                             "/subscribe" | "订阅" => (Intent::Subscribe, tail),
                             "/upgrade" | "洗版" => (Intent::Upgrade, tail),
-                            "/noai" => (Intent::Search, tail),
-                            _ if command.starts_with('/') => return Err(request()),
-                            _ => (Intent::Search, text.as_str()),
+                            _ => (Intent::Search, tail),
                         };
-                        if query.trim().is_empty() { return Err(request()); }
-                        let candidates = self.telegram_read(connection, self.telegram_media(query, &language)).await?;
+                        if query.trim().is_empty() {
+                            return Err(request());
+                        }
+                        let candidates = self
+                            .telegram_read(connection, self.telegram_media(query, &language))
+                            .await?;
                         let season_hint = self.recognition_words(&[])?.recognize(query)?.season;
-                        View::Media { intent, query: query.into(), candidates, page: 0, season_hint }
+                        View::Media {
+                            intent,
+                            query: query.into(),
+                            candidates,
+                            page: 0,
+                            season_hint,
+                        }
+                    }
+                    _ if command.starts_with('/') => {
+                        let lower = command.to_ascii_lowercase();
+                        let plugin_commands = self.telegram_plugin_commands().await?;
+                        let Some(matched) = plugin_commands
+                            .into_iter()
+                            .find(|item| item.command == lower)
+                        else {
+                            return Err(request());
+                        };
+                        let reply = self
+                            .telegram_dispatch_plugin_command(
+                                &matched,
+                                tail,
+                                &action.history.chat_id,
+                                &action.history.user_id,
+                                &language,
+                            )
+                            .await?;
+                        done(reply)
+                    }
+                    _ => {
+                        let query = text.as_str();
+                        if query.trim().is_empty() {
+                            return Err(request());
+                        }
+                        let candidates = self
+                            .telegram_read(connection, self.telegram_media(query, &language))
+                            .await?;
+                        let season_hint = self.recognition_words(&[])?.recognize(query)?.season;
+                        View::Media {
+                            intent: Intent::Search,
+                            query: query.into(),
+                            candidates,
+                            page: 0,
+                            season_hint,
+                        }
                     }
                 };
                 Ok(self.telegram_session(connection, action, language, view))
             }
         }
+    }
+
+    fn telegram_help_text(
+        &self,
+        language: &str,
+        plugin_commands: &[super::actions::PluginChatCommand],
+    ) -> String {
+        let mut lines = vec![phrase(
+            language,
+            "Send a movie or TV title to search. /search TITLE searches resources; /subscribe TITLE subscribes; /upgrade TITLE enables upgrades. /subscribes manages subscriptions. /downloading shows downloads. /music_search QUERY searches albums and recordings; /music_recording QUERY searches recordings; /music_subscribe QUERY subscribes to music; /music_subscribes manages music subscriptions; /music_status shows music status. /cancel closes the conversation. Choose a displayed button or a page-relative number; 0 auto-selects the best matching resource and may save a subscription for remaining coverage. Every download, subscription or deletion requires its own confirmation.",
+            "发送电影或电视剧名称开始搜索。/search 名称 搜索资源；/subscribe 名称 创建订阅；/upgrade 名称 创建洗版订阅。/subscribes 管理订阅；/downloading 查看下载。/music_search 关键词 搜索专辑与单曲；/music_recording 关键词 搜索单曲；/music_subscribe 关键词 订阅音乐；/music_subscribes 管理音乐订阅；/music_status 查看音乐状态。/cancel 取消会话。点击按钮或输入当前页的序号，输入 0 自动选择最优匹配资源，并可能为剩余缺口保存订阅。下载、订阅和删除均需单独确认。",
+        )
+        .to_owned()];
+        if !plugin_commands.is_empty() {
+            lines.push(phrase(language, "Plugin commands:", "插件命令:").to_owned());
+            for cmd in plugin_commands.iter().take(20) {
+                if cmd.description.is_empty() {
+                    lines.push(format!("{} ({})", cmd.command, cmd.plugin_name));
+                } else {
+                    lines.push(format!("{} - {}", cmd.command, cmd.description));
+                }
+            }
+        }
+        lines.join("\n")
     }
 
     fn telegram_subscription_list(&self) -> Result<View> {
@@ -415,7 +549,16 @@ impl Engine {
         let language = session.language.clone();
         if matches!(
             verb,
-            "cancel" | "list" | "downloads" | "confirm" | "delete" | "search" | "refresh" | "auto"
+            "cancel"
+                | "list"
+                | "music_list"
+                | "downloads"
+                | "subscribe"
+                | "confirm"
+                | "delete"
+                | "search"
+                | "refresh"
+                | "auto"
         ) && index != 0
         {
             return Err(request());
@@ -423,6 +566,10 @@ impl Engine {
         let view = match verb {
             "cancel" => done(phrase(&language, "Conversation cancelled.", "已取消会话。")),
             "list" => self.telegram_subscription_list()?,
+            "music_list" => View::MusicSubscriptions {
+                entries: self.telegram_music_subscriptions()?,
+                page: 0,
+            },
             "downloads" => self.telegram_download_view(&language)?,
             "auto" => match session.view.clone() {
                 View::Resources {
@@ -455,7 +602,11 @@ impl Engine {
                         page, resources, ..
                     } => (page, resources.len(), 8),
                     View::Destinations { page, choices, .. } => (page, choices.len(), 8),
+                    View::MusicMedia {
+                        page, candidates, ..
+                    } => (page, candidates.len(), 8),
                     View::Subscriptions { page, entries } => (page, entries.len(), 6),
+                    View::MusicSubscriptions { page, entries } => (page, entries.len(), 6),
                     _ => return Err(request()),
                 };
                 if index > total.saturating_sub(1) / size
@@ -554,6 +705,25 @@ impl Engine {
                 View::Subscriptions { entries, .. } => View::Subscription {
                     entry: entries.get(index).ok_or_else(request)?.clone(),
                 },
+                View::MusicMedia {
+                    intent, candidates, ..
+                } => {
+                    let candidate = candidates.get(index).ok_or_else(request)?;
+                    let target = self
+                        .telegram_read(connection, self.telegram_music_target(candidate))
+                        .await?;
+                    match intent {
+                        MusicIntent::Search => View::MusicItem { target },
+                        MusicIntent::Subscribe => View::MusicSubscribe { target },
+                    }
+                }
+                View::MusicSubscriptions { entries, .. } => View::MusicSubscription {
+                    entry: entries.get(index).ok_or_else(request)?.clone(),
+                },
+                _ => return Err(request()),
+            },
+            "subscribe" => match session.view.clone() {
+                View::MusicItem { target } => View::MusicSubscribe { target },
                 _ => return Err(request()),
             },
             "confirm" => match session.view.clone() {
@@ -595,10 +765,31 @@ impl Engine {
                     action.history.subscription_id = Some(entry.id);
                     done(phrase(&language, "Subscription deleted.", "已删除订阅。"))
                 }
+                View::MusicSubscribe { target } => {
+                    let sub_id = self.telegram_music_subscribe(connection, &target)?;
+                    action.history.subscription_id = Some(sub_id);
+                    done(phrase(
+                        &language,
+                        "Music subscription saved. Use /music_subscribes to manage subscriptions.",
+                        "已保存音乐订阅，可使用 /music_subscribes 管理。",
+                    ))
+                }
+                View::MusicDelete { entry } => {
+                    self.telegram_music_subscription_delete(connection, &entry)?;
+                    action.history.subscription_id = Some(entry.id().to_owned());
+                    done(phrase(
+                        &language,
+                        "Music subscription deleted.",
+                        "已删除音乐订阅。",
+                    ))
+                }
                 _ => return Err(request()),
             },
             "delete" => match &session.view {
                 View::Subscription { entry } => View::Delete {
+                    entry: entry.clone(),
+                },
+                View::MusicSubscription { entry } => View::MusicDelete {
                     entry: entry.clone(),
                 },
                 _ => return Err(request()),
@@ -614,6 +805,16 @@ impl Engine {
                         "已开始订阅搜索，可在应用中查看任务。",
                     ))
                 }
+                View::MusicSubscription { entry } => {
+                    let job = self.telegram_music_subscription_search(connection, entry)?;
+                    action.history.job_id = Some(job.id);
+                    action.history.subscription_id = Some(entry.id().to_owned());
+                    done(phrase(
+                        &language,
+                        "Music subscription search started. Review its durable job in the app.",
+                        "已开始音乐订阅搜索，可在应用中查看任务。",
+                    ))
+                }
                 _ => return Err(request()),
             },
             "refresh" => match &session.view {
@@ -623,6 +824,15 @@ impl Engine {
                         .subscriptions()?
                         .into_iter()
                         .find(|saved| saved.id == entry.id)
+                        .ok_or_else(stale)?,
+                },
+                View::MusicSubscriptions { .. } => View::MusicSubscriptions {
+                    entries: self.telegram_music_subscriptions()?,
+                    page: 0,
+                },
+                View::MusicSubscription { entry } => View::MusicSubscription {
+                    entry: self
+                        .telegram_music_subscription_refresh(entry)?
                         .ok_or_else(stale)?,
                 },
                 _ => return Err(request()),

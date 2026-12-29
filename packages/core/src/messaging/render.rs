@@ -1,7 +1,10 @@
 //! Plain-text conversation views. Only immutable display facts and opaque choice
 //! indices cross the transport boundary; rendering never executes an action.
 use super::{
-    session::{Intent, Session, View},
+    session::{
+        Intent, MusicCandidate, MusicIntent, MusicSubscribeTarget, MusicSubscriptionEntry, Session,
+        View,
+    },
     telegram::TelegramButton,
 };
 use crate::models::{Media, Subscription};
@@ -182,6 +185,88 @@ fn subscription(lines: &mut Vec<String>, entry: &Subscription, zh: bool) {
         "{}: {}",
         translated(zh, "Minimum seeders", "最少做种数"),
         entry.min_seeders
+    ));
+}
+
+fn music_target_lines(lines: &mut Vec<String>, target: &MusicSubscribeTarget, zh: bool) {
+    match target {
+        MusicSubscribeTarget::Album(target) => {
+            lines.push(format!(
+                "{} · {}",
+                public_text(&target.album.title, 120),
+                translated(zh, "Album", "专辑")
+            ));
+            lines.push(format!(
+                "{}: {}",
+                translated(zh, "Artist", "艺术家"),
+                public_text(&target.album.artist_name, 100)
+            ));
+            if let Some(date) = target.album.release_date.as_deref() {
+                if !date.is_empty() {
+                    lines.push(format!(
+                        "{}: {}",
+                        translated(zh, "Released", "发行日期"),
+                        public_text(date, 20)
+                    ));
+                }
+            }
+            lines.push(format!(
+                "{}: {}",
+                translated(zh, "Tracks", "曲目数"),
+                target.tracks.len()
+            ));
+        }
+        MusicSubscribeTarget::Recording(target) => {
+            lines.push(format!(
+                "{} · {}",
+                public_text(&target.recording.title, 120),
+                translated(zh, "Recording", "单曲")
+            ));
+            lines.push(format!(
+                "{}: {}",
+                translated(zh, "Artist", "艺术家"),
+                public_text(&target.recording.artist_name, 100)
+            ));
+            if let Some(date) = target.recording.first_release_date.as_deref() {
+                if !date.is_empty() {
+                    lines.push(format!(
+                        "{}: {}",
+                        translated(zh, "Released", "发行日期"),
+                        public_text(date, 20)
+                    ));
+                }
+            }
+        }
+    }
+}
+
+fn music_subscription_lines(lines: &mut Vec<String>, entry: &MusicSubscriptionEntry, zh: bool) {
+    let kind = match entry {
+        MusicSubscriptionEntry::Album(_) => translated(zh, "Album", "专辑"),
+        MusicSubscriptionEntry::Recording(_) => translated(zh, "Recording", "单曲"),
+    };
+    lines.push(format!("{} · {kind}", public_text(entry.title(), 120)));
+    lines.push(format!(
+        "{}: {}",
+        translated(zh, "Artist", "艺术家"),
+        public_text(entry.artist(), 100)
+    ));
+    lines.push(
+        translated(
+            zh,
+            if entry.enabled() { "Enabled" } else { "Paused" },
+            if entry.enabled() {
+                "已启用"
+            } else {
+                "已暂停"
+            },
+        )
+        .into(),
+    );
+    lines.push(format!(
+        "{}: {}",
+        translated(zh, "Minimum seeders", "最少做种数"),
+        entry.min_seeders()
     ));
 }
 
@@ -560,6 +645,187 @@ pub(super) fn render(session: &Session) -> (String, Vec<Vec<TelegramButton>>) {
                 session,
                 translated(zh, "Subscriptions", "订阅列表"),
                 "list",
+                0,
+            );
+        }
+        View::MusicMedia {
+            intent,
+            query,
+            candidates,
+            page,
+        } => {
+            let prompt = if *intent == MusicIntent::Subscribe {
+                translated(zh, "Choose music to subscribe", "选择要订阅的音乐")
+            } else {
+                translated(zh, "Choose music to view", "选择要查看的音乐")
+            };
+            lines.push(format!("{prompt}: {}", public_text(query, 200)));
+            for (position, index) in page_range(candidates.len(), *page, PAGE_SIZE).enumerate() {
+                let label = match &candidates[index] {
+                    MusicCandidate::Album(album) => {
+                        let year = album
+                            .release_date
+                            .as_deref()
+                            .filter(|d| !d.is_empty())
+                            .map(|d| format!(" ({})", public_text(d, 12)))
+                            .unwrap_or_default();
+                        format!(
+                            "{}. [{}] {} · {}{}",
+                            position + 1,
+                            translated(zh, "Album", "专辑"),
+                            public_text(&album.title, 72),
+                            public_text(&album.artist_name, 48),
+                            year
+                        )
+                    }
+                    MusicCandidate::Recording(recording) => format!(
+                        "{}. [{}] {} · {}",
+                        position + 1,
+                        translated(zh, "Recording", "单曲"),
+                        public_text(&recording.title, 72),
+                        public_text(&recording.artist_name, 48)
+                    ),
+                };
+                lines.push(label.clone());
+                add_button(&mut keyboard, session, &label, "select", index);
+            }
+            if candidates.is_empty() {
+                lines.push(
+                    translated(
+                        zh,
+                        "No matching music. Send another search query to try again.",
+                        "没有匹配的音乐，请更换关键词重新搜索。",
+                    )
+                    .into(),
+                );
+            }
+            add_pages(
+                &mut keyboard,
+                session,
+                candidates.len(),
+                *page,
+                PAGE_SIZE,
+                zh,
+            );
+        }
+        View::MusicItem { target } => {
+            music_target_lines(&mut lines, target, zh);
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Subscribe", "订阅"),
+                "subscribe",
+                0,
+            );
+        }
+        View::MusicSubscribe { target } => {
+            lines
+                .push(translated(zh, "Confirm this music subscription", "确认此次音乐订阅").into());
+            music_target_lines(&mut lines, target, zh);
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Confirm subscription", "确认订阅"),
+                "confirm",
+                0,
+            );
+        }
+        View::MusicSubscriptions { entries, page } => {
+            lines.push(translated(zh, "Choose a music subscription", "选择音乐订阅").into());
+            for (position, index) in
+                page_range(entries.len(), *page, SUBSCRIPTION_PAGE_SIZE).enumerate()
+            {
+                let entry = &entries[index];
+                let kind = match entry {
+                    MusicSubscriptionEntry::Album(_) => translated(zh, "Album", "专辑"),
+                    MusicSubscriptionEntry::Recording(_) => translated(zh, "Recording", "单曲"),
+                };
+                let status = if entry.enabled() {
+                    translated(zh, "Enabled", "已启用")
+                } else {
+                    translated(zh, "Paused", "已暂停")
+                };
+                let label = format!(
+                    "{}. {} · {} · {kind} · {status}",
+                    position + 1,
+                    public_text(entry.title(), 48),
+                    public_text(entry.artist(), 32)
+                );
+                lines.push(label.clone());
+                add_button(&mut keyboard, session, &label, "select", index);
+            }
+            if entries.is_empty() {
+                lines.push(translated(zh, "No music subscriptions yet.", "暂无音乐订阅。").into());
+            }
+            add_pages(
+                &mut keyboard,
+                session,
+                entries.len(),
+                *page,
+                SUBSCRIPTION_PAGE_SIZE,
+                zh,
+            );
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Refresh", "刷新"),
+                "refresh",
+                0,
+            );
+        }
+        View::MusicSubscription { entry } => {
+            music_subscription_lines(&mut lines, entry, zh);
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Search now", "立即搜索"),
+                "search",
+                0,
+            );
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Delete subscription", "删除订阅"),
+                "delete",
+                0,
+            );
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Music subscriptions", "音乐订阅列表"),
+                "music_list",
+                0,
+            );
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Refresh", "刷新"),
+                "refresh",
+                0,
+            );
+        }
+        View::MusicDelete { entry } => {
+            lines.push(
+                translated(
+                    zh,
+                    "Confirm deletion of this music subscription",
+                    "确认删除此音乐订阅",
+                )
+                .into(),
+            );
+            music_subscription_lines(&mut lines, entry, zh);
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Confirm deletion", "确认删除"),
+                "confirm",
+                0,
+            );
+            add_button(
+                &mut keyboard,
+                session,
+                translated(zh, "Music subscriptions", "音乐订阅列表"),
+                "music_list",
                 0,
             );
         }

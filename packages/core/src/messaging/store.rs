@@ -49,6 +49,8 @@ pub(super) struct Runtime {
     #[serde(default)]
     pub webhook_checked_at: Option<chrono::DateTime<chrono::Utc>>,
     pub bot: Option<TelegramConnectionTest>,
+    #[serde(default)]
+    pub commands_digest: Option<String>,
     pub error_code: Option<String>,
 }
 

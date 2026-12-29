@@ -1,4 +1,13 @@
-use crate::{downloads::connections::DownloadDestination, models::*};
+use crate::{
+    downloads::connections::DownloadDestination,
+    models::*,
+    music::{
+        acquisition::MusicAcquisitionTarget,
+        recording_acquisition::MusicRecordingAcquisitionTarget,
+        recording_subscriptions::MusicRecordingSubscription, subscriptions::MusicSubscription,
+        MusicAlbum, MusicRecording,
+    },
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -8,6 +17,71 @@ pub(super) enum Intent {
     Research,
     Subscribe,
     Upgrade,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum MusicIntent {
+    Search,
+    Subscribe,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum MusicCandidate {
+    Album(MusicAlbum),
+    Recording(MusicRecording),
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum MusicSubscribeTarget {
+    Album(Box<MusicAcquisitionTarget>),
+    Recording(Box<MusicRecordingAcquisitionTarget>),
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum MusicSubscriptionEntry {
+    Album(Box<MusicSubscription>),
+    Recording(Box<MusicRecordingSubscription>),
+}
+
+impl MusicSubscriptionEntry {
+    pub fn id(&self) -> &str {
+        match self {
+            Self::Album(sub) => &sub.id,
+            Self::Recording(sub) => &sub.id,
+        }
+    }
+
+    pub fn title(&self) -> &str {
+        match self {
+            Self::Album(sub) => &sub.target.album.title,
+            Self::Recording(sub) => &sub.target.recording.title,
+        }
+    }
+
+    pub fn artist(&self) -> &str {
+        match self {
+            Self::Album(sub) => &sub.target.album.artist_name,
+            Self::Recording(sub) => &sub.target.recording.artist_name,
+        }
+    }
+
+    pub fn enabled(&self) -> bool {
+        match self {
+            Self::Album(sub) => sub.config.enabled,
+            Self::Recording(sub) => sub.config.enabled,
+        }
+    }
+
+    pub fn min_seeders(&self) -> u32 {
+        match self {
+            Self::Album(sub) => sub.config.min_seeders,
+            Self::Recording(sub) => sub.config.min_seeders,
+        }
+    }
 }
 
 /// Public immutable facts only. Tracker URLs and original provider GUIDs never
@@ -83,6 +157,28 @@ pub(super) enum View {
     },
     Delete {
         entry: Subscription,
+    },
+    MusicMedia {
+        intent: MusicIntent,
+        query: String,
+        candidates: Vec<MusicCandidate>,
+        page: usize,
+    },
+    MusicItem {
+        target: MusicSubscribeTarget,
+    },
+    MusicSubscribe {
+        target: MusicSubscribeTarget,
+    },
+    MusicSubscriptions {
+        entries: Vec<MusicSubscriptionEntry>,
+        page: usize,
+    },
+    MusicSubscription {
+        entry: MusicSubscriptionEntry,
+    },
+    MusicDelete {
+        entry: MusicSubscriptionEntry,
     },
     Done {
         message: String,

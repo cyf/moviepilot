@@ -68,6 +68,12 @@ pub struct TelegramMessage {
     pub message_id: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelegramBotCommand {
+    pub command: String,
+    pub description: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TelegramBot {
     pub id: String,
@@ -489,6 +495,34 @@ impl TelegramTransport {
                 self.client
                     .post(format!("{}answerCallbackQuery", self.prefix))
                     .json(&body),
+                true,
+            )
+            .await?;
+        if result != true {
+            return Err(uncertain());
+        }
+        Ok(())
+    }
+
+    pub async fn set_my_commands(&self, commands: &[TelegramBotCommand]) -> Result<()> {
+        if commands.len() > 100
+            || commands.iter().any(|item| {
+                item.command.is_empty()
+                    || item.command.len() > 32
+                    || !item
+                        .command
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+                    || !text_valid(&item.description, 256, false)
+            })
+        {
+            return Err(input_error());
+        }
+        let result = self
+            .request(
+                self.client
+                    .post(format!("{}setMyCommands", self.prefix))
+                    .json(&json!({ "commands": commands })),
                 true,
             )
             .await?;
