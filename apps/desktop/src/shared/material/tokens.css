@@ -169,10 +169,77 @@
   --mp-elevation-3: 0 4px 10px 3px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
-  transition-duration: 180ms;
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* Scrollbars follow the active color scheme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-bg) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-bg);
+  border-radius: 999px;
+  border: 0.25rem solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-bg-hover);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-bg-active);
+  background-clip: padding-box;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.section-tab:focus-visible,
+.nav-item:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .section-tab.active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 12px;
+    inset-block-end: 3px;
+    border-block-end: 3px solid Highlight;
+  }
+
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 3px;
+    inset-block: 10px;
+    border-inline-start: 3px solid Highlight;
+  }
 }

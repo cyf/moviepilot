@@ -11,7 +11,7 @@
 
 
 /* Narrow windows use the topbar as the navigation anchor and turn level 2 into
-   a dismissible drawer. Desktop keeps the persistent Fuwari-style rail above. */
+   a dismissible drawer. Desktop keeps the persistent navigation rail above. */
 .mobile-menu-button{display:none}
 .sidebar-scrim{display:none}
 @media(max-width:800px){

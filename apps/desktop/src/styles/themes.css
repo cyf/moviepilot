@@ -30,7 +30,7 @@
   --primary-hover: color-mix(in srgb, var(--md-sys-color-primary) 88%, var(--md-sys-color-on-primary));
   --title-active: var(--md-sys-color-primary);
 
-  /* Fuwari button family. */
+  /* Button surface tokens. */
   --btn-content: light-dark(oklch(0.47 0.12 var(--hue)), oklch(0.80 0.10 var(--hue)));
   --btn-regular-bg: light-dark(oklch(0.95 0.025 var(--hue)), oklch(0.30 0.035 var(--hue)));
   --btn-regular-bg-hover: light-dark(oklch(0.90 0.05 var(--hue)), oklch(0.35 0.04 var(--hue)));
@@ -54,7 +54,7 @@
   --scrollbar-bg-hover: light-dark(oklch(0.25 0.02 var(--hue) / 0.45), oklch(0.95 0.01 var(--hue) / 0.45));
   --scrollbar-bg-active: light-dark(oklch(0.25 0.02 var(--hue) / 0.60), oklch(0.95 0.01 var(--hue) / 0.60));
 
-  /* Depth. Fuwari keeps cards nearly flat and removes shadow in dark mode. */
+  /* Elevation shadows. */
   --shadow-color: light-dark(oklch(0.25 0.03 var(--hue) / 0.04), transparent);
   --shadow-large-color: light-dark(oklch(0.20 0.04 var(--hue) / 0.14), oklch(0 0 0 / 0.5));
   --shadow: 0 2px 4px var(--shadow-color);
@@ -88,7 +88,7 @@
   --warning-text: var(--mp-on-warning-container);
   --warning: var(--mp-warning);
 
-  /* Category icon families - fixed, like fuwari's admonition colors. */
+  /* Category icon colors. */
   --green-icon-bg: light-dark(oklch(0.95 0.035 155), oklch(0.30 0.05 155));
   --green-icon-text: light-dark(oklch(0.46 0.11 155), oklch(0.80 0.10 155));
   --purple-icon-bg: light-dark(oklch(0.95 0.03 300), oklch(0.32 0.05 300));
