@@ -76,16 +76,27 @@
 }
 
 .dashboard-system details {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
-  padding-top: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+  padding: 0;
   overflow-x: auto;
+}
+
+.dashboard-system details[open] {
+  background: var(--md-sys-color-surface-container);
+  padding-bottom: 16px;
 }
 
 .dashboard-system summary {
   cursor: pointer;
   font-weight: 500;
   color: var(--md-sys-color-on-surface);
-  margin-bottom: 8px;
+  background: transparent;
+}
+
+.dashboard-system summary:hover {
+  background: var(--md-sys-color-surface-container);
 }
 
 .system-process-table {

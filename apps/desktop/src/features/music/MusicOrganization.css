@@ -12,7 +12,7 @@
 .organization-review[data-screen-music-organization] {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 .organization-review > h3[data-screen-music-organization] {
   font-size: 18px;
@@ -81,7 +81,6 @@
 .organization-entry summary[data-screen-music-organization] {
   cursor: pointer;
   color: var(--accent);
-  margin-bottom: 12px;
 }
 .organization-entry-error[data-screen-music-organization] {
   color: var(--error-text);
@@ -89,7 +88,7 @@
   margin: 12px 0;
 }
 .organization-discard[data-screen-music-organization] {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   margin-top: 24px;
   padding-top: 16px;
 }

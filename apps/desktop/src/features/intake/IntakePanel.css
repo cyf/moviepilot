@@ -90,6 +90,9 @@
   gap: 14px;
   align-items: center;
   padding: 10px 0;
+}
+
+.intake-scan-job[data-screen-intake-panel] + .intake-scan-job[data-screen-intake-panel] {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 

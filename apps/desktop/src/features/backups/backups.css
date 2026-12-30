@@ -29,8 +29,8 @@
 
 .backup-policy,
 .backup-records {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-  padding-block-start: 16px;
+  border: 0;
+  padding-block-start: 8px;
 }
 
 .backup-policy {
@@ -50,7 +50,7 @@
   gap: 8px 16px;
 }
 
-.backup-policy-switches .fui-Checkbox {
+.backup-policy-switches .mp-checkbox {
   min-width: 0;
 }
 
@@ -72,9 +72,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding-block: 12px 2px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding-block: 10px;
   overflow-wrap: anywhere;
+}
+
+.backup-record + .backup-record {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .backup-location {
@@ -120,7 +123,7 @@
 }
 
 .profile-transfer-group {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-top: 12px;
 }
 
@@ -159,6 +162,9 @@
 
 .profile-entry-list > li {
   padding: 8px 0;
+}
+
+.profile-entry-list > li + li {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 

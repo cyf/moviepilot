@@ -87,7 +87,7 @@
   margin: 12px 0;
 }
 .acquisition-coverage[data-screen-music-acquisition] {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-top: 24px;
   margin-top: 28px;
 }
@@ -106,9 +106,12 @@
 }
 .acquisition-tracks li[data-screen-music-acquisition] {
   padding: 12px 0;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+.acquisition-tracks li[data-screen-music-acquisition] + li[data-screen-music-acquisition] {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 .acquisition-tracks small[data-screen-music-acquisition] {
   display: block;

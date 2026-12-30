@@ -24,11 +24,10 @@
   gap: 12px;
   min-block-size: 56px;
   padding: 12px 0;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.downloader-connection:last-child {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+.downloader-connection + .downloader-connection {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .downloader-connection > svg {
@@ -84,7 +83,6 @@
   display: grid;
   gap: 8px;
   padding-block-start: 16px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .downloader-mappings > md-outlined-button {

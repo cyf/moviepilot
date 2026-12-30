@@ -1,12 +1,11 @@
 .catalog-advanced {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
-  margin-block: 8px 0;
-  padding-block-start: 12px;
+  border: 0;
+  margin-block: 10px 0;
+  padding: 0;
   min-width: 0;
 }
 
 .catalog-advanced summary {
-  width: fit-content;
   cursor: pointer;
   color: var(--md-sys-color-primary);
   font-weight: 600;
@@ -44,7 +43,6 @@
 
 .catalog-keywords {
   border: 0;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding: 6px 0 14px;
   margin: 6px 0;
 }

@@ -21,7 +21,7 @@
   display: grid;
   gap: 14px;
   padding-block: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .subscription-feed-form fieldset {

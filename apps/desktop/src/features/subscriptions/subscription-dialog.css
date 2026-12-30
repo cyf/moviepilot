@@ -4,7 +4,7 @@
 .subscription-dialog-loading md-circular-progress { justify-self: flex-start; }
 
 .episode-files { display: grid; gap: 12px; min-width: 0; }
-.episode-files + .episode-files { border-block-start: 1px solid var(--border); padding-block-start: 14px; }
+.episode-files + .episode-files { padding-block-start: 14px; }
 .episode-files h4 { margin: 0 0 4px; font-size: 13px; }
 .episode-files ul { margin: 0; padding: 0; list-style: none; }
 .episode-files li { display: grid; gap: 4px; padding-block: 6px; overflow-wrap: anywhere; }
@@ -17,15 +17,18 @@
   display: grid;
   gap: 6px;
   padding-block: 12px;
-  border-block-start: 1px solid var(--border);
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+
+.subscription-dialog .activity-list li + li {
+  border-block-start: 1px solid var(--border);
 }
 
 .subscription-dialog .activity-list time { color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
 .subscription-dialog .activity-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .subscription-dialog .source-details summary,
-.subscription-dialog .subscription-log summary { width: fit-content; cursor: pointer; }
+.subscription-dialog .subscription-log summary { cursor: pointer; }
 .subscription-dialog .subscription-log { font-size: 13px; }
 .subscription-dialog .subscription-log-text {
   max-block-size: 220px;

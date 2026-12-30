@@ -1,10 +1,10 @@
 .model-settings {
-  padding-block: 16px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  margin-block: 14px;
+  padding: 0;
+  border: 0;
 }
 
 .model-settings summary {
-  width: fit-content;
   cursor: pointer;
   font-weight: 600;
 }
@@ -29,7 +29,7 @@
 
 .model-editor {
   padding-block: 12px 0;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .model-card {

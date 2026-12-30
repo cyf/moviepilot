@@ -27,8 +27,11 @@
   display: grid;
   gap: 8px;
   padding-block: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
+}
+
+.torrent-record + .torrent-record {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .torrent-record h3,
@@ -103,7 +106,7 @@
 
 .torrent-review,
 .source-directories {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .torrent-review {
@@ -172,6 +175,9 @@
 
 .source-directory {
   padding-block: 12px;
+}
+
+.source-directory + .source-directory {
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 

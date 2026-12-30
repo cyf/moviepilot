@@ -1,5 +1,5 @@
 .classification-impact[data-screen-classification-impact-panel] {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-top: 14px;
   display: grid;
   gap: 10px;

@@ -3,8 +3,8 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 14px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-  padding-block-start: 16px;
+  border: 0;
+  padding-block-start: 8px;
   max-width: 760px;
 }
 

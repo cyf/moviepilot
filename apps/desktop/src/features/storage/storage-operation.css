@@ -32,7 +32,7 @@
 
 .storage-transfer-options {
   padding-top: 8px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .storage-transfer-review {

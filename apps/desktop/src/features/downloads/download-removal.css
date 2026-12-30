@@ -26,7 +26,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .removal-record {
@@ -34,8 +33,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px 16px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 14px;
+}
+
+.removal-record + .removal-record {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .removal-record-summary,

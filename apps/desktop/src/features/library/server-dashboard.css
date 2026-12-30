@@ -1,7 +1,7 @@
 .watching {
   margin-block: 18px;
   padding-block-start: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .watching .section-heading {

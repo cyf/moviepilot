@@ -30,8 +30,11 @@
   justify-content: space-between;
   gap: 8px 16px;
   min-block-size: 56px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px;
+}
+
+.telegram-settings-row + .telegram-settings-row {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .telegram-settings-row > label,
@@ -41,7 +44,7 @@
 }
 
 .telegram-channel-setting {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .telegram-channel-choice {
@@ -60,8 +63,11 @@
 }
 
 .messaging-participant {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 12px;
+}
+
+.messaging-participant + .messaging-participant {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .telegram-pair-fields {

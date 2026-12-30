@@ -29,7 +29,7 @@
 .assistant-conversation,
 .assistant-empty,
 .assistant-create {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-block: 14px 0;
 }
 
@@ -86,7 +86,7 @@
   border: 0;
 }
 
-.assistant-create fieldset > .fui-Button {
+.assistant-create fieldset > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button) {
   justify-self: start;
 }
 
@@ -101,7 +101,7 @@
   margin-block-start: 8px;
 }
 
-.assistant-chat-actions .fui-Field {
+.assistant-chat-actions .mp-field {
   margin-block-end: 6px;
 }
 
@@ -171,15 +171,14 @@
 }
 
 .assistant-panel summary {
-  width: fit-content;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
 
 .assistant-tool-call {
-  padding: 6px 0 0 10px;
-  border-inline-start: 2px solid var(--md-sys-color-outline-variant);
+  padding: 0;
+  border: 0;
 }
 
 .assistant-tool-call pre {

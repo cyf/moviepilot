@@ -4,7 +4,7 @@
   min-width: 0;
   padding-block: 0 14px;
   margin-block-end: 16px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .storage-remote-heading,
@@ -29,7 +29,7 @@
 
 .storage-remote-form,
 .storage-qr-authorization {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-block: 12px;
 }
 

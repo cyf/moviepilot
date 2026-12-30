@@ -38,7 +38,7 @@
 
 .subscription-progress-summary { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
 .subscription-progress-summary p { font-weight: 600; color: var(--text); }
-.subscription-progress summary { cursor: pointer; font-size: 14px; font-weight: 600; width: fit-content; }
+.subscription-progress summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 .subscription-progress details[open] summary { margin-block-end: 8px; }
 .subscription-progress details p:first-of-type { font-size: 13px; margin-block-end: 8px; }
 .subscription-progress details p + p { margin-block-start: 4px; }

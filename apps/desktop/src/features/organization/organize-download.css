@@ -8,7 +8,6 @@
 .organize-download-subject {
   display: grid;
   gap: 4px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding-block-end: 12px;
   overflow-wrap: anywhere;
 }
@@ -41,6 +40,9 @@
 .organize-media-matches > .mp-choice-row {
   min-width: 0;
   padding-block: 8px;
+}
+
+.organize-media-matches > .mp-choice-row + .mp-choice-row {
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 

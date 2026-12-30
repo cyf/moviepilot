@@ -22,7 +22,6 @@
 
 .postprocess-settings {
   justify-content: flex-start;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 8px;
 }
 
@@ -43,7 +42,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .postprocess-row {
@@ -52,6 +50,9 @@
   align-items: start;
   gap: 8px 16px;
   padding-block: 14px;
+}
+
+.postprocess-row + .postprocess-row {
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 

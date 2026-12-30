@@ -1,7 +1,7 @@
 .subtitle-search {
-  margin-block: 14px 20px;
-  padding-block-start: 14px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  margin-block: 12px;
+  padding: 0;
+  border: 0;
 }
 
 .subtitle-search summary {
@@ -14,7 +14,8 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  margin-block-start: 12px;
+  margin: 0;
+  padding: 0 18px 18px;
 }
 
 .subtitle-search-form,

@@ -1,10 +1,9 @@
 .release-filter {
   min-width: 0;
   margin: 16px 0;
-  padding: 12px 0 0;
+  padding: 0;
   grid-column: 1 / -1;
   border: 0;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   display: grid;
   gap: 12px;
 }

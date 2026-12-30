@@ -22,8 +22,8 @@
 }
 
 .recognition-details {
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  padding: 0;
+  border: 0;
 }
 
 .recognition-details summary {

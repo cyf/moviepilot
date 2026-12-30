@@ -1,12 +1,13 @@
 .subscription-transfer {
-  padding-block: 16px;
+  margin-block-start: 14px;
+  padding: 0;
+  border: 0;
 }
 
 .subscription-transfer > summary {
   cursor: pointer;
   font-weight: 600;
   color: var(--md-sys-color-primary);
-  width: fit-content;
 }
 
 .subscription-transfer > .mp-banner {

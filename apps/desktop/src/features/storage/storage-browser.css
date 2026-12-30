@@ -60,7 +60,7 @@
 
 .storage-panel > .storage-pathbar,
 .storage-filter {
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .storage-filter > .mp-field {
@@ -136,7 +136,7 @@
 
 .storage-pagination {
   justify-content: flex-end;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .storage-pagination span {
@@ -147,6 +147,9 @@
 
 .storage-job {
   padding: 12px 0;
+}
+
+.storage-job + .storage-job {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 

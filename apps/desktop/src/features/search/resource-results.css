@@ -92,6 +92,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.fluent-resource-cards .resource-card-source + .resource-card-source {
   padding-top: 8px;
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
@@ -169,8 +172,8 @@
 
 .fluent-resource-query .resource-search-report {
   margin: 0;
-  padding-top: 4px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding: 0;
+  border: 0;
 }
 
 .fluent-resource-query .resource-search-report > summary {
@@ -178,8 +181,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--md-sys-color-primary);
-  width: fit-content;
-  padding-block: 4px;
 }
 
 .resource-filter-controls {

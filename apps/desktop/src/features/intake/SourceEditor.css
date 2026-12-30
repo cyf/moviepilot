@@ -52,8 +52,8 @@
 }
 
 .intake-remove[data-screen-source-editor] {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-  padding-top: 14px;
+  border: 0;
+  padding: 0;
   display: grid;
   gap: 10px;
 }

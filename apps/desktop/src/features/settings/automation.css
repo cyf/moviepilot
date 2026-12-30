@@ -1,6 +1,6 @@
 .automation-section {
-  padding-block: 20px 12px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  padding-block: 16px 12px;
+  border: 0;
 }
 
 .automation-section h2 {
@@ -15,8 +15,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 20px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 12px;
+}
+
+.automation-setting + .automation-setting {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .automation-setting > label,

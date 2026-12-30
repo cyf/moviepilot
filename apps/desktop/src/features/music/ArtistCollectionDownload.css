@@ -1,14 +1,12 @@
 .artist-collection[data-screen-artist-collection-download] {
   margin-block: 20px 0;
-  padding: 16px 20px;
+  padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--md-sys-color-surface-container-low);
 }
 summary[data-screen-artist-collection-download] {
   cursor: pointer;
-  width: fit-content;
-  padding-block: 4px;
   font-size: 14px;
   font-weight: 500;
   color: var(--md-sys-color-primary);

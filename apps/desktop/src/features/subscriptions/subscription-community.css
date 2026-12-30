@@ -1,15 +1,15 @@
 .community {
+  border: 0;
   border-radius: 16px;
   background: var(--md-sys-color-surface-container-low);
-  padding: 14px 18px;
-  margin-block-end: 18px;
+  padding: 0;
+  margin-block: 14px 18px;
 }
 
 .community summary {
   cursor: pointer;
   font-weight: 600;
   color: var(--md-sys-color-primary);
-  width: fit-content;
 }
 
 .community-form {

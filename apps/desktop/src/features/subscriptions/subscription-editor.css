@@ -29,7 +29,6 @@
 
 .subscription-editor-section + .subscription-editor-section {
   padding-block-start: 16px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .subscription-editor-section > h3 {
