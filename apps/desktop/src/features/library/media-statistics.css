@@ -78,7 +78,7 @@
 .media-statistics .organization-week {
   margin-block-start: 16px;
   padding-block-start: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .media-statistics .organization-week h3 {

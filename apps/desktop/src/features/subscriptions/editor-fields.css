@@ -3,10 +3,8 @@
   min-width: 0;
 }
 
-.subscription-schedule .fui-Select,
-.subscription-schedule .fui-Input,
-.episode-scope-fields .fui-Select,
-.episode-scope-fields .fui-Input {
+.subscription-schedule .mp-field,
+.episode-scope-fields .mp-field {
   width: 100%;
 }
 
@@ -18,9 +16,7 @@
   align-items: start;
 }
 
-.episode-scope-fields .fui-Field__label { display: block; }
-.episode-scope-fields[data-locked] .fui-Select__select:disabled { color: var(--colorNeutralForeground1); }
-.subscription-episode-scope > .fui-MessageBar { margin-block-start: 12px; }
+.subscription-episode-scope > .mp-banner { margin-block-start: 12px; }
 
 .subscription-sources,
 .subscription-sources .source-group {
@@ -49,7 +45,7 @@
 .subscription-sources .source-group legend {
   inline-size: 100%;
   padding: 10px 0 4px;
-  border-block-start: 1px solid var(--border);
+  border: 0;
   font-weight: 600;
 }
 
@@ -58,27 +54,7 @@
   padding-inline-start: 24px;
 }
 
-.subscription-sources .fui-Checkbox__label {
-  display: block;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-}
-
-.subscription-sources .fui-Checkbox__indicator {
-  width: 18px;
-  height: 18px;
-  border-color: var(--colorNeutralStrokeAccessible);
-}
-
-.subscription-sources .fui-Checkbox__input:checked ~ .fui-Checkbox__indicator {
-  border-color: transparent;
-}
-
-.subscription-sources .fui-Spinner {
-  justify-content: flex-start;
-}
-
-.subscription-sources .fui-MessageBar {
+.subscription-sources .mp-banner {
   margin-block-start: 8px;
   overflow-wrap: anywhere;
 }

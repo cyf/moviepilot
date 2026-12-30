@@ -18,8 +18,8 @@
 
 .classification-child[data-screen-condition-editor] {
   min-width: 0;
-  border-left: 2px solid var(--md-sys-color-outline-variant);
-  padding-left: 12px;
+  border: 0;
+  padding-left: 14px;
   display: grid;
   gap: 8px;
 }

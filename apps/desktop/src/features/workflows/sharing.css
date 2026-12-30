@@ -1,7 +1,7 @@
 .workflow-transfer {
   margin-block: 18px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  padding: 0;
+  border: 0;
 }
 
 .workflow-transfer summary {
@@ -19,7 +19,8 @@
 
 .workflow-sharing-body {
   max-width: 720px;
-  margin-block-start: 12px;
+  margin: 0;
+  padding: 0 18px 18px;
 }
 
 .workflow-share-section,
@@ -27,9 +28,13 @@
   padding-block: 10px;
 }
 
-.workflow-share-section + .workflow-share-section,
+.workflow-share-section + .workflow-share-section {
+  margin-block-start: 8px;
+}
+
 .workflow-community {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
+  padding: 0;
 }
 
 .workflow-transfer textarea {
@@ -47,7 +52,7 @@
   overflow-wrap: anywhere;
 }
 
-.workflow-share-entry .fui-Badge {
+.workflow-share-entry .mp-badge {
   margin-inline-start: 8px;
 }
 
@@ -68,7 +73,7 @@
   margin-block-start: 10px;
 }
 
-.workflow-share-search :is(.fui-Input, .mp-field) {
+.workflow-share-search .mp-field {
   flex: 1 1 190px;
   max-width: 360px;
 }

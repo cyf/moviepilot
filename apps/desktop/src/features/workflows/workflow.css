@@ -24,7 +24,10 @@
   column-gap: 12px;
   row-gap: 8px;
   padding: 12px 0;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.workflow-list .workflow-run-row + .workflow-run-row {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .workflow-list-row {
@@ -69,7 +72,6 @@
   justify-content: space-between;
   gap: 12px;
   padding-block-end: 10px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .workflow-history-heading > .mp-field {
@@ -106,7 +108,6 @@
 
 .workflow-editor-title {
   justify-content: space-between;
-  border-block-end: 1px solid var(--border);
 }
 
 .workflow-editor-footer.modal-actions {
@@ -151,7 +152,6 @@
 .workflow-run-footer {
   justify-content: flex-end;
   padding: 12px 20px;
-  border-block-start: 1px solid var(--border);
 }
 
 .workflow-editor-content {
@@ -169,7 +169,7 @@
   gap: 14px 16px;
 }
 
-.workflow-trigger-fields > .fui-Field:first-child,
+.workflow-trigger-fields > .mp-field:first-child,
 .workflow-trigger-hint {
   grid-column: 1 / -1;
 }
@@ -219,16 +219,22 @@
   margin: 0;
   padding: 14px 0;
   border: 0;
-  border-block-start: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
 }
 
-.workflow-editor-dialog .workflow-edge-editor {
+.workflow-editor-dialog .workflow-action-editor + .workflow-action-editor {
   border-block-start: 1px solid var(--border);
+}
+
+.workflow-editor-dialog .workflow-edge-editor {
   min-width: 0;
   align-items: end;
   padding-block: 10px;
+}
+
+.workflow-editor-dialog .workflow-edge-editor + .workflow-edge-editor {
+  border-block-start: 1px solid var(--border);
 }
 
 .workflow-connections-heading {

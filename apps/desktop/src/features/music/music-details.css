@@ -25,13 +25,9 @@
   justify-content: space-between;
 }
 
-.music-release-type.fui-Field {
+.music-release-type.mp-field {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-}
-
-.music-detail-loading.fui-Spinner {
-  justify-content: flex-start;
 }
 
 .music-detail-muted,
@@ -89,16 +85,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.music-detail-list > li + li {
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.music-detail-list > li {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.music-edition-row.fui-ToggleButton,
-.music-artist-release-button.fui-Button,
-.music-recording-row-button.fui-Button {
+.music-edition-row,
+.music-artist-release-button,
+.music-recording-row-button {
   justify-content: flex-start;
   gap: 10px;
   width: 100%;

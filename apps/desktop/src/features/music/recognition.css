@@ -32,7 +32,7 @@
   grid-area: 1 / 1;
   margin: 0;
   padding: 18px 56px 16px 24px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   font-size: 22px;
   font-weight: 500;
   color: var(--md-sys-color-on-surface);
@@ -124,8 +124,11 @@
   align-items: center;
   gap: 8px 16px;
   padding-block: 10px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
+}
+
+.recognition-row + .recognition-row {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .recognition-row > div {
@@ -262,7 +265,6 @@
 .recognition-row summary {
   color: var(--md-sys-color-primary);
   cursor: pointer;
-  inline-size: fit-content;
 }
 
 .recognition-row details[open] summary {

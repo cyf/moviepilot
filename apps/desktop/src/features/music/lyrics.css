@@ -129,7 +129,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .lyrics-batch-outcomes > li {
@@ -138,6 +137,9 @@
   justify-content: space-between;
   gap: 6px 12px;
   padding-block: 10px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
+}
+
+.lyrics-batch-outcomes > li + li {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }

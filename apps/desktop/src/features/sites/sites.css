@@ -245,8 +245,11 @@
   align-items: start;
   gap: 8px 16px;
   padding-block: 10px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
+}
+
+.cookiecloud-entry + .cookiecloud-entry {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .cookiecloud-entry > div:last-child {

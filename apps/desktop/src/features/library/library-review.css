@@ -1,7 +1,7 @@
 .library-review-section {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-  margin-block: 14px 18px;
-  padding-block-start: 14px;
+  border: 0;
+  margin-block: 12px;
+  padding: 0;
 }
 
 .library-review-content {
@@ -14,7 +14,8 @@
 }
 
 .library-review-section > details > .library-review-content {
-  margin-block-start: 10px;
+  margin: 0;
+  padding: 0 18px 18px;
 }
 
 .library-review-section summary,
@@ -273,7 +274,7 @@
 }
 
 .library-inventory-list {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .library-inventory-row {
@@ -334,14 +335,13 @@
 
 .library-tool-list > .subtitle-search {
   margin: 0;
-  padding: 12px 16px;
+  padding: 0;
   border: 0;
-  border-radius: 16px;
-  background: var(--md-sys-color-surface-container);
 }
 
 .library-tool-list :is(.library-review-content, .subtitle-search-content) {
-  padding-block-end: 16px;
+  margin: 0;
+  padding: 0 18px 18px;
 }
 
 @media (max-width: 900px) {

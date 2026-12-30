@@ -38,9 +38,9 @@
 
 .naming-variables,
 .naming-preview {
-  margin-block-start: 4px;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  margin-block-start: 8px;
+  padding: 0;
+  border: 0;
 }
 
 .naming-variables {
@@ -89,10 +89,13 @@
 .naming-output {
   display: grid;
   gap: 6px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px;
   overflow-wrap: anywhere;
   scroll-margin-bottom: 110px;
+}
+
+.naming-output + .naming-output {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .naming-output code {

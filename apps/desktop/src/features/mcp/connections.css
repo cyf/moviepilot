@@ -37,7 +37,7 @@
 
 .connection-content {
   padding: 16px 20px 20px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .connection-state {
@@ -52,7 +52,7 @@
   padding: 0;
 }
 
-.connection-form > :is(.fui-Button, .fui-Checkbox) {
+.connection-form > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button, .mp-checkbox) {
   justify-self: start;
 }
 
@@ -90,7 +90,7 @@
 .connection-group,
 .connection-tools {
   padding-top: 14px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .connection-tools legend {
@@ -152,11 +152,11 @@
   padding-inline-start: 36px;
 }
 
-.connection-filters .fui-Checkbox {
+.connection-filters .mp-checkbox {
   margin-block-end: 2px;
 }
 
-.mcp-client-remove-dialog.fui-DialogSurface {
+.mcp-client-remove-dialog {
   z-index: 51;
 }
 
@@ -172,7 +172,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .connection-token > .fui-Button {
+  .connection-token > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button) {
     justify-self: start;
   }
 }
@@ -191,7 +191,7 @@
   gap: 12px;
 }
 
-.connection-client-fields .fui-Select {
+.connection-client-fields .mp-field {
   width: 100%;
 }
 
@@ -225,8 +225,11 @@
 .connection-client-tools li {
   display: grid;
   gap: 6px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding: 8px 0;
+}
+
+.connection-client-tools li + li {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .connection-client-tools pre {

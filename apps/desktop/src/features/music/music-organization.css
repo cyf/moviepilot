@@ -52,11 +52,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.organization-history-list > li {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+.organization-history-list > li + li {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .organization-history-item {

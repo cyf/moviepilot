@@ -35,8 +35,12 @@
 .server-connection-row,
 .server-connection-fields,
 .server-library-selection {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-block: 12px 0;
+}
+
+.server-connection-row + .server-connection-row {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .server-connections :is(h3, p) {
@@ -84,7 +88,7 @@
 .callback-confirmation,
 .callback-receipts {
   justify-items: start;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-block-start: 12px;
 }
 
@@ -94,8 +98,11 @@
 }
 
 .callback-receipt {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding-block: 10px;
+}
+
+.callback-receipt + .callback-receipt {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .callback-receipt h4 {
@@ -107,7 +114,6 @@
 }
 
 .callback-receipt summary {
-  width: fit-content;
   color: var(--md-sys-color-primary);
   cursor: pointer;
 }

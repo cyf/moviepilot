@@ -203,7 +203,7 @@ article.music-artist-card[data-screen-music-panel] {
 }
 .artist-batch-results[data-screen-music-panel] {
   padding-block-start: 14px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   margin-top: 20px;
 }
 .artist-batch-results li[data-screen-music-panel] {
@@ -353,7 +353,7 @@ article.music-artist-card[data-screen-music-panel] {
   width: auto;
 }
 .music-recording-list[data-screen-music-panel] {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 .music-recording-row[data-screen-music-panel] {
   display: grid;
@@ -361,7 +361,9 @@ article.music-artist-card[data-screen-music-panel] {
   gap: 12px;
   align-items: center;
   padding-block: 8px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+.music-recording-row[data-screen-music-panel] + .music-recording-row[data-screen-music-panel] {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 .music-recording-row .music-card-body[data-screen-music-panel],
 .music-grid-compact .music-card-body[data-screen-music-panel] {

@@ -22,7 +22,7 @@
 }
 
 .media-detail-group {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-top: 16px;
 }
 
@@ -100,6 +100,10 @@
   gap: 12px;
   align-items: start;
   padding: 12px 0;
+}
+
+.media-detail-episodes > li + li,
+.media-detail-servers > li + li {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 

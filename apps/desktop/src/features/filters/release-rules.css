@@ -39,9 +39,9 @@
   padding-block: 16px;
 }
 
-.rule-section + .rule-section,
 .rule-preview {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
+  padding: 0;
 }
 
 .rule-section .rule-heading {
@@ -65,7 +65,7 @@
   border: 0;
   border-radius: 16px;
   background: var(--md-sys-color-surface-container-low);
-  padding: 4px 16px;
+  padding: 0;
   margin-block-start: 10px;
 }
 
@@ -163,7 +163,7 @@
 
 .rule-decision {
   gap: 4px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   padding-block: 10px 0;
 }
 

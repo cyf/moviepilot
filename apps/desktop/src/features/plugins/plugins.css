@@ -126,7 +126,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 0;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .plugin-folder-tabs,
@@ -203,7 +203,7 @@
   }
 }
 
-.fluent-plugin-dialog-content .fui-Select {
+.fluent-plugin-dialog-content .mp-field {
   width: 100%;
 }
 
@@ -216,17 +216,12 @@
   border: 0;
 }
 
-:is(.fluent-plugin-catalog, .fluent-plugin-events, .fluent-plugin-dialog) .fui-Button:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
 @media (max-width: 560px) {
   .plugin-import {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .plugin-import > .fui-Button {
+  .plugin-import > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button) {
     justify-self: start;
     margin-top: 0;
   }

@@ -6,14 +6,6 @@
   overflow-wrap: anywhere;
 }
 
-.episode-order > button {
+.episode-order > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button) {
   justify-self: start;
-}
-
-.episode-order .fui-Spinner {
-  justify-content: flex-start;
-}
-
-.episode-order[data-locked] .fui-Select__select:disabled {
-  color: var(--colorNeutralForeground1);
 }

@@ -15,7 +15,7 @@
 }
 .library-directory[data-screen-music-library] {
   padding: 0 0 16px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   margin-bottom: 12px;
 }
 .library-directory .helper[data-screen-music-library] {
@@ -153,7 +153,7 @@
 .library-evidence-dialog section[data-screen-music-library] {
   margin-top: 22px;
   padding-block-start: 18px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 .library-evidence-dialog h3[data-screen-music-library] {
   font-size: 18px;

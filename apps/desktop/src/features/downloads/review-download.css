@@ -13,7 +13,6 @@
   display: grid;
   gap: 4px;
   padding-block-end: 12px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
