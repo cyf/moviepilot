@@ -16,6 +16,18 @@ export function resolvedToken(page, token) {
   }, token)
 }
 
+export async function setClientAppearance(page, appearance) {
+  await page.evaluate(async (next) => {
+    const normalized = {
+      language: next.language ?? 'en',
+      theme: next.theme ?? 'system',
+      hue: next.hue ?? 250,
+    }
+    localStorage.setItem('moviepilot.appearance.v1', JSON.stringify(normalized))
+    await window.__TAURI_INTERNALS__.invoke('set_client_appearance', { appearance: normalized })
+  }, appearance)
+}
+
 export async function navigate(page, label) {
   // Wait for the shell root, not a `.nav-item`: the first item in the DOM sits in
   // the hidden group whenever the active section is not workspace, and waitFor

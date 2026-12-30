@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { writeFixture } from './fixture.mjs'
 import { runNativeSmoke } from './harness.mjs'
 import { callMpc, daemonStatus, runMpd } from './interfaces.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 async function verifyInterfaces(profile, expectedStatus, expectedHistory, daemon) {
   assert.deepEqual(await callMpc(profile, 'telegram_status'), expectedStatus)
@@ -161,9 +161,7 @@ export async function smokeMessaging(page, waitForNative, profile) {
       await callMpc(profile, 'save_telegram_config', {
         config: { ...current.config, enabled: false, channel_id: null, allowed_pairs: [] },
       })
-      await callMpc(profile, 'save_settings', {
-        settings: { ...previousSettings, language, theme: english ? 'light' : 'dark' },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, labels.notifications)
       assert.equal(

@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { runNativeSmoke } from './harness.mjs'
 import { smokeMusicServers } from './music-servers.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Real IPC and configured loopback MusicBrainz wire responses. No metadata
 // requests or fixture credentials reach external services or the OS vault.
@@ -233,11 +233,10 @@ export async function smokeMusic(page, waitForNative) {
             listenbrainz_url: new URL('/listenbrainz', base).href,
             douban_url: '',
             theaudiodb_url: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       assert.equal(
         await reject({ type: 'music_album_edition', args: { id: albumId, release_id: foreignEditionId } }),

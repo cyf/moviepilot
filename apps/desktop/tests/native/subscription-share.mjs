@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 export async function smokeSubscriptionShare(page, waitForNative) {
   const execute = (command) =>
@@ -58,10 +58,7 @@ export async function smokeSubscriptionShare(page, waitForNative) {
     for (const language of ['en', 'zh-Hans']) {
       const english = language === 'en'
       if (language === 'zh-Hans') await execute({ type: 'delete_subscription', args: { id: importedId } })
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...originalSettings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Subscriptions' : '订阅')
       const panel = page.locator('.subscription-transfer')

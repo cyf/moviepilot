@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // A dedicated unauthenticated loopback downloader owns only these temporary files.
 // No fixture credentials are written to the process's shared OS credential store.
@@ -89,11 +89,10 @@ export async function smokeDownloadRemoval(page, root) {
             downloader_kind: 'transmission',
             transmission_url: `http://127.0.0.1:${server.address().port}`,
             transmission_username: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       const hash = `${index + 5}`.repeat(40),
         name = `Keep files ${language}.mkv`
       const source = await add(hash, name)

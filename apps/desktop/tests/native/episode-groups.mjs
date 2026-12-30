@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { updateFixture, writeFixture } from './fixture.mjs'
 import { runNativeSmoke } from './harness.mjs'
 import { callMpc, daemonStatus, runMpc, runMpd } from './interfaces.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Success-path group selection is covered by browser fixtures. This isolated
 // native check seeds only a paused subscription with an unavailable group.
@@ -117,12 +117,11 @@ export async function smokeEpisodeGroups(page, waitForNative, profile) {
         args: {
           settings: {
             ...previous,
-            language,
-            theme: english ? 'light' : 'dark',
             tmdb_url: `http://127.0.0.1:${server.address().port}`,
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, labels.subscriptions)
       const card = page

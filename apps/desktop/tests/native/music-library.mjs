@@ -4,7 +4,7 @@ import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { workspaceRoot } from '../../../../tools/workspace/paths.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 const fileIdentity = (value) => {
   const stats = statSync(value)
@@ -55,11 +55,10 @@ export async function smokeMusicLibrary(page, waitForNative) {
             lrclib_url: '',
             amll_url: '',
             theaudiodb_url: '',
-            language,
-            theme: en ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: en ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, en ? 'Music' : '音乐')
       await page.getByRole('tab', { name: en ? 'Local library' : '本地音乐库', exact: true }).click()

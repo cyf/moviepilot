@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Native drivers run directly in node. These checks never open or write a
 // provider credential: online identity/transfer contracts use Rust memory vaults.
@@ -38,7 +38,8 @@ export async function smokeIntake(page, waitForNative) {
     }, 'Native intake scan did not complete')
   }
   try {
-    await execute({ type: 'save_settings', args: { settings: { ...previous, language: 'en', theme: 'light' } } })
+    await setClientAppearance(page, { language: 'en', theme: 'light' })
+    await page.reload()
     await page.locator('.nav-item[data-page="intake"][aria-label="Local intake"]').waitFor({ state: 'attached' })
     await navigate(page, 'Local intake')
     await page.getByRole('button', { name: 'Add intake folder', exact: true }).click()
@@ -78,7 +79,9 @@ export async function smokeIntake(page, waitForNative) {
     await page.getByRole('button', { name: 'Refresh intake', exact: true }).click()
     await page.locator(`[data-entry-id="${observed[0].id}"][data-state="review"]`).waitFor()
     await page.screenshot({ path: 'test-results/native/intake-en-light.png', animations: 'disabled' })
-    await execute({ type: 'save_settings', args: { settings: { ...previous, language: 'zh-Hans', theme: 'dark' } } })
+    await setClientAppearance(page, { language: 'zh-Hans', theme: 'dark' })
+    await page.reload()
+    await navigate(page, '本地入库')
     await page.getByRole('heading', { name: '本地入库', exact: true }).waitFor()
     await page.screenshot({ path: 'test-results/native/intake-zh-Hans-dark.png', animations: 'disabled' })
     await page.reload()

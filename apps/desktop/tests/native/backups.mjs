@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, rmdir, symlink, writeFile } from 'node:fs/prom
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runNativeSmoke } from './harness.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // These snapshots and filesystem guards belong exclusively to the temporary smoke profile.
 export async function smokeDatabaseBackups(page, root, waitForNative) {
@@ -39,10 +39,7 @@ export async function smokeDatabaseBackups(page, root, waitForNative) {
   try {
     for (const language of ['en', 'zh-Hans']) {
       const english = language === 'en'
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...settings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Maintenance' : '系统维护')
       const panel = page.getByRole('region', { name: english ? 'Database backups' : '数据库备份', exact: true })

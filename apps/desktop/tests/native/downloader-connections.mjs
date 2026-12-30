@@ -4,7 +4,7 @@ import { realpathSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 const realPathKey = (value) => {
   let resolved = value
@@ -124,8 +124,9 @@ export async function smokeDownloaderConnections(page, root, waitForNative) {
         fixture = fixtures[index]
       await execute({
         type: 'save_settings',
-        args: { settings: { ...previous, library_path: library, language, theme: english ? 'light' : 'dark' } },
+        args: { settings: { ...previous, library_path: library } },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Downloaders' : '下载器配置')
       const panel = page.getByRole('region', { name: english ? 'Downloader connections' : '下载器连接', exact: true })
@@ -188,10 +189,7 @@ export async function smokeDownloaderConnections(page, root, waitForNative) {
     for (const [index, language] of ['en', 'zh-Hans'].entries()) {
       const english = language === 'en',
         fixture = fixtures[index]
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...previous, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       const state = await execute({ type: 'downloader_connections' })
       const config = state.instances.find((item) => item.config.id === ids[index]).config
       config.download_directory = `/routing/${index}`

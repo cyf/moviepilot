@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Exercise real IPC/SQLite and the editor with no metadata endpoint or fixture secrets.
 export async function smokeCatalogFilters(page) {
@@ -91,8 +91,9 @@ export async function smokeCatalogFilters(page) {
       const english = language === 'en'
       await execute({
         type: 'save_settings',
-        args: { settings: { ...settings, tmdb_url: '', language, theme: english ? 'light' : 'dark' } },
+        args: { settings: { ...settings, tmdb_url: '' } },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Workflows' : '工作流')
       const card = page

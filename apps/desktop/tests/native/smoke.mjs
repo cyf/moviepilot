@@ -38,7 +38,7 @@ import { smokeMusicLibrary } from './music-library.mjs'
 import { smokeMusicOrganization } from './music-organization.mjs'
 import { smokeMusicRecognition } from './music-recognition.mjs'
 import { smokeMusicRecordings } from './music-recordings.mjs'
-import { navigate, resolvedToken } from './navigate.mjs'
+import { navigate, resolvedToken, setClientAppearance } from './navigate.mjs'
 import { smokeNfoImports } from './nfo-import.mjs'
 import { smokePeople } from './people.mjs'
 import { smokeRecordingAcquisition } from './recording-acquisition.mjs'
@@ -127,7 +127,7 @@ try {
   let daemon = await smokeInterfaces(page, root, app.pid)
   await smokeWindowChrome(page, app.pid, waitForNative)
   for (const [anchor, tabs, target, label] of [
-    ['.brand', 2, '.section-tab[data-section="automation"]', 'Topbar section'],
+    ['.section-tab[data-section="media"]', 1, '.section-tab[data-section="automation"]', 'Topbar section'],
     ['.sidebar .nav-item[data-page="overview"]', 1, '.sidebar .nav-item[data-page="discover"]', 'Sidebar page'],
   ]) {
     await page.locator(anchor).focus()
@@ -169,8 +169,7 @@ try {
   )
   assert.equal(await page.locator('.app-center-panel').count(), 0)
   await navigate(page, 'Overview')
-  // The hue preview changes the rendered styles without replacing the saved
-  // SQLite/cache preference. The Settings save below publishes this selection.
+  // Hue changes apply and persist immediately to client-local appearance storage.
   const paletteTrigger = page.getByRole('button', { name: 'Theme color', exact: true })
   await paletteTrigger.click()
   const nativeHue = page.locator('.palette-panel').getByRole('slider', { name: 'Theme color', exact: true })
@@ -179,7 +178,7 @@ try {
     () => page.evaluate(() => document.documentElement.style.getPropertyValue('--hue') === '150'),
     'Hue preview did not apply',
   )
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1')).hue), 250)
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1')).hue), 150)
   await page.keyboard.press('Escape')
   assert.equal(await paletteTrigger.getAttribute('aria-expanded'), 'false')
   await paletteTrigger.click()
@@ -268,9 +267,12 @@ try {
       command: { type: 'get_settings' },
     }),
   )
-  assert.equal(saved.language, 'zh-Hans')
-  assert.equal(saved.theme, 'dark')
-  assert.equal(saved.hue, 150)
+  const savedAppearance = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_client_appearance'))
+  assert.deepEqual(savedAppearance, {
+    language: 'zh-Hans',
+    theme: 'dark',
+    hue: 150,
+  })
   assert.equal(saved.subscription_search_interval_hours, 8760)
   assert.equal(saved.download_directory, '/remote-downloads')
   assert.equal(saved.naming.movie, namingRule)
@@ -282,7 +284,7 @@ try {
     theme: 'dark',
     hue: 150,
   })
-  // A transient toast follows the current language; an unsaved preview does not replace saved preferences.
+  // Appearance changes persist immediately to client-local storage and survive reload.
   await navigate(page, '外观')
   await page.getByRole('combobox', { name: '语言', exact: true }).selectOption('en')
   await page.getByRole('status').filter({ hasText: 'Settings saved.' }).waitFor()
@@ -298,14 +300,25 @@ try {
   await nativeHue.fill('320')
   await waitForNative(
     () => page.evaluate(() => document.documentElement.style.getPropertyValue('--hue') === '320'),
-    'Unsaved hue did not apply',
+    'Updated hue did not apply',
   )
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('moviepilot.appearance.v1'))), {
-    language: 'zh-Hans',
-    theme: 'dark',
-    hue: 150,
+    language: 'en',
+    theme: 'light',
+    hue: 320,
+  })
+  assert.deepEqual(await page.evaluate(() => window.__TAURI_INTERNALS__.invoke('get_client_appearance')), {
+    language: 'en',
+    theme: 'light',
+    hue: 320,
   })
   await page.keyboard.press('Escape')
+  await page.reload()
+  await page.getByRole('heading', { name: 'Overview' }).waitFor()
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--hue')), '320')
+  await setClientAppearance(page, { language: 'zh-Hans', theme: 'dark', hue: 150 })
   await page.reload()
   await page.getByRole('heading', { name: '总览' }).waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans')

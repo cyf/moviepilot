@@ -18,8 +18,7 @@ interface DaemonStatus {
 }
 
 interface ProfileSettings {
-  language: string
-  theme: string
+  subscription_search_interval_hours: number
 }
 
 interface WorkflowRun {
@@ -214,9 +213,8 @@ try {
   const status = await waitForDaemon()
   assert(Number.isInteger(status.pid) && status.pid !== app?.pid)
   const settings = await command<ProfileSettings>('call', 'get_settings')
-  const language = settings.language === 'zh-Hans' ? 'en' : 'zh-Hans'
-  const theme = settings.theme === 'dark' ? 'light' : 'dark'
-  await call('save_settings', { settings: { ...settings, language, theme } })
+  const interval = settings.subscription_search_interval_hours === 48 ? 24 : 48
+  await call('save_settings', { settings: { ...settings, subscription_search_interval_hours: interval } })
   const completed = await completeWorkflow()
   await stopDesktop()
   const after = await command<DaemonStatus>('daemon', 'status')
@@ -240,8 +238,7 @@ try {
   const restarted = await waitForDaemon()
   assert(Number.isInteger(restarted.pid) && restarted.pid !== app?.pid)
   const restored = await command<ProfileSettings>('call', 'get_settings')
-  assert.equal(restored.language, language)
-  assert.equal(restored.theme, theme)
+  assert.equal(restored.subscription_search_interval_hours, interval)
   const restoredRun = await call<WorkflowRun>('workflow_run', { id: completed.id })
   assert.equal(restoredRun.id, completed.id)
   assert.equal(restoredRun.state, 'completed')

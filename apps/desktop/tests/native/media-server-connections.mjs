@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Anonymous loopback fixtures avoid the OS credential vault shared by test profiles.
 export async function smokeMediaServerConnections(page, waitForNative) {
@@ -115,11 +115,10 @@ export async function smokeMediaServerConnections(page, waitForNative) {
             ...previous,
             media_server_url: '',
             media_server_sync_enabled: false,
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Connections' : '连接配置')
       const panel = page.getByRole('region', {

@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { updateFixture, writeFixture } from './fixture.mjs'
 import { runNativeSmoke } from './harness.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 function bencode(value) {
   if (typeof value === 'string') value = Buffer.from(value)
@@ -224,11 +224,10 @@ export async function smokeRecordingSubscriptions(page, waitForNative, profileRo
             ...original,
             musicbrainz_url: `${base}/ws/2`,
             prowlarr_url: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Music' : '音乐')
       await page

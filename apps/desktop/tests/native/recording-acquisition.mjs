@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { workspaceRoot } from '../../../../tools/workspace/paths.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 const realPathKey = (value) => {
   let resolved = value
@@ -227,11 +227,10 @@ export async function smokeRecordingAcquisition(page, waitForNative) {
             ...original,
             musicbrainz_url: `${base}/ws/2`,
             prowlarr_url: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Music' : '音乐')
       await page

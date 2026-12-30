@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Anonymous loopback XML-RPC; directory rebinding never transfers fixture data.
 export async function smokeRtorrentDirectory(page, root, waitForNative) {
@@ -138,11 +138,10 @@ export async function smokeRtorrentDirectory(page, root, waitForNative) {
             downloader_kind: 'rtorrent',
             rtorrent_url: `http://127.0.0.1:${server.address().port}`,
             rtorrent_username: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Downloads' : '下载')
       await page

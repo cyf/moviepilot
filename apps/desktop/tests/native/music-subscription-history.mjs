@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Uses the actual acquired, recognized and published audio from the surrounding
 // fixture. Native drivers execute directly under node without a TS build step.
@@ -115,10 +115,7 @@ export async function smokeMusicSubscriptionHistory(page, waitForNative, { acqui
         },
       },
     })
-    await execute({
-      type: 'save_settings',
-      args: { settings: { ...previous, language: 'en', theme: 'light' } },
-    })
+    await setClientAppearance(page, { language: 'en', theme: 'light' })
     await page.reload()
     await navigate(page, 'Music')
     await page.getByRole('tab', { name: 'Album subscriptions', exact: true }).click()
@@ -151,11 +148,7 @@ export async function smokeMusicSubscriptionHistory(page, waitForNative, { acqui
 
     for (const language of ['en', 'zh-Hans']) {
       const english = language === 'en'
-      const settings = await execute({ type: 'get_settings' })
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...settings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Music' : '音乐')
       await page.getByRole('tab', { name: english ? 'Album subscriptions' : '专辑订阅', exact: true }).click()

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { updateFixture } from './fixture.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Review/error handling uses real IPC and Fjall. Metadata success/authentication contracts
 // use isolated Rust vaults; this native process shares the user's real credential store.
@@ -24,8 +24,10 @@ export async function smokeLibraryMatching(page, root) {
   try {
     await execute({
       type: 'save_settings',
-      args: { settings: { ...previousSettings, library_path: library, language: 'zh-Hans', theme: 'dark' } },
+      args: { settings: { ...previousSettings, library_path: library } },
     })
+    await setClientAppearance(page, { language: 'zh-Hans', theme: 'dark' })
+    await page.reload()
     const scan = await execute({ type: 'scan_library' })
     const file = (await execute({ type: 'library_inventory' })).files.find((file) =>
       file.path.endsWith('本地影片.2026.mkv'),

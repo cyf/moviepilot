@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Reuse the organization fixture's scanned tagged FLACs and loopback catalog.
 // Start through the real UI; inspect authoritative SQLite results through IPC.
@@ -25,8 +25,9 @@ export async function smokeMusicBatchRecognition(page, waitForNative, fixture) {
     const outcome = english ? 'Identity saved automatically' : '已保留现有匹配身份'
     await execute({
       type: 'save_settings',
-      args: { settings: { ...settings, musicbrainz_url: endpoint, language, theme: english ? 'light' : 'dark' } },
+      args: { settings: { ...settings, musicbrainz_url: endpoint } },
     })
+    await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
     await page.reload()
     await navigate(page, english ? 'Music' : '音乐')
     assert.equal(await page.locator('html').getAttribute('lang'), language)

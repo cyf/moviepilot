@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { updateFixture } from './fixture.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Successful authenticated contracts use Rust MemoryVault. Native fixtures only
 // stage account snapshots; the temporary profile shares the real OS vault.
@@ -111,10 +111,7 @@ export async function smokeSiteStatistics(page, root, waitForNative) {
           },
         ],
       ])
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...settings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Sites' : '站点')
       const panel = page.getByRole('region', { name: english ? 'Account statistics' : '账号数据', exact: true })

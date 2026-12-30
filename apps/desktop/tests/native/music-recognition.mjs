@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { workspaceRoot } from '../../../../tools/workspace/paths.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Real Rust identification, SQLite decisions and unchanged synthetic audio.
 // Metadata stays on loopback; artwork and OS-vault writes are excluded.
@@ -147,8 +147,9 @@ export async function smokeMusicRecognition(page, waitForNative) {
       const english = language === 'en'
       await execute({
         type: 'save_settings',
-        args: { settings: { ...settings, musicbrainz_url: endpoint, language, theme: english ? 'light' : 'dark' } },
+        args: { settings: { ...settings, musicbrainz_url: endpoint } },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await scan()
       const candidates = await execute({
         type: 'music_recognition_candidates',

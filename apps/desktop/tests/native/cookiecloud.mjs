@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // The temporary desktop profile shares the real OS vault. This fixture saves
 // only disabled, credential-free configuration; successful sync uses Rust vaults.
@@ -23,10 +23,7 @@ export async function smokeCookieCloud(page) {
   const tracker = sites.find((site) => site.config.kind !== 'mtorrent')
   assert(tracker, 'A native cookie-based tracker fixture is required')
   try {
-    await execute({
-      type: 'save_settings',
-      args: { settings: { ...originalSettings, language: 'en', theme: 'light' } },
-    })
+    await setClientAppearance(page, { language: 'en', theme: 'light' })
     await page.reload()
     await navigate(page, 'Sites')
     const panel = page.getByRole('region', { name: 'CookieCloud', exact: true })
@@ -69,10 +66,7 @@ export async function smokeCookieCloud(page) {
       .filter({ hasText: 'Automatic sync requires saved credentials and selected sites.' })
       .waitFor()
     assert.equal((await execute({ type: 'cookiecloud' })).config.revision, saved.config.revision)
-    await execute({
-      type: 'save_settings',
-      args: { settings: { ...originalSettings, language: 'zh-Hans', theme: 'dark' } },
-    })
+    await setClientAppearance(page, { language: 'zh-Hans', theme: 'dark' })
     await page.reload()
     await navigate(page, '站点')
     await panel.getByRole('textbox', { name: 'CookieCloud 服务地址', exact: true }).waitFor()

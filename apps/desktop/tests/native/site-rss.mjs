@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { updateFixture } from './fixture.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Native profiles share the real OS vault. Never stage fixture feed URLs or cookies.
 export async function smokeSiteRss(page, root) {
@@ -47,10 +47,7 @@ export async function smokeSiteRss(page, root) {
   try {
     for (const language of ['en', 'zh-Hans']) {
       const english = language === 'en'
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...settings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Sites' : '站点')
       const card = page

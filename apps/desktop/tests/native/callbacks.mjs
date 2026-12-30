@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { updateFixture, writeFixture } from './fixture.mjs'
 import { runNativeSmoke } from './harness.mjs'
 import { callMpc, daemonStatus, runMpd } from './interfaces.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 async function verifyCallbackInterfaces(profile, status, receipts, daemon) {
   assert.deepEqual(await callMpc(profile, 'media_server_callbacks'), status)
@@ -207,10 +207,7 @@ export async function smokeCallbacks(page, waitForNative, profile) {
             item: '条目：Native Movie 电影',
             identity: '元数据：themoviedb · 42',
           }
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...previousSettings, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, labels.settings)
       const panel = page.getByRole('region', { name: labels.title, exact: true })

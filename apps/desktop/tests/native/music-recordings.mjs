@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 export async function smokeMusicRecordings(page, waitForNative) {
   const execute = (command) =>
@@ -104,8 +104,9 @@ export async function smokeMusicRecordings(page, waitForNative) {
       const english = language === 'en'
       await execute({
         type: 'save_settings',
-        args: { settings: { ...original, musicbrainz_url: base, language, theme: english ? 'light' : 'dark' } },
+        args: { settings: { ...original, musicbrainz_url: base } },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       const detail = await execute({ type: 'music_recording', args: { id: recordingId } })
       assert.equal(detail.id, recordingId)
       assert.equal(detail.length_seconds, 245)

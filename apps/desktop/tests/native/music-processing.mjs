@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { smokeMusicSubscriptionHistory } from './music-subscription-history.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // The surrounding organization fixture supplies actual completed Transmission
 // downloads and an anonymous MusicBrainz catalog. This exercises the automatic
@@ -26,7 +26,7 @@ export async function smokeMusicProcessing(page, waitForNative, { root, sourceRo
   const destination = join(root, 'Automatic music library')
   await mkdir(destination)
   try {
-    await execute({ type: 'save_settings', args: { settings: { ...settings, language: 'en', theme: 'light' } } })
+    await setClientAppearance(page, { language: 'en', theme: 'light' })
     await page.reload()
     await navigate(page, 'Automation rules')
     const editor = page.getByRole('region', { name: 'Automatic music processing', exact: true })
@@ -114,11 +114,7 @@ export async function smokeMusicProcessing(page, waitForNative, { root, sourceRo
 
     for (const language of ['en', 'zh-Hans']) {
       const english = language === 'en'
-      const current = await execute({ type: 'get_settings' })
-      await execute({
-        type: 'save_settings',
-        args: { settings: { ...current, language, theme: english ? 'light' : 'dark' } },
-      })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Downloads' : '下载')
       panel = page.getByRole('region', { name: english ? 'Music processing history' : '音乐处理记录', exact: true })

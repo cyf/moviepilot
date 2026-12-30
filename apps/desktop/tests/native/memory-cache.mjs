@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { runNativeSmoke } from './harness.mjs'
 import { callMpc, daemonStatus, runMpd, stopDaemon } from './interfaces.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Exercise the real daemon through all three clients. The anonymous Bangumi
 // fixture has no artwork, credentials, subscriptions or scheduled work.
@@ -88,8 +88,10 @@ export async function smokeMemoryCache(page, waitForNative, profile) {
             save: '保存设置',
             saved: '设置已保存。',
           }
-      const settings = { ...base, language, theme: english ? 'light' : 'dark', memory_cache: true }
+      const theme = english ? 'light' : 'dark'
+      const settings = { ...base, memory_cache: true }
       await save(settings)
+      await setClientAppearance(page, { language, theme })
       await page.reload()
       await navigate(page, labels.settings)
       const toggle = page.getByRole('checkbox', { name: labels.cache, exact: true })
@@ -98,7 +100,7 @@ export async function smokeMemoryCache(page, waitForNative, profile) {
       assert.equal(await toggle.getAttribute('aria-describedby'), 'memory-cache-hint')
       assert.equal(await page.locator('#memory-cache-hint').textContent(), labels.hint)
       assert.equal(await page.locator('html').getAttribute('lang'), language)
-      assert.equal(await page.locator('html').getAttribute('data-theme'), settings.theme)
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
       await toggle.uncheck()
       assert.equal((await callMpc(profile, 'get_settings')).memory_cache, true, 'A draft must not change daemon policy')
       await page.locator('.settings-form').getByRole('button', { name: labels.save, exact: true }).click()

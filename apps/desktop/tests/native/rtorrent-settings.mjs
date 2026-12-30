@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Anonymous loopback XML-RPC: no fixture credentials reach the shared OS vault.
 export async function smokeRtorrentSettings(page, waitForNative) {
@@ -177,11 +177,10 @@ export async function smokeRtorrentSettings(page, waitForNative) {
             downloader_kind: 'rtorrent',
             rtorrent_url: `http://127.0.0.1:${server.address().port}`,
             rtorrent_username: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Downloads' : '下载')
       await page

@@ -3,7 +3,7 @@ import { realpathSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 const realPathKey = (value) => {
   let resolved = value
@@ -114,11 +114,10 @@ export async function smokeTorrentSettings(page, root, waitForNative) {
             downloader_kind: 'transmission',
             transmission_url: `http://127.0.0.1:${server.address().port}`,
             transmission_username: '',
-            language,
-            theme: english ? 'light' : 'dark',
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Downloads' : '下载')
       await page

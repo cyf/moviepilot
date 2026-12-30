@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Real IPC validation and setup controls; never write secrets to the shared OS vault.
 export async function smokePeople(page) {
@@ -43,8 +43,9 @@ export async function smokePeople(page) {
       const english = language === 'en'
       await execute({
         type: 'save_settings',
-        args: { settings: { ...settings, tmdb_url: '', language, theme: english ? 'light' : 'dark' } },
+        args: { settings: { ...settings, tmdb_url: '' } },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, english ? 'Discover' : '发现')
       await page.getByRole('button', { name: english ? 'People' : '人物', exact: true }).click()

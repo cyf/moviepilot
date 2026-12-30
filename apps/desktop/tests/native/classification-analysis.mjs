@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { updateFixture } from './fixture.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Both operations can run from saved facts: this fixture needs no credentials or HTTP.
 export async function smokeClassificationAnalysis(page, root) {
@@ -26,8 +26,10 @@ export async function smokeClassificationAnalysis(page, root) {
   try {
     await execute({
       type: 'save_settings',
-      args: { settings: { ...previousSettings, library_path: library, language: 'zh-Hans', theme: 'dark' } },
+      args: { settings: { ...previousSettings, library_path: library } },
     })
+    await setClientAppearance(page, { language: 'zh-Hans', theme: 'dark' })
+    await page.reload()
     const policy = {
       version: 1,
       revision: previousPolicy.revision,

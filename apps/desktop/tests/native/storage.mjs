@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { smokeArtwork } from './artwork.mjs'
 import { runNativeSmoke } from './harness.mjs'
-import { navigate } from './navigate.mjs'
+import { navigate, setClientAppearance } from './navigate.mjs'
 
 // Uses real IPC and disposable files outside the engine profile. No provider
 // credentials or existing media are changed. Both entry points restore settings.
@@ -105,8 +105,6 @@ export async function smokeStorage(page, waitForNative) {
         args: {
           settings: {
             ...previous,
-            language,
-            theme: english ? 'light' : 'dark',
             library_path: library,
             download_directory: '/native-remote-only',
             path_mappings: [
@@ -116,6 +114,7 @@ export async function smokeStorage(page, waitForNative) {
           },
         },
       })
+      await setClientAppearance(page, { language, theme: english ? 'light' : 'dark' })
       await page.reload()
       await navigate(page, labels.storage)
       assert.equal(await page.locator('html').getAttribute('data-theme'), english ? 'light' : 'dark')
