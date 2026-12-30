@@ -130,7 +130,9 @@
 .connection-tool-list {
   max-height: min(360px, 46dvh);
   overflow: auto;
-  border-block: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-container-low);
+  padding: 4px 12px;
   scrollbar-gutter: stable;
 }
 

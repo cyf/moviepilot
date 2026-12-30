@@ -35,7 +35,6 @@
 
 .download-history .download-history-row {
   align-items: start;
-  border-color: var(--md-sys-color-outline-variant);
   padding: 16px;
 }
 

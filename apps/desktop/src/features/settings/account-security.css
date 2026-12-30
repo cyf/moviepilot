@@ -53,18 +53,16 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 12px;
-  background: var(--md-sys-color-surface-container);
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .account-security-recovery-code {
   font-family: var(--font-mono);
   font-size: 13px;
   padding: 6px 8px;
-  border-radius: 8px;
-  background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 10px;
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
   text-align: center;
 }

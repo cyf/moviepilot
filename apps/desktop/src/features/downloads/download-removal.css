@@ -87,8 +87,9 @@
   display: grid;
   gap: 4px;
   margin: 0;
-  padding-block: 12px;
-  border-block: 1px solid var(--md-sys-color-outline-variant);
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .removal-paths dd {

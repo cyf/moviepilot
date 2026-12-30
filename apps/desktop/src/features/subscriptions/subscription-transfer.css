@@ -40,7 +40,9 @@
 .share-entries {
   max-block-size: 360px;
   overflow: auto;
-  border-block: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+  padding: 4px 14px;
 }
 
 .share-entry {
