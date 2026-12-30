@@ -1,4 +1,6 @@
 .appearance-controls {
+  display: grid;
+  gap: 6px;
   margin-block-end: 16px;
   border: 0;
   border-radius: 0;
@@ -12,11 +14,10 @@
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 14px 4px;
-}
-
-.appearance-controls .setting-row + .setting-row {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .setting-row > svg {

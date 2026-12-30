@@ -2,8 +2,8 @@
   border-radius: var(--radius-large);
   overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--border);
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  border: 0;
+  transition: background-color 0.15s, color 0.15s;
 }
 .card-shadow {
   box-shadow: var(--shadow);
@@ -42,7 +42,7 @@
   border-radius: var(--radius-large);
   overflow: hidden;
   background: var(--float-panel-bg);
-  border: 1px solid var(--border);
+  border: 0;
   box-shadow: var(--shadow-large);
   transition: opacity 0.15s, transform 0.15s;
 }
@@ -138,17 +138,6 @@
   font-weight: 500;
 }
 .with-divider:first-child::before { display: none; }
-
-/* Fuwari rounds controls generously and derives their wash from the hue. */
-input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']),
-select:not(.mp-native-control),
-textarea:not(.mp-native-control) {
-  border-radius: var(--radius-medium);
-}
-input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
-select:not(.mp-native-control):focus {
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 14%, transparent);
-}
 
 /* Custom scrollbars follow the resolved scheme. */
 * {

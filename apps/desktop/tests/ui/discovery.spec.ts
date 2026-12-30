@@ -425,7 +425,7 @@ test('title, person and season views preserve explicit subscription limits in bo
   await expect(page.getByRole('heading', { name: '本周热门', exact: true })).toBeVisible()
   await expect(page.getByRole('combobox', { name: '浏览分类', exact: true })).toHaveCSS(
     'background-color',
-    await resolvedToken(page, '--surface'),
+    await resolvedToken(page, '--md-sys-color-surface-container-highest'),
   )
   await page.getByRole('button', { name: /A Show/ }).click()
   await expect(dialog.getByText('连载中', { exact: true })).toBeVisible()

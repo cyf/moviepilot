@@ -654,7 +654,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await panel.getByRole('button', { name: c.musicOpenAlbum.replace('{name}', '华丽的冒险'), exact: true }).click()
     const albumDialog = page.getByRole('dialog', { name: c.musicAlbumDetails, exact: true })
     const editions = albumDialog.getByRole('region', { name: c.musicEditions, exact: true })
-    await expect(editions.locator('md-outlined-button', { hasText: 'release-1' })).toHaveAttribute(
+    await expect(editions.locator('md-filled-tonal-button', { hasText: 'release-1' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )
@@ -679,7 +679,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await editions.getByRole('button', { name: editionName(c, 'release-2'), exact: true }).click()
     await expect(albumDialog.getByRole('alert')).toContainText(c.errorTimeout)
     await expect(albumDialog.getByText('旅行的意义', { exact: true })).toBeVisible()
-    await expect(editions.locator('md-outlined-button', { hasText: 'release-1' })).toHaveAttribute(
+    await expect(editions.locator('md-filled-tonal-button', { hasText: 'release-1' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )
@@ -687,7 +687,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
       window.musicFixture.failEdition = false
     })
     await albumDialog.getByRole('button', { name: c.browseRetry, exact: true }).click()
-    await expect(editions.locator('md-outlined-button', { hasText: 'release-2' })).toHaveAttribute(
+    await expect(editions.locator('md-filled-tonal-button', { hasText: 'release-2' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )
@@ -790,7 +790,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     const edition = albumDialog.getByRole('button', { name: editionName(c, 'release-2'), exact: true })
     await edition.focus()
     await page.keyboard.press('Enter')
-    await expect(albumDialog.locator('md-outlined-button', { hasText: 'release-2' })).toHaveAttribute(
+    await expect(albumDialog.locator('md-filled-tonal-button', { hasText: 'release-2' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )
@@ -818,7 +818,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await editions.getByRole('button', { name: editionName(c, 'release-2'), exact: true }).click()
     await expect(albumDialog.getByText('第二碟曲目', { exact: true })).toBeVisible()
     await resolvePending(page, 'album:album-1')
-    await expect(editions.locator('md-outlined-button', { hasText: 'release-2' })).toHaveAttribute(
+    await expect(editions.locator('md-filled-tonal-button', { hasText: 'release-2' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )
@@ -830,7 +830,7 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(albumDialog.getByText('旅行的意义', { exact: true })).toBeVisible()
     await resolvePending(page, 'edition:release-2')
     await expect(albumDialog.getByText('第二碟曲目', { exact: true })).toHaveCount(0)
-    await expect(editions.locator('md-outlined-button', { hasText: 'release-1' })).toHaveAttribute(
+    await expect(editions.locator('md-filled-tonal-button', { hasText: 'release-1' })).toHaveAttribute(
       'data-aria-pressed',
       'true',
     )

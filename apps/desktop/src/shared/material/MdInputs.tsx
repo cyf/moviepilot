@@ -159,8 +159,8 @@ export function MdTextField({
           {trailingIcon ? <span className="mp-field-adornment">{trailingIcon}</span> : null}
         </div>
       ) : (
-        <md-outlined-field
-          className="mp-outlined-field"
+        <md-filled-field
+          className="mp-filled-field"
           label={hasFloatingLabel ? label : undefined}
           focused={focused || undefined}
           populated={populated || undefined}
@@ -181,7 +181,7 @@ export function MdTextField({
               {trailingIcon}
             </span>
           ) : null}
-        </md-outlined-field>
+        </md-filled-field>
       )}
     </MdField>
   )
@@ -232,8 +232,8 @@ export function MdTextarea({
       error={error}
       className={containerClassName}
     >
-      <md-outlined-field
-        className="mp-outlined-field"
+      <md-filled-field
+        className="mp-filled-field"
         label={hasFloatingLabel ? label : undefined}
         focused={focused || undefined}
         populated={populated || undefined}
@@ -265,7 +265,7 @@ export function MdTextarea({
           }}
           {...rest}
         />
-      </md-outlined-field>
+      </md-filled-field>
     </MdField>
   )
 }
@@ -304,8 +304,8 @@ export function MdSelect({
   const hasFloatingLabel = typeof label === 'string' && label.length > 0
 
   const field = (
-    <md-outlined-field
-      className="mp-outlined-field"
+    <md-filled-field
+      className="mp-filled-field"
       label={hasFloatingLabel ? label : undefined}
       focused={focused || undefined}
       populated
@@ -342,7 +342,7 @@ export function MdSelect({
       >
         {children}
       </select>
-    </md-outlined-field>
+    </md-filled-field>
   )
 
   return (

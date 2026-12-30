@@ -31,7 +31,7 @@ export type MdButtonProps = {
 const buttonTagByVariant: Record<MdButtonVariant, keyof React.JSX.IntrinsicElements> = {
   filled: 'md-filled-button',
   tonal: 'md-filled-tonal-button',
-  outlined: 'md-outlined-button',
+  outlined: 'md-filled-tonal-button',
   text: 'md-text-button',
   elevated: 'md-elevated-button',
 }
@@ -95,6 +95,7 @@ export function MdButton({
       className={className}
       style={style}
       title={title}
+      data-mp-variant={variant}
       disabled={disabled || undefined}
       type={isLink ? undefined : type}
       href={isLink ? (href ?? '#') : undefined}
@@ -191,6 +192,7 @@ export function MdIconButton({
       className={className}
       style={style}
       title={title}
+      data-mp-variant={variant}
       disabled={disabled || undefined}
       selected={selected || undefined}
       toggle={toggle || undefined}

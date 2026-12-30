@@ -74,7 +74,7 @@
   --art-line: light-dark(oklch(0.88 0.05 var(--hue)), oklch(0.42 0.05 var(--hue)));
 
   /* Neutral surfaces and chips - mapped onto Material 3 tokens. */
-  --segmented-bg: transparent;
+  --segmented-bg: var(--md-sys-color-surface-container-high);
   --tag-bg: var(--md-sys-color-surface-container-highest);
   --avatar-bg: var(--md-sys-color-primary-container);
   --avatar-text: var(--md-sys-color-on-primary-container);
@@ -119,21 +119,14 @@
 }
 
 .button.primary { background: var(--accent-fill); color: var(--primary-foreground); box-shadow: var(--shadow); }
-input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']),
-select:not(.mp-native-control),
-textarea:not(.mp-native-control),
-.search-field { border-color: var(--control-border); accent-color: var(--accent-fill); }
-textarea:not(.mp-native-control):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+input,
+select,
+textarea { accent-color: var(--accent-fill); }
 .nav-item, .nav-label { color: var(--muted); }
 input::placeholder { color: var(--muted); opacity: 1; }
 button:focus-visible, a:focus-visible { outline-color: var(--green); }
-input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
-select:not(.mp-native-control):focus,
-.search-field:focus-within { border-color: var(--green); }
-input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
-select:not(.mp-native-control):focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 12%, transparent); }
 .rating { color: var(--amber-icon-text); }
-.toast { background: var(--accent-fill); color: var(--primary-foreground); border: 1px solid var(--green); }
+.toast { background: var(--accent-fill); color: var(--primary-foreground); border: 0; }
 .brand-mark { color: var(--primary-foreground); }
 .segmented { background: var(--segmented-bg); }
 .poster-action { background: var(--surface); }
@@ -189,7 +182,7 @@ select:not(.mp-native-control):focus { box-shadow: 0 0 0 3px color-mix(in oklab,
 .library-scan-report { padding: 20px; margin-bottom: 24px; font-size: 13px; }
 .library-scan-report p { color: var(--muted); font-size: 12px; margin-top: 8px; }
 .library-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 20px; font-size: 12px; margin-top: 20px; }
-.modal.library-dialog { position: fixed; inset: 0; margin: auto; color: var(--text); border: 1px solid var(--border); }
+.modal.library-dialog { position: fixed; inset: 0; margin: auto; color: var(--text); border: 0; }
 .library-dialog::backdrop { background: #0008; }
 .library-dialog .helper { margin: 16px 0; }
 .library-episode-fields { margin-top: 20px; }
@@ -210,7 +203,7 @@ select:not(.mp-native-control):focus { box-shadow: 0 0 0 3px color-mix(in oklab,
 .discovery-filters input { max-width: 170px; }
 .compact-select { width: auto; max-width: 230px; }
 .biography { white-space: pre-line; }
-textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 11px 13px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 12px 16px; border: 0; border-radius: 14px; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: inherit; }
 .workflow-dialog { width: 1000px; }
 .workflow-dialog label { margin: 12px 0; }
 .workflow-dialog .section-heading label { margin: 0; }
@@ -218,14 +211,14 @@ textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 11px 
 .workflow-history { margin-top: 32px; }
 .workflow-run-row { display: flex; gap: 20px; align-items: center; padding: 20px; border-bottom: 1px solid var(--border); }
 .workflow-run-row > div:first-child { flex: 1; min-width: 0; }
-.workflow-action-editor { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); padding: 20px; margin: 16px 0; }
+.workflow-action-editor { border: 0; border-radius: 16px; background: var(--md-sys-color-surface-container); padding: 20px; margin: 16px 0; }
 .workflow-action-editor .section-heading { margin-bottom: 0; }
 .workflow-edge-editor { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: center; }
 .workflow-node-history { padding: 0; list-style: none; }
 .workflow-node-history li { padding: 18px 0; border-bottom: 1px solid var(--border); }
 .workflow-node-history .section-heading { margin-bottom: 6px; }
 .workflow-node-history label { max-width: 350px; }
-.workflow-graph { overflow: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 10px; margin: 24px 0; background: var(--surface-soft); }
+.workflow-graph { overflow: auto; max-height: 360px; border: 0; border-radius: 16px; margin: 24px 0; background: var(--md-sys-color-surface-container); }
 .workflow-graph svg { display: block; font-size: 12px; }
 .workflow-edge path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .workflow-edge text { fill: var(--muted); font-size: 11px; }
@@ -241,7 +234,7 @@ textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 11px 
 .workflow-data-editor summary, .workflow-output summary { cursor: pointer; color: var(--green); }
 .workflow-data-editor textarea { font-family: var(--font-mono); font-size: 12px; }
 .workflow-data-editor code { overflow-wrap: anywhere; }
-.workflow-output pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-soft); color: var(--text); }
+.workflow-output pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; padding: 16px; border: 0; border-radius: 16px; background: var(--md-sys-color-surface-container); color: var(--text); }
 .workflow-attempts summary { cursor: pointer; color: var(--green); }
 .workflow-attempts h4 { margin-top: 16px; }
 .workflow-attempt-table { overflow-x: auto; margin-top: 12px; }

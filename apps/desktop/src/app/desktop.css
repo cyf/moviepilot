@@ -36,7 +36,7 @@
   width: min(100%, 864px);
   min-width: 0;
   background: var(--md-sys-color-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   border-radius: 24px;
   overflow: hidden;
   box-shadow: 0 12px 32px color-mix(in srgb, var(--md-sys-color-shadow) 16%, transparent);
@@ -104,7 +104,7 @@
 .startup-card .server-options {
   padding: 28px 24px;
   background: var(--md-sys-color-surface-container);
-  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+  border-inline-end: 0;
 }
 
 .server-options-title {
@@ -124,16 +124,16 @@
 .server-options .server-option {
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   border-radius: 16px;
   background: var(--md-sys-color-surface);
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease;
 }
 
 .server-option.selected {
-  border-color: var(--md-sys-color-primary);
+  border: 0;
   background: var(--md-sys-color-secondary-container);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+  box-shadow: none;
 }
 
 .server-option:hover {
@@ -239,7 +239,7 @@
   .startup-card .server-options {
     padding: 20px;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    border-bottom: 0;
   }
 
   .server-options-title {

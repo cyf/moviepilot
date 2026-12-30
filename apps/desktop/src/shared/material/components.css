@@ -12,7 +12,7 @@
   border: 0;
 }
 
-/* Field & native light-DOM input/textarea/select inside md-outlined-field */
+/* Field & native light-DOM input/textarea/select inside md-filled-field */
 .mp-field {
   display: flex;
   flex-direction: column;
@@ -36,41 +36,48 @@
   color: var(--md-sys-color-error);
 }
 
-.mp-outlined-field {
+.mp-filled-field {
   width: 100%;
-  border-radius: 16px;
-  background: var(--md-sys-color-surface-container-lowest);
-  --md-outlined-field-container-shape: 16px;
-  --md-outlined-field-outline-width: 1px;
-  --md-outlined-field-hover-outline-width: 1px;
-  --md-outlined-field-focus-outline-width: 2px;
-  --md-outlined-field-top-space: 14px;
-  --md-outlined-field-bottom-space: 14px;
-  --md-outlined-field-leading-space: 16px;
-  --md-outlined-field-trailing-space: 16px;
-  --md-outlined-field-with-leading-content-leading-space: 12px;
-  --md-outlined-field-with-trailing-content-trailing-space: 6px;
-  --md-outlined-field-content-space: 8px;
-  --md-outlined-field-content-size: 0.9375rem;
-  --md-outlined-field-content-line-height: 1.4;
-  --md-outlined-field-outline-color: var(--md-sys-color-outline);
-  --md-outlined-field-focus-outline-color: var(--md-sys-color-primary);
-  --md-outlined-field-hover-outline-color: var(--md-sys-color-on-surface);
-  --md-outlined-field-error-outline-color: var(--md-sys-color-error);
-  --md-outlined-field-label-text-color: var(--md-sys-color-on-surface-variant);
-  --md-outlined-field-focus-label-text-color: var(--md-sys-color-primary);
-  --md-outlined-field-content-color: var(--md-sys-color-on-surface);
-  --md-outlined-field-supporting-text-color: var(--md-sys-color-on-surface-variant);
-  --md-outlined-field-error-supporting-text-color: var(--md-sys-color-error);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-highest);
+  --md-filled-field-container-color: var(--md-sys-color-surface-container-highest);
+  --md-filled-field-container-shape: 14px;
+  --md-filled-field-active-indicator-height: 0px;
+  --md-filled-field-hover-active-indicator-height: 0px;
+  --md-filled-field-disabled-active-indicator-height: 0px;
+  --md-filled-field-focus-active-indicator-height: 2px;
+  --md-filled-field-focus-active-indicator-color: var(--md-sys-color-primary);
+  --md-filled-field-error-focus-active-indicator-color: var(--md-sys-color-error);
+  --md-filled-field-top-space: 12px;
+  --md-filled-field-bottom-space: 12px;
+  --md-filled-field-with-label-top-space: 8px;
+  --md-filled-field-with-label-bottom-space: 8px;
+  --md-filled-field-leading-space: 16px;
+  --md-filled-field-trailing-space: 16px;
+  --md-filled-field-with-leading-content-leading-space: 12px;
+  --md-filled-field-with-trailing-content-trailing-space: 6px;
+  --md-filled-field-content-space: 8px;
+  --md-filled-field-content-size: 0.9375rem;
+  --md-filled-field-content-line-height: 1.4;
+  --md-filled-field-label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-filled-field-focus-label-text-color: var(--md-sys-color-primary);
+  --md-filled-field-hover-label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-filled-field-content-color: var(--md-sys-color-on-surface);
+  --md-filled-field-supporting-text-color: var(--md-sys-color-on-surface-variant);
+  --md-filled-field-error-supporting-text-color: var(--md-sys-color-error);
+  --md-filled-field-hover-state-layer-color: var(--md-sys-color-on-surface);
+  --md-filled-field-hover-state-layer-opacity: 0.05;
 }
 
-:root[data-resolved-theme='dark'] .mp-outlined-field {
-  background: var(--md-sys-color-surface-container-low);
-}
-
-.mp-outlined-field:not([resizable]):not([data-multiple='true']) {
+.mp-filled-field[label]:not([resizable]):not([data-multiple='true']) {
   min-height: 52px;
   height: 52px;
+}
+
+.mp-filled-field:not([label]):not([resizable]):not([data-multiple='true']) {
+  min-height: 46px;
+  height: 46px;
 }
 
 /* M3 Contained Pill Search Bar */
@@ -105,12 +112,12 @@
   cursor: not-allowed;
 }
 
-.mp-outlined-field[resizable] {
+.mp-filled-field[resizable] {
   min-height: 84px;
   height: auto;
 }
 
-.mp-outlined-field[data-multiple='true'] {
+.mp-filled-field[data-multiple='true'] {
   min-height: 112px;
   height: auto;
 }
@@ -317,6 +324,50 @@ select.mp-native-control option {
   outline-offset: 4px;
 }
 
+/* Borderless neutral tonal pill button when variant="outlined" */
+md-filled-tonal-button[data-mp-variant='outlined'] {
+  --md-filled-tonal-button-container-color: var(--md-sys-color-surface-container-high);
+  --md-filled-tonal-button-label-text-color: var(--md-sys-color-on-surface);
+  --md-filled-tonal-button-hover-label-text-color: var(--md-sys-color-on-surface);
+  --md-filled-tonal-button-focus-label-text-color: var(--md-sys-color-on-surface);
+  --md-filled-tonal-button-pressed-label-text-color: var(--md-sys-color-on-surface);
+  --md-filled-tonal-button-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-filled-tonal-button-hover-icon-color: var(--md-sys-color-on-surface);
+}
+
+/* Zero-outline tonal chips */
+md-filter-chip,
+md-assist-chip,
+md-suggestion-chip,
+md-input-chip {
+  --md-filter-chip-outline-width: 0px;
+  --md-assist-chip-outline-width: 0px;
+  --md-suggestion-chip-outline-width: 0px;
+  --md-input-chip-outline-width: 0px;
+  --md-filter-chip-container-shape: 8px;
+  --md-assist-chip-container-shape: 8px;
+  --md-suggestion-chip-container-shape: 8px;
+  --md-input-chip-container-shape: 8px;
+  --md-filter-chip-container-color: var(--md-sys-color-surface-container-high);
+  --md-filter-chip-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-filter-chip-label-text-color: var(--md-sys-color-on-surface);
+  --md-filter-chip-selected-label-text-color: var(--md-sys-color-on-secondary-container);
+  --md-assist-chip-container-color: var(--md-sys-color-surface-container-high);
+  --md-assist-chip-label-text-color: var(--md-sys-color-on-surface);
+  --md-suggestion-chip-container-color: var(--md-sys-color-surface-container-high);
+  --md-suggestion-chip-label-text-color: var(--md-sys-color-on-surface);
+  --md-input-chip-container-color: var(--md-sys-color-surface-container-high);
+  --md-input-chip-selected-container-color: var(--md-sys-color-secondary-container);
+  border-radius: 8px;
+}
+
+md-filter-chip:not([selected]):not([elevated]),
+md-assist-chip:not([elevated]),
+md-suggestion-chip:not([elevated]),
+md-input-chip:not([selected]) {
+  background: var(--md-sys-color-surface-container-high);
+}
+
 /* Cards (True M3 tonal hierarchy, borderless by default) */
 .mp-card {
   position: relative;
@@ -346,8 +397,13 @@ button.mp-card {
 }
 
 .mp-card[data-variant='outlined'] {
-  background: var(--md-sys-color-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  border: 0;
+}
+
+:is(.mp-card, .panel, .settings-content) .mp-card[data-variant='outlined'] {
+  background: var(--md-sys-color-surface-container);
+  border: 0;
 }
 
 .mp-card[data-interactive='true'] {
@@ -389,10 +445,10 @@ button.mp-card {
   box-sizing: border-box;
   gap: 12px;
   padding: 12px 16px;
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: 16px;
   font-size: 0.875rem;
   line-height: 1.45;
-  border: 1px solid transparent;
+  border: 0;
 }
 
 .mp-banner[data-tone='info'] {
@@ -413,7 +469,6 @@ button.mp-card {
 .mp-banner[data-tone='error'] {
   background: var(--md-sys-color-error-container);
   color: var(--md-sys-color-on-error-container);
-  border-color: color-mix(in srgb, var(--md-sys-color-error) 35%, transparent);
 }
 
 .mp-banner-icon {
@@ -511,8 +566,8 @@ button.mp-card {
 }
 
 .mp-badge[data-variant='outlined'] {
-  background: transparent;
-  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-highest);
+  border: 0;
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -610,7 +665,7 @@ button.mp-card {
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--mp-elevation-2);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
