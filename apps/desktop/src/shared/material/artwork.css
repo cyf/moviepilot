@@ -19,10 +19,10 @@
   aspect-ratio: 2 / 3;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .mp-poster-fallback {
@@ -117,17 +117,23 @@
   margin-top: 2px;
 }
 
-/* BackdropHero (16:9 cinematic banner) */
+/* BackdropHero (Expressive M3 Showcase Banner) */
 .mp-hero {
   position: relative;
   width: 100%;
   min-height: 240px;
-  border-radius: var(--md-sys-shape-corner-extra-large);
+  border-radius: 28px;
   overflow: hidden;
-  background: var(--md-sys-color-surface-container);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border: 0;
   display: flex;
   align-items: flex-end;
+}
+
+.mp-hero[data-has-image='true'] {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
 }
 
 .mp-hero[data-aspect='16/9'] {
@@ -142,7 +148,7 @@
 .mp-hero-fallback {
   position: absolute;
   inset: 0;
-  background: var(--md-sys-color-surface-container-low);
+  background: var(--md-sys-color-primary-container);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -150,9 +156,9 @@
 }
 
 .mp-hero-fallback svg {
-  width: 65%;
+  width: 58%;
   height: 100%;
-  opacity: 0.92;
+  opacity: 1;
 }
 
 .mp-hero-scrim {
@@ -173,7 +179,7 @@
   display: flex;
   align-items: flex-end;
   gap: 20px;
-  padding: 24px;
+  padding: 28px 32px;
 }
 
 .mp-hero-poster-slot {
@@ -189,6 +195,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-width: 56ch;
 }
 
 .mp-hero-badges {
@@ -199,23 +206,27 @@
 
 .mp-hero-title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-display-small-size);
+  line-height: var(--md-sys-typescale-display-small-line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: inherit;
 }
 
 .mp-hero-subtitle {
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  color: inherit;
+  opacity: 0.88;
 }
 
 .mp-hero-overview {
   margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  color: inherit;
+  opacity: 0.84;
   max-width: 66ch;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -337,16 +348,18 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 40px 24px;
+  padding: 48px 24px;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
   box-sizing: border-box;
   text-align: center;
   color: var(--md-sys-color-on-surface-variant);
 }
 
 .mp-empty-illustration > svg {
-  width: 128px;
-  height: 98px;
-  opacity: 0.92;
+  width: 140px;
+  height: 104px;
+  opacity: 0.96;
 }
 
 .mp-empty-title {

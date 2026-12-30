@@ -190,7 +190,9 @@ export function Sidebar({
                   aria-current={page === item ? 'page' : undefined}
                   onClick={() => navigate(item)}
                 >
-                  <Icon size={20} className="nav-item-icon" aria-hidden />
+                  <span className="nav-item-indicator" aria-hidden="true">
+                    <Icon size={20} className="nav-item-icon" aria-hidden />
+                  </span>
                   <span className="nav-item-label">{labels[item]}</span>
                   {item === 'subscriptions' && subscriptions > 0 && <span className="nav-count">{subscriptions}</span>}
                 </button>

@@ -74,7 +74,7 @@
   --art-line: light-dark(oklch(0.88 0.05 var(--hue)), oklch(0.42 0.05 var(--hue)));
 
   /* Neutral surfaces and chips - mapped onto Material 3 tokens. */
-  --segmented-bg: var(--md-sys-color-surface-container);
+  --segmented-bg: transparent;
   --tag-bg: var(--md-sys-color-surface-container-highest);
   --avatar-bg: var(--md-sys-color-primary-container);
   --avatar-text: var(--md-sys-color-on-primary-container);
@@ -135,7 +135,7 @@ select:not(.mp-native-control):focus { box-shadow: 0 0 0 3px color-mix(in oklab,
 .rating { color: var(--amber-icon-text); }
 .toast { background: var(--accent-fill); color: var(--primary-foreground); border: 1px solid var(--green); }
 .brand-mark { color: var(--primary-foreground); }
-.segmented { background: var(--md-sys-color-surface-container); }
+.segmented { background: var(--segmented-bg); }
 .poster-action { background: var(--surface); }
 .button.primary:hover:not(:disabled) { background: var(--primary-hover); }
 .welcome-card { background: var(--hero-background); border-color: var(--hero-border); }

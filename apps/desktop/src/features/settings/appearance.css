@@ -1,9 +1,9 @@
 .appearance-controls {
   margin-block-end: 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
-  background: var(--md-sys-color-surface-container-low);
-  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 
 .appearance-controls .setting-row {
@@ -12,7 +12,7 @@
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 14px 18px;
+  padding: 14px 4px;
 }
 
 .appearance-controls .setting-row + .setting-row {

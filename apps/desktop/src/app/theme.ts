@@ -67,7 +67,7 @@ const typeFamily = 'Roboto, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-s
 
 export function generateMaterialTokens(hue: number, dark: boolean): Record<string, string> {
   const safeHue = Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 250
-  const source = Hct.from(safeHue, 48, 50)
+  const source = Hct.from(safeHue, 64, 50)
   const scheme = new SchemeTonalSpot(source, dark, 0)
   const tokens: Record<string, string> = {
     '--md-ref-typeface-brand': typeFamily,

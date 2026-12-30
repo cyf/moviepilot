@@ -83,8 +83,34 @@ export function MdTextField({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const [focused, setFocused] = useState(false)
+  const isSearch = rest.type === 'search'
   const populated =
     value !== undefined ? String(value).length > 0 : defaultValue !== undefined ? String(defaultValue).length > 0 : true
+
+  const inputElement = (
+    <input
+      id={controlId}
+      className={joinClasses('mp-native-control', className)}
+      value={value}
+      defaultValue={defaultValue}
+      disabled={disabled}
+      required={required}
+      aria-invalid={Boolean(error) || undefined}
+      onFocus={(event) => {
+        setFocused(true)
+        onFocus?.(event)
+      }}
+      onBlur={(event) => {
+        setFocused(false)
+        onBlur?.(event)
+      }}
+      onChange={(event) => {
+        onChange?.(event)
+        onValueChange?.(event.currentTarget.value)
+      }}
+      {...rest}
+    />
+  )
 
   return (
     <MdField
@@ -95,49 +121,45 @@ export function MdTextField({
       error={error}
       className={containerClassName}
     >
-      <md-outlined-field
-        className="mp-outlined-field"
-        focused={focused || undefined}
-        populated={populated || undefined}
-        error={Boolean(error) || undefined}
-        disabled={disabled || undefined}
-        required={required || undefined}
-        hasStart={Boolean(leadingIcon) || undefined}
-        hasEnd={Boolean(trailingIcon) || undefined}
-      >
-        {leadingIcon ? (
-          <span slot="start" className="mp-field-adornment" aria-hidden="true">
-            {leadingIcon}
-          </span>
-        ) : null}
-        <input
-          id={controlId}
-          className={joinClasses('mp-native-control', className)}
-          value={value}
-          defaultValue={defaultValue}
-          disabled={disabled}
-          required={required}
-          aria-invalid={Boolean(error) || undefined}
-          onFocus={(event) => {
-            setFocused(true)
-            onFocus?.(event)
-          }}
-          onBlur={(event) => {
-            setFocused(false)
-            onBlur?.(event)
-          }}
-          onChange={(event) => {
-            onChange?.(event)
-            onValueChange?.(event.currentTarget.value)
-          }}
-          {...rest}
-        />
-        {trailingIcon ? (
-          <span slot="end" className="mp-field-adornment">
-            {trailingIcon}
-          </span>
-        ) : null}
-      </md-outlined-field>
+      {isSearch ? (
+        <div
+          className="mp-search-field"
+          data-focused={focused || undefined}
+          data-error={Boolean(error) || undefined}
+          data-disabled={disabled || undefined}
+        >
+          {leadingIcon ? (
+            <span className="mp-field-adornment" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          ) : null}
+          {inputElement}
+          {trailingIcon ? <span className="mp-field-adornment">{trailingIcon}</span> : null}
+        </div>
+      ) : (
+        <md-outlined-field
+          className="mp-outlined-field"
+          focused={focused || undefined}
+          populated={populated || undefined}
+          error={Boolean(error) || undefined}
+          disabled={disabled || undefined}
+          required={required || undefined}
+          hasStart={Boolean(leadingIcon) || undefined}
+          hasEnd={Boolean(trailingIcon) || undefined}
+        >
+          {leadingIcon ? (
+            <span slot="start" className="mp-field-adornment" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          ) : null}
+          {inputElement}
+          {trailingIcon ? (
+            <span slot="end" className="mp-field-adornment">
+              {trailingIcon}
+            </span>
+          ) : null}
+        </md-outlined-field>
+      )}
     </MdField>
   )
 }

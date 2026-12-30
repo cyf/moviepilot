@@ -138,7 +138,12 @@ export function BackdropHero({
   const { hasImage, loaded, onLoad, onError } = useImageState(src)
 
   return (
-    <section className={joinClasses('mp-hero', className)} style={style} data-aspect={aspect}>
+    <section
+      className={joinClasses('mp-hero', className)}
+      style={style}
+      data-aspect={aspect}
+      data-has-image={hasImage && loaded ? 'true' : undefined}
+    >
       <div className="mp-hero-media" aria-hidden="true">
         {hasImage ? (
           <img
@@ -154,24 +159,46 @@ export function BackdropHero({
 
         {!hasImage || !loaded ? (
           <div className="mp-hero-fallback">
-            <svg viewBox="0 0 420 240" fill="none" aria-hidden="true">
-              <circle cx="310" cy="110" r="96" fill="var(--md-sys-color-primary-container)" opacity="0.65" />
-              <circle cx="350" cy="150" r="64" fill="var(--md-sys-color-tertiary-container)" opacity="0.6" />
-              <rect
-                x="210"
-                y="48"
-                width="164"
-                height="112"
-                rx="18"
-                fill="var(--md-sys-color-secondary-container)"
+            <svg viewBox="0 0 440 260" fill="none" aria-hidden="true">
+              {/* Expressive overlapping tonal shapes */}
+              <circle cx="330" cy="115" r="108" fill="var(--md-sys-color-primary)" opacity="0.14" />
+              <circle cx="378" cy="182" r="76" fill="var(--md-sys-color-tertiary-container)" opacity="0.88" />
+              <circle cx="230" cy="48" r="46" fill="var(--md-sys-color-secondary-container)" opacity="0.82" />
+              {/* Scalloped M3 expressive star badge */}
+              <path
+                d="M236 168L244 152L262 154L254 170L264 185L246 186L238 202L228 187L210 188L218 172L208 157L226 156L236 168Z"
+                fill="var(--md-sys-color-tertiary)"
                 opacity="0.72"
               />
-              <circle cx="292" cy="104" r="28" fill="var(--md-sys-color-primary)" opacity="0.26" />
-              <path d="M284 90L308 104L284 118V90Z" fill="var(--md-sys-color-primary)" />
+              {/* Back tilted film-frame card */}
+              <rect
+                x="232"
+                y="42"
+                width="136"
+                height="168"
+                rx="24"
+                transform="rotate(-10 300 126)"
+                fill="var(--md-sys-color-secondary-container)"
+              />
+              {/* Front film-frame card */}
+              <rect
+                x="264"
+                y="46"
+                width="140"
+                height="172"
+                rx="24"
+                transform="rotate(7 334 132)"
+                fill="var(--md-sys-color-surface-container-lowest)"
+              />
+              <circle cx="334" cy="116" r="28" fill="var(--md-sys-color-primary-container)" />
+              <path d="M326 102L350 116L326 130V102Z" fill="var(--md-sys-color-primary)" />
+              <rect x="294" y="160" width="80" height="8" rx="4" fill="var(--md-sys-color-primary)" opacity="0.3" />
+              <rect x="308" y="176" width="52" height="8" rx="4" fill="var(--md-sys-color-tertiary)" opacity="0.45" />
             </svg>
           </div>
-        ) : null}
-        <div className="mp-hero-scrim" />
+        ) : (
+          <div className="mp-hero-scrim" />
+        )}
       </div>
 
       <div className="mp-hero-content">
@@ -397,61 +424,63 @@ export type EmptyIllustrationProps = {
 
 function IllustrationSvg({ kind }: { kind: EmptyIllustrationKind }) {
   return (
-    <svg viewBox="0 0 120 92" fill="none" aria-hidden="true">
-      <ellipse cx="60" cy="78" rx="44" ry="8" fill="var(--md-sys-color-surface-container-highest)" />
+    <svg viewBox="0 0 140 104" fill="none" aria-hidden="true">
+      <ellipse cx="70" cy="90" rx="52" ry="8" fill="var(--md-sys-color-surface-container-highest)" />
+      <circle cx="104" cy="30" r="14" fill="var(--md-sys-color-tertiary-container)" />
+      <circle cx="32" cy="40" r="10" fill="var(--md-sys-color-secondary-container)" />
       {kind === 'music' ? (
         <>
-          <circle cx="52" cy="44" r="24" fill="var(--md-sys-color-primary-container)" />
-          <circle cx="52" cy="44" r="9" fill="var(--md-sys-color-surface)" />
-          <circle cx="52" cy="44" r="3" fill="var(--md-sys-color-primary)" />
+          <circle cx="62" cy="50" r="28" fill="var(--md-sys-color-primary-container)" />
+          <circle cx="62" cy="50" r="11" fill="var(--md-sys-color-surface)" />
+          <circle cx="62" cy="50" r="4" fill="var(--md-sys-color-primary)" />
           <path
-            d="M72 24V54M72 24L88 20V30L72 34"
+            d="M84 26V60M84 26L104 20V32L84 38"
             stroke="var(--md-sys-color-tertiary)"
-            strokeWidth="3"
+            strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         </>
       ) : kind === 'downloads' ? (
         <>
-          <rect x="28" y="20" width="64" height="48" rx="12" fill="var(--md-sys-color-secondary-container)" />
+          <rect x="34" y="22" width="72" height="54" rx="16" fill="var(--md-sys-color-secondary-container)" />
           <path
-            d="M60 30V50M60 50L51 41M60 50L69 41"
+            d="M70 34V56M70 56L59 45M70 56L81 45"
             stroke="var(--md-sys-color-primary)"
-            strokeWidth="3.5"
+            strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path d="M44 58H76" stroke="var(--md-sys-color-primary)" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M50 66H90" stroke="var(--md-sys-color-tertiary)" strokeWidth="4" strokeLinecap="round" />
         </>
       ) : kind === 'search' ? (
         <>
-          <circle cx="54" cy="42" r="20" fill="var(--md-sys-color-primary-container)" />
-          <circle cx="54" cy="42" r="12" fill="var(--md-sys-color-surface)" />
-          <path d="M69 57L84 72" stroke="var(--md-sys-color-primary)" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="64" cy="48" r="24" fill="var(--md-sys-color-primary-container)" />
+          <circle cx="64" cy="48" r="14" fill="var(--md-sys-color-surface)" />
+          <path d="M81 65L98 82" stroke="var(--md-sys-color-primary)" strokeWidth="6" strokeLinecap="round" />
         </>
       ) : kind === 'plugins' ? (
         <>
-          <rect x="28" y="24" width="28" height="28" rx="7" fill="var(--md-sys-color-primary-container)" />
-          <rect x="62" y="24" width="28" height="28" rx="7" fill="var(--md-sys-color-tertiary-container)" />
-          <rect x="45" y="42" width="28" height="28" rx="7" fill="var(--md-sys-color-secondary-container)" />
+          <rect x="34" y="26" width="32" height="32" rx="10" fill="var(--md-sys-color-primary-container)" />
+          <rect x="74" y="26" width="32" height="32" rx="10" fill="var(--md-sys-color-tertiary-container)" />
+          <rect x="54" y="48" width="32" height="32" rx="10" fill="var(--md-sys-color-secondary-container)" />
         </>
       ) : kind === 'notifications' ? (
         <>
           <path
-            d="M60 18C49 18 40 27 40 38V50L34 57V60H86V57L80 50V38C80 27 71 18 60 18Z"
+            d="M70 20C57 20 46 31 46 44V58L38 66V70H102V66L94 58V44C94 31 83 20 70 20Z"
             fill="var(--md-sys-color-primary-container)"
           />
-          <circle cx="60" cy="65" r="5" fill="var(--md-sys-color-primary)" />
+          <circle cx="70" cy="76" r="6" fill="var(--md-sys-color-primary)" />
         </>
       ) : (
         <>
-          <rect x="24" y="20" width="72" height="50" rx="12" fill="var(--md-sys-color-primary-container)" />
-          <rect x="32" y="28" width="24" height="34" rx="6" fill="var(--md-sys-color-surface)" />
-          <path d="M40 39L50 45L40 51V39Z" fill="var(--md-sys-color-primary)" />
-          <rect x="62" y="30" width="26" height="6" rx="3" fill="var(--md-sys-color-primary)" opacity="0.55" />
-          <rect x="62" y="42" width="20" height="6" rx="3" fill="var(--md-sys-color-tertiary)" opacity="0.55" />
-          <rect x="62" y="54" width="24" height="6" rx="3" fill="var(--md-sys-color-secondary)" opacity="0.55" />
+          <rect x="28" y="22" width="84" height="58" rx="16" fill="var(--md-sys-color-primary-container)" />
+          <rect x="38" y="32" width="28" height="38" rx="8" fill="var(--md-sys-color-surface)" />
+          <path d="M48 44L59 51L48 58V44Z" fill="var(--md-sys-color-primary)" />
+          <rect x="74" y="34" width="28" height="7" rx="3.5" fill="var(--md-sys-color-primary)" opacity="0.65" />
+          <rect x="74" y="48" width="22" height="7" rx="3.5" fill="var(--md-sys-color-tertiary)" opacity="0.7" />
+          <rect x="74" y="62" width="26" height="7" rx="3.5" fill="var(--md-sys-color-secondary)" opacity="0.65" />
         </>
       )}
     </svg>

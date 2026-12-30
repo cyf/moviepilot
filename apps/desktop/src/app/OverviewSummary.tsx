@@ -6,9 +6,9 @@ import type { Page } from './navigation'
 import './overview.css'
 
 const highlights = [
-  { field: 'subscriptions', label: 'subscribedTitles', page: 'subscriptions', icon: Tv },
-  { field: 'library_items', label: 'libraryFiles', page: 'library', icon: FolderOpen },
-  { field: 'active_jobs', label: 'activeJobs', page: 'downloads', icon: Download },
+  { field: 'subscriptions', label: 'subscribedTitles', page: 'subscriptions', icon: Tv, tone: 'primary' },
+  { field: 'library_items', label: 'libraryFiles', page: 'library', icon: FolderOpen, tone: 'secondary' },
+  { field: 'active_jobs', label: 'activeJobs', page: 'downloads', icon: Download, tone: 'tertiary' },
 ] as const
 
 export type OverviewService = { name: string; ready: boolean }
@@ -119,10 +119,10 @@ export function OverviewSummary({
       />
 
       <div className="overview-metrics">
-        {highlights.map(({ field, label, page, icon: Icon }) => (
+        {highlights.map(({ field, label, page, icon: Icon, tone }) => (
           <MdCard key={field} variant="filled" padding="md" className="overview-metric" onClick={() => navigate(page)}>
-            <span className="metric-icon" aria-hidden="true">
-              <Icon size={20} />
+            <span className="metric-icon" data-tone={tone} aria-hidden="true">
+              <Icon size={22} />
             </span>
             <span className="metric-copy">
               <span className="metric-label">{t(label)}</span>
@@ -137,8 +137,8 @@ export function OverviewSummary({
           className="overview-metric"
           onClick={() => navigate('settingsConnections')}
         >
-          <span className="metric-icon" aria-hidden="true">
-            <Server size={20} />
+          <span className="metric-icon" data-tone="success" aria-hidden="true">
+            <Server size={22} />
           </span>
           <span className="metric-copy">
             <span className="metric-label">{t('services')}</span>
