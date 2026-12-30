@@ -47,7 +47,7 @@ export function LibraryGroupView({
       {stale && <MdBanner tone="warning">{t('musicLibraryGroupStale')}</MdBanner>}
       <div className="subscription-list">
         {page?.items.map((group) => (
-          <MdCard variant="outlined" padding="md" className="music-status-row" key={group.id}>
+          <MdCard variant="filled" padding="md" className="music-status-row" key={group.id}>
             <article data-group-id={group.id} data-group-basis={group.basis}>
               <div className="music-status-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

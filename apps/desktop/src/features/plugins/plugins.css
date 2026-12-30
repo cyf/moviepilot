@@ -48,6 +48,9 @@
   align-content: start;
   gap: 12px;
   padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
   overflow-wrap: anywhere;
 }
 
@@ -109,9 +112,9 @@
   overflow: auto;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -152,8 +155,8 @@
   max-height: calc(100% - 32px);
   margin: auto;
   padding: 24px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-extra-large);
+  border: 0;
+  border-radius: 28px;
   color: var(--md-sys-color-on-surface);
   background: var(--md-sys-color-surface-container-high);
   box-shadow: var(--mp-elevation-3);
@@ -181,8 +184,8 @@
 .fluent-plugin-dialog-title h2 {
   margin: 0;
   font: inherit;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .fluent-plugin-dialog-actions {
@@ -264,13 +267,16 @@
   align-content: start;
   gap: 12px;
   padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
   overflow-wrap: anywhere;
 }
 
 .plugin-market-card h3 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .plugin-market-description {
@@ -305,10 +311,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .plugin-market-repo-url {

@@ -38,10 +38,10 @@
   align-items: start;
   gap: 12px;
   justify-content: space-between;
-  padding: 14px 16px;
-  border-radius: var(--md-sys-shape-corner-large);
+  padding: 16px 20px;
+  border-radius: 20px;
   background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
 }
 
 .subscription-toolbar .search-batch-copy {

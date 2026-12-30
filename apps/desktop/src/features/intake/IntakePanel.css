@@ -14,6 +14,7 @@
 
 .intake-heading h2[data-screen-intake-panel] {
   font-size: 1.25rem;
+  font-weight: 500;
   margin: 0;
 }
 

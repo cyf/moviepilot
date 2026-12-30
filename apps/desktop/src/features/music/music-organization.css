@@ -1,8 +1,8 @@
 .organization-form {
   display: grid;
   align-items: start;
-  gap: 10px;
-  margin-block: 14px;
+  gap: 12px;
+  margin-block: 16px;
 }
 
 .organization-form > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button) {
@@ -21,10 +21,12 @@
 
 .organization-history {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin-block-start: 24px;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--border);
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .organization-history-heading,
@@ -41,7 +43,9 @@
 
 .organization-history-heading h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .organization-history-list {
@@ -84,5 +88,5 @@
 .organization-run-progress {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }

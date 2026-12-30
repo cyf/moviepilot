@@ -1,9 +1,9 @@
 .recording-acceptance[data-screen-recording-subscription-acceptance] {
   margin: 16px 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-medium);
-  background: var(--surface-soft);
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 .recording-acceptance p[data-screen-recording-subscription-acceptance] {
   font-size: 12px;
@@ -12,9 +12,9 @@
 }
 .recording-acceptance summary[data-screen-recording-subscription-acceptance] {
   cursor: pointer;
-  color: var(--accent);
+  color: var(--md-sys-color-primary);
   font-size: 12px;
 }
 .recording-acceptance .helper[data-screen-recording-subscription-acceptance] {
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
 }

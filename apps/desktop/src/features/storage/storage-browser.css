@@ -49,8 +49,8 @@
 
 .storage-panel {
   background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-large);
+  border: 0;
+  border-radius: 20px;
   overflow: hidden;
 }
 

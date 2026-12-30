@@ -14,8 +14,9 @@
   padding: 0;
   min-width: 0;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
   overflow: hidden;
 }
 

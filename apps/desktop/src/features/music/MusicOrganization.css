@@ -1,19 +1,23 @@
 .music-organization-dialog[data-screen-music-organization] {
   width: min(1050px, 96vw);
-  border: 1px solid var(--border);
-  color: var(--text);
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 .music-organization-dialog[data-screen-music-organization]::backdrop {
-  background: color-mix(in oklab, var(--text) 45%, transparent);
+  background: color-mix(in oklab, var(--md-sys-color-scrim) 45%, transparent);
   backdrop-filter: blur(5px);
 }
 .organization-review[data-screen-music-organization] {
-  margin-top: 26px;
-  padding-top: 22px;
-  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 .organization-review > h3[data-screen-music-organization] {
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   margin-bottom: 12px;
 }
 .organization-facts[data-screen-music-organization] {
@@ -51,8 +55,10 @@
   margin: 18px 0;
 }
 .organization-entry[data-screen-music-organization] {
-  padding-block: 12px;
-  border-block-start: 1px solid var(--border);
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   min-width: 0;
 }
 .entry-heading[data-screen-music-organization] {
@@ -83,7 +89,7 @@
   margin: 12px 0;
 }
 .organization-discard[data-screen-music-organization] {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   margin-top: 24px;
   padding-top: 16px;
 }

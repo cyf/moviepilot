@@ -62,10 +62,10 @@
 .storage-transfer-folders {
   display: grid;
   gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .storage-transfer-folder-actions {

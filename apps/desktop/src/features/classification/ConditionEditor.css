@@ -1,8 +1,8 @@
 .classification-condition[data-screen-condition-editor] {
   min-width: 0;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface-container-low);
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   padding: 14px;
   margin-top: 10px;
   display: grid;

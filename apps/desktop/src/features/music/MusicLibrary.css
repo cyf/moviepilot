@@ -15,7 +15,7 @@
 }
 .library-directory[data-screen-music-library] {
   padding: 0 0 16px;
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   margin-bottom: 12px;
 }
 .library-directory .helper[data-screen-music-library] {
@@ -58,12 +58,20 @@
 .library-table-scroll[data-screen-music-library] {
   max-width: 100%;
   overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+}
+.music-library .empty-state[data-screen-music-library] {
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 .library-table[data-screen-music-library],
 .library-tag-table[data-screen-music-library] {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
 }
 .library-table[data-screen-music-library] {
@@ -71,17 +79,17 @@
 }
 .library-table th[data-screen-music-library],
 .library-tag-table th[data-screen-music-library] {
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
   font-weight: 500;
-  font-size: 13px;
-  background: var(--surface-soft);
+  font-size: 12px;
+  background: var(--md-sys-color-surface-container);
 }
 .library-table th[data-screen-music-library],
 .library-table td[data-screen-music-library],
 .library-tag-table th[data-screen-music-library],
 .library-tag-table td[data-screen-music-library] {
   padding: 13px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   vertical-align: top;
 }
 .library-table td[data-screen-music-library] {
@@ -127,24 +135,30 @@
 }
 .library-evidence-dialog[data-screen-music-library] {
   width: min(850px, 94vw);
-  border: 1px solid var(--border);
-  color: var(--text);
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 .library-evidence-dialog[data-screen-music-library]::backdrop {
-  background: color-mix(in oklab, var(--text) 45%, transparent);
+  background: color-mix(in oklab, var(--md-sys-color-scrim) 45%, transparent);
   backdrop-filter: blur(5px);
 }
 .library-evidence-dialog > h2[data-screen-music-library] {
+  font-size: 20px;
+  font-weight: 500;
   overflow-wrap: anywhere;
   line-height: 1.3;
 }
 .library-evidence-dialog section[data-screen-music-library] {
   margin-top: 22px;
   padding-block-start: 18px;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 .library-evidence-dialog h3[data-screen-music-library] {
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   margin-bottom: 10px;
 }
 .evidence-facts[data-screen-music-library] {
@@ -177,11 +191,11 @@
 .evidence-warnings[data-screen-music-library] {
   padding: 12px 16px 12px 32px;
   margin: 0;
-  background: var(--warning-bg);
-  border-radius: var(--radius-medium);
+  background: var(--mp-warning-container);
+  border-radius: 16px;
   overflow-wrap: anywhere;
   font-size: 13px;
-  color: var(--warning-text);
+  color: var(--mp-on-warning-container);
   line-height: 1.7;
 }
 .evidence-warnings li + li {

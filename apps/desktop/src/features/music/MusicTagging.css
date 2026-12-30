@@ -1,8 +1,9 @@
 .tagging-identity[data-screen-music-tagging] {
   margin: 16px 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm, 8px);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -19,15 +20,19 @@
 }
 .music-tagging-dialog[data-screen-music-tagging] {
   width: min(1050px, 96vw);
-  border: 1px solid var(--border);
-  color: var(--text);
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 .music-tagging-dialog[data-screen-music-tagging]::backdrop {
-  background: color-mix(in oklab, var(--text) 45%, transparent);
+  background: color-mix(in oklab, var(--md-sys-color-scrim) 45%, transparent);
   backdrop-filter: blur(5px);
 }
 .music-tagging-dialog h3[data-screen-music-tagging] {
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   margin: 0 0 12px;
 }
 .tagging-form[data-screen-music-tagging] {
@@ -50,7 +55,7 @@
 .tagging-destinations li[data-screen-music-tagging],
 .tagging-history-list li[data-screen-music-tagging] {
   padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 .tagging-destinations .checkbox-label[data-screen-music-tagging] {
   margin: 0;
@@ -78,7 +83,7 @@
 }
 .tagging-review[data-screen-music-tagging],
 .tagging-history[data-screen-music-tagging] {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   padding-top: 24px;
   margin-top: 28px;
 }
@@ -100,9 +105,11 @@
   overflow-wrap: anywhere;
 }
 .tagging-entry[data-screen-music-tagging] {
-  padding-block: 14px;
-  margin-block: 10px;
-  border-block-start: 1px solid var(--border);
+  padding: 16px 20px;
+  margin-block: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   min-width: 0;
 }
 .tagging-entry-heading[data-screen-music-tagging] {
@@ -137,7 +144,7 @@
 .tagging-table td[data-screen-music-tagging] {
   padding: 10px;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
   vertical-align: top;
 }
@@ -175,7 +182,7 @@
 .tagging-discard[data-screen-music-tagging] {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 .music-tagging-dialog .checkbox-label[data-screen-music-tagging] {
   margin-top: 16px;

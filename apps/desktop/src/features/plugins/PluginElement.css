@@ -29,14 +29,15 @@
 }
 }
 .plugin-ui-card[data-screen-plugin-element] {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   margin-block: 0.5rem;
 }
 .plugin-ui-title[data-screen-plugin-element] {
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 500;
   margin-block: 0.6rem;
 }
 .plugin-ui-action[data-screen-plugin-element] {

@@ -45,10 +45,10 @@
 }
 
 .intake-consent[data-screen-source-editor] {
-  padding: 12px 14px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .intake-remove[data-screen-source-editor] {

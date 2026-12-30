@@ -37,9 +37,16 @@
   align-items: stretch;
   gap: 10px;
   padding: 14px;
-  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+  border-radius: 20px;
   background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.server-poster-card[data-screen-server-library-panel]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mp-elevation-2);
 }
 .server-poster-wrap[data-screen-server-library-panel] {
   width: 100%;

@@ -13,9 +13,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  color: var(--primary);
-  background: var(--primary-soft);
+  border-radius: 12px;
+  color: var(--md-sys-color-on-primary-container);
+  background: var(--md-sys-color-primary-container);
 }
 .cue-heading h3[data-screen-music-cue-evidence],
 .cue-heading p[data-screen-music-cue-evidence] {
@@ -52,12 +52,13 @@
 .cue-track-table th[data-screen-music-cue-evidence],
 .cue-track-table td[data-screen-music-cue-evidence] {
   padding: 9px 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   text-align: left;
 }
 .cue-track-table th[data-screen-music-cue-evidence] {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
 }
 .cue-track-table td[data-screen-music-cue-evidence] {
   white-space: nowrap;
@@ -67,11 +68,11 @@
   white-space: normal;
 }
 .cue-track-table tr.selected[data-screen-music-cue-evidence] {
-  background: var(--green-soft);
+  background: var(--md-sys-color-primary-container);
 }
 .cue-track-table tr.selected td[data-screen-music-cue-evidence] {
-  color: var(--text);
-  border-bottom-color: var(--hero-border);
+  color: var(--md-sys-color-on-primary-container);
+  border-bottom-color: var(--md-sys-color-outline-variant);
 }
 @media (max-width: 700px) {
 .cue-album[data-screen-music-cue-evidence] {

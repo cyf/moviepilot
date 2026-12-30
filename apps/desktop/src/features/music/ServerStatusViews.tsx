@@ -45,7 +45,7 @@ export function RecordingServerStatus({
           {!!result.sources.length && (
             <div style={{ display: 'grid', gap: 10 }}>
               {result.sources.map((source) => (
-                <MdCard variant="outlined" padding="sm" key={source.server_id}>
+                <MdCard variant="filled" padding="sm" key={source.server_id}>
                   <article className="music-status-row" data-server-id={source.server_id}>
                     <header className="music-status-header">
                       <div>
@@ -137,7 +137,7 @@ export function BatchServerStatus({
       )}
       <div style={{ display: 'grid', gap: 10 }}>
         {rows.map(({ id, title, subtitle, state, status, exact, sources }) => (
-          <MdCard variant="outlined" padding="sm" key={id}>
+          <MdCard variant="filled" padding="sm" key={id}>
             <article className="music-status-row" data-batch-target-id={id} data-batch-state={state}>
               <div className="music-status-header">
                 <div>

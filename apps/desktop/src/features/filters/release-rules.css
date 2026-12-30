@@ -19,8 +19,8 @@
 
 .rule-heading h2 {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
 .rule-heading h3 {
@@ -63,7 +63,11 @@
 }
 
 .rule-card {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+  padding: 4px 16px;
+  margin-block-start: 10px;
 }
 
 .rule-hint + .rule-card {

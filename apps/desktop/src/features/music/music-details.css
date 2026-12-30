@@ -1,15 +1,19 @@
 .music-detail-section {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-inline-size: 0;
   margin-block-start: 20px;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-detail-section h3 {
-  font-size: 16px;
-  font-weight: 600;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-detail-heading-row,
@@ -34,7 +38,7 @@
 .music-selection,
 .music-detail-row-copy small,
 .music-edition-current dt {
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -57,7 +61,10 @@
 }
 
 .music-edition-current h4 {
-  font-size: 13px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-edition-current dl {
@@ -69,7 +76,8 @@
 
 .music-edition-current dd {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 
@@ -81,11 +89,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .music-detail-list > li {
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .music-edition-row.fui-ToggleButton,
@@ -100,7 +108,7 @@
 }
 
 .music-edition-row[aria-pressed='true'] {
-  color: var(--colorBrandForeground1);
+  color: var(--md-sys-color-primary);
 }
 
 .music-edition-check,
@@ -118,7 +126,8 @@
 }
 
 .music-detail-row-copy strong {
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-detail-row-copy small {
@@ -149,12 +158,15 @@
 }
 
 .music-recording-search h2 {
-  font-size: 18px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 
 .music-recording-empty {
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 14px;
   font-weight: 500;
 }
@@ -163,7 +175,7 @@
   display: grid;
   gap: 2px;
   text-align: end;
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
@@ -171,6 +183,10 @@
   width: min(720px, calc(100vw - 24px));
   max-width: none;
   padding: clamp(16px, 4vw, 24px);
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
   z-index: 51;
 }
 
@@ -199,11 +215,12 @@
 
 .recording-facts dt {
   font-size: 12px;
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .recording-facts dd {
   margin: 2px 0 0;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
@@ -225,5 +242,5 @@
 }
 
 .music-contributor-list small {
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
 }

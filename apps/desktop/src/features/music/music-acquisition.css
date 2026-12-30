@@ -1,7 +1,7 @@
 .music-acquire-search {
   display: grid;
-  gap: 10px;
-  margin-block: 18px;
+  gap: 12px;
+  margin-block: 20px;
 }
 
 .music-acquire-search-row,
@@ -35,25 +35,31 @@
 
 .music-acquire-results,
 .music-acquire-section {
-  border-block-start: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+  border: 0;
 }
 
 .music-acquire-result,
 .music-acquire-section,
 .music-acquire-history-row {
   min-width: 0;
-  padding-block: 12px;
-  border-block-end: 1px solid var(--border);
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-acquire-result {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .music-acquire-result-heading h4 {
   margin: 0 0 2px;
   font-size: 14px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 
@@ -95,10 +101,12 @@
 .acquisition-history,
 .recording-acquisition-history {
   display: grid;
-  gap: 10px;
-  margin-block-start: 20px;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--border);
+  gap: 14px;
+  margin-block-start: 24px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-acquire-history-heading,
@@ -118,7 +126,17 @@
 .music-acquire-history-heading h3,
 .music-acquire-history-heading h4 {
   margin: 0;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
+}
+
+.music-acquire-history-heading h3 {
+  font-size: 20px;
+}
+
+.music-acquire-history-heading h4 {
+  font-size: 15px;
 }
 
 .music-acquire-history-row {
@@ -157,7 +175,7 @@
 }
 
 .music-acquire-history-snapshot {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .music-acquire-history-snapshot summary {
@@ -172,9 +190,9 @@
   gap: 6px;
   margin-block: 4px;
   padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--colorNeutralStroke2);
+  border-inline-start: 2px solid var(--md-sys-color-outline-variant);
 }
 
 .music-acquire-error {
-  color: var(--error-text);
+  color: var(--md-sys-color-error);
 }

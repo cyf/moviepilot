@@ -60,7 +60,7 @@ export function AcquireResults<T extends Candidate>({
           ...audio.conflicts.map(audioConflict),
         ]
         return (
-          <MdCard variant="outlined" padding="md" key={release.guid}>
+          <MdCard variant="filled" padding="md" key={release.guid}>
             <article
               className={album ? 'music-acquire-result' : 'music-acquire-result recording-resource'}
               data-resource-id={release.guid}

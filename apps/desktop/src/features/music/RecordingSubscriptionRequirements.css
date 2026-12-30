@@ -1,3 +1,9 @@
+.recording-requirements[data-screen-recording-subscription-requirements] {
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+}
 .recording-requirements p[data-screen-recording-subscription-requirements],
 .recording-requirements dl[data-screen-recording-subscription-requirements] {
   font-size: 12px;
@@ -13,7 +19,7 @@
   margin: 4px 0 0;
 }
 .recording-requirements dt[data-screen-recording-subscription-requirements] {
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
 }
 @media (max-width: 600px) {
 .recording-requirements dl[data-screen-recording-subscription-requirements] {

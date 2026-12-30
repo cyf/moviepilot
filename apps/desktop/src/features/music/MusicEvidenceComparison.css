@@ -1,29 +1,30 @@
 .evidence-comparison[data-screen-music-evidence-comparison] {
   max-width: 100%;
   overflow: auto;
-  margin-top: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-medium);
+  margin-top: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 table[data-screen-music-evidence-comparison] {
   border-collapse: collapse;
   min-width: 600px;
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
 }
 th[data-screen-music-evidence-comparison],
 td[data-screen-music-evidence-comparison] {
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   vertical-align: top;
   max-width: 260px;
   overflow-wrap: anywhere;
 }
 thead th[data-screen-music-evidence-comparison] {
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 13px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
   font-weight: 500;
 }
 tbody th[data-screen-music-evidence-comparison] {

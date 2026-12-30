@@ -1,12 +1,12 @@
 .music-view-tabs {
-  margin-block-end: 16px;
+  margin-block-end: 20px;
 }
 
 .music-catalog-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
+  gap: 12px;
   margin-block-end: 20px;
 }
 
@@ -19,7 +19,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex: 1 1 28rem;
   min-width: 0;
 }
@@ -27,7 +27,7 @@
 .music-search-actions > form {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex: 1 1 16rem;
   min-width: 0;
   flex-wrap: nowrap;
@@ -39,7 +39,10 @@
 }
 
 .music-explore-card {
-  margin-block-end: 18px;
+  margin-block-end: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-explore-filters {
@@ -66,18 +69,22 @@
 }
 
 .music-library-controls {
-  margin-block-end: 18px;
+  margin-block-end: 20px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-library-toolbar,
 .music-library-directory-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 .music-library-toolbar {
-  margin-block-end: 14px;
+  margin-block-end: 16px;
 }
 
 .music-library-toolbar > * {
@@ -86,7 +93,7 @@
 
 .music-library-directory-row {
   align-items: flex-end;
-  gap: 10px 12px;
+  gap: 12px;
 }
 
 .music-library-path {
@@ -98,14 +105,16 @@
 .music-library-path-note {
   margin-block-start: 6px;
   color: var(--md-sys-color-on-surface-variant);
-  font-size: 0.75rem;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .music-library-watch {
-  margin-block-start: 14px;
-  padding-block: 10px;
-  border-block: 1px solid var(--md-sys-color-outline-variant);
+  margin-block-start: 16px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .music-library-watch-options {

@@ -94,7 +94,7 @@ export function AcquireHistory<T extends Entry>({
             ]
           : []
         return (
-          <MdCard variant="outlined" padding="md" key={entry.id}>
+          <MdCard variant="filled" padding="md" key={entry.id}>
             <article
               className={recording ? 'recording-history-row music-acquire-history-row' : 'music-acquire-history-row'}
               data-acquisition-id={entry.id}

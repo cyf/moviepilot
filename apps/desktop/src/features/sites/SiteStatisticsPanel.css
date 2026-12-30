@@ -62,7 +62,7 @@
   max-height: 210px;
 }
 .statistics-chart text[data-screen-site-statistics-panel] {
-  font-size: 11px;
+  font-size: 12px;
   fill: var(--muted);
 }
 .chart-axis[data-screen-site-statistics-panel] {

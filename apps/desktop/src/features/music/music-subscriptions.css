@@ -20,8 +20,9 @@
 }
 
 .subscription-batch-toolbar h2 {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-subscription-actions {
@@ -37,34 +38,60 @@
 }
 
 .music-subscription-empty h3 {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-subscription-empty p,
 .music-subscription-artist {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
 }
 
-.music-subscription-list,
+.music-subscription-list {
+  display: grid;
+  gap: 12px;
+  margin-block: 20px 24px;
+  border: 0;
+}
+
 .music-subscription-history {
-  margin-block: 18px 24px;
-  border-block-start: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+  margin-block: 20px 24px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
-.music-subscription-card,
+.music-subscription-card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
 .music-subscription-run {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding-block: 14px;
-  border-block-end: 1px solid var(--border);
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .music-subscription-card h3,
 .music-subscription-history h3 {
   margin: 0;
   font-size: 16px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 
@@ -136,16 +163,19 @@
 
 .music-editor {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
-  padding-block: 16px;
-  margin-block: 12px;
-  border-block: 1px solid var(--border);
+  padding: 20px;
+  margin-block: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .music-editor h3 {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-editor > p {

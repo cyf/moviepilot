@@ -1,8 +1,14 @@
 .music-identity[data-screen-music-identity] {
   min-width: 0;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 .music-identity > strong[data-screen-music-identity] {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
 .music-identity > p[data-screen-music-identity] {
@@ -24,8 +30,8 @@
   grid-column: 1 / -1;
 }
 .identity-facts dt[data-screen-music-identity] {
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
   margin-bottom: 4px;
 }
 .identity-facts dd[data-screen-music-identity] {

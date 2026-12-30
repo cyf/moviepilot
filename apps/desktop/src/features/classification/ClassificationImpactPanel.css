@@ -38,10 +38,10 @@
 }
 
 .impact-entry[data-screen-classification-impact-panel] {
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-small);
+  border: 0;
+  border-radius: 16px;
   background: var(--md-sys-color-surface-container-low);
-  padding: 12px;
+  padding: 14px;
   margin: 10px 0;
   overflow-wrap: anywhere;
 }

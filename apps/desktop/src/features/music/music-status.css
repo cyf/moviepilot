@@ -1,10 +1,12 @@
 .music-status-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-block: 16px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  gap: 14px;
+  margin-block: 20px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
   min-width: 0;
 }
 
@@ -14,7 +16,9 @@
 }
 
 .music-status-section h3 {
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   text-wrap: balance;
 }
 
@@ -32,13 +36,17 @@
 
 .music-status-row {
   display: grid;
-  gap: 4px;
-  padding-block: 10px;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  gap: 6px;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .music-status-row h4 {
   font-size: 14px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 }
 
 .music-status-row ul {
@@ -66,7 +74,7 @@
 }
 
 .music-status-counts dd {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--md-sys-color-on-surface);
 }
 

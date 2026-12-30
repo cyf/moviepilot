@@ -249,9 +249,10 @@
 }
 
 .library-inventory-report {
-  padding: 12px 14px;
+  padding: 14px 16px;
   background: var(--md-sys-color-surface-container);
-  border-radius: var(--md-sys-shape-corner-medium);
+  border: 0;
+  border-radius: 16px;
   font-variant-numeric: tabular-nums;
   line-height: 1.65;
 }
@@ -315,7 +316,8 @@
 
 .library-tools > h2 {
   margin-block-end: 12px;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
 .library-tool-list {
@@ -332,8 +334,10 @@
 
 .library-tool-list > .subtitle-search {
   margin: 0;
-  padding: 0;
-  border: 1px solid var(--md-sys-color-outline-variant);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
 }
 
 .library-tool-list :is(.library-review-content, .subtitle-search-content) {

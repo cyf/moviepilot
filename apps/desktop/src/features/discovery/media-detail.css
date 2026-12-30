@@ -29,7 +29,7 @@
 .media-detail-group h3 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -58,8 +58,9 @@
   gap: 12px 22px;
   margin: 0;
   padding: 14px 16px;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   font-size: 0.8125rem;
 }
 
@@ -132,24 +133,23 @@
   justify-content: flex-start;
   align-items: center;
   width: 100%;
-  padding: 8px 10px;
+  padding: 10px 12px;
   gap: 10px;
   text-align: start;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-low);
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
-  border: 1px solid transparent;
 }
 
 .media-detail-cast-btn {
   cursor: pointer;
   font: inherit;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease;
 }
 
 .media-detail-cast-btn:hover {
-  background: var(--md-sys-color-surface-container);
-  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .media-detail-cast small,

@@ -43,7 +43,8 @@
 .assistant-chat-heading h2,
 .assistant-empty h2 {
   margin: 0 0 4px;
-  font-size: 17px;
+  font-size: 1.125rem;
+  font-weight: 500;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -122,7 +123,7 @@
 .assistant-messages {
   min-width: 0;
   display: grid;
-  gap: 4px;
+  gap: 10px;
   margin: 0;
   padding: 0 4px 0 0;
   overflow: auto;
@@ -138,8 +139,10 @@
 .assistant-message {
   display: grid;
   gap: 6px;
-  padding: 12px;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
   overflow-wrap: anywhere;
 }
 
@@ -151,7 +154,7 @@
 
 .assistant-message.user {
   background: var(--md-sys-color-surface-container);
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: 16px;
 }
 
 .assistant-read-aloud {
@@ -181,13 +184,13 @@
 
 .assistant-tool-call pre {
   margin: 6px 0;
-  padding: 10px;
+  padding: 10px 12px;
   max-height: 260px;
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: var(--md-sys-color-surface-container-low);
-  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+  border-radius: 12px;
 }
 
 .assistant-tool-call .assistant-toolbar {

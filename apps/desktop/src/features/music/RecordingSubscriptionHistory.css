@@ -12,9 +12,11 @@
   color: var(--accent);
 }
 .recording-completion-history[data-screen-recording-subscription-history] {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
   min-width: 0;
 }
 .recording-completion-history > .section-heading[data-screen-recording-subscription-history] {
@@ -22,7 +24,9 @@
   flex-wrap: wrap;
 }
 .recording-completion-history h3[data-screen-recording-subscription-history] {
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   margin: 0;
 }
 .recording-completion-history > .helper[data-screen-recording-subscription-history] {
@@ -48,6 +52,9 @@
 }
 .completion-card[data-screen-recording-subscription-history] {
   padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container);
   min-width: 0;
 }
 .completion-title[data-screen-recording-subscription-history] {
@@ -67,6 +74,8 @@
 }
 .completion-title h4[data-screen-recording-subscription-history] {
   font-size: 15px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   margin: 0;
   overflow-wrap: anywhere;
 }

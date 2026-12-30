@@ -29,9 +29,9 @@
 
 .organization-history .table-wrap {
   overflow-x: auto;
-  border-radius: var(--md-sys-shape-corner-medium);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface);
+  border-radius: 20px;
+  border: 0;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .mp-history-table {
@@ -50,9 +50,9 @@
 }
 
 .mp-history-table thead th {
-  background: var(--md-sys-color-surface-container-low);
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .mp-history-table tbody tr:last-child td {

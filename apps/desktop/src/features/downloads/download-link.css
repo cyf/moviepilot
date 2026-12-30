@@ -1,6 +1,8 @@
 .download-link {
   margin-block: 16px;
-  border-color: var(--md-sys-color-outline-variant);
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .download-link-toggle {
@@ -13,7 +15,7 @@
   background: transparent;
   color: var(--md-sys-color-on-surface);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 

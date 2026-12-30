@@ -73,7 +73,7 @@ export function ProcessingHistory({
       {!!history?.items.length && (
         <div style={{ display: 'grid', gap: 10 }}>
           {history.items.map((task) => (
-            <MdCard variant="outlined" padding="sm" key={task.task_id}>
+            <MdCard variant="filled" padding="sm" key={task.task_id}>
               <article className="recognition-row music-processing-row">
                 <div>
                   <h3>{task.title}</h3>

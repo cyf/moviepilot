@@ -3,7 +3,10 @@
   display: grid;
   gap: 16px;
   min-width: 0;
-  padding-block: 20px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .processing-task-error {
@@ -12,7 +15,10 @@
 
 .processing-settings h2,
 .processing-history h2 {
-  font-size: 18px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
   text-wrap: balance;
 }
 
@@ -47,5 +53,4 @@
 
 .processing-history {
   margin-top: 24px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
