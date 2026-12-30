@@ -70,9 +70,13 @@
   --md-filled-field-hover-state-layer-opacity: 0.05;
 }
 
+.mp-filled-field:not([resizable]) {
+  resize: none;
+}
+
 .mp-filled-field[label]:not([resizable]):not([data-multiple='true']) {
-  min-height: 52px;
-  height: 52px;
+  min-height: 56px;
+  height: 56px;
 }
 
 .mp-filled-field:not([label]):not([resizable]):not([data-multiple='true']) {

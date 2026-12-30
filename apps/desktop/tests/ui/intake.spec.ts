@@ -698,7 +698,7 @@ for (const theme of ['light', 'dark', 'system']) {
     const panel = page.locator('.intake-panel')
     await expect(panel.locator('.mp-card').first()).toHaveCSS(
       'background-color',
-      await resolvedToken(page, '--md-sys-color-surface'),
+      await resolvedToken(page, '--md-sys-color-surface-container-low'),
     )
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page
