@@ -131,10 +131,10 @@ button:focus-visible, a:focus-visible { outline-color: var(--green); }
 .segmented { background: var(--segmented-bg); }
 .poster-action { background: var(--surface); }
 .button.primary:hover:not(:disabled) { background: var(--primary-hover); }
-.welcome-card { background: var(--hero-background); border-color: var(--hero-border); }
+.welcome-card { background: var(--hero-background); }
 .welcome-copy h2 { color: var(--hero-heading); }
 .welcome-copy p { color: var(--hero-text); }
-.pill { background: var(--hero-pill); border-color: var(--hero-pill-border); color: var(--hero-pill-text); }
+.pill { background: var(--hero-pill); color: var(--hero-pill-text); }
 .art-card.front { background: var(--art-front); color: var(--art-text); border-color: var(--art-border); }
 .art-card.back { background: var(--art-back); border-color: var(--art-border); }
 .art-lines i { background: var(--art-line); }
@@ -144,7 +144,6 @@ button:focus-visible, a:focus-visible { outline-color: var(--green); }
 .art-sparkle { color: var(--art-text); }
 .stat-decoration { color: color-mix(in oklab, var(--green) 35%, var(--surface)); }
 .empty-icon { color: var(--muted); }
-.empty-icon::after { border-color: var(--border); }
 .connection-dot::before { background: var(--border); }
 .connection-dot.ready::before { background: var(--green); }
 .segmented button.selected { box-shadow: none; }
@@ -290,7 +289,7 @@ textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 12px 
 }
 .naming-output { margin-bottom: 56px; }
 .settings-save {
-  border-top: 1px solid var(--border);
+  border-top: 0;
   padding-top: 14px;
   padding-bottom: 14px;
   box-shadow: 0 -18px 18px var(--bg);
