@@ -409,6 +409,7 @@ export function MdCheckbox({
       <md-checkbox
         ref={ref}
         id={controlId}
+        touch-target="none"
         checked={checked || undefined}
         indeterminate={indeterminate || undefined}
         disabled={disabled || undefined}

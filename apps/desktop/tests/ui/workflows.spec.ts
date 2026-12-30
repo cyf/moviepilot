@@ -644,7 +644,7 @@ test('edit graph actions, connections, cron and plugin parameters in both langua
   await navigate(page, '工作流')
   await page.getByRole('button', { name: '编辑工作流', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '编辑工作流', exact: true })
-  await expect(editor).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(editor).toHaveCSS('background-color', await resolvedToken(page, '--md-sys-color-surface-container-high'))
   await editor.getByRole('combobox', { name: '触发方式', exact: true }).selectOption('event')
   await editor.getByRole('combobox', { name: '事件', exact: true }).selectOption('files_organized')
   await page.screenshot({ path: 'test-results/ui/workflow-editor-zh-Hans-dark.png', animations: 'disabled' })

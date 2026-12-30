@@ -223,6 +223,7 @@ declare module 'react' {
           required: boolean
           name: string
           value: string
+          'touch-target': 'wrapper' | 'none'
         }
       >
       'md-switch': CustomElement<
