@@ -113,8 +113,8 @@ export function ServerDashboardList({
               return (
                 <MdCard
                   key={JSON.stringify([item.url, item.id])}
-                  variant="outlined"
-                  padding="sm"
+                  variant="filled"
+                  padding="none"
                   className="watching-card"
                 >
                   <div className="watching-poster-wrap">

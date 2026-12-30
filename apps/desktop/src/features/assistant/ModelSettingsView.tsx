@@ -76,7 +76,7 @@ export function ModelSettingsView({
             const models = catalogs[config.id]
             const reply = replies[config.id]
             return (
-              <MdCard variant="outlined" padding="md" className="model-card" key={config.id}>
+              <MdCard variant="filled" padding="md" className="model-card" key={config.id}>
                 <div className="model-actions">
                   <h3>{config.name}</h3>
                   {!config.enabled && (

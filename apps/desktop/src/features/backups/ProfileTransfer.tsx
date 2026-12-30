@@ -47,7 +47,7 @@ export function ProfileTransfer({
   const filePicker = useRef<HTMLInputElement>(null)
   const disabled = busy || !desktop
   return (
-    <MdCard variant="outlined" padding="md" className="profile-transfer">
+    <MdCard variant="filled" padding="md" className="profile-transfer">
       <details aria-label={t('profileTransferTitle')}>
         <summary className="backup-accordion-summary">{t('profileTransferTitle')}</summary>
         <div className="profile-transfer-content">

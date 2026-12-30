@@ -24,7 +24,7 @@ export function DownloadLink({
   const [open, setOpen] = useState(false)
 
   return (
-    <MdCard variant="outlined" padding="sm" className="download-link">
+    <MdCard variant="filled" padding="sm" className="download-link">
       <button
         type="button"
         className="download-link-toggle"

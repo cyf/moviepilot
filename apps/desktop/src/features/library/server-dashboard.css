@@ -40,17 +40,33 @@
 .watching-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-low);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.watching-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mp-elevation-2);
 }
 
 .watching-poster-wrap {
   width: 100%;
 }
 
+.watching-poster-wrap .mp-poster {
+  border: 0;
+  border-radius: 0;
+}
+
 .watching-card-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 12px 14px 14px;
   min-width: 0;
 }
 

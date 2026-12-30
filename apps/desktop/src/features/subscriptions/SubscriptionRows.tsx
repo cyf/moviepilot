@@ -136,7 +136,7 @@ export function SubscriptionRows({
         ].filter(Boolean)
         const draggable = !!move && !busy && !mutating
         return (
-          <MdCard variant="outlined" padding="md" className="subscription-card" key={sub.id}>
+          <MdCard variant="filled" padding="md" className="subscription-card" key={sub.id}>
             <article
               draggable={draggable}
               onDragStart={(event) => {

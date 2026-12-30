@@ -2,7 +2,7 @@ import { Plus, RefreshCw, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AgentSessionPage, ModelProvider } from '@/shared/api/generated'
 import type { TranslationKey } from '@/shared/i18n'
-import { EmptyIllustration, MdBanner, MdButton, MdCard, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
+import { EmptyIllustration, MdBanner, MdButton, MdCheckbox, MdSelect, MdTextField } from '@/shared/material'
 import './assistant.css'
 
 export type TranslateAssistant = (key: TranslationKey, params?: Record<string, string | number>) => string
@@ -216,9 +216,9 @@ export function AssistantView({
           )}
         </aside>
         {conversation ?? (
-          <MdCard variant="outlined" padding="lg" className="assistant-empty">
+          <div className="assistant-empty">
             <EmptyIllustration kind="media" title={t('assistantWelcome')} description={t('assistantWelcomeHint')} />
-          </MdCard>
+          </div>
         )}
       </div>
     </section>

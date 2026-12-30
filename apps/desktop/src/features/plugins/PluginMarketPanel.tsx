@@ -215,11 +215,7 @@ export default function PluginMarketPanel({
         </MdBanner>
       )}
 
-      {!loading && !visiblePlugins.length && (
-        <MdCard variant="outlined" padding="md">
-          <EmptyIllustration kind="plugins" title={t('pluginMarketEmpty')} />
-        </MdCard>
-      )}
+      {!loading && !visiblePlugins.length && <EmptyIllustration kind="plugins" title={t('pluginMarketEmpty')} />}
 
       {!!visiblePlugins.length && (
         <div className="plugin-market-grid">
@@ -235,7 +231,7 @@ export default function PluginMarketPanel({
             return (
               <MdCard
                 key={`${entry.repo_url}:${entry.id}`}
-                variant="outlined"
+                variant="filled"
                 padding="md"
                 className="plugin-market-card"
               >

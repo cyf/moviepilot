@@ -256,11 +256,7 @@ export function PluginCatalog({
       </section>
       {busy === 'preview' && <MdSpinner aria-label={t('loading')} />}
       {error && !preview && !chosen && <PluginError text={error} />}
-      {!visiblePlugins.length && (
-        <MdCard variant="outlined" padding="md">
-          <EmptyIllustration kind="plugins" title={t('noPlugins')} />
-        </MdCard>
-      )}
+      {!visiblePlugins.length && <EmptyIllustration kind="plugins" title={t('noPlugins')} />}
       {!!visiblePlugins.length && (
         <div className="plugin-list">
           {visiblePlugins.map((plugin) => {
@@ -274,7 +270,7 @@ export function PluginCatalog({
             const currentLevel = logLevels[plugin.id] ?? 'info'
             const pluginName = manifest?.name ?? plugin.id
             return (
-              <MdCard key={plugin.id} variant="outlined" padding="md" className="plugin-card">
+              <MdCard key={plugin.id} variant="filled" padding="md" className="plugin-card">
                 <div className="plugin-row-heading">
                   <div className="plugin-card-identity">
                     <PluginArtwork name={pluginName} category={inferPluginCategory(manifest)} size={48} />

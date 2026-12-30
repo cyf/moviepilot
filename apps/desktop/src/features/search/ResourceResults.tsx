@@ -36,13 +36,13 @@ export function ResourceResults({
 }: Props) {
   if (!results.length) {
     return (
-      <MdCard variant="outlined" padding="lg" className="resource-empty" aria-live="polite">
+      <div className="resource-empty" aria-live="polite">
         <EmptyIllustration
           kind="search"
           title={t(filtered ? 'resourceNoFilteredResults' : searched ? 'noResults' : 'noReleases')}
           description={!filtered ? t(searched ? 'tryQuery' : 'noReleasesBody') : undefined}
         />
-      </MdCard>
+      </div>
     )
   }
 
@@ -81,7 +81,7 @@ export function ResourceResults({
       {layout === 'cards' ? (
         <div className="resource-card-grid fluent-resource-cards">
           {groups.map(([first, ...remaining]) => (
-            <MdCard key={first.guid} variant="outlined" padding="md" className="resource-card">
+            <MdCard key={first.guid} variant="filled" padding="md" className="resource-card">
               <div className="resource-card-head">
                 <h3>{first.title}</h3>
                 <div className="resource-card-badges">
@@ -105,7 +105,7 @@ export function ResourceResults({
           ))}
         </div>
       ) : (
-        <MdCard variant="outlined" padding="none" className="table-wrap fluent-resource-table">
+        <MdCard variant="filled" padding="none" className="table-wrap fluent-resource-table">
           <table aria-label={t('search')}>
             <thead>
               <tr>

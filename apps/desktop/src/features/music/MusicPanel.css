@@ -71,7 +71,12 @@
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
   border: 0;
+  border-radius: 0;
   cursor: pointer;
+}
+.music-card[data-screen-music-panel] :is(.music-cover, .mp-cover) {
+  border: 0;
+  border-radius: 0;
 }
 .music-cover img[data-screen-music-panel] {
   width: 100%;

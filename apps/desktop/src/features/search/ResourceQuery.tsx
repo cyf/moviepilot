@@ -53,7 +53,7 @@ export function ResourceQuery({
   const imdb = view.mode === 'movie' || view.mode === 'tv'
   const queryLabel = t(imdb ? 'resourceImdbPlaceholder' : 'searchResources')
   return (
-    <MdCard variant="outlined" padding="md" className="fluent-resource-query" aria-label={t('search')}>
+    <MdCard variant="filled" padding="md" className="fluent-resource-query" aria-label={t('search')}>
       {view.media && (
         <div className="resource-selected">
           <div className="resource-selected-poster">

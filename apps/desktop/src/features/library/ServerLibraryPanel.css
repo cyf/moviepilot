@@ -35,8 +35,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
-  padding: 14px;
+  gap: 0;
+  padding: 0;
   overflow: hidden;
   border-radius: 20px;
   background: var(--md-sys-color-surface-container-low);
@@ -50,6 +50,18 @@
 }
 .server-poster-wrap[data-screen-server-library-panel] {
   width: 100%;
+}
+.server-poster-wrap[data-screen-server-library-panel] .mp-poster {
+  border: 0;
+  border-radius: 0;
+}
+.server-poster-card-body[data-screen-server-library-panel] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  flex: 1;
+  min-width: 0;
 }
 .server-item-actions[data-screen-server-library-panel] {
   display: flex;

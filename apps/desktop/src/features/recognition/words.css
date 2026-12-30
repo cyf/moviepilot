@@ -1,3 +1,7 @@
+.recognition-words-card {
+  background: var(--md-sys-color-surface-container);
+}
+
 .mp-recognition-words {
   display: grid;
   gap: 16px;

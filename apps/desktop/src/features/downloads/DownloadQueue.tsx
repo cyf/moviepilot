@@ -84,7 +84,7 @@ export function DownloadQueue({ view, actions, t }: { view: QueueView; actions: 
         </div>
       )}
       {!view.rows.length ? (
-        <MdCard variant="outlined" className="download-empty">
+        <div className="download-empty">
           <EmptyIllustration
             kind="downloads"
             title={t('noDownloads')}
@@ -94,7 +94,7 @@ export function DownloadQueue({ view, actions, t }: { view: QueueView; actions: 
               </MdButton>
             }
           />
-        </MdCard>
+        </div>
       ) : (
         <>
           <div className="download-batch-bar">
@@ -141,7 +141,7 @@ export function DownloadQueue({ view, actions, t }: { view: QueueView; actions: 
               </MdButton>
             </div>
           </div>
-          <MdCard variant="outlined" padding="none" className="download-list">
+          <MdCard variant="filled" padding="none" className="download-list">
             <table aria-label={t('downloads')}>
               <thead>
                 <tr>

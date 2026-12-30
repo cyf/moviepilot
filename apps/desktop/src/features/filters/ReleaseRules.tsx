@@ -128,7 +128,7 @@ export function ReleaseRules({ t, hasLabel }: { t: Translate; hasLabel: (key: st
   const reload = confirm === 'reload'
   const currentBuiltins = builtins.filter((rule) => !draft?.rules.some(({ value }) => value.id === rule.id))
   return (
-    <MdCard variant="outlined" padding="lg">
+    <MdCard variant="filled" padding="lg">
       <section className="settings-section release-rules-panel" aria-labelledby="release-rules-heading">
         <form
           onSubmit={(event) => {

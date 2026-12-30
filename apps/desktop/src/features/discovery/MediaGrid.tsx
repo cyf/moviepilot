@@ -18,7 +18,7 @@ export function MediaGrid({
       {items.map((media) => (
         <MdCard
           key={`${media.provider ?? 'tmdb'}:${media.kind}:${media.id}`}
-          variant="elevated"
+          variant="filled"
           padding="none"
           interactive
           className="media-card"

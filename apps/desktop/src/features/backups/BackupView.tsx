@@ -22,7 +22,7 @@ export type PolicyDraft = Omit<BackupPolicy, 'max_count' | 'retention_days'> & {
 
 function Recovery({ t }: { t: BackupTranslate }) {
   return (
-    <MdCard variant="outlined" padding="md" className="backup-recovery">
+    <MdCard variant="filled" padding="md" className="backup-recovery">
       <details aria-label={t('backupRecoveryTitle')}>
         <summary className="backup-accordion-summary">{t('backupRecoveryTitle')}</summary>
         <div className="backup-recovery-steps">
@@ -293,9 +293,7 @@ export function BackupView({
           </article>
         ))}
         {!items.length && !loading && !listFailed && (
-          <MdCard variant="outlined" padding="md">
-            <EmptyIllustration kind="downloads" title={t('backupNoArtifacts')} />
-          </MdCard>
+          <EmptyIllustration kind="downloads" title={t('backupNoArtifacts')} />
         )}
         {pages > 1 && (
           <div className="backup-actions">

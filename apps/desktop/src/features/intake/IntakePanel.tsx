@@ -271,38 +271,32 @@ const IntakePanel = component<{ active: boolean; revision: number }>((scope, pro
     const renderedDetailRevision = detailRevision.value
     return (
       <section aria-label={t('intakeTitle')} className="intake-panel" data-screen-intake-panel="">
-        <div className="intake-heading" data-screen-intake-panel="">
-          <div data-screen-intake-panel="">
-            <h2 data-screen-intake-panel="">{t('intakeTitle')}</h2>
-            <p className="helper" data-screen-intake-panel="">
-              {t('intakeHint')}
-            </p>
-          </div>
-          <MdButton
-            type="button"
-            variant="tonal"
-            icon={<RefreshCw size={15} />}
-            disabled={!desktop || renderedBusy || renderedSourceLoading || renderedHistoryLoading}
-            onClick={() => void refresh()}
-          >
-            {t('intakeRefresh')}
-          </MdButton>
-        </div>
         <MdBanner tone="info">{t('intakePreserveHint')}</MdBanner>
         <p className="helper intake-stability" data-screen-intake-panel="">
           {t('intakeStabilityHint')}
         </p>
         <div className="intake-heading" data-screen-intake-panel="">
           <h3 data-screen-intake-panel="">{t('intakeSources')}</h3>
-          <MdButton
-            type="button"
-            variant="filled"
-            icon={<Plus size={15} />}
-            disabled={!desktop || renderedBusy || renderedEditing || renderedSourceLoading || !!renderedSourceFailure}
-            onClick={() => edit(null)}
-          >
-            {t('intakeAddSource')}
-          </MdButton>
+          <div className="intake-actions" data-screen-intake-panel="">
+            <MdButton
+              type="button"
+              variant="tonal"
+              icon={<RefreshCw size={15} />}
+              disabled={!desktop || renderedBusy || renderedSourceLoading || renderedHistoryLoading}
+              onClick={() => void refresh()}
+            >
+              {t('intakeRefresh')}
+            </MdButton>
+            <MdButton
+              type="button"
+              variant="filled"
+              icon={<Plus size={15} />}
+              disabled={!desktop || renderedBusy || renderedEditing || renderedSourceLoading || !!renderedSourceFailure}
+              onClick={() => edit(null)}
+            >
+              {t('intakeAddSource')}
+            </MdButton>
+          </div>
         </div>
         {renderedSourceLoading && !renderedSources.length ? (
           <p

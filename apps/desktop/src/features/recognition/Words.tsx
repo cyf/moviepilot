@@ -60,7 +60,7 @@ export function Words({ words, groups, global = false, t, updateWords, updateGro
   }
 
   return (
-    <MdCard variant="outlined" padding="md">
+    <MdCard variant="filled" padding="md" className="recognition-words-card">
       <fieldset className="recognition-words mp-recognition-words">
         <legend>{t(global ? 'recognitionGlobalWords' : 'recognitionOverride')}</legend>
         <MdTextarea

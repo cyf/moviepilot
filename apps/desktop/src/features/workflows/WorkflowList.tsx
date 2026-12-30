@@ -57,7 +57,7 @@ export function WorkflowList({
           const busy = working(workflow.id)
           const trigger = workflow.trigger
           return (
-            <MdCard variant="outlined" padding="md" className="workflow-list-row workflow-card" key={workflow.id}>
+            <MdCard variant="filled" padding="md" className="workflow-list-row workflow-card" key={workflow.id}>
               <WorkflowIcon className="workflow-list-icon" size={20} aria-hidden="true" />
               <div className="workflow-list-copy">
                 <h3>{workflow.name}</h3>
@@ -123,9 +123,7 @@ export function WorkflowList({
           )
         })
       ) : (
-        <MdCard variant="outlined" padding="md">
-          <EmptyIllustration kind="workflows" title={t('noWorkflows')} />
-        </MdCard>
+        <EmptyIllustration kind="workflows" title={t('noWorkflows')} />
       )}
       <section className="workflow-history" aria-label={t('workflowHistory')}>
         <div className="workflow-controls workflow-history-heading">
@@ -141,7 +139,7 @@ export function WorkflowList({
         </div>
         {history.items.length ? (
           history.items.map((run) => (
-            <MdCard variant="outlined" padding="sm" className="workflow-run-row" key={run.id}>
+            <MdCard variant="filled" padding="sm" className="workflow-run-row" key={run.id}>
               <div className="workflow-list-copy">
                 <h3>{run.definition.name}</h3>
                 <p className="workflow-muted">

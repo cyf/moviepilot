@@ -63,7 +63,7 @@ export function Recommendations({
   const current = result?.key === requestKey ? result.result : undefined
   const heading = t('browse_recommendations')
   return (
-    <MdCard variant="outlined" padding="md" className="recommendations fluent-recommendations" aria-label={heading}>
+    <MdCard variant="filled" padding="md" className="recommendations fluent-recommendations" aria-label={heading}>
       <div className="section-heading">
         <h2>{heading}</h2>
         <div style={{ minWidth: 180 }}>

@@ -87,7 +87,7 @@ export function PluginEvents({
       {history.items.length ? (
         <div className="plugin-events-list">
           {history.items.map((delivery) => (
-            <MdCard key={delivery.id} variant="outlined" padding="md" className="plugin-event-row">
+            <MdCard key={delivery.id} variant="filled" padding="md" className="plugin-event-row">
               <div className="plugin-row-heading">
                 <h3>
                   {delivery.plugin_name} · {t(`pluginEvent_${delivery.event.kind}`)}
@@ -166,9 +166,7 @@ export function PluginEvents({
           ))}
         </div>
       ) : (
-        <MdCard variant="outlined" padding="md">
-          <EmptyIllustration kind="plugins" title={t('pluginEventEmpty')} />
-        </MdCard>
+        <EmptyIllustration kind="plugins" title={t('pluginEventEmpty')} />
       )}
       {history.pages > 1 && (
         <div className="plugin-inline">

@@ -134,7 +134,7 @@ export function DownloadHistory({ history, downloads, connections, locale, t, re
         <option value="active">{t('downloadActive')}</option>
       </MdSelect>
       {visible.length ? (
-        <MdCard variant="outlined" padding="none" className="download-history-list">
+        <MdCard variant="filled" padding="none" className="download-history-list">
           {visible.map((item) => (
             <article key={item.id} className="download-history-row">
               <div className="download-history-info">

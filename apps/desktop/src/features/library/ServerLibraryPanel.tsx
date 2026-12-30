@@ -513,88 +513,90 @@ const ServerLibraryPanel = component<
                       overlay
                     />
                   </div>
-                  <div data-screen-server-library-panel={''}>
-                    <h3 data-screen-server-library-panel={''}>
-                      {item.title} <span data-screen-server-library-panel={''}>{item.year}</span>
-                    </h3>
-                    {item.kind === 'episode' ? (
-                      <p className={'helper'} data-screen-server-library-panel={''}>
-                        {item.series_title}
-                        {' · '}
-                        {t('serverSeasonEpisode', {
-                          season: item.season ?? '?',
-                          episodes: item.episodes.join(', ') || '?',
-                        })}
-                      </p>
-                    ) : null}
-                    {item.music ? (
-                      <>
+                  <div className={'server-poster-card-body'} data-screen-server-library-panel={''}>
+                    <div data-screen-server-library-panel={''}>
+                      <h3 data-screen-server-library-panel={''}>
+                        {item.title} <span data-screen-server-library-panel={''}>{item.year}</span>
+                      </h3>
+                      {item.kind === 'episode' ? (
                         <p className={'helper'} data-screen-server-library-panel={''}>
-                          {artists(item)}
-                          {item.kind === 'album' ? (
+                          {item.series_title}
+                          {' · '}
+                          {t('serverSeasonEpisode', {
+                            season: item.season ?? '?',
+                            episodes: item.episodes.join(', ') || '?',
+                          })}
+                        </p>
+                      ) : null}
+                      {item.music ? (
+                        <>
+                          <p className={'helper'} data-screen-server-library-panel={''}>
+                            {artists(item)}
+                            {item.kind === 'album' ? (
+                              <span data-screen-server-library-panel={''}>
+                                {' · '}
+                                {t('musicServerReportedTracks', { count: item.music.track_count ?? unknown() })}
+                              </span>
+                            ) : null}
+                          </p>
+                          {item.kind === 'track' ? (
+                            <p className={'helper'} data-screen-server-library-panel={''}>
+                              {item.music.album_title}
+                              {' · '}
+                              {t('musicServerTrackPosition', {
+                                disc: item.music.disc ?? unknown(),
+                                position: item.music.position ?? unknown(),
+                              })}
+                            </p>
+                          ) : null}
+                          <p className={'helper'} data-screen-server-library-panel={''}>
+                            {item.music.release_id
+                              ? `${t('musicServerRelease')}: ${item.music.release_id}`
+                              : t('musicServerEdition_unknown')}
+                          </p>
+                        </>
+                      ) : (
+                        <p className={'helper'} data-screen-server-library-panel={''}>
+                          {item.tmdb_id ? `TMDB ${item.tmdb_id}` : t('serverUnmatched')}
+                          {item.recognition.resolution ? (
                             <span data-screen-server-library-panel={''}>
                               {' · '}
-                              {t('musicServerReportedTracks', { count: item.music.track_count ?? unknown() })}
+                              {item.recognition.resolution}
+                              {'p'}
                             </span>
                           ) : null}
                         </p>
-                        {item.kind === 'track' ? (
-                          <p className={'helper'} data-screen-server-library-panel={''}>
-                            {item.music.album_title}
-                            {' · '}
-                            {t('musicServerTrackPosition', {
-                              disc: item.music.disc ?? unknown(),
-                              position: item.music.position ?? unknown(),
-                            })}
-                          </p>
-                        ) : null}
+                      )}
+                      {!item.paths.length ? (
                         <p className={'helper'} data-screen-server-library-panel={''}>
-                          {item.music.release_id
-                            ? `${t('musicServerRelease')}: ${item.music.release_id}`
-                            : t('musicServerEdition_unknown')}
+                          {t('serverMetadataOnly')}
                         </p>
-                      </>
-                    ) : (
-                      <p className={'helper'} data-screen-server-library-panel={''}>
-                        {item.tmdb_id ? `TMDB ${item.tmdb_id}` : t('serverUnmatched')}
-                        {item.recognition.resolution ? (
-                          <span data-screen-server-library-panel={''}>
-                            {' · '}
-                            {item.recognition.resolution}
-                            {'p'}
-                          </span>
-                        ) : null}
-                      </p>
-                    )}
-                    {!item.paths.length ? (
-                      <p className={'helper'} data-screen-server-library-panel={''}>
-                        {t('serverMetadataOnly')}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className={'server-item-actions'} data-screen-server-library-panel={''}>
-                    {item.kind === 'tv' || item.kind === 'album' ? (
+                      ) : null}
+                    </div>
+                    <div className={'server-item-actions'} data-screen-server-library-panel={''}>
+                      {item.kind === 'tv' || item.kind === 'album' ? (
+                        <button
+                          type={'button'}
+                          onClick={() => {
+                            showChildren(item)
+                          }}
+                          className={'button secondary small-button'}
+                          data-screen-server-library-panel={''}
+                        >
+                          {t(item.kind === 'album' ? 'musicServerTracks' : 'serverEpisodes')}
+                        </button>
+                      ) : null}
                       <button
                         type={'button'}
                         onClick={() => {
-                          showChildren(item)
+                          details(item)
                         }}
                         className={'button secondary small-button'}
                         data-screen-server-library-panel={''}
                       >
-                        {t(item.kind === 'album' ? 'musicServerTracks' : 'serverEpisodes')}
+                        {t('serverItemDetails')}
                       </button>
-                    ) : null}
-                    <button
-                      type={'button'}
-                      onClick={() => {
-                        details(item)
-                      }}
-                      className={'button secondary small-button'}
-                      data-screen-server-library-panel={''}
-                    >
-                      {t('serverItemDetails')}
-                    </button>
+                    </div>
                   </div>
                 </article>
               ))}
