@@ -98,6 +98,7 @@ import type {
   SubscriptionProgress,
 } from '@/shared/api/generated'
 import { DEFAULT_NAMING, DEFAULT_POSTPROCESSING } from '@/shared/api/generated'
+import { MdCheckbox } from '@/shared/material'
 import {
   type Appearance,
   animateThemeChange,
@@ -2389,16 +2390,15 @@ const App = component<{
                                 />
                               </label>
                             </div>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
+                            <div className={'checkbox-row'} data-screen-app={''}>
+                              <MdCheckbox
+                                label={t('tmdbOriginalArtwork')}
                                 checked={!!renderedSettings.tmdb_original_artwork}
-                                onChange={($event) => {
-                                  renderedSettings.tmdb_original_artwork = $event.currentTarget.checked
+                                onChange={(checked) => {
+                                  renderedSettings.tmdb_original_artwork = checked
                                 }}
-                              />{' '}
-                              {t('tmdbOriginalArtwork')}
-                            </label>
+                              />
+                            </div>
                             <div className={'service-footer'} data-screen-app={''}>
                               <small data-screen-app={''}>{t('tmdbHint')}</small>
                               <button
@@ -2710,17 +2710,15 @@ const App = component<{
                                 {renderedSecretStatus.fanart_api_key ? t('credentialSaved') : t('credentialMissing')}
                               </span>
                             </div>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
+                            <div className={'checkbox-row'} data-screen-app={''}>
+                              <MdCheckbox
+                                label={t('fanartEnable')}
                                 checked={!!renderedSettings.fanart_enable}
-                                onChange={($event) => {
-                                  renderedSettings.fanart_enable = $event.currentTarget.checked
+                                onChange={(checked) => {
+                                  renderedSettings.fanart_enable = checked
                                 }}
-                              />{' '}
-                              {t('fanartEnable')}
-                            </label>
+                              />
+                            </div>
                             <label data-screen-app={''}>
                               {t('fanartApiKey')}{' '}
                               <input
@@ -2828,28 +2826,20 @@ const App = component<{
                               {t('musicProviderHint')}
                             </p>
                             <div className={'checkbox-row'} data-screen-app={''}>
-                              <label className={'checkbox-label'} data-screen-app={''}>
-                                <input
-                                  type={'checkbox'}
-                                  data-screen-app={''}
-                                  checked={!!renderedSettings.music_metadata_to_simplified}
-                                  onChange={($event) => {
-                                    renderedSettings.music_metadata_to_simplified = $event.currentTarget.checked
-                                  }}
-                                />{' '}
-                                {t('musicMetadataToSimplified')}
-                              </label>
-                              <label className={'checkbox-label'} data-screen-app={''}>
-                                <input
-                                  type={'checkbox'}
-                                  data-screen-app={''}
-                                  checked={!!renderedSettings.music_cue_enable}
-                                  onChange={($event) => {
-                                    renderedSettings.music_cue_enable = $event.currentTarget.checked
-                                  }}
-                                />{' '}
-                                {t('musicCueEnable')}
-                              </label>
+                              <MdCheckbox
+                                label={t('musicMetadataToSimplified')}
+                                checked={!!renderedSettings.music_metadata_to_simplified}
+                                onChange={(checked) => {
+                                  renderedSettings.music_metadata_to_simplified = checked
+                                }}
+                              />
+                              <MdCheckbox
+                                label={t('musicCueEnable')}
+                                checked={!!renderedSettings.music_cue_enable}
+                                onChange={(checked) => {
+                                  renderedSettings.music_cue_enable = checked
+                                }}
+                              />
                             </div>
                             <div className={'form-grid'} data-screen-app={''}>
                               <label data-screen-app={''}>
@@ -2968,17 +2958,15 @@ const App = component<{
                                 ))}
                               </select>
                             </label>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
+                            <div className={'checkbox-row'} data-screen-app={''}>
+                              <MdCheckbox
+                                label={t('musicLyricsToSimplified')}
                                 checked={!!renderedSettings.music_lyrics_to_simplified}
-                                onChange={($event) => {
-                                  renderedSettings.music_lyrics_to_simplified = $event.currentTarget.checked
+                                onChange={(checked) => {
+                                  renderedSettings.music_lyrics_to_simplified = checked
                                 }}
-                              />{' '}
-                              {t('musicLyricsToSimplified')}
-                            </label>
+                              />
+                            </div>
                             <label data-screen-app={''}>
                               {t('theaudiodbProviderUrl')}
                               <input
@@ -3043,16 +3031,14 @@ const App = component<{
                             <fieldset className={'workflow-source-options'} data-screen-app={''}>
                               <legend data-screen-app={''}>{t('musicCatalogSources')}</legend>
                               {renderedCatalogRows.map((row, index) => (
-                                <label key={row.source} className={'checkbox-label'} data-screen-app={''}>
-                                  <input
-                                    type={'checkbox'}
+                                <div key={row.source} className={'checkbox-label'} data-screen-app={''}>
+                                  <MdCheckbox
+                                    label={catalogSourceLabel(row.source)}
                                     checked={row.enabled}
-                                    onChange={($event) => {
-                                      setCatalogEnabled(index, ($event.target as HTMLInputElement).checked)
+                                    onChange={(checked) => {
+                                      setCatalogEnabled(index, checked)
                                     }}
-                                    data-screen-app={''}
                                   />
-                                  <span data-screen-app={''}>{catalogSourceLabel(row.source)}</span>
                                   <button
                                     type={'button'}
                                     disabled={index === 0}
@@ -3075,7 +3061,7 @@ const App = component<{
                                   >
                                     {t('musicCatalogMoveLater', { name: catalogSourceLabel(row.source) })}
                                   </button>
-                                </label>
+                                </div>
                               ))}
                             </fieldset>
                             <p className={'helper'} data-screen-app={''}>
@@ -3148,17 +3134,15 @@ const App = component<{
                                 {t('kodiTokenHint')}
                               </p>
                             ) : null}
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
+                            <div className={'checkbox-row'} data-screen-app={''}>
+                              <MdCheckbox
+                                label={t('serverSyncEnabled')}
                                 checked={!!renderedSettings.media_server_sync_enabled}
-                                onChange={($event) => {
-                                  renderedSettings.media_server_sync_enabled = $event.currentTarget.checked
+                                onChange={(checked) => {
+                                  renderedSettings.media_server_sync_enabled = checked
                                 }}
-                              />{' '}
-                              {t('serverSyncEnabled')}
-                            </label>
+                              />
+                            </div>
                             <p className={'helper'} data-screen-app={''}>
                               {t('serverSyncHint')}
                             </p>
@@ -3200,55 +3184,40 @@ const App = component<{
                             />
                             <small data-screen-app={''}>{t('dataLocation')}</small>
                           </label>
-                          <label className={'checkbox-label'} data-screen-app={''}>
-                            <input
-                              type={'checkbox'}
-                              aria-describedby={'library-watch-hint'}
-                              data-screen-app={''}
+                          <div className={'checkbox-row'} data-screen-app={''}>
+                            <MdCheckbox
+                              label={t('libraryWatch')}
                               checked={!!renderedSettings.library_watch_enabled}
-                              onChange={($event) => {
-                                renderedSettings.library_watch_enabled = $event.currentTarget.checked
+                              onChange={(checked) => {
+                                renderedSettings.library_watch_enabled = checked
                               }}
-                            />{' '}
-                            {t('libraryWatch')}
-                          </label>
+                            />
+                          </div>
                           <p id={'library-watch-hint'} className={'helper'} data-screen-app={''}>
                             {t('libraryWatchHint')}
                           </p>
                           <div className={'checkbox-row'} data-screen-app={''}>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
-                                checked={!!renderedSettings.library_auto_import_nfo}
-                                onChange={($event) => {
-                                  renderedSettings.library_auto_import_nfo = $event.currentTarget.checked
-                                }}
-                              />{' '}
-                              {t('libraryAutoImportNfo')}
-                            </label>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
-                                checked={!!renderedSettings.library_auto_match_movies}
-                                onChange={($event) => {
-                                  renderedSettings.library_auto_match_movies = $event.currentTarget.checked
-                                }}
-                              />{' '}
-                              {t('libraryAutoMatchMovies')}
-                            </label>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
-                                checked={!!renderedSettings.library_auto_match_tv}
-                                onChange={($event) => {
-                                  renderedSettings.library_auto_match_tv = $event.currentTarget.checked
-                                }}
-                              />{' '}
-                              {t('libraryAutoMatchTv')}
-                            </label>
+                            <MdCheckbox
+                              label={t('libraryAutoImportNfo')}
+                              checked={!!renderedSettings.library_auto_import_nfo}
+                              onChange={(checked) => {
+                                renderedSettings.library_auto_import_nfo = checked
+                              }}
+                            />
+                            <MdCheckbox
+                              label={t('libraryAutoMatchMovies')}
+                              checked={!!renderedSettings.library_auto_match_movies}
+                              onChange={(checked) => {
+                                renderedSettings.library_auto_match_movies = checked
+                              }}
+                            />
+                            <MdCheckbox
+                              label={t('libraryAutoMatchTv')}
+                              checked={!!renderedSettings.library_auto_match_tv}
+                              onChange={(checked) => {
+                                renderedSettings.library_auto_match_tv = checked
+                              }}
+                            />
                           </div>
                           <div className={'section-heading mapping-heading'} data-screen-app={''}>
                             <h3 data-screen-app={''}>{t('pathMappings')}</h3>

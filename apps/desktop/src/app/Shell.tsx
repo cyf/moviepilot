@@ -1,4 +1,4 @@
-import { Bell, LayoutGrid, Menu, Monitor, Moon, Palette, Sun, X } from 'lucide-react'
+import { Bell, Clapperboard, FolderOpen, LayoutGrid, Menu, Monitor, Moon, Palette, Settings, Sun, Workflow, X } from 'lucide-react'
 import { Fragment, type ReactNode, useEffect } from 'react'
 import type { Appearance } from '@/shared/appearance'
 import type { TranslationKey } from '@/shared/i18n'
@@ -10,6 +10,13 @@ import { applyMaterialTheme, useDarkMode } from './theme'
 import './shell.css'
 
 type Labels = Record<Page | Section, string>
+
+const sectionIcons: Record<Section, typeof Clapperboard> = {
+  media: Clapperboard,
+  automation: Workflow,
+  organize: FolderOpen,
+  manage: Settings,
+}
 
 const groupLabels = new Map<Page, TranslationKey>(manageGroups.map(({ label, pages }) => [pages[0], label]))
 
@@ -88,19 +95,23 @@ export function Toolbar({
         <span>MoviePilot</span>
       </a>
       <nav className="section-nav" aria-label={sectionsLabel}>
-        {sections.map(({ id, pages }) => (
-          <button
-            key={id}
-            type="button"
-            data-section={id}
-            className={`section-tab${activeSection === id ? ' active' : ''}`}
-            aria-current={activeSection === id ? 'page' : undefined}
-            aria-label={labels[id]}
-            onClick={() => navigate(pages[0])}
-          >
-            <span>{labels[id]}</span>
-          </button>
-        ))}
+        {sections.map(({ id, pages }) => {
+          const SectionIcon = sectionIcons[id]
+          return (
+            <button
+              key={id}
+              type="button"
+              data-section={id}
+              className={`section-tab${activeSection === id ? ' active' : ''}`}
+              aria-current={activeSection === id ? 'page' : undefined}
+              aria-label={labels[id]}
+              onClick={() => navigate(pages[0])}
+            >
+              <SectionIcon size={16} aria-hidden />
+              <span>{labels[id]}</span>
+            </button>
+          )
+        })}
       </nav>
       <div className="topbar-right">
         <div className="topbar-tools">
