@@ -38,14 +38,14 @@
 
 .mp-outlined-field {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--md-sys-color-surface-container-lowest);
-  --md-outlined-field-container-shape: 12px;
+  --md-outlined-field-container-shape: 16px;
   --md-outlined-field-outline-width: 1px;
   --md-outlined-field-hover-outline-width: 1px;
   --md-outlined-field-focus-outline-width: 2px;
-  --md-outlined-field-top-space: 10px;
-  --md-outlined-field-bottom-space: 10px;
+  --md-outlined-field-top-space: 14px;
+  --md-outlined-field-bottom-space: 14px;
   --md-outlined-field-leading-space: 16px;
   --md-outlined-field-trailing-space: 16px;
   --md-outlined-field-with-leading-content-leading-space: 12px;
@@ -69,8 +69,8 @@
 }
 
 .mp-outlined-field:not([resizable]):not([data-multiple='true']) {
-  min-height: 48px;
-  height: 48px;
+  min-height: 52px;
+  height: 52px;
 }
 
 /* M3 Contained Pill Search Bar */
@@ -675,20 +675,36 @@ button.mp-card {
   --md-primary-tab-active-pressed-label-text-color: var(--md-sys-color-primary);
   --md-primary-tab-active-indicator-color: var(--md-sys-color-primary);
   --md-primary-tab-active-indicator-height: 3px;
+  --md-primary-tab-active-indicator-shape: 3px 3px 0 0;
   --md-primary-tab-hover-state-layer-color: var(--md-sys-color-on-surface);
   --md-primary-tab-hover-state-layer-opacity: 0.06;
+  --md-primary-tab-inactive-hover-state-layer-opacity: 0.06;
+  --md-primary-tab-inactive-focus-state-layer-opacity: 0;
+  --md-primary-tab-active-focus-state-layer-opacity: 0;
   --md-primary-tab-pressed-state-layer-color: var(--md-sys-color-primary);
   --md-primary-tab-pressed-state-layer-opacity: 0.1;
   --md-primary-tab-active-hover-state-layer-color: var(--md-sys-color-primary);
-  --md-primary-tab-active-hover-state-layer-opacity: 0.08;
+  --md-primary-tab-active-hover-state-layer-opacity: 0.06;
   --md-secondary-tab-container-color: transparent;
   --md-secondary-tab-container-height: 44px;
   --md-secondary-tab-label-text-color: var(--md-sys-color-on-surface-variant);
   --md-secondary-tab-hover-label-text-color: var(--md-sys-color-on-surface);
+  --md-secondary-tab-focus-label-text-color: var(--md-sys-color-primary);
+  --md-secondary-tab-pressed-label-text-color: var(--md-sys-color-primary);
   --md-secondary-tab-active-label-text-color: var(--md-sys-color-primary);
+  --md-secondary-tab-active-hover-label-text-color: var(--md-sys-color-primary);
+  --md-secondary-tab-active-focus-label-text-color: var(--md-sys-color-primary);
+  --md-secondary-tab-active-pressed-label-text-color: var(--md-sys-color-primary);
   --md-secondary-tab-active-indicator-color: var(--md-sys-color-primary);
+  --md-secondary-tab-active-indicator-height: 3px;
+  --md-secondary-tab-active-indicator-shape: 3px 3px 0 0;
   --md-secondary-tab-hover-state-layer-color: var(--md-sys-color-on-surface);
   --md-secondary-tab-hover-state-layer-opacity: 0.06;
+  --md-secondary-tab-inactive-hover-state-layer-opacity: 0.06;
+  --md-secondary-tab-inactive-focus-state-layer-opacity: 0;
+  --md-secondary-tab-active-focus-state-layer-opacity: 0;
+  --md-secondary-tab-active-hover-state-layer-color: var(--md-sys-color-primary);
+  --md-secondary-tab-active-hover-state-layer-opacity: 0.06;
 }
 
 md-primary-tab,

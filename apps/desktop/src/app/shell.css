@@ -332,7 +332,7 @@
   padding: 4px;
   border: 0;
   border-radius: 9999px;
-  background: var(--md-sys-color-surface-container-high);
+  background: var(--md-sys-color-surface-container-highest);
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -372,8 +372,8 @@
 }
 
 .m3-topbar .section-tab.active {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   font-weight: 600;
 }
 
@@ -665,6 +665,21 @@
   max-width: 840px;
   min-width: 0;
   padding-block-end: 24px;
+}
+
+.settings-system-sections {
+  display: grid;
+  gap: 24px;
+  margin-block-start: 24px;
+}
+
+.settings-system-sections .account-security-panel {
+  padding-block: 24px 0;
+}
+
+.settings-system-sections .backup-panel {
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 @media (min-width: 801px) {

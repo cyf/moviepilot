@@ -1,19 +1,21 @@
 import { RotateCcw } from 'lucide-react'
 import { useEffect, useId } from 'react'
 import { defaultHue, maxHue, minHue, normalizeHue } from '@/shared/appearance'
+import type { TranslationKey } from '@/shared/i18n'
+import { useTranslation } from '@/shared/i18n/useTranslation'
 import { MdIconButton, MdSlider } from '@/shared/material'
 import './hue-picker.css'
 
-const HUE_PRESETS = [
-  { hue: 250, name: 'Ocean' },
-  { hue: 275, name: 'Indigo' },
-  { hue: 185, name: 'Teal' },
-  { hue: 150, name: 'Emerald' },
-  { hue: 75, name: 'Amber' },
-  { hue: 25, name: 'Coral' },
-  { hue: 350, name: 'Rose' },
-  { hue: 305, name: 'Violet' },
-] as const
+const HUE_PRESETS: readonly { hue: number; labelKey: TranslationKey }[] = [
+  { hue: 250, labelKey: 'hueOcean' },
+  { hue: 275, labelKey: 'hueIndigo' },
+  { hue: 185, labelKey: 'hueTeal' },
+  { hue: 150, labelKey: 'hueEmerald' },
+  { hue: 75, labelKey: 'hueAmber' },
+  { hue: 25, labelKey: 'hueCoral' },
+  { hue: 350, labelKey: 'hueRose' },
+  { hue: 305, labelKey: 'hueViolet' },
+]
 
 export function HuePicker({
   value,
@@ -30,6 +32,7 @@ export function HuePicker({
   autoFocus?: boolean
   controlId?: string
 }) {
+  const { t } = useTranslation()
   const generatedId = useId()
   const id = controlId ?? generatedId
   const hue = normalizeHue(value)
@@ -85,27 +88,28 @@ export function HuePicker({
       <fieldset className="hue-presets" aria-label={label}>
         {HUE_PRESETS.map((preset) => {
           const active = hue === preset.hue
+          const presetName = t(preset.labelKey)
           return (
             <button
               key={preset.hue}
               type="button"
               className={`hue-preset-chip${active ? ' active' : ''}`}
-              title={`${preset.name} (${preset.hue}°)`}
-              aria-label={`${preset.name} ${preset.hue}°`}
+              title={`${presetName} (${preset.hue}°)`}
+              aria-label={`${presetName} ${preset.hue}°`}
               aria-pressed={active}
               onClick={() => onChange(preset.hue)}
             >
               <span className="hue-preset-dot" style={{ backgroundColor: `oklch(0.65 0.17 ${preset.hue})` }} />
-              {!controlId && <span className="hue-preset-name">{preset.name}</span>}
+              {!controlId && <span className="hue-preset-name">{presetName}</span>}
             </button>
           )
         })}
       </fieldset>
       <div className="hue-tonal-preview" aria-hidden="true">
         <span className="hue-tone-swatch primary" />
-        <span className="hue-tone-swatch secondary" />
-        <span className="hue-tone-swatch tertiary" />
-        <span className="hue-tone-swatch container" />
+        <span className="hue-tone-swatch primary-container" />
+        <span className="hue-tone-swatch secondary-container" />
+        <span className="hue-tone-swatch tertiary-container" />
       </div>
     </div>
   )

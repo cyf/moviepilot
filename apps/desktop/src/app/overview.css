@@ -18,11 +18,12 @@
   gap: 16px;
 }
 
-.overview-metric {
+.mp-card.overview-metric {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
+  padding: 20px 22px;
   text-align: start;
   width: 100%;
   min-width: 0;
@@ -32,7 +33,7 @@
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.overview-metric:hover {
+.mp-card.overview-metric:hover {
   background: var(--md-sys-color-surface-container);
   box-shadow: var(--mp-elevation-1);
 }

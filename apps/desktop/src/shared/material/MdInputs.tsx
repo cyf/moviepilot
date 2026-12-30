@@ -22,24 +22,40 @@ export type MdFieldProps = {
   label?: ReactNode
   htmlFor?: string
   required?: boolean
+  floatingLabel?: boolean
   hint?: ReactNode
   error?: ReactNode
   className?: string
   children: ReactNode
 }
 
-export function MdField({ label, htmlFor, required, hint, error, className, children }: MdFieldProps) {
+export function MdField({
+  label,
+  htmlFor,
+  required,
+  floatingLabel = false,
+  hint,
+  error,
+  className,
+  children,
+}: MdFieldProps) {
   return (
     <div className={joinClasses('mp-field', className)}>
       {label ? (
-        <div className="mp-field-label-row">
-          <label htmlFor={htmlFor}>{label}</label>
-          {required ? (
-            <span className="mp-field-required" aria-hidden="true">
-              *
-            </span>
-          ) : null}
-        </div>
+        floatingLabel ? (
+          <label className="mp-sr-only" htmlFor={htmlFor}>
+            {label}
+          </label>
+        ) : (
+          <div className="mp-field-label-row">
+            <label htmlFor={htmlFor}>{label}</label>
+            {required ? (
+              <span className="mp-field-required" aria-hidden="true">
+                *
+              </span>
+            ) : null}
+          </div>
+        )
       ) : null}
       {children}
       {error ? (
@@ -83,9 +99,13 @@ export function MdTextField({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const [focused, setFocused] = useState(false)
-  const isSearch = rest.type === 'search'
-  const populated =
-    value !== undefined ? String(value).length > 0 : defaultValue !== undefined ? String(defaultValue).length > 0 : true
+  const [uncontrolledPopulated, setUncontrolledPopulated] = useState(() =>
+    defaultValue !== undefined ? String(defaultValue).length > 0 : false,
+  )
+  const isSearch = rest.type === 'search' || (Boolean(leadingIcon) && !label)
+  const hasFloatingLabel = !isSearch && typeof label === 'string' && label.length > 0
+  const hasValue = value !== undefined ? String(value).length > 0 : uncontrolledPopulated
+  const populated = hasValue || Boolean(rest.placeholder) || focused
 
   const inputElement = (
     <input
@@ -105,6 +125,7 @@ export function MdTextField({
         onBlur?.(event)
       }}
       onChange={(event) => {
+        if (value === undefined) setUncontrolledPopulated(event.currentTarget.value.length > 0)
         onChange?.(event)
         onValueChange?.(event.currentTarget.value)
       }}
@@ -117,6 +138,7 @@ export function MdTextField({
       label={label}
       htmlFor={controlId}
       required={required}
+      floatingLabel={hasFloatingLabel}
       hint={hint}
       error={error}
       className={containerClassName}
@@ -139,6 +161,7 @@ export function MdTextField({
       ) : (
         <md-outlined-field
           className="mp-outlined-field"
+          label={hasFloatingLabel ? label : undefined}
           focused={focused || undefined}
           populated={populated || undefined}
           error={Boolean(error) || undefined}
@@ -192,20 +215,26 @@ export function MdTextarea({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const [focused, setFocused] = useState(false)
-  const populated =
-    value !== undefined ? String(value).length > 0 : defaultValue !== undefined ? String(defaultValue).length > 0 : true
+  const [uncontrolledPopulated, setUncontrolledPopulated] = useState(() =>
+    defaultValue !== undefined ? String(defaultValue).length > 0 : false,
+  )
+  const hasFloatingLabel = typeof label === 'string' && label.length > 0
+  const hasValue = value !== undefined ? String(value).length > 0 : uncontrolledPopulated
+  const populated = hasValue || Boolean(rest.placeholder) || focused
 
   return (
     <MdField
       label={label}
       htmlFor={controlId}
       required={required}
+      floatingLabel={hasFloatingLabel}
       hint={hint}
       error={error}
       className={containerClassName}
     >
       <md-outlined-field
         className="mp-outlined-field"
+        label={hasFloatingLabel ? label : undefined}
         focused={focused || undefined}
         populated={populated || undefined}
         error={Boolean(error) || undefined}
@@ -230,6 +259,7 @@ export function MdTextarea({
             onBlur?.(event)
           }}
           onChange={(event) => {
+            if (value === undefined) setUncontrolledPopulated(event.currentTarget.value.length > 0)
             onChange?.(event)
             onValueChange?.(event.currentTarget.value)
           }}
@@ -271,10 +301,12 @@ export function MdSelect({
   const [focused, setFocused] = useState(false)
 
   const isMultiple = Boolean(rest.multiple)
+  const hasFloatingLabel = typeof label === 'string' && label.length > 0
 
   const field = (
     <md-outlined-field
       className="mp-outlined-field"
+      label={hasFloatingLabel ? label : undefined}
       focused={focused || undefined}
       populated
       error={Boolean(error) || undefined}
@@ -318,6 +350,7 @@ export function MdSelect({
       label={label}
       htmlFor={controlId}
       required={required}
+      floatingLabel={hasFloatingLabel}
       hint={hint}
       error={error}
       className={containerClassName}

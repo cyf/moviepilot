@@ -3453,12 +3453,12 @@ const App = component<{
                     {renderedPage === 'settingsOrganization' ? <ClassificationPanel /> : null}
                     {renderedPage === 'settingsAutomation' ? <ReleaseRulesPanel /> : null}
                     {renderedPage === 'settingsSystem' ? (
-                      <>
+                      <div className="settings-system-sections">
                         <div className="shell-component">
                           <AccountSecurityPanel />
                         </div>
                         <DatabaseBackupPanel onImported={profileImported} />
-                      </>
+                      </div>
                     ) : null}
                   </div>
                 ) : null}

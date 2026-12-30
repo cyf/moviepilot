@@ -95,7 +95,7 @@ export function OverviewSummary({
             {readyServices}/{totalServices} {t('services')}
           </MdBadge>
         }
-        title={configured ? t('overview') : t('connectionSetup')}
+        title={configured ? t('overviewHeroTitle') : t('connectionSetup')}
         subtitle={configured ? t('setupDescription') : t('connectionSetupHint')}
         actions={
           <>

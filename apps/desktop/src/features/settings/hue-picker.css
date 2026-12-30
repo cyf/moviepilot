@@ -129,30 +129,37 @@
 }
 
 .hue-tonal-preview {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  height: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hue-tone-swatch {
+  flex: 1 1 0;
+  height: 14px;
   border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hue-tone-swatch:hover {
+  transform: scale(1.06);
 }
 
 .hue-tone-swatch.primary {
   background: var(--md-sys-color-primary);
 }
 
-.hue-tone-swatch.secondary {
-  background: var(--md-sys-color-secondary);
-}
-
-.hue-tone-swatch.tertiary {
-  background: var(--md-sys-color-tertiary);
-}
-
-.hue-tone-swatch.container {
+.hue-tone-swatch.primary-container {
   background: var(--md-sys-color-primary-container);
+}
+
+.hue-tone-swatch.secondary-container {
+  background: var(--md-sys-color-secondary-container);
+}
+
+.hue-tone-swatch.tertiary-container {
+  background: var(--md-sys-color-tertiary-container);
 }
 
 @media (forced-colors: active) {

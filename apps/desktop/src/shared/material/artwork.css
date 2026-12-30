@@ -356,6 +356,13 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.mp-card .mp-empty-illustration,
+.panel .mp-empty-illustration,
+.settings-section .mp-empty-illustration {
+  background: transparent;
+  border-radius: 0;
+}
+
 .mp-empty-illustration > svg {
   width: 140px;
   height: 104px;
