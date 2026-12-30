@@ -72,6 +72,10 @@
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
+.workflow-history-heading > .mp-field {
+  max-width: 320px;
+}
+
 .workflow-history > .workflow-muted,
 .workflow-history-pages {
   margin-block-start: 10px;

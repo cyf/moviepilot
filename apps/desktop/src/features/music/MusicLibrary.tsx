@@ -4,6 +4,7 @@ import { api, desktop, errorMessage } from '@/shared/api/client'
 import type { AudioTagKey, Job, MusicDownloadSource, MusicLibraryFile, MusicLibraryPage } from '@/shared/api/generated'
 import { forwardEvent, joinClasses } from '@/shared/form-controls'
 import { stateKeys } from '@/shared/i18n'
+import { MdButton } from '@/shared/material'
 import { displayPath } from '@/shared/path'
 import { LibraryControls } from './LibraryControls'
 import MusicBatchRecognition from './MusicBatchRecognition'
@@ -402,18 +403,17 @@ const MusicLibrary = component<{ active: boolean; downloadSource?: MusicDownload
               })}
             </p>
             <div className={'library-actions'} data-screen-music-library={''}>
-              <button
+              <MdButton
                 type={'button'}
+                variant={'filled'}
+                icon={<FolderSearch size={16} />}
                 disabled={!desktop || renderedActing || renderedRunning}
                 onClick={() => {
                   scanDownload()
                 }}
-                className={'button primary'}
-                data-screen-music-library={''}
               >
-                <FolderSearch size={16} />
                 {t('musicAcquisitionScanDownload')}
-              </button>
+              </MdButton>
             </div>
           </section>
         ) : null}
@@ -515,19 +515,20 @@ const MusicLibrary = component<{ active: boolean; downloadSource?: MusicDownload
             {t('musicOrganizationSelected', { count: renderedOrganizationIds.length })}
           </p>
           <div className={'library-actions'} data-screen-music-library={''}>
-            <button
+            <MdButton
               type={'button'}
+              variant={'filled'}
               disabled={!desktop || !renderedOrganizationIds.length}
               onClick={() => {
                 batchRequest.value = [...renderedOrganizationIds]
               }}
-              className={'button primary'}
-              data-screen-music-library={''}
             >
               {t('musicBatchRecognition')}
-            </button>
-            <button
+            </MdButton>
+            <MdButton
               type={'button'}
+              variant={'outlined'}
+              icon={<FileText size={15} />}
               disabled={!desktop || !renderedOrganizationIds.length || renderedOrganizationIds.length > 50}
               onClick={() => {
                 lyricsRequest.value = renderedOrganizationIds.map((id) => ({
@@ -535,56 +536,49 @@ const MusicLibrary = component<{ active: boolean; downloadSource?: MusicDownload
                   name: renderedOrganizationSelection[id] ?? id,
                 }))
               }}
-              className={'button secondary'}
-              data-screen-music-library={''}
             >
-              <FileText size={15} />
               {t('musicLyricsBatchOpen')}
-            </button>
-            <button
+            </MdButton>
+            <MdButton
               type={'button'}
+              variant={'outlined'}
               disabled={!desktop}
               onClick={() => {
                 batchRequest.value = []
               }}
-              className={'button secondary'}
-              data-screen-music-library={''}
             >
               {t('musicBatchHistory')}
-            </button>
-            <button
+            </MdButton>
+            <MdButton
               type={'button'}
+              variant={'filled'}
               disabled={!desktop || !renderedOrganizationIds.length}
               onClick={() => {
                 organizationRequest.value = [...renderedOrganizationIds]
               }}
-              className={'button primary'}
-              data-screen-music-library={''}
             >
               {t('musicOrganizationOpen')}
-            </button>
-            <button
+            </MdButton>
+            <MdButton
               type={'button'}
+              variant={'outlined'}
               disabled={!renderedOrganizationIds.length}
               onClick={() => {
                 organizationSelection.value = {}
               }}
-              className={'button secondary'}
-              data-screen-music-library={''}
             >
               {t('musicOrganizationClear')}
-            </button>
-            <button
+            </MdButton>
+            <MdButton
               type={'button'}
+              variant={'outlined'}
               disabled={!desktop}
               onClick={() => {
                 organizationRequest.value = []
               }}
-              className={'button secondary'}
-              data-screen-music-library={''}
             >
               {t('musicOrganizationHistory')}
-            </button>
+            </MdButton>
           </div>
         </section>
 

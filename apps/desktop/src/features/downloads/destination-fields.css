@@ -4,6 +4,10 @@
   min-width: 0;
 }
 
+.downloader-target > .mp-field {
+  max-width: 320px;
+}
+
 .downloader-target .mp-field-hint,
 .download-directory .mp-field-hint {
   overflow-wrap: anywhere;

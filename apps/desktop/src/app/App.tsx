@@ -2827,28 +2827,30 @@ const App = component<{
                             <p className={'helper'} data-screen-app={''}>
                               {t('musicProviderHint')}
                             </p>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
-                                checked={!!renderedSettings.music_metadata_to_simplified}
-                                onChange={($event) => {
-                                  renderedSettings.music_metadata_to_simplified = $event.currentTarget.checked
-                                }}
-                              />{' '}
-                              {t('musicMetadataToSimplified')}
-                            </label>
-                            <label className={'checkbox-label'} data-screen-app={''}>
-                              <input
-                                type={'checkbox'}
-                                data-screen-app={''}
-                                checked={!!renderedSettings.music_cue_enable}
-                                onChange={($event) => {
-                                  renderedSettings.music_cue_enable = $event.currentTarget.checked
-                                }}
-                              />{' '}
-                              {t('musicCueEnable')}
-                            </label>
+                            <div className={'checkbox-row'} data-screen-app={''}>
+                              <label className={'checkbox-label'} data-screen-app={''}>
+                                <input
+                                  type={'checkbox'}
+                                  data-screen-app={''}
+                                  checked={!!renderedSettings.music_metadata_to_simplified}
+                                  onChange={($event) => {
+                                    renderedSettings.music_metadata_to_simplified = $event.currentTarget.checked
+                                  }}
+                                />{' '}
+                                {t('musicMetadataToSimplified')}
+                              </label>
+                              <label className={'checkbox-label'} data-screen-app={''}>
+                                <input
+                                  type={'checkbox'}
+                                  data-screen-app={''}
+                                  checked={!!renderedSettings.music_cue_enable}
+                                  onChange={($event) => {
+                                    renderedSettings.music_cue_enable = $event.currentTarget.checked
+                                  }}
+                                />{' '}
+                                {t('musicCueEnable')}
+                              </label>
+                            </div>
                             <div className={'form-grid'} data-screen-app={''}>
                               <label data-screen-app={''}>
                                 {t('musicReleaseRegions')}{' '}
@@ -3213,39 +3215,41 @@ const App = component<{
                           <p id={'library-watch-hint'} className={'helper'} data-screen-app={''}>
                             {t('libraryWatchHint')}
                           </p>
-                          <label className={'checkbox-label'} data-screen-app={''}>
-                            <input
-                              type={'checkbox'}
-                              data-screen-app={''}
-                              checked={!!renderedSettings.library_auto_import_nfo}
-                              onChange={($event) => {
-                                renderedSettings.library_auto_import_nfo = $event.currentTarget.checked
-                              }}
-                            />{' '}
-                            {t('libraryAutoImportNfo')}
-                          </label>
-                          <label className={'checkbox-label'} data-screen-app={''}>
-                            <input
-                              type={'checkbox'}
-                              data-screen-app={''}
-                              checked={!!renderedSettings.library_auto_match_movies}
-                              onChange={($event) => {
-                                renderedSettings.library_auto_match_movies = $event.currentTarget.checked
-                              }}
-                            />{' '}
-                            {t('libraryAutoMatchMovies')}
-                          </label>
-                          <label className={'checkbox-label'} data-screen-app={''}>
-                            <input
-                              type={'checkbox'}
-                              data-screen-app={''}
-                              checked={!!renderedSettings.library_auto_match_tv}
-                              onChange={($event) => {
-                                renderedSettings.library_auto_match_tv = $event.currentTarget.checked
-                              }}
-                            />{' '}
-                            {t('libraryAutoMatchTv')}
-                          </label>
+                          <div className={'checkbox-row'} data-screen-app={''}>
+                            <label className={'checkbox-label'} data-screen-app={''}>
+                              <input
+                                type={'checkbox'}
+                                data-screen-app={''}
+                                checked={!!renderedSettings.library_auto_import_nfo}
+                                onChange={($event) => {
+                                  renderedSettings.library_auto_import_nfo = $event.currentTarget.checked
+                                }}
+                              />{' '}
+                              {t('libraryAutoImportNfo')}
+                            </label>
+                            <label className={'checkbox-label'} data-screen-app={''}>
+                              <input
+                                type={'checkbox'}
+                                data-screen-app={''}
+                                checked={!!renderedSettings.library_auto_match_movies}
+                                onChange={($event) => {
+                                  renderedSettings.library_auto_match_movies = $event.currentTarget.checked
+                                }}
+                              />{' '}
+                              {t('libraryAutoMatchMovies')}
+                            </label>
+                            <label className={'checkbox-label'} data-screen-app={''}>
+                              <input
+                                type={'checkbox'}
+                                data-screen-app={''}
+                                checked={!!renderedSettings.library_auto_match_tv}
+                                onChange={($event) => {
+                                  renderedSettings.library_auto_match_tv = $event.currentTarget.checked
+                                }}
+                              />{' '}
+                              {t('libraryAutoMatchTv')}
+                            </label>
+                          </div>
                           <div className={'section-heading mapping-heading'} data-screen-app={''}>
                             <h3 data-screen-app={''}>{t('pathMappings')}</h3>
                             <button

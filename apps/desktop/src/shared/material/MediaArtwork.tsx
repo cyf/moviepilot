@@ -17,7 +17,10 @@ function useImageState(src?: string | null) {
 
 function initialsOf(name?: string | null, max = 2): string {
   if (!name) return 'MP'
-  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const parts = name
+    .trim()
+    .split(/[\s\-_()/]+/)
+    .filter((token) => /^[\p{L}\p{N}]/u.test(token))
   if (parts.length === 0) return 'MP'
   if (parts.length === 1) return parts[0].slice(0, max).toUpperCase()
   return parts

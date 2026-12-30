@@ -1,3 +1,7 @@
+.media-statistics {
+  align-content: start;
+}
+
 .media-statistics-header {
   display: flex;
   align-items: center;

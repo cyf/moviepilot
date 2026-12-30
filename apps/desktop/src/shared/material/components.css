@@ -343,6 +343,9 @@ button.mp-card {
 .mp-banner {
   display: flex;
   align-items: flex-start;
+  align-self: flex-start;
+  width: 100%;
+  box-sizing: border-box;
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--md-sys-shape-corner-medium);
@@ -369,6 +372,7 @@ button.mp-card {
 .mp-banner[data-tone='error'] {
   background: var(--md-sys-color-error-container);
   color: var(--md-sys-color-on-error-container);
+  border-color: color-mix(in srgb, var(--md-sys-color-error) 35%, transparent);
 }
 
 .mp-banner-icon {
@@ -601,9 +605,21 @@ button.mp-card {
 }
 
 /* Material 3 Tabs */
-md-tabs {
+.mp-tabs-wrap {
   width: 100%;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mp-tabs-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-tabs-wrap md-tabs {
+  width: fit-content;
+  max-width: 100%;
+  border-bottom: 0;
   --md-divider-color: transparent;
   --md-primary-tab-container-color: transparent;
   --md-primary-tab-container-height: 44px;
@@ -635,8 +651,9 @@ md-tabs {
 
 md-primary-tab,
 md-secondary-tab {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   padding-inline: 18px;
+  background: transparent;
 }
 
 /* Native <details> / <summary> Material 3 Disclosure */

@@ -33,9 +33,11 @@ export function MdTabs({ activeIndex, onChange, className, children, 'aria-label
   }, [onChange])
 
   return (
-    <md-tabs ref={ref} className={className} role="tablist" activeTabIndex={activeIndex} aria-label={ariaLabel}>
-      {children}
-    </md-tabs>
+    <div className={joinClasses('mp-tabs-wrap', className)}>
+      <md-tabs ref={ref} role="tablist" activeTabIndex={activeIndex} aria-label={ariaLabel}>
+        {children}
+      </md-tabs>
+    </div>
   )
 }
 

@@ -319,35 +319,21 @@
 }
 
 .library-tool-list {
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-surface-container-low);
-  padding-inline: clamp(14px, 2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.library-tool-list :is(.library-review-section, .subtitle-search) {
+.library-tool-list > .library-review-section {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.library-tool-list > * + * {
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.library-tool-list :is(.library-review-section > details, .subtitle-search) > summary {
-  padding-block: 14px;
-  font-size: 0.875rem;
-  font-weight: 550;
-}
-
-.library-tool-list summary::marker {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.library-tool-list summary:hover,
-.library-tool-list details[open] > summary {
-  color: var(--md-sys-color-primary);
+.library-tool-list > .subtitle-search {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .library-tool-list :is(.library-review-content, .subtitle-search-content) {

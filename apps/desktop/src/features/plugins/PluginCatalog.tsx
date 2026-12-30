@@ -276,9 +276,9 @@ export function PluginCatalog({
             return (
               <MdCard key={plugin.id} variant="outlined" padding="md" className="plugin-card">
                 <div className="plugin-row-heading">
-                  <div className="plugin-inline">
+                  <div className="plugin-card-identity">
                     <PluginArtwork name={pluginName} category={inferPluginCategory(manifest)} size={48} />
-                    <div>
+                    <div className="plugin-card-title-group">
                       <h3>{pluginName}</h3>
                       {manifest && (
                         <div className="plugin-inline plugin-secondary">
