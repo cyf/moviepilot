@@ -38,8 +38,8 @@
 
 .mp-filled-field {
   width: 100%;
+  border: 0;
   border-radius: 14px;
-  overflow: hidden;
   background: var(--md-sys-color-surface-container-highest);
   --md-filled-field-container-color: var(--md-sys-color-surface-container-highest);
   --md-filled-field-container-shape: 14px;
@@ -49,17 +49,17 @@
   --md-filled-field-focus-active-indicator-height: 2px;
   --md-filled-field-focus-active-indicator-color: var(--md-sys-color-primary);
   --md-filled-field-error-focus-active-indicator-color: var(--md-sys-color-error);
-  --md-filled-field-top-space: 12px;
-  --md-filled-field-bottom-space: 12px;
-  --md-filled-field-with-label-top-space: 8px;
+  --md-filled-field-top-space: 10px;
+  --md-filled-field-bottom-space: 10px;
+  --md-filled-field-with-label-top-space: 6px;
   --md-filled-field-with-label-bottom-space: 8px;
   --md-filled-field-leading-space: 16px;
   --md-filled-field-trailing-space: 16px;
   --md-filled-field-with-leading-content-leading-space: 12px;
-  --md-filled-field-with-trailing-content-trailing-space: 6px;
+  --md-filled-field-with-trailing-content-trailing-space: 12px;
   --md-filled-field-content-space: 8px;
   --md-filled-field-content-size: 0.9375rem;
-  --md-filled-field-content-line-height: 1.4;
+  --md-filled-field-content-line-height: 1.45;
   --md-filled-field-label-text-color: var(--md-sys-color-on-surface-variant);
   --md-filled-field-focus-label-text-color: var(--md-sys-color-primary);
   --md-filled-field-hover-label-text-color: var(--md-sys-color-on-surface-variant);
@@ -76,12 +76,12 @@
 
 .mp-filled-field[label]:not([resizable]):not([data-multiple='true']) {
   min-height: 56px;
-  height: 56px;
+  height: auto;
 }
 
 .mp-filled-field:not([label]):not([resizable]):not([data-multiple='true']) {
-  min-height: 46px;
-  height: 46px;
+  min-height: 48px;
+  height: auto;
 }
 
 /* M3 Contained Pill Search Bar */
@@ -122,7 +122,7 @@
 }
 
 .mp-filled-field[data-multiple='true'] {
-  min-height: 112px;
+  min-height: 56px;
   height: auto;
 }
 
@@ -136,7 +136,7 @@
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
   font-size: 0.9375rem;
-  line-height: 1.4;
+  line-height: 1.45;
   margin: 0;
   box-sizing: border-box;
 }
@@ -147,9 +147,11 @@
   box-shadow: none;
 }
 
-input.mp-native-control,
-select.mp-native-control:not([multiple]) {
-  height: 100%;
+input.mp-native-control {
+  height: auto;
+  min-height: 24px;
+  padding: 0;
+  line-height: 1.45;
 }
 
 .mp-native-control::placeholder {
@@ -176,38 +178,229 @@ textarea.mp-native-control {
   min-width: 0;
 }
 
-.mp-select-chevron {
+.mp-select-native-overlay {
   position: absolute;
-  inset-inline-end: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mp-select-native-overlay:disabled {
+  cursor: not-allowed;
+}
+
+.mp-select-field {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  --md-filled-field-with-trailing-content-trailing-space: 14px;
+}
+
+.mp-select-wrap:hover:not([data-disabled='true']) .mp-select-field {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 94%, var(--md-sys-color-on-surface) 6%);
+  --md-filled-field-container-color: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container-highest) 94%,
+    var(--md-sys-color-on-surface) 6%
+  );
+}
+
+.mp-select-value {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 22px;
+  line-height: 1.45;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-select-value[data-placeholder='true'],
+.mp-select-placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 0.72;
+}
+
+.mp-select-wrap[data-disabled='true'] .mp-select-value,
+.mp-select-wrap[data-disabled='true'] .mp-select-chevron {
+  opacity: 0.45;
+}
+
+.mp-select-chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding-inline-start: 6px;
+  padding-inline-end: 2px;
   color: var(--md-sys-color-on-surface-variant);
-  pointer-events: none;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  flex-shrink: 0;
+}
+
+.mp-select-chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+.mp-multiselect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+}
+
+.mp-multiselect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px 2px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.mp-multiselect-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-multiselect-chip-remove {
+  position: relative;
   z-index: 2;
-}
-
-select.mp-native-control {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
+  opacity: 0.78;
+  transition: background-color 140ms ease, opacity 140ms ease;
 }
 
-select.mp-select-control:not([multiple]) {
-  -webkit-appearance: none;
-  appearance: none;
-  padding-inline-end: 36px;
+.mp-multiselect-chip-remove:hover:not(:disabled) {
+  opacity: 1;
+  background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 12%, transparent);
 }
 
-select.mp-native-control[multiple] {
-  min-height: 112px;
-  height: auto;
-  padding: 6px 8px;
+.mp-multiselect-chip-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
-select.mp-native-control option {
-  background: var(--md-sys-color-surface-container-high);
+.mp-select-menu {
+  position: fixed;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
+  box-shadow: var(--mp-elevation-2);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.mp-select-menu-group {
+  padding: 8px 14px 4px;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--md-sys-color-on-surface-variant);
+  user-select: none;
+}
+
+.mp-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: background-color 120ms ease;
+}
+
+.mp-select-option:hover:not([data-disabled='true']),
+.mp-select-option[data-active='true']:not([data-disabled='true']) {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.mp-select-option[data-selected='true'] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 500;
+}
+
+.mp-select-option[data-selected='true']:hover:not([data-disabled='true']),
+.mp-select-option[data-selected='true'][data-active='true']:not([data-disabled='true']) {
+  background: color-mix(in srgb, var(--md-sys-color-secondary-container) 90%, var(--md-sys-color-on-secondary-container) 10%);
+}
+
+.mp-select-option[data-disabled='true'] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.mp-select-option-multi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mp-select-option-multi md-checkbox {
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.mp-select-option-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-select-option-check {
+  flex-shrink: 0;
 }
 
 .mp-field-adornment {
@@ -778,6 +971,7 @@ md-secondary-tab {
   border: 0;
   border-radius: 16px;
   background: var(--md-sys-color-surface-container-low);
+  padding: 0;
   overflow: hidden;
   transition: background-color 150ms ease;
 }
@@ -786,7 +980,11 @@ md-secondary-tab {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px 18px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   list-style: none;
   font-size: var(--md-sys-typescale-title-small-size);
