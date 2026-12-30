@@ -8,29 +8,27 @@
 
   color-scheme: light;
 
-  /* Brand family - all hue driven. */
-  --bg: light-dark(oklch(0.982 0.004 var(--hue)), oklch(0.247 0.004 var(--hue)));
-  --surface: light-dark(oklch(1 0 0), oklch(0.284 0.004 var(--hue)));
-  --chrome-surface: light-dark(oklch(0.963 0.004 var(--hue)), oklch(0.222 0.004 var(--hue)));
-  --surface-soft: light-dark(oklch(0.95 0.025 var(--hue)), oklch(0.29 0.03 var(--hue)));
-  --float-panel-bg: light-dark(oklch(1 0 0), oklch(0.19 0.015 var(--hue)));
-  --text: light-dark(oklch(0.25 0.02 var(--hue)), oklch(0.93 0.01 var(--hue)));
-  /* --muted is measured against --bg, --surface and --surface-soft. Dark
-     --surface-soft is light enough that muted had to rise to keep 4.5:1 there. */
-  --muted: light-dark(oklch(0.42 0.02 var(--hue)), oklch(0.75 0.02 var(--hue)));
-  --border: light-dark(oklch(0.90 0.012 var(--hue)), oklch(0.32 0.02 var(--hue)));
-  --control-border: light-dark(oklch(0.58 0.025 var(--hue)), oklch(0.58 0.025 var(--hue)));
+  /* Brand family - mapped directly onto Material 3 tokens. */
+  --bg: var(--md-sys-color-surface);
+  --surface: var(--md-sys-color-surface-container-low);
+  --chrome-surface: var(--md-sys-color-surface-container-low);
+  --surface-soft: var(--md-sys-color-surface-container);
+  --float-panel-bg: var(--md-sys-color-surface-container-high);
+  --text: var(--md-sys-color-on-surface);
+  --muted: var(--md-sys-color-on-surface-variant);
+  --border: var(--md-sys-color-outline-variant);
+  --control-border: var(--md-sys-color-outline);
 
   /* Accent: `--green` is the text/icon-safe accent, `--accent-fill` the solid
-     fill that carries `--primary-foreground` at 4.5:1 or better. */
-  --green: light-dark(oklch(0.47 0.13 var(--hue)), oklch(0.78 0.11 var(--hue)));
-  --green-soft: light-dark(oklch(0.95 0.03 var(--hue)), oklch(0.30 0.045 var(--hue)));
-  --accent: var(--green);
-  --primary: light-dark(oklch(0.55 0.14 var(--hue)), oklch(0.75 0.14 var(--hue)));
-  --accent-fill: light-dark(oklch(0.47 0.13 var(--hue)), oklch(0.75 0.12 var(--hue)));
-  --primary-foreground: light-dark(oklch(1 0 0), oklch(0.17 0.02 var(--hue)));
-  --primary-hover: light-dark(oklch(0.41 0.13 var(--hue)), oklch(0.83 0.11 var(--hue)));
-  --title-active: light-dark(oklch(0.5 0.12 var(--hue)), oklch(0.8 0.11 var(--hue)));
+     fill that carries `--primary-foreground`. */
+  --green: var(--md-sys-color-primary);
+  --green-soft: var(--md-sys-color-primary-container);
+  --accent: var(--md-sys-color-primary);
+  --primary: var(--md-sys-color-primary);
+  --accent-fill: var(--md-sys-color-primary);
+  --primary-foreground: var(--md-sys-color-on-primary);
+  --primary-hover: color-mix(in srgb, var(--md-sys-color-primary) 88%, var(--md-sys-color-on-primary));
+  --title-active: var(--md-sys-color-primary);
 
   /* Fuwari button family. */
   --btn-content: light-dark(oklch(0.47 0.12 var(--hue)), oklch(0.80 0.10 var(--hue)));
@@ -75,20 +73,20 @@
   --art-text: light-dark(oklch(0.45 0.09 var(--hue)), oklch(0.85 0.06 var(--hue)));
   --art-line: light-dark(oklch(0.88 0.05 var(--hue)), oklch(0.42 0.05 var(--hue)));
 
-  /* Neutral surfaces and chips. */
-  --segmented-bg: light-dark(oklch(0.93 0.015 var(--hue)), oklch(0.27 0.025 var(--hue)));
-  --tag-bg: light-dark(oklch(1 0 0 / 0.6), oklch(0.33 0.03 var(--hue)));
-  --avatar-bg: light-dark(oklch(0.93 0.02 var(--hue)), oklch(0.30 0.03 var(--hue)));
-  --avatar-text: light-dark(oklch(0.45 0.04 var(--hue)), oklch(0.82 0.03 var(--hue)));
-  --poster-bg: light-dark(oklch(0.93 0.015 var(--hue)), oklch(0.27 0.03 var(--hue)));
+  /* Neutral surfaces and chips - mapped onto Material 3 tokens. */
+  --segmented-bg: var(--md-sys-color-surface-container);
+  --tag-bg: var(--md-sys-color-surface-container-highest);
+  --avatar-bg: var(--md-sys-color-primary-container);
+  --avatar-text: var(--md-sys-color-on-primary-container);
+  --poster-bg: var(--md-sys-color-surface-container-high);
 
-  /* Semantic states - fixed hues, never derived from --hue. */
-  --error-bg: light-dark(oklch(0.96 0.02 27), oklch(0.30 0.05 27));
-  --error-border: light-dark(oklch(0.88 0.05 27), oklch(0.42 0.07 27));
-  --error-text: light-dark(oklch(0.47 0.14 27), oklch(0.82 0.09 27));
-  --warning-bg: light-dark(oklch(0.96 0.04 80), oklch(0.32 0.05 80));
-  --warning-text: light-dark(oklch(0.48 0.10 80), oklch(0.84 0.09 80));
-  --warning: var(--warning-text);
+  /* Semantic states - mapped onto Material 3 tokens. */
+  --error-bg: var(--md-sys-color-error-container);
+  --error-border: color-mix(in srgb, var(--md-sys-color-error) 40%, var(--md-sys-color-outline-variant));
+  --error-text: var(--md-sys-color-on-error-container);
+  --warning-bg: var(--mp-warning-container);
+  --warning-text: var(--mp-on-warning-container);
+  --warning: var(--mp-warning);
 
   /* Category icon families - fixed, like fuwari's admonition colors. */
   --green-icon-bg: light-dark(oklch(0.95 0.035 155), oklch(0.30 0.05 155));
@@ -121,17 +119,23 @@
 }
 
 .button.primary { background: var(--accent-fill); color: var(--primary-foreground); box-shadow: var(--shadow); }
-input, select, textarea, .search-field { border-color: var(--control-border); accent-color: var(--accent-fill); }
-textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']),
+select:not(.mp-native-control),
+textarea:not(.mp-native-control),
+.search-field { border-color: var(--control-border); accent-color: var(--accent-fill); }
+textarea:not(.mp-native-control):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .nav-item, .nav-label { color: var(--muted); }
 input::placeholder { color: var(--muted); opacity: 1; }
 button:focus-visible, a:focus-visible { outline-color: var(--green); }
-input:focus, select:focus, .search-field:focus-within { border-color: var(--green); }
-input:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 12%, transparent); }
+input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+select:not(.mp-native-control):focus,
+.search-field:focus-within { border-color: var(--green); }
+input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+select:not(.mp-native-control):focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 12%, transparent); }
 .rating { color: var(--amber-icon-text); }
 .toast { background: var(--accent-fill); color: var(--primary-foreground); border: 1px solid var(--green); }
 .brand-mark { color: var(--primary-foreground); }
-.segmented { background: var(--segmented-bg); }
+.segmented { background: var(--md-sys-color-surface-container); }
 .poster-action { background: var(--surface); }
 .button.primary:hover:not(:disabled) { background: var(--primary-hover); }
 .welcome-card { background: var(--hero-background); border-color: var(--hero-border); }
@@ -150,7 +154,7 @@ input:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--gree
 .empty-icon::after { border-color: var(--border); }
 .connection-dot::before { background: var(--border); }
 .connection-dot.ready::before { background: var(--green); }
-.segmented button.selected { box-shadow: var(--shadow); }
+.segmented button.selected { box-shadow: none; }
 .poster { color: var(--muted); }
 .poster-rating { background: oklch(0.2 0.014 var(--hue) / 0.9); color: oklch(0.88 0.09 80); }
 .media-card p span { color: var(--muted); }
@@ -206,7 +210,7 @@ input:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--gree
 .discovery-filters input { max-width: 170px; }
 .compact-select { width: auto; max-width: 230px; }
 .biography { white-space: pre-line; }
-textarea { width: 100%; resize: vertical; padding: 11px 13px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+textarea:not(.mp-native-control) { width: 100%; resize: vertical; padding: 11px 13px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 .workflow-dialog { width: 1000px; }
 .workflow-dialog label { margin: 12px 0; }
 .workflow-dialog .section-heading label { margin: 0; }

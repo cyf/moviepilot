@@ -1,6 +1,7 @@
 import type { MdCheckbox as MdCheckboxElement } from '@material/web/checkbox/checkbox.js'
 import type { MdRadio as MdRadioElement } from '@material/web/radio/radio.js'
 import type { MdSwitch as MdSwitchElement } from '@material/web/switch/switch.js'
+import { ChevronDown } from 'lucide-react'
 import {
   type ChangeEventHandler,
   type CSSProperties,
@@ -247,6 +248,49 @@ export function MdSelect({
   const controlId = id ?? generatedId
   const [focused, setFocused] = useState(false)
 
+  const isMultiple = Boolean(rest.multiple)
+
+  const field = (
+    <md-outlined-field
+      className="mp-outlined-field"
+      focused={focused || undefined}
+      populated
+      error={Boolean(error) || undefined}
+      disabled={disabled || undefined}
+      required={required || undefined}
+      hasStart={Boolean(leadingIcon) || undefined}
+      data-multiple={isMultiple ? 'true' : undefined}
+    >
+      {leadingIcon ? (
+        <span slot="start" className="mp-field-adornment" aria-hidden="true">
+          {leadingIcon}
+        </span>
+      ) : null}
+      <select
+        id={controlId}
+        className={joinClasses('mp-native-control', !isMultiple && 'mp-select-control', className)}
+        disabled={disabled}
+        required={required}
+        aria-invalid={Boolean(error) || undefined}
+        onFocus={(event) => {
+          setFocused(true)
+          onFocus?.(event)
+        }}
+        onBlur={(event) => {
+          setFocused(false)
+          onBlur?.(event)
+        }}
+        onChange={(event) => {
+          onChange?.(event)
+          onValueChange?.(event.currentTarget.value)
+        }}
+        {...rest}
+      >
+        {children}
+      </select>
+    </md-outlined-field>
+  )
+
   return (
     <MdField
       label={label}
@@ -256,43 +300,16 @@ export function MdSelect({
       error={error}
       className={containerClassName}
     >
-      <md-outlined-field
-        className="mp-outlined-field"
-        focused={focused || undefined}
-        populated
-        error={Boolean(error) || undefined}
-        disabled={disabled || undefined}
-        required={required || undefined}
-        hasStart={Boolean(leadingIcon) || undefined}
-      >
-        {leadingIcon ? (
-          <span slot="start" className="mp-field-adornment" aria-hidden="true">
-            {leadingIcon}
+      {isMultiple ? (
+        field
+      ) : (
+        <div className="mp-select-wrap">
+          {field}
+          <span className="mp-select-chevron" aria-hidden="true">
+            <ChevronDown size={16} />
           </span>
-        ) : null}
-        <select
-          id={controlId}
-          className={joinClasses('mp-native-control', className)}
-          disabled={disabled}
-          required={required}
-          aria-invalid={Boolean(error) || undefined}
-          onFocus={(event) => {
-            setFocused(true)
-            onFocus?.(event)
-          }}
-          onBlur={(event) => {
-            setFocused(false)
-            onBlur?.(event)
-          }}
-          onChange={(event) => {
-            onChange?.(event)
-            onValueChange?.(event.currentTarget.value)
-          }}
-          {...rest}
-        >
-          {children}
-        </select>
-      </md-outlined-field>
+        </div>
+      )}
     </MdField>
   )
 }

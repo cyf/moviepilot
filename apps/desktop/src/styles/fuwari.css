@@ -140,13 +140,13 @@
 .with-divider:first-child::before { display: none; }
 
 /* Fuwari rounds controls generously and derives their wash from the hue. */
-input,
-select,
-textarea {
+input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']),
+select:not(.mp-native-control),
+textarea:not(.mp-native-control) {
   border-radius: var(--radius-medium);
 }
-input:focus,
-select:focus {
+input:not(.mp-native-control):not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+select:not(.mp-native-control):focus {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 14%, transparent);
 }
 
