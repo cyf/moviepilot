@@ -98,6 +98,7 @@ _CODE_NOT_READY = -32002
 _CODE_UNSUPPORTED = -32004
 
 _logger = get_logger("host")
+_PLUGIN_MODULE_LOCK = threading.RLock()
 
 #: ``plugin.*`` method -> hook name.
 HOOK_METHODS: Dict[str, str] = {
@@ -395,6 +396,7 @@ class PluginSession:
         self._package_name: Optional[str] = None
         self._package_aliases: List[str] = []
         self._plugin_root: Optional[Path] = None
+        self._loaded_module: Optional[Any] = None
 
     # ------------------------------------------------------------------ #
     # main loop
@@ -516,30 +518,33 @@ class PluginSession:
 
         finder = compat_imports.install_legacy_import_hook()
         plugin_id = self._context.plugin_id if self._context else ""
-        package = _choose_package_name(finder, plugin_id, root_path.name, id(self))
+        base_package = _choose_base_package_name(plugin_id, root_path.name)
         aliases: List[str] = []
         for candidate in (plugin_id, plugin_id.lower(), root_path.name):
-            if candidate and candidate.isidentifier() and candidate != package and candidate not in aliases:
+            if candidate and candidate.isidentifier() and candidate not in aliases:
                 aliases.append(candidate)
-        finder.configure_plugin_package(str(root_path), package, str(entry), aliases=aliases)
-        self._package_name = package
-        self._package_aliases = [
-            alias for alias in aliases if finder.package_for_alias(alias) == package
-        ]
-        self._plugin_root = root_path
 
-        module_name = f"app.plugins.{package}"
         is_package = Path(str(entry)).name == "__init__.py"
-        spec = importlib.util.spec_from_file_location(
-            module_name,
-            str(entry_path),
-            submodule_search_locations=[str(root_path)] if is_package else None,
-        )
-        if spec is None or spec.loader is None:
-            self._cleanup_plugin_modules(finder)
-            raise PluginProtocolError(f"cannot build import spec for {entry_path}")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[module_name] = module
+        with _PLUGIN_MODULE_LOCK:
+            package, registered_aliases = finder.claim_plugin_package(
+                base_package, id(self), str(root_path), str(entry), aliases=aliases
+            )
+            self._package_name = package
+            self._package_aliases = registered_aliases
+            self._plugin_root = root_path
+
+            module_name = f"app.plugins.{package}"
+            spec = importlib.util.spec_from_file_location(
+                module_name,
+                str(entry_path),
+                submodule_search_locations=[str(root_path)] if is_package else None,
+            )
+            if spec is None or spec.loader is None:
+                self._cleanup_plugin_modules(finder)
+                raise PluginProtocolError(f"cannot build import spec for {entry_path}")
+            module = importlib.util.module_from_spec(spec)
+            self._loaded_module = module
+            sys.modules[module_name] = module
         try:
             spec.loader.exec_module(module)
         except Exception:
@@ -549,37 +554,51 @@ class PluginSession:
         eventmanager.bind_instance(self._plugin)
 
     def _cleanup_plugin_modules(self, finder: Optional[compat_imports.LegacyImportFinder] = None) -> None:
-        active_finder = finder or compat_imports.install_legacy_import_hook()
-        packages: List[str] = []
-        if self._package_name:
-            packages.append(self._package_name)
-            active_finder.unregister_plugin_package(self._package_name)
-        packages.extend(self._package_aliases)
-        parent_mod = sys.modules.get("app.plugins")
-        root_resolved = self._plugin_root.resolve() if self._plugin_root else None
-        for pkg in packages:
-            prefix = f"app.plugins.{pkg}"
-            for name in list(sys.modules):
-                if name == prefix or name.startswith(f"{prefix}."):
-                    mod = sys.modules.get(name)
-                    mod_file = getattr(mod, "__file__", None)
-                    if mod_file and root_resolved is not None:
-                        try:
-                            Path(mod_file).resolve().relative_to(root_resolved)
-                        except ValueError:
+        with _PLUGIN_MODULE_LOCK:
+            active_finder = finder or compat_imports.install_legacy_import_hook()
+            packages: List[str] = []
+            root_str = str(self._plugin_root) if self._plugin_root is not None else None
+            if self._package_name:
+                packages.append(self._package_name)
+                active_finder.unregister_plugin_package(self._package_name, plugin_root=root_str)
+            packages.extend(self._package_aliases)
+            parent_mod = sys.modules.get("app.plugins")
+            root_resolved = self._plugin_root.resolve() if self._plugin_root else None
+            owned_module = self._loaded_module
+            for pkg in packages:
+                prefix = f"app.plugins.{pkg}"
+                # If another session has already taken over this package name in
+                # sys.modules, never evict its modules even if both share a root.
+                if pkg == self._package_name and owned_module is not None:
+                    current_pkg_mod = sys.modules.get(prefix)
+                    if current_pkg_mod is not None and current_pkg_mod is not owned_module:
+                        continue
+                for name in list(sys.modules):
+                    if name == prefix or name.startswith(f"{prefix}."):
+                        mod = sys.modules.get(name)
+                        if name == prefix and owned_module is not None and mod is not owned_module:
                             continue
-                    sys.modules.pop(name, None)
-            if parent_mod is not None and hasattr(parent_mod, pkg):
-                child = getattr(parent_mod, pkg, None)
-                child_file = getattr(child, "__file__", None)
-                if child_file is None or root_resolved is None:
-                    delattr(parent_mod, pkg)
-                else:
-                    try:
-                        Path(child_file).resolve().relative_to(root_resolved)
+                        mod_file = getattr(mod, "__file__", None)
+                        if mod_file and root_resolved is not None:
+                            try:
+                                Path(mod_file).resolve().relative_to(root_resolved)
+                            except ValueError:
+                                continue
+                        sys.modules.pop(name, None)
+                if parent_mod is not None and hasattr(parent_mod, pkg):
+                    child = getattr(parent_mod, pkg, None)
+                    if pkg == self._package_name and owned_module is not None and child is not owned_module:
+                        continue
+                    child_file = getattr(child, "__file__", None)
+                    if child_file is None or root_resolved is None:
                         delattr(parent_mod, pkg)
-                    except ValueError:
-                        pass
+                    else:
+                        try:
+                            Path(child_file).resolve().relative_to(root_resolved)
+                            delattr(parent_mod, pkg)
+                        except ValueError:
+                            pass
+            self._loaded_module = None
 
     # ------------------------------------------------------------------ #
     # descriptor
@@ -944,25 +963,15 @@ def _subscription_names(registered: Set[str]) -> List[str]:
     return names
 
 
-def _choose_package_name(
-    finder: compat_imports.LegacyImportFinder,
-    plugin_id: str,
-    dir_name: str,
-    session_token: int,
-) -> str:
-    """Pick a valid, collision-free ``app.plugins.<pkg>`` name for this session."""
+def _choose_base_package_name(plugin_id: str, dir_name: str) -> str:
+    """Pick a valid base ``app.plugins.<pkg>`` name for this plugin."""
     for raw in (plugin_id, plugin_id.lower(), dir_name):
         if raw and raw.isidentifier():
-            base = raw
-            break
-    else:
-        sanitized = "".join(ch if (ch.isalnum() or ch == "_") else "_" for ch in (plugin_id or dir_name or "plugin"))
-        if sanitized and sanitized[0].isdigit():
-            sanitized = f"p_{sanitized}"
-        base = sanitized or "plugin"
-    if not finder.has_package(base):
-        return base
-    return f"{base}__s{session_token}"
+            return raw
+    sanitized = "".join(ch if (ch.isalnum() or ch == "_") else "_" for ch in (plugin_id or dir_name or "plugin"))
+    if sanitized and sanitized[0].isdigit():
+        sanitized = f"p_{sanitized}"
+    return sanitized or "plugin"
 
 
 def _instantiate(

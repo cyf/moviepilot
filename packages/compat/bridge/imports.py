@@ -22,6 +22,7 @@ import importlib.abc
 import importlib.machinery
 import importlib.util
 import sys
+import threading
 import types as _t
 from dataclasses import dataclass
 from typing import Dict, Optional, Sequence, Set
@@ -262,16 +263,43 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
     """Routes legacy ``app.*`` imports per the curated tables above."""
 
     def __init__(self) -> None:
+        self._lock = threading.RLock()
         self._packages: Dict[str, tuple[str, str]] = {}
         self._aliases: Dict[str, str] = {}
 
     # ------------------------------------------------------------------ #
 
     def has_package(self, plugin_package: str) -> bool:
-        return plugin_package in self._packages
+        with self._lock:
+            return plugin_package in self._packages
 
     def package_for_alias(self, alias: str) -> Optional[str]:
-        return self._aliases.get(alias)
+        with self._lock:
+            return self._aliases.get(alias)
+
+    def claim_plugin_package(
+        self,
+        base: str,
+        session_token: int,
+        plugin_root: str,
+        entry: str = "__init__.py",
+        aliases: Optional[Sequence[str]] = None,
+    ) -> tuple[str, list[str]]:
+        """Atomically pick a free package name and register it for this session."""
+        with self._lock:
+            package = base if base not in self._packages else f"{base}__s{session_token}"
+            self._packages[package] = (plugin_root, entry)
+            registered_aliases: list[str] = []
+            for alias in aliases or ():
+                if (
+                    alias
+                    and alias != package
+                    and alias not in self._packages
+                    and alias not in self._aliases
+                ):
+                    self._aliases[alias] = package
+                    registered_aliases.append(alias)
+            return package, registered_aliases
 
     def configure_plugin_package(
         self,
@@ -287,15 +315,25 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
         the standard ``SourceFileLoader`` instead of being blocked, so a
         plugin package that uses intra-package absolute imports keeps working.
         """
-        self._packages[plugin_package] = (plugin_root, entry)
-        for alias in aliases or ():
-            if alias and alias != plugin_package and alias not in self._packages and alias not in self._aliases:
-                self._aliases[alias] = plugin_package
+        with self._lock:
+            self._packages[plugin_package] = (plugin_root, entry)
+            for alias in aliases or ():
+                if alias and alias != plugin_package and alias not in self._packages and alias not in self._aliases:
+                    self._aliases[alias] = plugin_package
 
-    def unregister_plugin_package(self, plugin_package: str) -> None:
-        self._packages.pop(plugin_package, None)
-        for alias in [k for k, v in self._aliases.items() if v == plugin_package]:
-            self._aliases.pop(alias, None)
+    def unregister_plugin_package(
+        self,
+        plugin_package: str,
+        plugin_root: Optional[str] = None,
+    ) -> None:
+        with self._lock:
+            if plugin_root is not None:
+                entry = self._packages.get(plugin_package)
+                if entry is None or entry[0] != plugin_root:
+                    return
+            self._packages.pop(plugin_package, None)
+            for alias in [k for k, v in self._aliases.items() if v == plugin_package]:
+                self._aliases.pop(alias, None)
 
     # ------------------------------------------------------------------ #
 
@@ -352,8 +390,9 @@ class LegacyImportFinder(importlib.abc.MetaPathFinder):
             return None
         remainder = fullname[len("app.plugins.") :]
         package = remainder.split(".", 1)[0]
-        target_pkg = self._aliases.get(package, package)
-        entry_info = self._packages.get(target_pkg)
+        with self._lock:
+            target_pkg = self._aliases.get(package, package)
+            entry_info = self._packages.get(target_pkg)
         if entry_info is None:
             return None
         plugin_root, plugin_entry = entry_info

@@ -272,6 +272,52 @@ class MultiFilePluginTests(unittest.TestCase):
             finally:
                 session.shutdown()
 
+    def test_concurrent_reload_and_upgrade_keeps_sys_modules_intact(self) -> None:
+        import threading
+
+        with tempfile.TemporaryDirectory() as tmp:
+            v1_dir = Path(tmp) / "v1" / "SampleMarket"
+            v2_dir = Path(tmp) / "v2" / "SampleMarket"
+            for root, ver, prefix in ((v1_dir, "1.0.0", "Hello"), (v2_dir, "2.0.0", "Hola")):
+                root.mkdir(parents=True)
+                (root / "helper.py").write_text(
+                    "def format_greeting(prefix: str, target: str) -> str:\n"
+                    "    return f'{prefix}: {target}'\n",
+                    encoding="utf-8",
+                )
+                (root / "__init__.py").write_text(
+                    "from bridge.base import _PluginBase\n"
+                    "from .helper import format_greeting\n"
+                    "\n"
+                    "class SampleMarket(_PluginBase):\n"
+                    f"    plugin_version = '{ver}'\n"
+                    "    def get_state(self):\n"
+                    "        return True\n"
+                    "    def get_page(self):\n"
+                    f"        return [{{'text': format_greeting('{prefix}', '{ver}')}}]\n",
+                    encoding="utf-8",
+                )
+
+            # Repeatedly overlap old-session shutdown with new-session load (both
+            # same-root config reload and upgraded-root replacement).
+            for i in range(15):
+                src_a = v1_dir if i % 2 == 0 else v2_dir
+                src_b = v1_dir if i % 3 == 0 else v2_dir
+                expected = "Hello: 1.0.0" if src_b == v1_dir else "Hola: 2.0.0"
+                s1 = EmbeddedSession(_make_params("SampleMarket", src_a), _FakeBridge())
+                t = threading.Thread(target=s1.shutdown)
+                t.start()
+                s2 = EmbeddedSession(_make_params("SampleMarket", src_b), _FakeBridge())
+                try:
+                    page = json.loads(s2.call_json("plugin.page", "{}"))
+                    self.assertEqual(page["result"], [{"text": expected}])
+                finally:
+                    t.join()
+                    s2.shutdown()
+
+            self.assertNotIn("app.plugins.SampleMarket", sys.modules)
+            self.assertNotIn("app.plugins.SampleMarket.helper", sys.modules)
+
 
 if __name__ == "__main__":
     unittest.main()
