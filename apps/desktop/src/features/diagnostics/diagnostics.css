@@ -39,6 +39,7 @@
 
 .diagnostics-select {
   min-width: 150px;
+  max-width: 240px;
 }
 
 .diagnostics-meta {

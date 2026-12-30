@@ -17,8 +17,8 @@
 
 .plugin-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .fluent-plugin-events {
@@ -46,7 +46,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 10px;
+  gap: 12px;
+  padding: 20px;
   overflow-wrap: anywhere;
 }
 
@@ -113,8 +114,8 @@
 
 .plugin-ecosystem-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
-  gap: 8px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 12px;
   align-items: end;
 }
 
@@ -232,15 +233,16 @@
 
 .plugin-market-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .plugin-market-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 10px;
+  gap: 12px;
+  padding: 20px;
   overflow-wrap: anywhere;
 }
 
@@ -282,15 +284,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--colorNeutralStroke2);
-  border-radius: var(--borderRadiusMedium);
-  background: var(--colorNeutralBackground2);
+  padding: 10px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .plugin-market-repo-url {
   overflow-wrap: anywhere;
-  font-size: var(--fontSizeBase200);
+  font-size: 0.8125rem;
 }
 
 .plugin-market-history-item p {

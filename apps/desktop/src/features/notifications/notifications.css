@@ -84,12 +84,12 @@
   align-content: center;
   gap: 8px;
   min-block-size: 180px;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .inbox-empty svg {
   font-size: 32px;
-  color: var(--colorNeutralForeground3);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 @media (prefers-reduced-motion: no-preference) {

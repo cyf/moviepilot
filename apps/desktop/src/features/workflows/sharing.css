@@ -1,7 +1,7 @@
 .workflow-transfer {
   margin-block: 18px;
   padding-block-start: 12px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .workflow-transfer summary {
@@ -29,7 +29,7 @@
 
 .workflow-share-section + .workflow-share-section,
 .workflow-community {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .workflow-transfer textarea {
@@ -43,7 +43,7 @@
 
 .workflow-share-entry {
   padding-block: 10px;
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
@@ -68,7 +68,7 @@
   margin-block-start: 10px;
 }
 
-.workflow-share-search .fui-Input {
+.workflow-share-search :is(.fui-Input, .mp-field) {
   flex: 1 1 190px;
   max-width: 360px;
 }
@@ -79,6 +79,6 @@
   justify-content: space-between;
   gap: 8px;
   padding-block: 10px;
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }

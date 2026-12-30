@@ -17,6 +17,7 @@
 
 .organization-history .history-search .mp-field {
   flex: 1 1 250px;
+  max-width: 440px;
 }
 
 .organization-history .history-loading {

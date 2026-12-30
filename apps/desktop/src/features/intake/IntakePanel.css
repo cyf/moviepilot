@@ -103,13 +103,15 @@
 
 .intake-filters[data-screen-intake-panel] {
   display: flex;
-  gap: 14px;
+  align-items: flex-end;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .intake-filters > .mp-field {
   min-width: 180px;
-  flex: 1;
+  max-width: 320px;
+  flex: 1 1 200px;
 }
 
 .intake-history[data-screen-intake-panel] {

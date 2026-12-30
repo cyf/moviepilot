@@ -10,13 +10,13 @@
   background: var(--md-sys-color-surface-container-low);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-large);
-  padding: clamp(14px, 2vw, 22px);
+  padding: clamp(18px, 2vw, 24px);
 }
 .site-stats-overview, .cookiecloud-view {
   background: var(--md-sys-color-surface-container-low);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-large);
-  padding: clamp(14px, 2vw, 22px);
+  padding: clamp(18px, 2vw, 24px);
 }
 .fluent-site-actions {
   justify-content: space-between;
@@ -45,8 +45,16 @@
 }
 
 .site-card .record-main p, .site-card .site-health p { margin: 0; }
-.site-card .record-main .section-heading { margin: 0; flex-wrap: wrap; gap: 8px; }
-.site-card .section-heading h3 { font-size: 16px; }
+.site-card .record-main .section-heading {
+  margin: 0;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.site-card .section-heading h3 {
+  font-size: 16px;
+  margin-inline-end: auto;
+}
 .site-card .site-failures { color: var(--warning-text); }
 .site-card .feed-error { font-size: 14px; color: var(--error-text); }
 .site-card .site-row-actions { grid-column: 1 / -1; }
@@ -153,8 +161,9 @@
   gap: 14px;
   margin: 0;
   padding: 16px;
-  background: var(--bg);
-  border-radius: var(--radius-medium);
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .aggregate-grid > div {

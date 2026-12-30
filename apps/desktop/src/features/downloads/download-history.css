@@ -21,7 +21,7 @@
 }
 
 .download-history .download-history-filter {
-  max-width: 100%;
+  inline-size: min(100%, 280px);
   margin: 0;
 }
 
