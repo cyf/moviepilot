@@ -383,7 +383,10 @@ for (const language of ['en', 'zh-Hans'] as const) {
     await expect(detail).toContainText('96000 Hz')
     await expect(detail).toContainText('50000000-0000-4000-8000-000000000001')
     await expect(detail).toContainText(c.musicServerAudioHint)
-    await expect(detail).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+    await expect(detail).toHaveCSS(
+      'background-color',
+      await resolvedToken(page, '--md-sys-color-surface-container-high'),
+    )
     await detail.getByRole('button', { name: c.close, exact: true }).click()
     await page.evaluate(() => {
       window.musicServerFixture.holdTracks = true

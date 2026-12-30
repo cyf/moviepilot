@@ -119,7 +119,10 @@ test('configure Plex, synchronize and browse episodes, then preserve inventory a
   await page.getByRole('button', { name: '查看单集', exact: true }).click()
   await page.getByRole('button', { name: '服务器项目详情', exact: true }).click()
   await expect.poll(() => artwork.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(160)
-  await expect(page.getByRole('dialog')).toHaveCSS('background-color', await resolvedToken(page, '--surface'))
+  await expect(page.getByRole('dialog')).toHaveCSS(
+    'background-color',
+    await resolvedToken(page, '--md-sys-color-surface-container-high'),
+  )
   await page.screenshot({ path: 'test-results/ui/server-library-zh-Hans-dark.png', animations: 'disabled' })
   await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click()
   expect(errors).toEqual([])

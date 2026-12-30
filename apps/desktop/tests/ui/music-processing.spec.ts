@@ -325,7 +325,10 @@ for (const language of ['en', 'zh-Hans'] as const) {
     })
     expect(await calls(page, 'save_settings')).toHaveLength(0)
     await expect(settings.locator('.music-processing-revision')).toContainText('policy-r2')
-    await expect(settings).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(settings).toHaveCSS(
+      'background-color',
+      await resolvedToken(page, '--md-sys-color-surface-container-low'),
+    )
     await expect(page.locator('html')).toHaveCSS('background-color', await resolvedToken(page, '--bg'))
     await page.reload()
     await navigate(page, c.settingsAutomation)

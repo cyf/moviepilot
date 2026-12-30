@@ -361,7 +361,7 @@
     gap: 2px;
   }
   .m3-topbar .section-tab {
-    padding: 6px 5px;
+    padding: 6px 4px;
     font-size: 12px;
   }
 }
@@ -1007,6 +1007,19 @@
     background: color-mix(in srgb, var(--md-sys-color-scrim) 36%, transparent);
     border: 0;
     z-index: 40;
+  }
+}
+
+@media (max-width: 480px) {
+  .m3-topbar .topbar-tools {
+    gap: 2px;
+  }
+
+  .m3-topbar .topbar-tools md-icon-button {
+    width: 34px;
+    height: 34px;
+    --md-icon-button-state-layer-width: 34px;
+    --md-icon-button-state-layer-height: 34px;
   }
 }
 
