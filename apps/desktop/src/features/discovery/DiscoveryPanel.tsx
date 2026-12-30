@@ -359,31 +359,68 @@ const DiscoveryPanel = component<
             ) : null}
           </div>
           {renderedMode === 'media' ? (
-            <form
-              onSubmit={($event) => {
-                $event.preventDefault()
-                forwardEvent(search, $event)
-              }}
-              className={'search-field'}
-            >
-              <Search size={18} />
-              <input
-                aria-label={t('searchMedia')}
-                placeholder={t('searchMedia')}
-                value={renderedQuery ?? ''}
-                onChange={($event) => {
-                  query.value = $event.currentTarget.value
+            <div className="discovery-toolbar-controls">
+              {renderedCategories.length ? (
+                <div className="discovery-category-wrap">
+                  <label className="discovery-category-label">
+                    <span>{t('browseCategory')}</span>
+                    <select
+                      disabled={!renderedConfigured}
+                      value={renderedSource ?? ''}
+                      onChange={($event) => {
+                        source.value = fieldValue($event.currentTarget, 'text')
+                        ;(($event) => {
+                          forwardEvent(category, $event)
+                        })($event)
+                      }}
+                    >
+                      {renderedCategories.map((category) => (
+                        <option key={category} {...optionValue(category)}>
+                          {t(catalogLabel(renderedProvider, category))}
+                        </option>
+                      ))}
+                      {renderedSource === 'search' ? <option value={'search'}>{t('browse_search')}</option> : null}
+                    </select>
+                  </label>
+                  {renderedSource === 'search' ? (
+                    <button
+                      type={'button'}
+                      onClick={($event) => {
+                        forwardEvent(clearSearch, $event)
+                      }}
+                      className={'text-button'}
+                    >
+                      {t('clearSearch')}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              <form
+                onSubmit={($event) => {
+                  $event.preventDefault()
+                  forwardEvent(search, $event)
                 }}
-              />
-              <button
-                type={'submit'}
-                disabled={renderedBusy || !renderedConfigured || (!renderedTmdb && !renderedQuery.trim())}
-                aria-label={t('searchAction')}
-                className={'icon-button'}
+                className={'search-field'}
               >
-                {renderedBusy ? <LoaderCircle size={17} className={'spin'} /> : <ArrowRight size={17} />}
-              </button>
-            </form>
+                <Search size={18} />
+                <input
+                  aria-label={t('searchMedia')}
+                  placeholder={t('searchMedia')}
+                  value={renderedQuery ?? ''}
+                  onChange={($event) => {
+                    query.value = $event.currentTarget.value
+                  }}
+                />
+                <button
+                  type={'submit'}
+                  disabled={renderedBusy || !renderedConfigured || (!renderedTmdb && !renderedQuery.trim())}
+                  aria-label={t('searchAction')}
+                  className={'icon-button'}
+                >
+                  {renderedBusy ? <LoaderCircle size={17} className={'spin'} /> : <ArrowRight size={17} />}
+                </button>
+              </form>
+            </div>
           ) : null}
         </div>
         {renderedMode === 'collections' ? (
@@ -415,41 +452,6 @@ const DiscoveryPanel = component<
           <>
             {!renderedTmdb && !renderedCategories.length ? (
               <p className={'helper'}>{t('providerSearchLimit')}</p>
-            ) : null}
-            {renderedCategories.length ? (
-              <div className={'discovery-filters'}>
-                <label>
-                  {t('browseCategory')}
-                  <select
-                    disabled={!renderedConfigured}
-                    value={renderedSource ?? ''}
-                    onChange={($event) => {
-                      source.value = fieldValue($event.currentTarget, 'text')
-                      ;(($event) => {
-                        forwardEvent(category, $event)
-                      })($event)
-                    }}
-                  >
-                    {renderedCategories.map((category) => (
-                      <option key={category} {...optionValue(category)}>
-                        {t(catalogLabel(renderedProvider, category))}
-                      </option>
-                    ))}
-                    {renderedSource === 'search' ? <option value={'search'}>{t('browse_search')}</option> : null}
-                  </select>
-                </label>
-                {renderedSource === 'search' ? (
-                  <button
-                    type={'button'}
-                    onClick={($event) => {
-                      forwardEvent(clearSearch, $event)
-                    }}
-                    className={'text-button'}
-                  >
-                    {t('clearSearch')}
-                  </button>
-                ) : null}
-              </div>
             ) : null}
             {(renderedTmdb || renderedAnilist) && renderedSource === 'filtered' ? (
               <form

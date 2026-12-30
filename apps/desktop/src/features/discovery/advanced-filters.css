@@ -1,6 +1,6 @@
 .catalog-advanced {
-  border-block-start: 1px solid var(--colorNeutralStroke2);
-  margin-block: 8px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  margin-block: 8px 0;
   padding-block-start: 12px;
   min-width: 0;
 }
@@ -8,15 +8,16 @@
 .catalog-advanced summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--colorBrandForeground1);
+  color: var(--md-sys-color-primary);
   font-weight: 600;
+  font-size: 0.875rem;
 }
 
 .catalog-filter-body,
 .catalog-keywords {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -24,15 +25,15 @@
   margin-block-start: 12px;
 }
 
-.catalog-filter-body > .fui-Button {
+.catalog-filter-body > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button) {
   justify-self: start;
 }
 
 .catalog-filter-grid,
 .catalog-keyword-search {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 16px;
   align-items: start;
 }
 
@@ -43,7 +44,7 @@
 
 .catalog-keywords {
   border: 0;
-  border-block-end: 1px solid var(--colorNeutralStroke2);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
   padding: 6px 0 14px;
   margin: 6px 0;
 }
@@ -57,6 +58,7 @@
 .catalog-keyword-results {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 6px 12px;
   max-height: 190px;
   overflow: auto;
 }
@@ -69,11 +71,11 @@
 }
 
 .catalog-filter-hint {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
 }
 
-.catalog-provider-select .fui-Select__select {
+.catalog-provider-select select {
   height: auto;
   padding: 4px;
   min-height: 94px;
@@ -85,7 +87,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .catalog-keyword-search > .fui-Button {
+  .catalog-keyword-search > :is(button, md-filled-tonal-button) {
     justify-self: start;
   }
 }

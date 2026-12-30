@@ -184,11 +184,7 @@
   overflow-wrap: anywhere;
 }
 
-.music-editor-fields .fui-Field {
-  min-width: 0;
-}
-
-.music-editor-fields .fui-Input {
+.music-editor-fields .mp-field {
   min-width: 0;
 }
 

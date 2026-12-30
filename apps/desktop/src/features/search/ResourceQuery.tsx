@@ -73,50 +73,52 @@ export function ResourceQuery({
           </MdButton>
         </div>
       )}
-      <div className="resource-query-mode">
-        <MdSelect
-          label={t('resourceQueryType')}
-          hint={imdb ? t('resourceImdbHint') : undefined}
-          value={view.mode}
-          disabled={view.busy}
-          onValueChange={(value) => {
-            if (Object.hasOwn(modes, value)) actions.mode(value as QueryMode)
+      <div className="resource-query-row">
+        <div className="resource-query-mode">
+          <MdSelect
+            label={t('resourceQueryType')}
+            value={view.mode}
+            disabled={view.busy}
+            onValueChange={(value) => {
+              if (Object.hasOwn(modes, value)) actions.mode(value as QueryMode)
+            }}
+          >
+            {Object.entries(modes).map(([value, label]) => (
+              <option key={value} value={value}>
+                {t(label)}
+              </option>
+            ))}
+          </MdSelect>
+        </div>
+        <form
+          className="resource-search"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!view.busy && view.hasSource) actions.search()
           }}
         >
-          {Object.entries(modes).map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </MdSelect>
+          <MdTextField
+            containerClassName="resource-query-input"
+            value={view.query}
+            onValueChange={(value) => actions.query(value)}
+            aria-label={t('searchResources')}
+            placeholder={queryLabel}
+            maxLength={imdb ? 14 : 500}
+            pattern={imdb ? 'tt[0-9]{7,12}' : undefined}
+            required
+            leadingIcon={<Search size={18} />}
+          />
+          <MdButton
+            type="submit"
+            variant="filled"
+            disabled={view.busy || !view.hasSource}
+            icon={view.busy ? <MdSpinner /> : <Search size={18} />}
+          >
+            {t('searchAction')}
+          </MdButton>
+        </form>
       </div>
-      <form
-        className="resource-search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (!view.busy && view.hasSource) actions.search()
-        }}
-      >
-        <MdTextField
-          containerClassName="resource-query-input"
-          value={view.query}
-          onValueChange={(value) => actions.query(value)}
-          aria-label={t('searchResources')}
-          placeholder={queryLabel}
-          maxLength={imdb ? 14 : 500}
-          pattern={imdb ? 'tt[0-9]{7,12}' : undefined}
-          required
-          leadingIcon={<Search size={18} />}
-        />
-        <MdButton
-          type="submit"
-          variant="filled"
-          disabled={view.busy || !view.hasSource}
-          icon={view.busy ? <MdSpinner /> : <Search size={18} />}
-        >
-          {t('searchAction')}
-        </MdButton>
-      </form>
+      {imdb && <p className="mp-field-hint resource-imdb-hint">{t('resourceImdbHint')}</p>}
       {(view.sites.length > 0 || view.prowlarr || !view.allSources) && (
         <details className="resource-search-report">
           <summary>{t('resourceSources')}</summary>

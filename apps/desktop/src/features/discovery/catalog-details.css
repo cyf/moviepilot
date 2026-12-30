@@ -6,8 +6,8 @@
   min-width: 0;
 }
 
-.catalog-detail > :is(.fui-Button, .fui-Spinner),
-.catalog-discussion > .fui-Spinner {
+.catalog-detail > :is(button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-circular-progress),
+.catalog-discussion > md-circular-progress {
   justify-self: start;
 }
 
@@ -16,14 +16,14 @@
   align-items: start;
   gap: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--colorNeutralStroke2);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 
 .catalog-detail-summary > img {
   width: clamp(64px, 18%, 120px);
   aspect-ratio: 2 / 3;
-  border-radius: var(--borderRadiusMedium);
+  border-radius: var(--md-sys-shape-corner-medium);
   object-fit: cover;
 }
 
@@ -48,7 +48,7 @@
 
 .catalog-detail-summary dt,
 .catalog-detail-summary small {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .catalog-detail-summary dd {
@@ -79,7 +79,7 @@
 
 .catalog-detail-pagination {
   justify-content: center;
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
@@ -93,7 +93,7 @@
   display: grid;
   gap: 4px;
   padding: 12px 0;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   overflow-wrap: anywhere;
 }
 

@@ -1,4 +1,8 @@
 .discovery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px 20px;
   margin-block-end: 20px;
 }
@@ -13,15 +17,86 @@
   font-size: 13px;
 }
 
-.discovery-empty {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.discovery-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-large);
-  background: var(--surface);
+  gap: 10px 12px;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.discovery-category-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.discovery-category-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.discovery-category-label > select {
+  min-width: 180px;
+  max-width: 240px;
+  width: auto;
+  height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.discovery-toolbar-controls > .search-field {
+  flex: 1 1 220px;
+  max-width: 340px;
+  width: auto;
+  height: 40px;
+}
+
+.discovery-toolbar-controls > .search-field input {
+  padding: 8px 0;
+}
+
+.discovery-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+  gap: 14px 16px;
+  align-items: end;
+  padding: 16px;
+  margin-block-end: 20px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.discovery-filters > .catalog-advanced,
+.discovery-filters > .full-width,
+.discovery-filters > .helper {
+  grid-column: 1 / -1;
+}
+
+.discovery-filters > button[type='submit'] {
+  justify-self: start;
+}
+
+.discovery-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 36px 28px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .discovery-empty-icon {
@@ -29,9 +104,9 @@
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  border-radius: var(--radius-medium);
-  color: var(--green);
-  background: var(--green-soft);
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
 }
 
 .discovery-empty h2 {
@@ -39,15 +114,34 @@
 }
 
 .discovery-empty p {
-  color: var(--muted);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 14px;
   text-wrap: pretty;
 }
 
+@media (max-width: 800px) {
+  .discovery-toolbar-controls {
+    justify-content: flex-start;
+  }
+
+  .discovery-toolbar-controls > .search-field {
+    max-width: none;
+  }
+}
+
 @media (max-width: 580px) {
-  .discovery-empty {
+  .discovery-category-wrap,
+  .discovery-category-label {
+    width: 100%;
+  }
+
+  .discovery-category-label > select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .discovery-filters {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
   }
 
   .discovery-toolbar .segmented button {

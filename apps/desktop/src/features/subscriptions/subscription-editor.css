@@ -1,4 +1,4 @@
-.subscription-editor-dialog.fui-DialogSurface {
+.subscription-editor-dialog {
   width: min(740px, calc(100% - 32px));
   max-width: none;
   z-index: 51;
@@ -8,11 +8,7 @@
   z-index: 50;
 }
 
-.subscription-editor-dialog .fui-DialogBody {
-  max-height: calc(100dvh - 88px);
-}
-
-.subscription-editor-content.fui-DialogContent {
+.subscription-editor-content {
   min-inline-size: 0;
   padding-inline: 4px;
   margin-inline: -4px;
@@ -33,7 +29,7 @@
 
 .subscription-editor-section + .subscription-editor-section {
   padding-block-start: 16px;
-  border-block-start: 1px solid var(--colorNeutralStroke2);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .subscription-editor-section > h3 {
@@ -46,7 +42,7 @@
   gap: 12px;
 }
 
-.subscription-editor-section :is(.fui-Input, .fui-Select, .fui-Textarea) {
+.subscription-editor-section .mp-field {
   width: 100%;
 }
 
@@ -66,16 +62,16 @@
 }
 
 .subscription-editor-hint {
-  color: var(--colorNeutralForeground2);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 13px;
 }
 
-.subscription-editor-actions.fui-DialogActions {
+.subscription-editor-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
-.subscription-editor-actions .fui-MessageBar {
+.subscription-editor-actions .mp-banner {
   flex-basis: 100%;
   overflow-wrap: anywhere;
 }
